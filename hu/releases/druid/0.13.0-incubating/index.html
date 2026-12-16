@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 0.13.0-incubating Performance — STAGS NextStack</title><meta name="description" content="Druid 0.13.0-incubating contains over 400 new features, performance/stability/documentation improvements, and bug fixes from 81 contributors."><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/druid/0.13.0-incubating/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 0.13.0-incubating Performance — STAGS NextStack"><meta property="og:description" content="Druid 0.13.0-incubating contains over 400 new features, performance/stability/documentation improvements, and bug fixes from 81 contributors."><meta property="og:url" content="https://www.stags.cn/hu/releases/druid/0.13.0-incubating/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/druid/0.13.0-incubating/#article","headline":"druid 0.13.0-incubating Performance","datePublished":"2018-12-12","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/druid/0.13.0-incubating/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-0.13.0-incubating" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/druid/0.13.0-incubating/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/druid/0.13.0-incubating/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/druid/0.13.0-incubating/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/druid/0.13.0-incubating/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/druid/0.13.0-incubating/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/druid/0.13.0-incubating/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/druid/0.13.0-incubating/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/druid/0.13.0-incubating/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/druid/0.13.0-incubating/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/druid/0.13.0-incubating/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/druid/0.13.0-incubating/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/druid/0.13.0-incubating/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/druid/0.13.0-incubating/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/druid/0.13.0-incubating/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/druid/0.13.0-incubating/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/druid/0.13.0-incubating/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/druid/0.13.0-incubating/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/druid/0.13.0-incubating/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/druid/0.13.0-incubating/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/druid/0.13.0-incubating/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/druid/0.13.0-incubating/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/druid/0.13.0-incubating/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/druid/0.13.0-incubating/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/druid/0.13.0-incubating/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/druid/0.13.0-incubating/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/druid/0.13.0-incubating/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/druid/0.13.0-incubating/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/druid/0.13.0-incubating/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/druid/0.13.0-incubating/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/druid/0.13.0-incubating/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/druid/0.13.0-incubating/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/druid/0.13.0-incubating/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/druid/0.13.0-incubating/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/druid">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 0.13.0-incubating </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Szerkesztőségi</span>  <span class="sep" aria-hidden="true"></span> <span>2018 szavak · 10 min olvasni</span>  <span class="by-mode mode-analysis">STAGS elemzés</span> </div> <div class="detail-meta"> <span class="chip chip--minor">kiskorú</span> <span><span class="k">Közzétett</span>Dec 12, 2018</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/druid/0.13.0-incubating/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS ELEMZÉS</p> <div class="verdict-hd"> <h2 id="verdict-h">Frissítési döntés</h2> <span class="verdict-level level-upgrade">Ajánlott frissítés</span> </div>      </section>    <section data-strength="strong" class="prose analysis-body"><h1>druida druida-0.13.0-incubating</h1>
+<p>A Druid 0.13.0-incubating több mint 400 új funkciót, teljesítmény-/stabilitás-/dokumentációs fejlesztéseket és hibajavításokat tartalmaz 81 közreműködőtől. Ez a Druid első kiadása az Apache Incubator programban. A főbb új funkciók és fejlesztések a következők:</p>
+<ul>
+<li>natív párhuzamos kötegelt indexelés</li>
+<li>automatikus szegmenstömörítés</li>
+<li>rendszerséma táblák</li>
+<li>Továbbfejlesztett indexelési feladatok állapota, statisztikák és hibajelentések</li>
+<li>SQL-kompatibilis nullkezelés</li>
+<li>eredményszintű bróker gyorsítótár</li>
+<li>felvétel RDBMS-ből</li>
+<li>Bloom szűrő támogatás</li>
+<li>további SQL eredményformátumok</li>
+<li>további aggregátorok (stringFirst/stringLast, ArrayOfDoublesSketch, HllSketch)</li>
+<li>Több csoportosítási specifikáció támogatása a groupBy lekérdezésben</li>
+<li>kölcsönös TLS támogatás</li>
+<li>HTTP alapú dolgozók kezelése</li>
+<li>bróker ellennyomás</li>
+<li>maxBytesInMemory beviteli hangolás konfigurációja</li>
+<li>megvalósult nézetek (közösségi bővítés)</li>
+<li>elemző az Influx Line Protocolhoz (közösségi kiterjesztés)</li>
+<li>OpenTSDB emitter (közösségi kiterjesztés)
+A változtatások teljes listája itt található: https://github.com/apache/incubator-druid/pulls?q=is%3Apr+is%3Aclosed+milestone%3A0.13.0
+A kiadás dokumentációja a következő címen található: http://druid.io/docs/0.13.0-incubating/</li>
+</ul>
+<h2>Fénypontok</h2>
+<h3>Natív párhuzamos kötegelt indexelés</h3>
+<p>Bemutatja a <code>index_parallel</code> felügyelőt, amely felosztható források párhuzamos kötegelt feldolgozását kezeli anélkül, hogy a Hadooptól való függőséget igényelne. További információkért lásd: http://druid.io/docs/latest/ingestion/native_tasks.html.
+<strong>Megjegyzés:</strong> Ez a kezdeti egyfázisú megvalósítás, és korlátozottak a bemeneti adatok particionálásának elvárásai. Figyelemre méltó, hogy nem rendelkezik <em>shuffle</em> implementációval, amely a szolgáltatás következő iterációjában kerül hozzáadásra. További részletekért lásd az ajánlatot a #5543 címen.
+@jihoonson hozzáadta a #5492.</p>
+<h3>Automatikus szegmenstömörítés</h3>
+<p>Korábban a kis szegmensek optimális méretűre tömörítése a lekérdezési teljesítmény javítása érdekében tömörítési vagy újraindexelési feladatokat igényelt. Ez gyakran manuális folyamat volt, vagy külső ütemezőre volt szükség a feladatok időszakos benyújtásának kezelésére. Ez a javítás a koordinátori szolgáltatás által kezelt automatikus szegmenstömörítést valósítja meg.
+<strong>Megjegyzés:</strong> Ez a kezdeti megvalósítás, és korlátai vannak a valós idejű feldolgozási feladatokkal való együttműködésben. Az indexelési feladatok jelenleg megkövetelik az idővonal azon részének zárolását, amelyet módosítani fognak, hogy megakadályozzák az egyidejű műveletekből származó következetlenségeket. Ez a megvalósítás alacsony prioritású zárolásokat használ annak biztosítására, hogy soha ne szakítsa meg a valós idejű feldolgozást, de ez azt is jelenti, hogy a tömörítés esetleg nem halad előre, ha a valós idejű feladatok folyamatosan zárolásokat szereznek a tömörített időintervallumban. Ezt a funkció következő iterációjában finomabb zárással javítjuk. További részletekért lásd a 4479. számú javaslatot.
+A funkció dokumentációja: http://druid.io/docs/0.13.0-incubating/design/coordinator.html#compacting-segments
+@jihoonson hozzáadta a #5102-ben.</p>
+<h3>Rendszerséma táblák</h3>
+<p>Rendszersémát ad hozzá az SQL felülethez, amely táblázatokat tartalmaz, amelyek információkat tartalmaznak a kiszolgált és közzétett szegmensekről, a fürt csomópontjairól, valamint a futó és befejezett indexelési feladatokról.
+<strong>Megjegyzés:</strong> Ez a megvalósítás tartalmaz néhány ismert általános költséghatékonyságot, amelyeket egy jövőbeni javítással orvosolunk.
+A funkció dokumentációja: http://druid.io/docs/0.13.0-incubating/querying/sql.html#system-schema
+@surekhasaharan hozzáadta a #6094-hez.</p>
+<h3>Továbbfejlesztett indexelési feladatok állapota, statisztikák és hibajelentések</h3>
+<p>Javítja a feldolgozáshoz kapcsolódó API-k teljesítményét és részletességét, amelyek korábban meglehetősen átlátszatlanok voltak, megnehezítve az elemzési kivételek, a feladathiba okának és a befejezett feladat tényleges kimenetének meghatározását. Emellett továbbfejlesztett feldolgozási metrika jelentéseket tesz lehetővé, beleértve a mozgóátlagos átviteli statisztikát.
+@surekhasaharan és @jon-wei hozzáadta az 5801-es, az 5418-as és az 5748-as helyekhez.</p>
+<h3>SQL-kompatibilis nullkezelés</h3>
+<p>Javítja a Druid nullértékek kezelését azáltal, hogy hiányzó értékként kezeli azokat ahelyett, hogy egyenértékűek lennének az üres karakterláncokkal vagy nulla értékekkel. Ez a Druidot jobban SQL-kompatibilissé teszi, és javítja az integrációt az ODBC/JDBC-t támogató külső BI-eszközökkel. Lásd a #4349-es javaslatot.
+A funkció engedélyezéséhez be kell állítania a <code>druid.generic.useDefaultValueForNull=false</code> rendszerszintű tulajdonságot.
+@nishantmonu51 hozzáadta az 5278. és az 5958. számú helyekhez.</p>
+<h3>Eredményszintű bróker gyorsítótár</h3>
+<p>Eredményszintű gyorsítótárat valósít meg a közvetítőkön, amelyek a hagyományos szegmensszintű gyorsítótárral párhuzamosan működhetnek. Lásd a #4843-as javaslatot.
+A funkció dokumentációja: http://druid.io/docs/0.13.0-incubating/configuration/index.html#broker-caching
+@a2l007 hozzáadta a #5028-hoz.</p>
+<h3>Felvétel az RDBMS-ből</h3>
+<p>Bemutat egy <code>sql</code> tűztömlőt, amely támogatja az adatok közvetlen bevitelét egy RDBMS-ből.
+@a2l007 hozzáadta a #5441-hez.</p>
+<h3>Bloom szűrő támogatás</h3>
+<p>Támogatja a Druid lekérdezések optimalizálását egy külső rendszer, például az Apache Hive által generált Bloom-szűrő alkalmazásával. A jövőben a #6397 támogatja a Bloom-szűrők létrehozását a Druid lekérdezések eredményeként, amelyeket aztán a jövőbeni lekérdezések optimalizálására lehet használni.
+@nishantmonu51 hozzáadta a #6222-hez.</p>
+<h3>További SQL eredményformátumok</h3>
+<p>Hozzáadja a soralapú JSON és CSV eredményformátumait, valamint a <code>X-Druid-Column-Names</code> és <code>X-Druid-Column-Types</code> válaszfejléceket, amelyek az eredményben található oszlopok listáját tartalmazzák.
+@gianm hozzáadta a #6191-hez.</p>
+<h3>'stringLast' és 'stringFirst' aggregátorok</h3>
+<p>Két egymást kiegészítő aggregátort vezet be, a <code>stringLast</code>-t és a <code>stringFirst</code>-t, amelyek karakterlánc-oszlopokon működnek, és a maximális és minimális időbélyeggel adják vissza az értéket.
+@andresgomezfrr hozzáadta a #5789-hez.</p>
+<h3>ArrayOfDoublesSketch</h3>
+<p>Támogatja a numerikus Tuple vázlatokat, amelyek kiterjesztik a különálló Theta vázlatok funkcionalitását azáltal, hogy egyedi kulcsokhoz társított kettős értékek tömbjeit adják hozzá.
+@AlexanderSaydakov hozzáadta a #5148.</p>
+<h3>HllSketch</h3>
+<p>A https://github.com/DataSketches.-ből származó HllSketch alapján konfigurálható szám-különböző aggregátort ad hozzá. Összehasonlítás a Druid natív HyperLogLogCollector-jával jobb pontosságot, hatékonyságot és sebességet mutat: https://datasketches.github.io/docs/HLL/HllSketchVsDruidHyperLogLogCollector.html
+@AlexanderSaydakov hozzáadta a #5712-ben.</p>
+<h3>Több csoportosítási specifikáció támogatása a groupBy lekérdezésben</h3>
+<p>Támogatja a <code>subtotalsSpec</code> groupBy paramétert, amely lehetővé teszi, hogy a Druid hatékony legyen a közbenső eredmények közvetítői szintű újrafelhasználásával, amikor több olyan lekérdezést futtat, amelyek ugyanazon oszlopkészlet részhalmazai szerint csoportosítanak. További információért lásd az 5179. számú javaslatot.
+@himanshug hozzáadta a #5280-as számhoz.</p>
+<h3>Kölcsönös TLS támogatás</h3>
+<p>Támogatja a kölcsönös TLS-t (szerver tanúsítvány érvényesítése + client tanúsítvány érvényesítése). Lásd: https://en.wikipedia.org/wiki/Mutual_authentication
+@jon-wei hozzáadta a #6076-hoz.</p>
+<h3>HTTP alapú dolgozók kezelése</h3>
+<p>Hozzáad egy HTTP-alapú indexelési feladatkezelési megvalósítást az előző, ZooKeeper alapú helyett. A Druid ZooKeeper-től való függőségének csökkentését és végső soron megszüntetését célzó fejlesztések része. Lásd a #4996-os javaslatot.
+@himanshug hozzáadta a #5104-hez.</p>
+<h3>Bróker-ellennyomás</h3>
+<p>Lehetővé teszi a közvetítő számára, hogy ellennyomást fejtsen ki az adatkiszolgáló csomópontokra, hogy megakadályozza a közvetítő összeomlását a memória nyomása alatt, amikor az eredmények gyorsabban érkeznek, mint ahogy azokat a clients beolvassa.
+@gianm hozzáadta a #6313-as helyhez.</p>
+<h3>'maxBytesInMemory' feldolgozás hangolási konfigurációja</h3>
+<p>Korábban a feladatmemória-kezelés indexelésének egyik fő hangolási paramétere a <code>maxRowsInMemory</code> konfiguráció volt, amely meghatározta a memóriatartalom lemezre továbbításának küszöbét. Ezt nehéz volt megfelelően konfigurálni, mivel egy sor „mérete” több tényezőtől függően változott. A <code>maxBytesInMemory</code> ezt a konfigurációt bájt alapúvá teszi sor alapú helyett.
+@surekhasaharan hozzáadta a #5583.</p>
+<h3>Megvalósult nézetek</h3>
+<p>Támogatja a materializált nézetek létrehozását, amelyek bizonyos helyzetekben további tárhely árán javíthatják a lekérdezés teljesítményét. További információkért lásd: http://druid.io/docs/latest/development/extensions-contrib/materialized-view.html.
+<strong>Megjegyzés:</strong> Ez egy közösség által készített bővítmény, és nem szerepel automatikusan a Druid disztribúcióban. Szívesen fogadjuk a visszajelzéseket annak eldöntésére, hogy mikor népszerűsítsük ezt az alapkiterjesztést. További információért lásd: <a href="http://druid.io/docs/latest/development/extensions.html#community-extensions">Közösségi bővítmények</a>.
+@zhangxinyu1 hozzáadta a #5556.</p>
+<h3>Elemző az Influx Line Protocolhoz</h3>
+<p>Támogatja az Influx Line Protocol adatformátum feldolgozását. További információkért lásd: https://docs.influxdata.com/influxdb/v1.6/write_protocols/line_protocol_tutorial/
+<strong>Megjegyzés:</strong> Ez egy közösség által készített bővítmény, és nem szerepel automatikusan a Druid disztribúcióban. Szívesen fogadjuk a visszajelzéseket annak eldöntésére, hogy mikor népszerűsítsük ezt az alapkiterjesztést. További információért lásd a <a href="http://druid.io/docs/latest/development/extensions.html#community-extensions">Közösségi bővítmények</a> részt.
+@njhartwell hozzáadta a #5440.</p>
+<h3>OpenTSDB emitter</h3>
+<p>Támogatja a Druid metrikák kibocsátását az OpenTSDB-hez.
+<strong>Megjegyzés:</strong> Ez egy közösség által készített bővítmény, és nem szerepel automatikusan a Druid disztribúcióban. Szívesen fogadjuk a visszajelzéseket annak eldöntésére, hogy mikor népszerűsítsük ezt az alapkiterjesztést. További információért lásd a <a href="http://druid.io/docs/latest/development/extensions.html#community-extensions">Közösségi bővítmények</a> részt.
+@QiumMM hozzáadta a #5380.</p>
+<h1>Frissítés a 0.12.3 és korábbi verziókról</h1>
+<p>Tekintse meg alább a 0.12.3 és 0.13.0 közötti változásokat, amelyekről a frissítés előtt tájékozódnia kell. Ha a 0.12.3-nél korábbi verzióról frissít, további megjegyzésekért tekintse meg a vonatkozó köztes verziók release note-eit.</p>
+<h2>A MySQL metaadat-tároló bővítmény már nem tartalmazza a JDBC illesztőprogramot</h2>
+<p>A MySQL metaadat-tároló bővítmény most a Druid disztribúcióval együtt van csomagolva, de a szükséges MySQL JDBC-illesztőprogram nélkül (a licenckorlátozások miatt). A bővítmény használatához az illesztőprogramot külön kell letölteni, és hozzá kell adni a kiterjesztés könyvtárához.
+További részletekért lásd: http://druid.io/docs/latest/development/extensions-core/mysql.html.</p>
+<h2>Az S3 bővítéshez AWS-régió-konfiguráció szükséges</h2>
+<p>A jets3t-ről az AWS SDK-re (#5382) való váltás eredményeként az S3 bővítmény felhasználóinak mostantól kifejezetten be kell állítaniuk a célterületet. Ezt a JVM rendszertulajdonság <code>aws.region</code> vagy a <code>AWS_REGION</code> környezeti változó beállításával teheti meg.
+Példaként a régió „us-east-1” beállításához a rendszertulajdonságokon keresztül:</p>
+<ul>
+<li><code>-Daws.region=us-east-1</code> hozzáadása a jvm.config fájlhoz az összes Druid szolgáltatáshoz</li>
+<li>Adja hozzá a <code>-Daws.region=us-east-1</code> elemet a <code>druid.indexer.runner.javaOpts</code> elemhez a middleManager/runtime.properties fájlban, hogy a tulajdonság átkerüljön a peon (worker) folyamatokhoz</li>
+</ul>
+<h2>Változások a beviteli specifikációban</h2>
+<p>A csomagolás <code>io.druid</code>-ről <code>org.apache.druid</code>-re történő átnevezésének eredményeként az osztályokra a teljes minősített osztálynévvel hivatkozó feldolgozási specifikációkat ennek megfelelően módosítani kell.
+Például, ha a Parquet bővítményt Hadoop indexeléssel használja, akkor a <code>inputSpec</code> <code>inputFormat</code> mezőjének <code>io.druid.data.input.parquet.DruidParquetInputFormat</code>-ről <code>org.apache.druid.data.input.parquet.DruidParquetInputFormat</code>-re kell változnia.</p>
+<h2>A mutatók változásai</h2>
+<h3>Új mutatók</h3>
+<ul>
+<li><code>task/action/log/time</code> - Ezredmásodpercek egy feladatművelet naplózásához a naplóba (#5714)</li>
+<li><code>task/action/run/time</code> - Ezredmásodpercek egy feladatművelet végrehajtásához (#5714)</li>
+<li><code>query/node/backpressure</code> - Nanoszekundumban a csatorna nem olvasható az alkalmazott ellennyomás miatt (#6335) (Ne feledje, hogy ez alapértelmezés szerint nincs engedélyezve, és a kibocsátáshoz a <code>QueryMetrics</code> egyéni implementációja szükséges)</li>
+</ul>
+<h3>Új dimenziók</h3>
+<ul>
+<li><code>taskId</code> és <code>taskType</code> hozzáadva a feladattal kapcsolatos mérőszámokhoz (#5664)</li>
+</ul>
+<h3>Egyéb</h3>
+<ul>
+<li>A <code>HttpPostEmitterMonitor</code> már nem bocsát ki maxTime és minTime kibocsátást, ha nem rögzítettek időt (#6418)</li>
+</ul>
+<h2>Visszaállítási korlátozások</h2>
+<h3>64 bites kettős aggregátorok</h3>
+<p>A 64 bites dupla aggregátorok mostantól alapértelmezés szerint használatosak (lásd #5478). A 64 bites lebegőpontos oszlopok támogatása a Druid 0.11.0 verzióban jelent meg, így ha ez engedélyezve van, a 0.11.0-nél régebbi verziók nem fogják tudni olvasni az adatszegmenseket.
+A régi formátum letiltásához és megtartásához be kell állítania a <code>druid.indexing.doubleStorage=float</code> rendszerszintű tulajdonságot.</p>
+<h3>Bittérképes indexek letiltása</h3>
+<p>A 0.13.0 támogatja a bittérképes indexek oszloponkénti letiltását, ami helyet takaríthat meg olyan esetekben, amikor a bittérképes indexek nem adnak hozzá értéket. Ezt a 'createBitmapIndex' mező beállításával teheti meg a dimenziósémában. Az ezzel az opcióval írt szegmensek nem lesznek visszafelé kompatibilisek a Druid régebbi verzióival (#5402).</p>
+<h2>A viselkedés megváltozik</h2>
+<h3>A Java csomag neve megváltozik</h3>
+<p>A Druid csomagnevei mind <code>io.druid</code>-ről <code>org.apache.druid</code>-re kerültek. Ez befolyásolja a Java főosztály nevét, amelyet a szolgáltatások indításakor kell futtatnia, amely most <code>org.apache.druid.cli.Main</code>. Ez hatással lehet a bővítmények és monitorok telepítésére és konfigurálására is.</p>
+<h3>A ParseSpec mostantól kötelező mező a feldolgozási specifikációkban</h3>
+<p>Már nincs alapértelmezett ParseSpec (korábban a DelimtedParseSpec). A lenyelési specifikációkhoz most meg kell adni a <code>parseSpec</code> elemet. Ha korábban nem adott meg egy <code>parseSpec</code>-t, használjon egyet a <code>&quot;format&quot;: &quot;tsv&quot;</code>-vel, hogy fenntartsa a meglévő viselkedést (#6310).</p>
+<h3>Váltson az alapértelmezett maximális sorra, hogy egy JDBC keretben térjen vissza</h3>
+<p>A <code>druid.sql.avatica.maxRowsPerFrame</code> alapértelmezett értékét 100 000-ról 5 000-ra csökkentették, hogy minimalizálják a memóriahiba miatti hibákat (#5409).</p>
+<h3>Az útválasztó viselkedése megváltozik, amikor a közvetítőkhöz irányítja a különböző időtartományokat</h3>
+<p>A #5595 eredményeképpen a routerek most nem kívánt közvetítőt választhatnak ki olyan konfigurációkban, ahol különböző szintű közvetítők vannak, amelyeket a különböző időtartományú lekérdezésekre szántak. Lásd a #1362-es vitát.</p>
+<h3>A Ruby TimestampSpec többé nem hagyja figyelmen kívül a milliszekundumot</h3>
+<p>A „ruby” formátumú TimestampSpec használatával elemzett időbélyegek már nem csonkolják az ezredmásodperces komponenst. Ha ezt az értelmezőt használta, és SECOND lekérdezési részletességet szeretne, győződjön meg arról, hogy megfelelően van konfigurálva az indexelési specifikációiban (#6217).</p>
+<h3>A ZooKeeper feladathirdetések méretének kismértékű növelése</h3>
+<p>Az adatforrás neve hozzáadásra került a <code>TaskAnnouncement</code>-hez, ami feladatonként kis mértékben növeli a ZooKeeper-ben (#5511) tárolt adatok mennyiségét.</p>
+<h3>A &quot;név&quot; mező hozzáadása a szűrt összesítőkhöz</h3>
+<p>A „szűrt” típusú aggregátorok mostantól támogatják a „név” mezőt. Korábban a szűrt aggregátor örökölte az általa csomagolt összesítő nevét. Ha megadta a &quot;név&quot; mezőt a szűrt összesítő és a csomagolt összesítő számára is, akkor a szűrt összesítő nevét fogja előnyben részesíteni. A csomagolt összesítő nevét fogja használni, ha a szűrt összesítő neve hiányzik vagy üres (#6219).</p>
+<h3>Az utf8mb4 mostantól az ajánlott metaadat-tárolási karakterkészlet</h3>
+<p>A frissítési utasításokért használja a <code>ALTER DATABASE</code> és <code>ALTER TABLE</code> utasításokat az itt leírtak szerint: https://dev.mysql.com/doc/refman/5.7/en/charset-unicode-conversion.html.
+Motivációért és referenciaért lásd: #5377 és #5411.</p>
+<h3>A konfigurációs tulajdonságok eltávolítva</h3>
+<ul>
+<li><code>druid.indexer.runner.tlsStartPort</code> eltávolítva (#6194).</li>
+<li><code>druid.indexer.runner.separateIngestionEndpoint</code> eltávolítva (#6263).</li>
+</ul>
+<h2>Interfész módosítások a bővítmények fejlesztői számára</h2>
+<ul>
+<li><strong>A csomagolást átneveztük <code>io.druid</code>-ről <code>org.apache.druid</code>-re. Minden harmadik féltől származó bővítménynek át kell neveznie a META-INF/<code>io.druid.initialization.DruidModule</code>-t <code>org.apache.druid.initialization.DruidModule</code>-re, és megfelelően frissítenie kell a bővítmény csomagolását (#6266).</strong></li>
+<li>A <code>DataSegmentPuller</code> interfész eltávolítva (#5461).</li>
+<li>A <code>java-util</code> alatt számos funkciót eltávolítottak (#5461).</li>
+<li>A <code>Metadata</code> osztály konstruktora megváltozott (#5613).</li>
+<li>A 'spark2' Maven profil eltávolítva (#5581).</li>
+</ul>
+<h2>API elavulás</h2>
+<h3>Overlord</h3>
+<ul>
+<li>A <code>/druid/indexer/v1/supervisor/{id}/shutdown</code> végpont elavult a <code>/druid/indexer/v1/supervisor/{id}/terminate</code> javára (#6272 és #6234).</li>
+<li>A <code>/druid/indexer/v1/task/{taskId}/segments</code> végpont elavult (#6368).</li>
+<li>A <code>/druid/indexer/v1/task/ID/status</code> által visszaadott <code>status</code> mező elavult, a <code>statusCode</code> (#6334) helyett.</li>
+<li>A <code>reportParseExceptions</code> és <code>ignoreInvalidRows</code> paraméterek a feldolgozási hangolási konfigurációkhoz elavultak, a <code>logParseExceptions</code> és <code>maxParseExceptions</code> (#5418) helyett.</li>
+</ul>
+<h3>Bróker</h3>
+<ul>
+<li>A <code>/druid/v2/datasources/{dataSourceName}/dimensions</code> végpont elavult. Ehelyett egy szegmens metaadat-lekérdezést vagy az INFORMATION_SCHEMA SQL táblát kell használni (#6361).</li>
+<li>A <code>/druid/v2/datasources/{dataSourceName}/metrics</code> végpont elavult. Ehelyett egy szegmens metaadat-lekérdezést vagy az INFORMATION_SCHEMA SQL táblát kell használni (#6361).</li>
+</ul>
+<h1>Kredit</h1>
+<h2>Köszönjük mindenkinek, aki hozzájárult ehhez a kiadáshoz!
+@a2l007
+@adursun
+@ak08
+@akashdw
+@aleksi75
+@AlexanderSaydakov
+@alperkokmen
+@amalakar
+@andresgomezfrr
+@apollotonkosmo
+@asdf2014
+@awelsh93
+@b-slim
+@bolkedebruin
+@Caroline1000
+@chengchengpei
+@clintropolis
+@dansuzuki
+@dclim
+@DiegoEliasCosta
+@sárkányok
+@drcrallen
+@dyanarose
+@dyf6372
+@Dylan1312
+@erikdubbelboer
+@es1220
+@evasomething
+@fjy
+@Fokko
+@gaodayue
+@gianm
+@gyűlölet13
+@himanshug
+@hoesler
+@jaihind213
+@jcollado
+@jihoonson
+@jim-slattery-rs
+@jkukul
+@jon-wei
+@josephglanville
+@jsun98
+@kaijianding
+@KenjiTakahashi
+@kevinconaway
+@korvit0
+@leventov
+@lssenthilkumar
+@mhshimul
+@niketh
+@NirajaM
+@nishantmonu51
+@njhartwell
+@palanieppan-m
+@pdeva
+@pjain1
+@QiumMM
+@redlion99
+@rpless
+@samarthjain
+@Scorpil
+@scrawfor
+@shiroari
+@shivtools
+@siddharths
+@SpyderRivera
+@spyk
+@stuartmclean
+@surekhasaharan
+@susielu
+@varaga
+@vineshcpaul
+@vvc11
+@wysstartgo
+@xvrl
+@yunwan
+@yuppie-flu
+@yurmix
+@zhangxinyu1
+@zhztheplayer</h2>
+<blockquote>
+<p><strong>Forrás</strong> [apache/druid] (https://github.com/apache/druid) · <code>druid-0.13.0-incubating</code> · 2018. 12. 12. · [Utazási kiadás] (https://github.com/apache/druid/releases/tag/druid-0.13.0-incubating)
+<em>Szó szerint tükrözve az indexeléshez. Minden jog az upstream projektet illeti.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/0.13.0-incubating" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/0.14.0-incubating"> <span class="k">← Következő</span> <span class="t">0.14.0-incubating</span> </a> <a href="/releases/druid/0.12.3"> <span class="k">Előző →</span> <span class="t">0.12.3</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/0.13.0-incubating" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d">↗</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d">↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class>Fénypontok</a><a href="#" class="lv3">Natív párhuzamos kötegelt indexelés</a><a href="#" class="lv3">Automatikus szegmenstömörítés</a><a href="#" class="lv3">Rendszerséma táblák</a><a href="#" class="lv3">Továbbfejlesztett indexelési feladatok állapota, statisztikák és hibajelentések</a><a href="#" class="lv3">SQL-kompatibilis nullkezelés</a><a href="#" class="lv3">Eredményszintű bróker gyorsítótár</a><a href="#" class="lv3">Felvétel az RDBMS-ből</a><a href="#" class="lv3">Bloom szűrő támogatás</a><a href="#" class="lv3">További SQL eredményformátumok</a><a href="#" class="lv3">&#39;stringLast&#39; és &#39;stringFirst&#39; aggregátorok</a><a href="#" class="lv3">ArrayOfDoublesSketch</a><a href="#" class="lv3">HllSketch</a><a href="#" class="lv3">Több csoportosítási specifikáció támogatása a groupBy lekérdezésben</a><a href="#" class="lv3">Kölcsönös TLS támogatás</a><a href="#" class="lv3">HTTP alapú dolgozók kezelése</a><a href="#" class="lv3">Bróker-ellennyomás</a><a href="#" class="lv3">&#39;maxBytesInMemory&#39; feldolgozás hangolási konfigurációja</a><a href="#" class="lv3">Megvalósult nézetek</a><a href="#" class="lv3">Elemző az Influx Line Protocolhoz</a><a href="#" class="lv3">OpenTSDB emitter</a><a href="#" class>A MySQL metaadat-tároló bővítmény már nem tartalmazza a JDBC illesztőprogramot</a><a href="#" class>Az S3 bővítéshez AWS-régió-konfiguráció szükséges</a><a href="#" class>Változások a beviteli specifikációban</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/hu/releases/druid" class="mono rail-all"> Az összes megtekintése 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

@@ -1,0 +1,802 @@
+<!DOCTYPE html><html lang="ro" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>netdata v2.12.0 Release review — STAGS NextStack</title><meta name="description" content="The v2.12.0 build of the Netdata Agent for Windows has been discovered to have serious stability issues that cause it to crash randomly on startup due to a"><meta name="keywords" content="release note-uri cu sursă deschisă, instrument de urmărire a versiunilor, agregator changelog, modificări de ultimă oră, instrument de urmărire a deprecierii, versiuni Kafka, versiuni Spring Boot, versiuni Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ro/releases/netdata/2.12.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ro/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="netdata v2.12.0 Release review — STAGS NextStack"><meta property="og:description" content="The v2.12.0 build of the Netdata Agent for Windows has been discovered to have serious stability issues that cause it to crash randomly on startup due to a"><meta property="og:url" content="https://www.stags.cn/ro/releases/netdata/2.12.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ro"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ro","description":"STAGS indexează release note-urile din proiecte de infrastructură și AI — schimbări de ultimă oră, deprecieri și migrări — într-un singur flux în limba engleză.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ro/releases/netdata/2.12.0/#article","headline":"netdata v2.12.0 Release review","datePublished":"2026-09-30","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/netdata/netdata"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Treci la conținut</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ro/" class="brand" aria-label="STAGS NextStack — Informații despre lansări open-source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ro/releases">Lansări</a><a href="/ro/projects">Proiecte</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ro/releases" class="navmenu-item">Lansări</a><a href="/ro/projects" class="navmenu-item">Proiecte</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Căutați versiuni"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Căutare</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Limbă"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">RO</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Limbă"> <p class="langmenu-head">Limbă</p> <a class="langmenu-item" href="/releases/netdata/2.12.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/netdata/netdata_2.12.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/netdata/2.12.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/netdata/2.12.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/netdata/2.12.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/netdata/2.12.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/netdata/2.12.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/netdata/2.12.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/netdata/2.12.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/netdata/2.12.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/netdata/2.12.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/netdata/2.12.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/netdata/2.12.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/netdata/2.12.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/netdata/2.12.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/netdata/2.12.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/netdata/2.12.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/netdata/2.12.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/netdata/2.12.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/netdata/2.12.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/netdata/2.12.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/netdata/2.12.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/netdata/2.12.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/netdata/2.12.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/netdata/2.12.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/netdata/2.12.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/netdata/2.12.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/netdata/2.12.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/netdata/2.12.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/netdata/2.12.0/" hreflang="ro" lang="ro" aria-current="true" data-on="true"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/netdata/2.12.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/netdata/2.12.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/netdata/2.12.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/netdata/2.12.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/netdata/2.12.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ro/">Acasă</a> <span class="sep">/</span> <a href="/ro/releases">Lansări</a> <span class="sep">/</span> <a href="/ro/releases/netdata">netdata</a> </nav> <h1 class="detail-title"> <span class="p">netdata</span> v2.12.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Conținut din notele de lansare upstream, nemodificat. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/netdata/netdata" target="_blank" rel="noopener">netdata/netdata ↗</a>  <span class="sep" aria-hidden="true"></span> <span>11141 ce · 51 min citire</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">me</span> <span><span class="k">Publicat</span>Sep 30, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ro/releases/netdata/2.12.0/">Copiați linkul</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Această pagină este tradusă automat. Textul original englezesc este referința.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Schimbați arhitectura</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：netdata v2.12.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">netdata v2.12.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dashboard ta</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Windows i</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">v2.12.0 instal</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">pulled from re</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Traces ta</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Early Access t</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">otel-trac</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">query Function</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">otel.yaml</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no trace reten</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">retention conf</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">BMC log v</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="932.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">on-demand BMC </text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dynamic C</text>
+<text x="974.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">reported accep</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="974.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reports accept</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Deployment, </text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.d auto</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">secret referen</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">secret referen</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SNMP topo</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">technical-prev</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">per-walk diagn</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Windows a</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">v2.12.0 build </text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fix deferred t</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Node deco</text>
+<text x="896.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">node decommiss</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Collectors, </text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.d/redf</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">out-of-band BM</text>
+<rect x="285.8" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Ceph coll</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous imple</text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">rebuilt as Pro</text>
+<rect x="389.6" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">S3 Object</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">added</text>
+<rect x="493.3" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SMBIOS Me</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no DIMM baseli</text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">flags missing </text>
+<rect x="597.1" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--accent)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OTLP/gRPC</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ingested metri</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">also ingests t</text>
+<rect x="700.9" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Query eng</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">six correctnes</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">six query-engi</text>
+<rect x="804.7" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dbengine/</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">various crashe</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">long run of cr</text>
+<rect x="908.4" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="982.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SNMP prof</text>
+<text x="922.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">272 profiles</text>
+<text x="984.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="922.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">286 profiles; </text>
+<rect x="1012.2" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.d secr</text>
+<text x="1026.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">file and comma</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="1026.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">run unprivileg</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage engi</text>
+<rect x="182.0" y="450" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Trace column</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">purpose-built </text>
+<rect x="493.3" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">remote_stora</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">existing setti</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">documented cav</text>
+<rect x="804.7" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SNMP topolog</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unbounded/unpo</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">bounded retain</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A feature-rich but mixed release: strong additions (OTel traces EA, Redfish OOB monitoring, SNMP topology operability) and broad stability fixes, marred by a broken Windows build (skip to v2.11.1) and a breaking go.d secret/discovery-trust migration.</text>
+</svg></div> <figcaption>Desenat de STAGS Research</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>netdata v2.12.0</h1>
+<h2>Repere</h2>
+<ul>
+<li><strong>Windows v2.12.0 este stricat - omiteți-l</strong> - Agentul Windows are blocări aleatorii grave de pornire din cauza unei erori de instrumente din amonte, așa că instalatorul său a fost scos din pagina de lansare și nicio remediere nu ajunge până la v2.12.1. Până atunci, utilizatorii de Windows ar trebui să rămână pe v2.11.1; pentru ei, această lansare este efectiv o opțiune.</li>
+<li><strong>Urmele OpenTelemetry sosesc (Acces timpuriu)</strong> — Receptorul OTLP/gRPC ingerează acum urme, stocate într-un depozit coloanar care ține seama de span și interogabile prin noua funcție <code>otel-traces</code>, cu o filă Urme care oferă o hartă termică de durată, cascadă span și filtre de serviciu/durată. Este opt-in - răsturnați comutatorul Traces sub Acces anticipat și trebuie să fiți conectat la Netdata Cloud cu acces Space. Retenția trăiește în secțiunea <code>traces</code> a <code>otel.yaml</code>; rețineți avertismentele privind stocarea la distanță (<code>remote_storage.read_cache_max_size</code>, interogări lente sau eșuate asupra istoricului descărcat). Merită actualizat dacă urmele sunt semnalul tău lipsă; altfel nicio urgenta.</li>
+<li><strong>Monitorizare hardware în afara bandă</strong> — Noul colector <code>go.d/redfish</code> vorbește cu BMC (iDRAC, iLO, orice implementare DMTF Redfish), astfel încât hardware-ul rămâne vizibil în timp ce gazda nu răspunde, repornește sau este oprită; adaugă funcții de senzor/inventar, praguri BMC per senzor și un vizualizator de jurnal BMC la cerere. Memoria SMBIOS semnalează un DIMM lipsă sau micșorat față de o linie de bază, S3 Object Storage este adăugată, iar Ceph a fost reconstruit ca o completare Prometheus pe cadrul de colector v2 cu alerte și suport Tentacle. Un motiv puternic pentru a face upgrade pentru vizibilitatea centrului de date/hardware.</li>
+<li><strong>Breaking: go.d secret hardening and Dynamic Configuration</strong> — Furnizorii de secrete de fișiere și comandă rulează acum fără privilegii prin <code>nd-run</code> și — capcana de migrare — referințele secrete în joburile descoperite automat nu mai sunt rezolvate decât dacă conducta de descoperire este trust în mod explicit, astfel încât joburile afectate se pot întrerupe până când marcați descoperirea tZZ. Configurația dinamică raportează acum o modificare acceptată a go.d, separat de faptul că lucrarea, canalul de descoperire sau magazinul secret a început efectiv; clienții trebuie să verifice starea configurației pentru rezultatul real, nu doar acceptarea.</li>
+<li><strong>Topologia SNMP devine operabilă; muncă amplă de stabilitate</strong> — Motorul de topologie de previzualizare tehnică v2.11.0 câștigă diagnostice per-walk publicate chiar și atunci când colecția eșuează, dovezi păstrate limitate, arhive portabile, integrare pachet de suport și reluare ermetică a graficului offline, plus o acoperire mai largă (profiluri SNMP 272 → 286, LLDP-V2 pentru PANZZOS, ZZak LLP62). Pe deasupra se află șase remedieri de corectitudine a motorului de interogări și o serie lungă de remedieri de blocare și scurgeri dbengine/SQLite/dictionary/ACLK/ML, multe deja livrate în 2.11.1. Merită actualizat dacă rulați topologia SNMP sau doriți o stabilitate consolidată; altfel, o mare parte din eliberare este consolidare.</li>
+</ul>
+<h2>NOTIFICARE</h2>
+<p>S-a descoperit că versiunea v2.12.0 a Agentului Netdata pentru Windows are probleme serioase de stabilitate care o fac să se blocheze aleatoriu la pornire din cauza unei erori în amonte în unele dintre instrumentele de care depindem. Ca atare, am eliminat programul de instalare pentru acesta din pagina de lansare. Se așteaptă o remediere pentru v2.12.1, dar până la acea versiune, utilizatorii sunt încurajați să folosească cea mai recentă versiune de lucru cunoscută (v2.11.1), care poate fi descărcată <a href="https://github.com/netdata/netdata/releases/download/v2.11.1/netdata-x64.msi">aici</a>.</p>
+<h2>Cuprins</h2>
+<ul>
+<li><a href="#v2120-release-summary">Rezumat</a></li>
+<li><a href="#v2120-release-highlights">Repere</a>
+<ul>
+<li><a href="#v2120-highlight-otel-traces">OpenTelemetry Traces, in Early Access</a></li>
+</ul>
+</li>
+<li><a href="#v2120-highlight-redfish">Redfish: Monitorizare hardware server în afara bandă</a>
+<ul>
+<li><a href="#v2120-highlight-snmp-diagnostics">Topologie SNMP: diagnosticare, triaj offline și reluare</a></li>
+<li><a href="#v2120-highlight-new-collectors">Colectori noi: stocare obiect S3 și memorie SMBIOS</a></li>
+<li><a href="#v2120-highlight-ceph">Ceph, refăcut ca un complement Prometheus</a></li>
+<li><a href="#v2120-highlight-windows">Windows: Hyper-V, RDP și acoperire mai largă</a></li>
+<li><a href="#v2120-highlight-secrets">Secrete și întărirea privilegiilor în go.d</a></li>
+<li><a href="#v2120-highlight-queries">Motor de interogări: corectitudine și ponderi mai rapide</a></li>
+<li><a href="#v2120-highlight-stability">Stabilitatea agentului: dbengine, SQLite, ACLK și ML</a></li>
+<li><a href="#v2120-highlight-cloud">Netdata Cloud: Cunoștințe privind infrastructura, dezafectarea nodurilor și conversații AI</a></li>
+<li><a href="#v2120-highlight-platforms">Modificări pentru suportul platformei</a></li>
+</ul>
+</li>
+<li><a href="#v2120-mul%C8%9Bumiri">Mulțumiri</a></li>
+<li><a href="#v2120-contributions">Contribuții</a>
+<ul>
+<li><a href="#v2120-contributions-collectors">Colecționari</a></li>
+<li><a href="#v2120-contributions-packaging">Ambalare/Instalare</a></li>
+<li><a href="#v2120-contributions-documentation">Documentație</a></li>
+<li><a href="#v2120-contributions-other">Alte modificări notabile</a></li>
+</ul>
+</li>
+<li><a href="#v2120-deprecation-notice">Notificare de depreciere</a></li>
+<li><a href="#v2120-support-options">Opțiuni de asistență</a></li>
+</ul>
+<h2>Rezumatul lansării <a id="v2120-release-summary"></a></h2>
+<p>v2.11.0 a adus topologia rețelei și a făcut din jurnalele un semnal de primă clasă alături de metrici. v2.12.0 adaugă OpenTelemetry
+urme, monitorizare hardware în afara bandă prin Redfish și un strat de diagnosticare care face ca topologia SNMP să fie depanată,
+alături de o serie mare de soluții de colectare, interogare și stabilitate.
+<strong>Sosește al treilea semnal de observabilitate.</strong> Netdata a ingerat deja valorile și jurnalele OpenTelemetry. Această ediție adaugă
+<strong>urme</strong>: înregistrările de urmărire OTLP sunt primite, normalizate și stocate de agent în conformitate cu propria politică de păstrare, cu o
+magazin coloan construit special — indici care țin cont de urme, filtre de înflorire și pachete — și o funcție de interogare <code>otel-traces</code> care
+caută urme, le adună într-o fereastră și generează o hartă termică de ansamblu. Le explorezi într-o nouă filă <strong>Urme</strong>
+din tabloul de bord, disponibil astăzi ca o funcție de <strong>Acces timpuriu</strong>.
+<strong>Monitorizarea hardware-ului iese din bandă.</strong> Noul colector <strong>Redfish</strong> vorbește cu BMC — iDRAC, iLO și orice
+Implementarea DMTF Redfish – mai degrabă decât la sistemul de operare, atâta timp cât BMC rămâne alimentat și accesibil
+continuă să raporteze ventilatoare, temperaturi, surse de alimentare, unități și controlere atunci când gazda în sine este nesănătoasă, repornește sau
+oprit. Se livrează cu senzor și hardware
+Funcții de inventar, sănătatea pragului independent per senzor și un vizualizator de jurnal BMC la cerere. Alături de ea,
+<strong>Memoria SMBIOS</strong> compară inventarul de memorie pe slot al firmware-ului cu o linie de bază acceptată și lansează o alertă atunci când un
+DIMM-ul înregistrat dispare sau revine mai mic - pierdere de memorie pe care o singură cifră RAM totală nu o fixează într-un slot.
+<strong>Lucrul în rețea de la v2.11.0 devine operabil.</strong> Motorul de topologie SNMP a câștigat un întreg nivel de diagnosticare: fiecare
+mersul își înregistrează timpul, deciziile de profil și eșecurile sale; probele se reţin în formă mărginită, publicată
+indiferent dacă colecția de topologie a reușit, s-a împachetat într-o arhivă portabilă și a fost pliată în
+pachet de suport. Un grafic de topologie poate fi apoi reluat ermetic din acea arhivă și inspectat offline, ceea ce se transformă
+„Topologia SNMP nu vede această comutare” de la o vizită la site într-un fișier pe care ni-l puteți trimite. LLDP-V2 pentru PAN-OS, Meraki L2,
+Suportul IpAddressTable și un set de profiluri reutilizabile de topologie-rol extind ceea ce motorul poate vedea în primul rând.
+<strong>În Netdata Cloud, Netdata AI vă învață infrastructura.</strong> Cu <strong>Cunoștințe privind infrastructura</strong>, echipa dvs. notează
+ceea ce știe numai el - ce servicii contează, ce se așteaptă, cum arată normalul - și Netdata AI își amintește faptele
+îl spui în conversație, apoi le citești pe ambele înainte de fiecare conversație, investigație și raport. Conversații AI acum
+supraviețuiesc unei file închise și nu mai eșuează atunci când devin lungi, iar nodurile retrase pot fi <strong>dezafectate</strong>, astfel încât
+nu mai trimiteți notificări.
+<strong>Și o mare parte din lansare este consolidarea.</strong> Colectorul Ceph a fost reconstruit ca o completare a Prometheus
+colector și a migrat la cadrul de colector v2, cu acoperire de alertă și suport Tentacle. manipularea secretă a lui go.d
+a fost deprivilegiat în mod sistematic: furnizorii de secrete de fișiere și comandă rulează acum fără privilegii ridicate și prin
+<code>nd-run</code> și referințele secrete din joburile descoperite automat nu mai sunt rezolvate decât dacă canalul de descoperire este
+explicit trusted. Configurația dinamică raportează acum o modificare acceptată go.d separat de sarcina,
+conducta de descoperire sau depozitul secret a început, așa că clients ar trebui să verifice starea configurației pentru rezultat. Șase corecții independente au ajuns în motorul de interogări și o serie lungă de dbengine, SQLite,
+Dicționarul, corecțiile ACLK și ML elimină erorile și scurgerile - multe dintre ele sunt deja livrate utilizatorilor în corecția 2.11.1
+eliberat și consolidat aici.</p>
+<h2>Repere ale lansării <a id="v2120-release-highlights"></a></h2>
+<h3>Urme OpenTelemetry, în Acces anticipat <a id="v2120-highlight-otel-traces"></a></h3>
+<p>Receptorul OTLP al agentului acceptă acum <strong>urme</strong> pe lângă valorile și jurnalele și o nouă filă <strong>Urmări</strong> în
+tabloul de bord vă permite să le explorați.
+Înregistrările de urmărire care ajung la punctul final OTLP/gRPC sunt normalizate, scrise în jurnalul de scriere anticipată și sigilate
+în același depozit de coloane care servește jurnalele, extins pentru intervale: coloane span-extras, un index de rând care ține cont de urme, urmă
+filtre de înflorire, combinație de span și pachete de urme. Interogările sunt servite de o nouă <strong>Funcție <code>otel-traces</code></strong>, care expune
+descoperirea capacității plus o căutare de urme care filtrează pe câmpurile de interval și descompune intervalele fiecărei urme în funcție de serviciu, un
+agregat de ferestre încorporat în răspunsul de căutare și o hartă termică de ansamblu care urmărește selecțiile curente ale paginii.
+<strong>Văzând urmele.</strong> Alegeți o fereastră de timp și fila Urme vă arată unde trece timpul: o hartă termică a urmei
+durate, urmele în sine cu serviciile atinse de fiecare și orice erori de-a lungul drumului și filtre pentru a restrânge
+lucrurile în jos în funcție de serviciu, nume de interval sau durată minimă. Click o urmă pentru a-i vedea întinderile așezate ca o cascadă, atunci
+click un interval pentru atributele, resursele, domeniul de aplicare, evenimentele și linkurile sale. Veți găsi Urme sub <strong>Explorare</strong> într-o cameră și
+chiar lângă Jurnale pe pagina unui nod.</p>
+<blockquote>
+<p>[!NOTĂ]
+Traces este încă în <strong>Acces timpuriu</strong>, așa că rămâne ascuns până când îl porniți: click <strong>Acces timpuriu</strong> în bara laterală
+și răsturnați comutatorul <strong>Urme</strong> (browserul dvs. își amintește alegerea). La fel ca jurnalele, va trebui să fiți conectat la
+Netdata Cloud, cu acces la Spațiul nodului, pentru a le vedea.
+Urmele sunt stocate sub propriile setări de reținere — secțiunea <code>traces</code> a <code>otel.yaml</code> are aceeași rotație și
+opțiuni de reținere ca <code>logs</code>. Cu stocarea la distanță activată, sunt citite fișierele de urmărire pe care retenția locală le-a eliminat deja
+înapoi din stocarea obiectelor pentru interogări, așa cum sunt fișierele jurnal, printr-un cache de descărcare pe care îl partajează acum ambele semnale
+<code>{base_dir}/remote-read</code>. Un fișier de la distanță care nu poate fi descărcat marchează răspunsul ca parțial (<code>remote_unavailable</code>),
+în timp ce o interogare care necesită mai multe date de la distanță decât poate stoca memoria cache eșuează cu o solicitare de a restrânge intervalul sau de a crește
+<code>remote_storage.read_cache_max_size</code>. Fișierele descărcate sunt descărcate întregi și unul câte unul, așa că prima interogare este terminată
+istoricul descărcat poate fi lentă, iar o căutare a unei urme după ID fără un interval de timp caută tot ce este păstrat, local și
+descărcat, deci eșuează odată ce istoricul descărcat este mai mare decât memoria cache.
+Lucrările înrudite au întărit pluginul în jurul acestuia: <code>otel-plugin</code> își leagă acum punctul final gRPC * înainte de a-și declara
+Funcții. Într-un conflict de port, iese o dată fără a face publicitate unui receptor pe care nu poate asculta, iar agentul dezactivează
+până când următorul agent repornește în loc să îl repornească într-o buclă. Documentația OpenTelemetry a câștigat a
+secțiunea de erori cunoscute care acoperă exact acel caz.
+(<a href="https://github.com/netdata/netdata/pull/23479">#23479</a>, <a href="https://github.com/netdata/netdata/pull/23738">#23738</a>,
+<a href="https://github.com/netdata/netdata/pull/23739">#23739</a>, <a href="https://github.com/netdata/netdata/pull/23826">#23826</a>,
+<a href="https://github.com/netdata/netdata/pull/23905">#23905</a>, <a href="https://github.com/netdata/netdata/pull/24088">#24088</a>)</p>
+</blockquote>
+<h3>Redfish: monitorizarea hardware-ului serverului în afara benzii <a id="v2120-highlight-redfish"></a></h3>
+<p>Noul colector <strong><code>go.d/redfish</code></strong> monitorizează hardware-ul serverului prin intermediul DMTF Redfish API al unei plăci de management
+controlor. Deoarece interogează BMC mai degrabă decât sistemul de operare, continuă să raporteze cât timp este gazda
+nu răspunde, repornește la mijloc sau este oprit, atâta timp cât BMC-ul în sine rămâne alimentat și accesibil - ceea ce este exact atunci când
+sunt puse întrebări hardware.
+O lucrare per BMC acoperă inventarul de șasiu și sistem: senzori termici și ventilatoare, surse de alimentare și consum,
+procesoare și memorie, controlere de stocare și unități, precum și starea generală de sănătate.
+Dincolo de diagrame, oferă instrumente pentru operator:</p>
+<ul>
+<li><strong>Funcții senzori și hardware</strong> — tabele la cerere ale setului complet de senzori și inventarul hardware, cu îmbogățire
+detalii (modele, numere de piese și de serie, revizii firmware).</li>
+<li><strong>Sănătatea pragului senzorului independent</strong> — pragurile superioare și inferioare ale fiecărui senzor, așa cum sunt raportate de BMC, conduc
+starea sa de sănătate, mai degrabă decât o singură regulă la nivelul întregului colector.</li>
+<li><strong>Un vizualizator de jurnal BMC la cerere</strong> — jurnalul de evenimente propriu al controlerului, citit prin același mecanism Function, fără
+conectarea la interfața web a BMC.
+(<a href="https://github.com/netdata/netdata/pull/23343">#23343</a>, <a href="https://github.com/netdata/netdata/pull/23909">#23909</a>,
+<a href="https://github.com/netdata/netdata/pull/23912">#23912</a>, <a href="https://github.com/netdata/netdata/pull/23915">#23915</a>,
+<a href="https://github.com/netdata/netdata/pull/23922">#23922</a>, <a href="https://github.com/netdata/netdata/pull/23926">#23926</a>,
+<a href="https://github.com/netdata/netdata/pull/23929">#23929</a>, <a href="https://github.com/netdata/netdata/pull/23933">#23933</a>,
+<a href="https://github.com/netdata/netdata/pull/23938">#23938</a>, <a href="https://github.com/netdata/netdata/pull/23943">#23943</a>,
+<a href="https://github.com/netdata/netdata/pull/23949">#23949</a>, <a href="https://github.com/netdata/netdata/pull/23950">#23950</a>,
+<a href="https://github.com/netdata/netdata/pull/23957">#23957</a>, <a href="https://github.com/netdata/netdata/pull/23962">#23962</a>)</li>
+</ul>
+<h3>Topologie SNMP: diagnosticare, triaj offline și reluare <a id="v2120-highlight-snmp-diagnostics"></a></h3>
+<p>Motorul de topologie SNMP a fost livrat în v2.11.0 ca o previzualizare tehnică. Această versiune îi oferă obiectului o descoperire a rețelei
+motorul are cel mai mult nevoie: o descriere a ceea ce a făcut și de ce.
+<strong>Fiecare achiziție este acum explicată.</strong> Diagnosticarea timpului pe plimbare și pregătirea, contextul de profil care a fost
+selectate și detaliile defecțiunilor din spatele fiecărei erori, plus sursa topologiei și deciziile de procesare, sunt toate înregistrate.
+În mod esențial, diagnosticele sunt <strong>publicate independent de colecția de topologie</strong> - atunci când mersul eșuează definitiv,
+diagnosticele încă ajung, ceea ce este cazul care anterior producea liniște.
+<strong>Dovezile sunt delimitate și păstrate.</strong> Dovezile de diagnosticare sunt păstrate într-un buget fix, istoricul topologiei este
+păstrate alături de acesta, iar diagnosticele pe dispozitiv se repetă la un program, mai degrabă decât doar la prima defecțiune.
+<strong>Se deplasează.</strong> Diagnosticele sunt ambalate într-o arhivă portabilă, integrate în pachetul de asistență al agentului și pot fi
+inspectat direct dintr-un pachet de suport. Un instrument dedicat de diagnosticare a arhivei și modul de inspecție offline citesc o arhivă
+fără a atinge rețeaua și <strong>reluarea graficului de topologie ermetică</strong> reconstruiește graficul din intrarea înregistrată, astfel încât la fel
+intrările produc întotdeauna același grafic - ceea ce face ca o eroare de topologie să fie reproductibilă în afara amplasamentului.
+Acoperirea a crescut și: topologie LLDP-V2 pentru PAN-OS, un profil L2 pentru produsele Meraki, suport <code>IpAddressTable</code>, UniFi
+profiluri de topologie și un set de profiluri de topologie reutilizabile (punte clasică, qbridge, STP, vecin L3) construite pe
+blocuri standard-MIB. Profilurile SNMP au trecut de la <strong>272 la 286</strong>. O serie de corecții a făcut ca FDB să deducă
+topologie fiabilă în mod implicit, adrese de management LLDP validate și decodificate în mod corespunzător, IP-uri de gestionare utilizabile selectate,
+au respins proprietarii de alias FDB ambigui și au corectat metadatele dispozitivului și numărul de descoperiri.
+(<a href="https://github.com/netdata/netdata/pull/23665">#23665</a>, <a href="https://github.com/netdata/netdata/pull/23667">#23667</a>,
+<a href="https://github.com/netdata/netdata/pull/23670">#23670</a>, <a href="https://github.com/netdata/netdata/pull/23675">#23675</a>,
+<a href="https://github.com/netdata/netdata/pull/23680">#23680</a>, <a href="https://github.com/netdata/netdata/pull/23682">#23682</a>,
+<a href="https://github.com/netdata/netdata/pull/23709">#23709</a>, <a href="https://github.com/netdata/netdata/pull/23717">#23717</a>,
+<a href="https://github.com/netdata/netdata/pull/23723">#23723</a>, <a href="https://github.com/netdata/netdata/pull/23753">#23753</a>,
+<a href="https://github.com/netdata/netdata/pull/23791">#23791</a>, <a href="https://github.com/netdata/netdata/pull/23794">#23794</a>,
+<a href="https://github.com/netdata/netdata/pull/23797">#23797</a>, <a href="https://github.com/netdata/netdata/pull/23798">#23798</a>,
+<a href="https://github.com/netdata/netdata/pull/23800">#23800</a>, <a href="https://github.com/netdata/netdata/pull/23806">#23806</a>,
+<a href="https://github.com/netdata/netdata/pull/23808">#23808</a>, <a href="https://github.com/netdata/netdata/pull/23821">#23821</a>,
+<a href="https://github.com/netdata/netdata/pull/23827">#23827</a>)</p>
+<h3>Noi colectori: S3 Object Storage și SMBIOS Memory <a id="v2120-highlight-new-collectors"></a></h3>
+<p><strong>S3 Compatible Object Storage (<code>go.d/s3check</code>)</strong> monitorizează stocarea obiectelor așa cum o experimentează utilizatorii, cu activ
+verificări, mai degrabă decât statistici la nivelul serverului. Fiecare job rulează unul dintre cele trei moduri. În modul <code>lifecycle</code> scrie o sondă mică
+obiect, îl citește înapoi și verifică conținutul său, confirmă că este listat, îl șterge și confirmă că a dispărut, cronometrand fiecare
+pas — astfel încât disponibilitatea și latența sunt măsurate cap la cap față de AWS S3, Ceph RGW sau orice punct final compatibil S3. ambele
+modurile de replicare scriu la sursă și verifică propagarea la destinație în ciclurile de colectare:
+<code>ceph_multisite</code> măsoară când obiectul apare acolo și mai târziu nu mai este servit, iar <code>aws_replication</code> măsoară
+propagarea noii versiuni de obiect și apoi a marcatorului său de ștergere în găleți versiuni - transformând decalajul de replicare în
+un număr măsurat în loc de o presupunere.
+<strong>Memoria SMBIOS (<code>go.d/smbios_memory</code>)</strong> citește inventarul memoriei fizice pe care firmware-ul îl publică prin SMBIOS
+— fiecare dispozitiv de memorie, dimensiunea, tipul, viteza, producătorul și locatorul acestuia — și îl compară cu o linie de bază acceptată. A
+slotul este identificat de locatorul său de bancă și de dispozitiv împreună, astfel încât plăcile care reutiliza nume precum „DIMM 0” în fiecare bancă sunt
+comparat corect. Când un DIMM nu mai este raportat sau reapare mai mic decât era, colectorul ridică a
+alerta de pierdere a memoriei, iar funcția sa de inventar de memorie identifică slotul afectat - o schimbare care altfel tinde să meargă
+neobservată până când planificarea capacității o face. Deoarece SMBIOS sunt date de firmware la pornire, aceasta raportează o modificare a inventarului
+mai degrabă decât o eroare DIMM activă sau o măsurare a memoriei RAM utilizabilă.
+(<a href="https://github.com/netdata/netdata/pull/23669">#23669</a>, <a href="https://github.com/netdata/netdata/pull/23731">#23731</a>,
+<a href="https://github.com/netdata/netdata/pull/23965">#23965</a>, <a href="https://github.com/netdata/netdata/pull/24043">#24043</a>)</p>
+<h3>Ceph, refăcut ca un complement Prometheus <a id="v2120-highlight-ceph"></a></h3>
+<p>Monitorizarea Ceph a fost reproiectată dintr-un colector independent într-un <strong>complement la colectorul Prometheus</strong>. Ceph deja
+expune un punct final cuprinzător Prometheus prin modulul său manager; mai degrabă decât reimplementarea acelei suprafețe, un stoc
+Profilul Prometheus îl acoperă acum, în timp ce <code>go.d/ceph</code> continuă să interogheze Tabloul de bord Ceph API pentru ceea ce face punctul final
+nu furnizează, inclusiv Funcții la cerere pentru verificări de sănătate, inventar OSD și demoni și politica de grup.
+Pe lângă reprelucrare, colectorul a fost migrat la go.d <strong>framework v2</strong>, a obținut monitorizare de primă fază și stoc
+acoperire alertă, a avut diagramele de profil ordonate în funcție de prioritatea operatorului și a primit asistență pentru <strong>Ceph Tentacle</strong>
+valorile de reconstrucție hardware și PG. Exemplele de documentație și ghidul de expirare Prometheus au fost corectate pentru a se potrivi.
+Mai larg, acoperirea profilului stocului Prometheus este acum publicată ca documentație generată, cu
+valorile de profil redate ca tabele grupate și familiile de profiluri de aplicații aplatizate.
+(<a href="https://github.com/netdata/netdata/pull/23357">#23357</a>, <a href="https://github.com/netdata/netdata/pull/23462">#23462</a>,
+<a href="https://github.com/netdata/netdata/pull/23524">#23524</a>, <a href="https://github.com/netdata/netdata/pull/23551">#23551</a>,
+<a href="https://github.com/netdata/netdata/pull/23599">#23599</a>, <a href="https://github.com/netdata/netdata/pull/23601">#23601</a>,
+<a href="https://github.com/netdata/netdata/pull/23606">#23606</a>, <a href="https://github.com/netdata/netdata/pull/23607">#23607</a>,
+<a href="https://github.com/netdata/netdata/pull/23616">#23616</a>)</p>
+<h3>Windows: Hyper-V, RDP și acoperire mai largă <a id="v2120-highlight-windows"></a></h3>
+<p>Monitorizarea Windows a continuat să se extindă:</p>
+<ul>
+<li>Monitorizare <strong>Hyper-V</strong> în <code>windows.plugin</code>: număr agregat de sănătate VM, memorie și performanță per VM și
+metrici de virtualizare a partiției rădăcină.</li>
+<li><strong>Sesiuni Remote Desktop Services</strong>: sesiuni agregate active și inactive, pentru calea de acces de la distanță pe care Windows
+flotele rulează de fapt.</li>
+<li><strong>Diagrame CPU</strong> adăugate la pluginul Windows, plus o setare <code>exclude space metrics on paths</code> care rămâne selectată
+volume din diagramele de spațiu pe disc.</li>
+<li><strong>Cluster Shared Volumes și volumele montate pe foldere</strong> primesc acum diagrame de spațiu pe disc la căile de montare, cu
+etichete de sistem de fișiere, număr de serie, numai citire, tip de unitate și cale de montare; unele dintre aceste volume lipseau din
+rezultate-contor de performanță. Descoperirea punctului de montare și interogările de spațiu rulează pe firele de lucru cu timeout-uri, păstrând a
+a blocat interogarea volumului de pe calea principală de colectare.</li>
+<li><strong>Topologia conexiunilor de rețea</strong> (<code>topology:network-connections</code>) funcționează acum pe Windows, aducând vizualizatorul de rețea la
+gazde Windows.</li>
+<li><strong>Etichete mai clare ale sistemului de operare pe Windows</strong>: numele sistemului de operare este acum raportat ca „Microsoft Windows” și noi etichete gazdă
+(<code>_os_marketing_version</code>, <code>_os_release</code>, <code>_os_edition</code>, <code>_os_build</code>) permiteți nodurilor Windows să fie filtrate după versiune, lansare
+sau ediție. <code>_os_version</code> își păstrează valoarea de afișare existentă pentru compatibilitate.</li>
+<li>Remedieri la alertele Windows, la revendicările pe platformele Microsoft și la jurnalele detaliate ale programului de instalare MSI, care nu mai
+conțin jetonul de revendicare.
+(<a href="https://github.com/netdata/netdata/pull/22119">#22119</a>, <a href="https://github.com/netdata/netdata/pull/23453">#23453</a>,
+<a href="https://github.com/netdata/netdata/pull/23547">#23547</a>, <a href="https://github.com/netdata/netdata/pull/23549">#23549</a>,
+<a href="https://github.com/netdata/netdata/pull/23559">#23559</a>, <a href="https://github.com/netdata/netdata/pull/23562">#23562</a>,
+<a href="https://github.com/netdata/netdata/pull/23660">#23660</a>, <a href="https://github.com/netdata/netdata/pull/23719">#23719</a>,
+<a href="https://github.com/netdata/netdata/pull/23720">#23720</a>, <a href="https://github.com/netdata/netdata/pull/23735">#23735</a>)</li>
+</ul>
+<h3>Secrete și întărirea privilegiilor în go.d <a id="v2120-highlight-secrets"></a></h3>
+<p>Colecționarii go.d pot rezolva acreditările din fișiere și din comenzi externe. Această eliberare elimină în mod sistematic
+privilegii ridicate de pe acele căi:</p>
+<ul>
+<li><strong>Secretele fișierelor sunt citite fără privilegii ridicate</strong>, iar fișierul de acreditări configurat citește privilegiile de eliminare înainte
+atingând fișierul.</li>
+<li><strong>Furnizorii de secrete de comandă trec prin <code>nd-run</code></strong>, asistentul de execuție mediat al agentului, care a câștigat un singur impact
+operațiuni cu fișiere neprivilegiate și conservarea mediului de înscriere pentru a sprijini exact acest lucru.</li>
+<li><strong>Referințele secrete în joburile descoperite rămân literale în mod implicit</strong>, chiar și atunci când referința provine de la un
+regula de descoperire creată de operator, astfel încât o țintă descoperită nu poate face agentul să derefere un secret în numele său.
+O conductă de descoperire a serviciilor la care trust o poți reactiva cu <code>trust_discovered_targets: yes</code>.
+Privilegiile de execuție ale rezoluției secrete și suprafața de expunere a scanării SNMP sunt acum documentate mai degrabă decât
+subînțeles.
+(<a href="https://github.com/netdata/netdata/pull/23865">#23865</a>, <a href="https://github.com/netdata/netdata/pull/23868">#23868</a>,
+<a href="https://github.com/netdata/netdata/pull/23879">#23879</a>, <a href="https://github.com/netdata/netdata/pull/23884">#23884</a>,
+<a href="https://github.com/netdata/netdata/pull/23887">#23887</a>, <a href="https://github.com/netdata/netdata/pull/23916">#23916</a>,
+<a href="https://github.com/netdata/netdata/pull/23918">#23918</a>, <a href="https://github.com/netdata/netdata/pull/23923">#23923</a>)</li>
+</ul>
+<h3>Motor de interogări: corectitudine și ponderi mai rapide <a id="v2120-highlight-queries"></a></h3>
+<p>O trecere dedicată de corectitudine a motorului de interogări a atins șase remedieri independente la valorile de interogare, semnalizatoarele și marcajele de timp -
+cazuri în care o interogare a returnat un răspuns plauzibil, dar greșit:</p>
+<ul>
+<li>Rezultatele <code>sum</code> rămân exacte atunci când punctele stocate se întind pe două rânduri de rezultate sau pe o limită a nivelului de stocare;</li>
+<li>interogările cu sumă incrementală își păstrează linia de bază atunci când o găleată de rezultate conține doar eșantionul de deschidere;</li>
+<li>numărul de colaboratori cu rata de anomalie rămâne corect atunci când o interogare grupează datele în două treceri;</li>
+<li>opțiunea <code>absolute</code> este aplicată la un comutator de nivel de stocare, astfel încât o valoare negativă nu se mai poate strecura;</li>
+<li>resetările contorului și semnalizatoarele de anomalie sunt atribuite rândului de rezultat care deține proba stocată, nu celor vecine
+rânduri care reutiliza sau interpolează valoarea acestuia;</li>
+<li>ferestrele explicite și relative cu un singur punct <code>latest</code> își derivă marcajele de timp ale rezultatului din fereastra solicitată.
+de la marginea retenției; <code>before=0</code> încă cere sfârșitul bazei de date.
+Acestea au fost găsite și fixate printr-un nou <strong>corpus de contracte de interogări cutie neagră stratificată</strong> — teste care indică ce interogare
+trebuie să revină, independent de modul în care motorul îl calculează.
+Interogările de ponderi (corelații metrice) au primit și două remedieri de corectitudine. A v1 greutăți sau cerere <code>metric_correlations</code> pentru
+o anumită gazdă acum punctează valorile gazdei respective. O condiție inversată folosită pentru a elimina gazda selectată în adresa URL.
+Scorul mediu al ratei anomaliilor acum numără eșantioanele lipsă ca zero, în loc să le oprească, deci o valoare cu unu
+eșantionul anormal dintr-o fereastră în mare parte goală nu mai are scoruri 100% lângă valorile care sunt anormale pe tot parcursul.
+În ceea ce privește performanța, punctul final de ponderi își reutiliza arena de interogări și overhead de comparație KS2
+a fost redus cu cursori monotoni. Răspunsurile cu ponderi clasificate acceptă acum limite pentru toate formatele API și API
+acceptă solicitări HTTP de până la 1 MiB.
+(<a href="https://github.com/netdata/netdata/pull/23130">#23130</a>, <a href="https://github.com/netdata/netdata/pull/23503">#23503</a>,
+<a href="https://github.com/netdata/netdata/pull/23504">#23504</a>, <a href="https://github.com/netdata/netdata/pull/23505">#23505</a>,
+<a href="https://github.com/netdata/netdata/pull/23507">#23507</a>, <a href="https://github.com/netdata/netdata/pull/23508">#23508</a>,
+<a href="https://github.com/netdata/netdata/pull/23512">#23512</a>, <a href="https://github.com/netdata/netdata/pull/23744">#23744</a>,
+<a href="https://github.com/netdata/netdata/pull/23759">#23759</a>, <a href="https://github.com/netdata/netdata/pull/23777">#23777</a>,
+<a href="https://github.com/netdata/netdata/pull/23779">#23779</a>, <a href="https://github.com/netdata/netdata/pull/24080">#24080</a>,
+<a href="https://github.com/netdata/netdata/pull/24081">#24081</a>)</li>
+</ul>
+<h3>Stabilitatea agentului: dbengine, SQLite, ACLK și ML <a id="v2120-highlight-stability"></a></h3>
+<p>O perioadă lungă de muncă de stabilitate a închis accidentele, blocările, scurgerile și cursele de oprire. Cea mai mare parte a ajuns la utilizatori mai întâi în
+<strong>2.11.1</strong> lansarea patch-ului și este consolidată aici.
+<strong>dbengine</strong> — lucrătorii de spălare și de oprire care așteaptă scrierile de măsurare sunt acum delimitați, astfel încât nu mai pot
+ei înșiși epuizează fondul de lucrători libuv și agăță agentul, cel mai vizibil la oprire. Demontarea interogării de măsura îmbinată este
+referințele de pagină sincronizate și îmbinate sunt achiziționate înainte de publicare (ambele au fost ferestre de utilizare după liber), un
+S-a remediat scurgerea contorului de loturi de spălare, raportarea de reținere a nivelului negativ a fost corectată, cadențe valide de pagini lungi sunt
+acceptat, a fost remediată o valoare MRG învechită dublă în fișierele jurnal, iar mesajele fatale din cache PGC includ acum
+identitatea paginii.
+<strong>SQLite și sănătate</strong> — Cursele de viață SQLite în timpul închiderii agentului au fost remediate, împreună cu o eroare de pregătire a declarațiilor
+check-in <code>sqlite_health</code>, indecșii <code>health_log_detail</code> neutilizați au fost eliminați, alertele nu mai sunt reinițializate pentru
+diagramele neschimbate, rezumatele alertelor ridicate sunt populate lene pentru notificări, iar alertele sunt indexate după nume pentru
+căutări mai rapide ale variabilelor.
+<strong>ACLK</strong> — Numele de gazdă TLS și verificarea IP a fost adăugată pentru solicitările HTTPS, dezafectarea gazdei este în siguranță împotriva comenzilor din coadă,
+închiderea nu mai așteaptă nelimitat în timpul configurării conexiunii, expirările MQTT PUBACK sunt raportate separat și păstrate
+în timp ce sunt offline, certificatele autosemnate renunțate nu mai sunt raportate ca eșecuri de verificare și tranziții de alertă
+aflate în coadă în timp ce una anterioară este în zbor nu mai sunt eliminate din coada de alerte din Cloud.
+<strong>Streaming</strong> — un părinte respinge acum modelele ML transmise de un copil pentru orice gazdă, alta decât cea pe care copilul o are
+autentificat ca și validează GUID-ul complet al mașinii unui copil înainte de a-l stoca, prevenind o depășire a memoriei tampon de un octet
+și respingerea eronată a duplicatului la reconectare. Modificările etichetei gazdei asupra unui copil se propagă acum prin fiecare părinte fără
+o reconectare (<a href="https://github.com/netdata/netdata/pull/23988">#23988</a>,
+<a href="https://github.com/netdata/netdata/pull/23991">#23991</a>, <a href="https://github.com/netdata/netdata/pull/24015">#24015</a>).
+<strong>Pluginuri</strong> — <code>apps.plugin</code> și <code>freeipmi.plugin</code> păstrează acum răspunsurile la funcții separate de actualizările diagramelor, deci un
+suprapunerea nu mai poate atribui greșit valorile sau dezactiva pluginul (<a href="https://github.com/netdata/netdata/pull/24050">#24050</a>,
+<a href="https://github.com/netdata/netdata/pull/24052">#24052</a>). O utilizare-after-free în bucla de evenimente Function partajată de
+mai multe plugin-uri C ar putea bloca un plugin sub apelurile de funcție rapid; firul de așteptare deține acum o referință la fiecare
+job atâta timp cât îl folosește (<a href="https://github.com/netdata/netdata/pull/24071">#24071</a>).
+<strong>Memorie și ciclu de viață</strong> — demontarea cozii de lucru ML este amânată până când colectorii se opresc, utilizarea memoriei ML a fost redusă prin
+alocarea modelului leneș, supraîncărcarea pulsului glibc <code>mallinfo2</code> a fost redusă, suportul KSM este testat înainte ca deduplicarea să fie
+activată, crearea hărții UUID/renunțarea gratuită a fost eliminată din căutările de valori, segatorul de diagrame învechit nu mai eliberează
+graficele de referință și a fost remediat un dicționar GC utilizare-după gratuită pentru apelurile de ștergere reintrate. În versiunile implicite (fără
+mimalloc), linia de memorie ML urmărește acum toate alocările C++, dominate de ML, prin intermediul <code>new</code> și al agentului global.
+Operatorii <code>delete</code>, inclusiv alocările aliniate și eliberările de fire încrucișate, la dimensiunile blocurilor de alocători în care platforma
+le raportează; free-urile care ar lua totalul sub zero sunt numărate ca <code>unmatched_free</code> pe <code>netdata.ml_memory_ops</code>
+(<a href="https://github.com/netdata/netdata/pull/22477">#22477</a>).</p>
+<h3>Netdata Cloud: cunoștințe despre infrastructură, dezafectarea nodurilor și conversații AI <a id="v2120-highlight-cloud"></a></h3>
+<blockquote>
+<p>[!NOTĂ]
+Netdata Cloud se livrează continuu, mai degrabă decât pe cadența de lansare a Agentului. Această secțiune acoperă modificările din Cloud
+expediat de la v2.11.0. Dacă utilizați Netdata Cloud, le aveți deja - nimic aici nu necesită o actualizare de agent.
+<strong>Cunoașterea infrastructurii.</strong> Netdata AI vede ceea ce <em>fa</em>* infrastructura dvs. — fiecare măsurătoare, anomalie și alertă. Ea
+nu pot vedea care este infrastructura ta *: ce servicii contează, ce gazdă ar trebui să funcționeze la cald, care este echipa ta
+considera normal. <a href="https://learn.netdata.cloud/docs/netdata-ai/infrastructure-knowledge">Cunoștințe privind infrastructura</a>
+este locul în care se află acel context, sub <strong>Gestionează spațiu → Cunoștințe privind infrastructura</strong>, în două file:</p>
+</blockquote>
+<ul>
+<li><strong>Contextul tău</strong> — un document Markdown partajat per spațiu, cu șabloane de secțiuni pentru o prezentare generală a infrastructurii,
+niveluri de servicii, comportamente cunoscute, SLO-uri și context de afaceri, preferințe de echipă, evenimente viitoare și note de arhitectură.
+Fiecare salvare păstrează o versiune pe care o puteți compara și restaura, iar Netdata AI poate actualiza documentul atunci când îl solicitați într-un
+conversație.</li>
+<li><strong>Memorie AI</strong> — fapte unice pe care Netdata AI le învață pe măsură ce lucrați cu ea, cum ar fi <em>&quot;rețineți că discul de la 02:00 crește
+backup-01 este de așteptat&quot;</em>. Vă spune când înregistrează unul, iar fila vă permite să le citiți, să le ștergeți sau să le ștergeți.
+Ambele sunt citite înainte de fiecare conversație, investigație și raport. Netdata AI le folosește pentru a interpreta telemetria, niciodată
+înlocuiți-l: atunci când contextul dvs. schimbă o concluzie, așa spune, iar când contextul dvs. și datele nu sunt de acord, vă spune
+mai degrabă decât să alegi o parte. Consultați <a href="https://www.netdata.cloud/blog/infrastructure-knowledge/">postarea de blog privind cunoștințele privind infrastructura</a>
+pentru o prezentare.</li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+Cunoștințele privind infrastructura sunt disponibile pe planurile Netdata Cloud plătite. Administratorii spațiului, managerii și depanatorii pot
+editați-l; observatorii îl pot vedea.
+<strong>Dezafectarea nodului.</strong> Un nod care este retras poate fi acum marcat ca dezafectat, astfel încât nu mai generează
+notificări în timp ce se încheie - fără a-l șterge și fără a atinge conexiunea Agent. În <strong>Setări de spațiu
+→ Noduri</strong>, comutați un singur nod sau o selecție în bloc; modificarea poate fi anulată în orice moment. Nodurile dezafectate sunt
+marcate pe pagina Noduri și pe pagina cu un singur nod, unde pot fi, de asemenea, comutate, iar pagina Noduri poate fi grupată după
+stat comisionar. Dezafectarea necesită aceeași permisiune ca și eliminarea nodurilor. Vezi
+<a href="https://learn.netdata.cloud/docs/netdata-cloud/remove-agent#node-decommissioning">Dezafectarea nodului</a>.
+<strong>Actualizări de conversații AI.</strong> Conversațiile Netdata AI au devenit mai durabile și mai transparente:</p>
+</blockquote>
+<ul>
+<li><strong>Conversațiile supraviețuiesc unei file închise.</strong> Fiecare tură este salvată și procesată pe server, independent de browser
+conexiune, deci închiderea filei sau pierderea conexiunii nu mai pierde răspunsul. <strong>Stop</strong> anulează acum generarea
+server și numai răspunsurile reușite sunt facturate.</li>
+<li><strong>Conversațiile lungi continuă.</strong> Când o conversație se apropie de limita de context a modelului, cele mai vechi ture sunt
+rezumat și cel mai nou păstrat textual, în loc să eșueze fiecare tură ulterioară.</li>
+<li><strong>Raționament vizibil.</strong> Gândirea modelului se difuzează în conversație pe măsură ce funcționează, prăbușită implicit și
+etichetat cu cât a durat.</li>
+<li><strong>Context mai clar.</strong> Fiecare mesaj arată contextul care a fost trimis împreună cu el, o conversație începută dintr-o diagramă
+evidențierea păstrează intervalul de timp, propriile dvs. mesaje sunt afișate ca Markdown și sesiuni lungi de apeluri de instrumente se prăbușesc în spatele unui
+control extensibil „N mai multe instrumente”.
+<strong>Urme, în Acces anticipat.</strong> Există o nouă filă <strong>Urme</strong> pentru a explora urmele OpenTelemetry agenților dvs. v2.12.0
+aduna. Porniți-l din <strong>Acces timpuriu</strong> din bara laterală și faceți-o o învârtire - mai mult
+<a href="#v2120-highlight-otel-traces">OpenTelemetry Urme, în acces anticipat</a>.</li>
+</ul>
+<h3>Modificări ale suportului platformei <a id="v2120-highlight-platforms"></a></h3>
+<p>După cum a fost anunțat în v2.11.0 release note, <strong>v2.12.0 nu mai livrează pachete native pentru RHEL 7.x, CentOS 7.x, Amazon
+Linux 2 și platforme compatibile.</strong> RHEL 7.x a ajuns la sfârșitul întreținerii standard pe 2024-06-30 și sfârșitul nostru
+suportul a fost întârziat în mod deliberat pentru clienții încă pe el; Amazon Linux 2 a ajuns la sfârșitul vieții pe 2026-06-30. Static
+build-urile sunt înlocuirea recomandată, iar noile instalări trec automat la ele.
+Alte două platforme au fost retrase pe același principiu: <strong>Debian 11</strong>, al cărui LTS în amonte s-a încheiat pe 2026-08-31 și
+<strong>Ubuntu 25.10</strong>, care a ajuns la sfârșitul vieții pe 2026-07-09.
+Pe partea de construcție, instalările și actualizările bazate pe sursă preiau acum o arhivă sursă comprimată în zstd atunci când <code>zstd</code> este
+disponibil - cu aproximativ 30% mai mic decât cel gzip - și <code>kickstart.sh</code> nu mai omite verificarea arhivei sursei atunci când
+a cerut o versiune anume. Artefactele de lansare nocturnă și stabilă sunt acum publicate și într-o găleată Cloudflare R2,
+sistemul de compilare gestionează versiunile candidate de lansare, iar încercarea de a actualiza o instalare neacceptată este acum fatală
+<code>kickstart.sh</code> mai degrabă decât să nu faci nimic în tăcere.
+(<a href="https://github.com/netdata/netdata/pull/22440">#22440</a>, <a href="https://github.com/netdata/netdata/pull/22930">#22930</a>, <a href="https://github.com/netdata/netdata/pull/22931">#22931</a>,
+<a href="https://github.com/netdata/netdata/pull/23211">#23211</a>, <a href="https://github.com/netdata/netdata/pull/23253">#23253</a>,
+<a href="https://github.com/netdata/netdata/pull/23712">#23712</a>, <a href="https://github.com/netdata/netdata/pull/23813">#23813</a>,
+<a href="https://github.com/netdata/netdata/pull/24013">#24013</a>)</p>
+<h2>Mulțumiri <a id="v2120-acknowlegments"></a></h2>
+<p>Am dori să mulțumim colaboratorilor noștri dedicați și talentați care alcătuiesc această comunitate uimitoare. Timpul și expertiza
+faptul că faci voluntariat este esențial pentru succesul nostru.</p>
+<ul>
+<li><a href="https://github.com/macmandr197">@macmandr197</a> pentru ca colectorul PAN-OS să colecteze peer-uri BGP pe Advanced
+Motor de rutare.</li>
+<li><a href="https://github.com/esafak">@esafak</a> pentru remedierea unei greșeli de scriere în alerta <code>clickhouse.replicas_max_absolute_delay</code>.</li>
+<li><a href="https://github.com/methanoya">@methanoya</a> pentru găsirea și remedierea unui use-after-free în bucla de evenimente Function partajată de
+pluginuri externe.</li>
+</ul>
+<!-- Colaboratorii comunității au fost determinați în același mod ca în v2.10.0 și v2.11.0: fiecare autor care nu face parte din bot din
+     intervalul a fost rezolvat la o autentificare GitHub prin PR-ul său și fiecare autentificare a fost testată împotriva `orgs/netdata/members/<login>`.
+     Membrii organizației Netdata sunt, prin urmare, excluși (ilyam8, ktsaou, stelfrag, thiagoftsm, vkalintiris, Ferroin,
+     shyamvalsan, juacker, papazach, novykh, witalisoft, kostasapostolopoulos, netdatabot). @Copilot a creat 3 PR-uri dar
+     este un agent de codare AI, deci este creditat inline numai în Contribuții, potrivit cu modul în care v2.10.0 și v2.11.0 au tratat
+     ea. -->
+<h2>Contribuții <a id="v2120-contributions"></a></h2>
+<h3>Colecționari <a id="v2120-contributions-collectors"></a></h3>
+<detalii deschise>
+<summary><b>Colecționari și pluginuri noi</b></summary>
+- S-a adăugat monitorizarea Redfish a hardware-ului serverului prin DMTF Redfish API al unui controler de gestionare a plăcii de bază, cu funcții de inventar al senzorilor și hardware, sănătatea pragului independent per senzor, un vizualizator de jurnale BMC la cerere, detalii hardware îmbogățite și o pagină de integrare orientată către operator; Ulterior, colectorul a fost simplificat în biblioteca `gofish`, cu achiziția punctului final, conversia măsurătorilor și șabloane de diagrame separate (go.d/redfish). ([#23343](https://github.com/netdata/netdata/pull/23343), [#23909](https://github.com/netdata/netdata/pull/23909), [#23912](https://github.com/netdata/netdata/pull/23912), [#23915](https://github.com/netdata/netdata/pull/23915), [#23922](https://github.com/netdata/netdata/pull/23922), [#23926](https://github.com/netdata/netdata/pull/23912), [#23915](https://github.com/netdata/netdata/pull/23915), [#23922](https://github.com/netdata/netdata/pull/23922), [#23926](https://github.com/netdata/netdata/pull/239269), [https://github.com/netdata/netdata/pull/2392692] [#23933](https://github.com/netdata/netdata/pull/23933), [#23938](https://github.com/netdata/netdata/pull/23938), [#23943](https://github.com/netdata/netdata/pull/23943), [#23949](https://github.com/netdata/netdata/pull/23949), [#23950](https://github.com/netdata/netdata/pull/23950), [#23957](https://github.com/netdata/netdata/pull/239573), [https://github.com/netdata/netdata/pull/239573), [https://github.com/netdata/netdata/pull/239573), [https://github.com/netdata/netdata/pull/239573]), [https://github.com/netdata/netdata/pull/239573]2] [@ktsaou](https://github.com/ktsaou), [@ilyam8](https://github.com/ilyam8))
+- S-a adăugat monitorizarea stocării obiectelor compatibile cu S3 cu verificări active de scriere/citire/lista/ștergere și sincronizare a replicării pe mai multe site-uri, apoi reproiectată pentru o funcționare mai sigură și mai clară (go.d/s3check). ([#23669](https://github.com/netdata/netdata/pull/23669), [#23731](https://github.com/netdata/netdata/pull/23731), [@ktsaou](https://github.com/ktsaou), [@ilyam8](https://github.com/ilyam8))
+- S-a adăugat monitorizarea inventarului memoriei SMBIOS cu detectarea persistentă a pierderii memoriei în raport cu o linie de bază acceptată, identificând fiecare slot prin locatorul său bancar și dispozitiv (go.d/smbios_memory). ([#23965](https://github.com/netdata/netdata/pull/23965), [#24043](https://github.com/netdata/netdata/pull/24043), [@ilyam8](https://github.com/ilyam8))
+- S-au adăugat ingerarea de urme OpenTelemetry, stocarea în coloană conștientă de urme (suplimente de span, index de rând de urme, filtre de înflorire, combinație de span și pachete) și funcția de interogare `otel-traces`, cu o vizualizare de căutare Funcții care descompune intervalele fiecărei urme în funcție de serviciu, o fereastră încorporată agregată și o selecție filtrată de paginile de căldură. Cu stocarea la distanță activată, interogările de urmărire citesc fișierele evacuate local înapoi prin memoria cache partajată cu jurnalele și se întinde fără un tip explicit sau un stoc de stare, valorile implicite ale OpenTelemetry `UNSPECIFIED` și `UNSET`, astfel încât filtre precum `status != ERROR` le ajung (otel-plugin, otel-ledger, sfst). ([#23479](https://github.com/netdata/netdata/pull/23479), [#23738](https://github.com/netdata/netdata/pull/23738), [#23739](https://github.com/netdata/netdata/pull/23739), [#23905](https://github.com/netdata/netdata/pull/23905), [#24088](https://github.com/netdata/netdata/pull/24088), [@vkalintiris](https://github.com/vkalintiris]), [ZZPH337kh3]))@
+- S-a adăugat monitorizarea Hyper-V (sănătatea agregată a VM, memoria și performanța per VM, valorile de virtualizare a partiției rădăcină) și monitorizarea sesiunii de Servicii Desktop la distanță la pluginul Windows (windows.plugin). ([#22119](https://github.com/netdata/netdata/pull/22119), [#23719](https://github.com/netdata/netdata/pull/23719), [@thiagoftsm](https://github.com/thiagoftsm))
+</detalii>
+<detalii deschise>
+<summary><b>SNMP și topologia rețelei</b></summary>
+- S-a adăugat un strat complet de diagnosticare a topologiei SNMP: diagnostice de timp și pregătire pe parcurs, contextul profilului și detaliile eșecului, diagnosticarea sursei și procesării topologiei, diagnostice recurente pe dispozitiv, dovezi păstrate limitate, istoricul achizițiilor de topologie reținute și publicare indiferent dacă colectarea topologiei a reușit (go.d/snmp, go.d/snmp_topology). ([#23665](https://github.com/netdata/netdata/pull/23665), [#23667](https://github.com/netdata/netdata/pull/23667), [#23753](https://github.com/netdata/netdata/pull/23753), [#23791](https://github.com/netdata/netdata/pull/23791), [#23794](https://github.com/netdata/netdata/pull/23794), [#23797](https://github.com/netdata/netdata/pull/23753), [#23791](https://github.com/netdata/netdata/pull/23791), [#23794](https://github.com/netdata/netdata/pull/23794), [#23797](https://github.com/netdata/netdata/pull/237973), [https://github.com/netdata/netdata/pull/237973), [https://github.com/netdata/netdata/pull/237974] [#23800](https://github.com/netdata/netdata/pull/23800), [#23806](https://github.com/netdata/netdata/pull/23806), [@ilyam8](https://github.com/ilyam8))
+- S-au adăugat arhive portabile de diagnosticare a topologiei, un instrument de diagnosticare a arhivei, inspecție de diagnosticare offline, reluare ermetică a graficului topologiei, inspecție de legături prin index de reluare, integrare a pachetului de suport și inspecție a diagnosticelor direct din pachetele de asistență (go.d/snmp, go.d/snmp_topology). ([#23670](https://github.com/netdata/netdata/pull/23670), [#23675](https://github.com/netdata/netdata/pull/23675), [#23680](https://github.com/netdata/netdata/pull/23680), [#23682](https://github.com/netdata/netdata/pull/23682), [#23709](https://github.com/netdata/netdata/pull/23709), [#23716](https://github.com/netdata/netdata/pull/23680), [#23682](https://github.com/netdata/netdata/pull/23682), [#23709](https://github.com/netdata/netdata/pull/23709), [#23716](https://github.com/netdata/netdata/pull/237163), [#23716](https://github.com/netdata/netdata/pull/237163), [https://github.com/netdata/netdata/pull/237163]8] [#23827](https://github.com/netdata/netdata/pull/23827), [@ilyam8](https://github.com/ilyam8))
+- Acoperire SNMP extinsă de la 272 la 286 de profiluri: topologie LLDP-V2 pentru PAN-OS, un profil de topologie L2 pentru produse Meraki, suport `IpAddressTable`, MikroTik SwOS și profile hardware, un profil net-snmp Ubiquiti și profiluri reutilizabile cu rol de topologie (clasic, blocuri de construcție L2, blocuri vecine, STP-B, blocuri de construcție standard, Q3); scalarii sistemului sunt acum interogați cu cereri GET și definițiile profilului au fost curățate (go.d/snmp, go.d/snmp_topology). ([#23717](https://github.com/netdata/netdata/pull/23717), [#23723](https://github.com/netdata/netdata/pull/23723), [#23724](https://github.com/netdata/netdata/pull/23724), [#23807](https://github.com/netdata/netdata/pull/23807), [#23821](https://github.com/netdata/netdata/pull/23821), [@ilyam8](https://github.com/ilyam8))
+- A făcut ca topologia dedusă de FDB să fie fiabilă în mod implicit, a publicat generații de topologii imuabile, a respins deținătorii de alias FDB ambigui, a decodat și validat adresele de gestionare LLDP, a selectat IP-uri de gestionare utilizabile, a activat profilurile de topologie UniFi, a corectat metadatele dispozitivului și a numărat toate dispozitivele de topologie gestionate așa cum au fost descoperite (go.d/snmp, go.d.d. ([#23536](https://github.com/netdata/netdata/pull/23536), [#23546](https://github.com/netdata/netdata/pull/23546), [#23557](https://github.com/netdata/netdata/pull/23557), [#23561](https://github.com/netdata/netdata/pull/23561), [#23587](https://github.com/netdata/netdata/pull/23587), [#23588](https://github.com/netdata/netdata/pull/23557), [#23561](https://github.com/netdata/netdata/pull/23561), [#23587](https://github.com/netdata/netdata/pull/23587), [#23588](https://github.com/netdata/netdata/pull/235883), [https://github.com/netdata/netdata/pull/236593), [https://github.com/netdata/netdata/pull/236593]9] [#23678](https://github.com/netdata/netdata/pull/23678), [#23713](https://github.com/netdata/netdata/pull/23713), [#23715](https://github.com/netdata/netdata/pull/23715), [@ilyam8](https://github.com/ilyam8))
+- Identificarea și valorile dispozitivelor SNMP fixe: dispozitivele UniFi rezolvate de la `sysDescr` și identificate ca Ubiquiti, detectarea profilului și valorile Synology, transformarea indicatorului MikroTik, OID-ul de stare a ventilatorului Aruba, ordinea de rezervă scalară și diagnosticarea identității profilului lipsă; achiziția identității dispozitivului a fost extrasă într-o componentă reutilizabilă, care acceptă un `sysObjectID` numeric valid furnizat ca `OctetString` (cum fac unele imprimante) și tratează valorile inutilizabile ca absente, astfel încât să se aplice profiluri manuale (go.d/snmp). ([#23478](https://github.com/netdata/netdata/pull/23478), [#23525](https://github.com/netdata/netdata/pull/23525), [#23565](https://github.com/netdata/netdata/pull/23565), [#23577](https://github.com/netdata/netdata/pull/23577), [#23594](https://github.com/netdata/netdata/pull/23594), [#23635](https://github.com/netdata/netdata/pull/23565), [#23577](https://github.com/netdata/netdata/pull/23577), [#23594](https://github.com/netdata/netdata/pull/23594), [#23635](https://github.com/netdata/netdata/pull/236354), [https://github.com/netdata/netdata/pull/2363538] [#23817](https://github.com/netdata/netdata/pull/23817), [#24031](https://github.com/netdata/netdata/pull/24031), [@ilyam8](https://github.com/ilyam8))
+- S-a adăugat un flux de lucru de date de depanare permanent SNMP, notificări generice de răspuns la topologie și validarea etichetelor de căutare a topologiei, apartenențe de agregare și celule seturi tastate în coloane scalare (snmp, topologie). ([#23681](https://github.com/netdata/netdata/pull/23681), [#23776](https://github.com/netdata/netdata/pull/23776), [#23788](https://github.com/netdata/netdata/pull/23788), [#23803](https://github.com/netdata/netdata/pull/23803), [@ktsaou](https://github.com/ktsaou))
+- S-a adăugat suport pentru topologia conexiunilor de rețea pe Windows (network-viewer). ([#23562](https://github.com/netdata/netdata/pull/23562), [@ktsaou](https://github.com/ktsaou))
+- Colecționați BGP pe motorul de rutare avansat PAN-OS (go.d/panos). ([#23636](https://github.com/netdata/netdata/pull/23636), [@macmandr197](https://github.com/macmandr197))
+</detalii>
+<detalii deschise>
+<summary><b>Îmbunătățiri</b></summary>
+- S-au adăugat noduri virtuale statice și susținute de SNMP configurate independent, cu metadatele vnode configurate autorizate pentru joburile care le fac referire; o sarcină activată configurată inițial sau descoperită care face referire la un nod virtual care nu este încă definit sau un nod virtual SNMP care încă își dobândește identitatea, așteaptă și pornește când devine disponibil, chiar și cu `autodetection_retry: 0`, în timp ce o actualizare interactivă a unui job în execuție este respinsă până când nodul este gata (go.d). ([#23820](https://github.com/netdata/netdata/pull/23820), [#23823](https://github.com/netdata/netdata/pull/23823), [#24011](https://github.com/netdata/netdata/pull/24011), [#24024](https://github.com/netdata/netdata/pull/24024), [@ilyam8](https://github.com/ilyam8))
+- Am reelaborat colectorul Ceph ca o completare a colectorului Prometheus, l-am migrat la cadrul de colector v2, a adăugat monitorizarea primei fază și acoperirea alertelor de stoc, a ordonat diagrame de profil în funcție de prioritatea operatorului și a adăugat suport pentru hardware-ul Ceph Tentacle și pentru valorile de reconstrucție PG (go.d/ceph, go.d/prometheus). ([#23357](https://github.com/netdata/netdata/pull/23357), [#23462](https://github.com/netdata/netdata/pull/23462), [#23524](https://github.com/netdata/netdata/pull/23524), [#23551](https://github.com/netdata/netdata/pull/23551), [#23599](https://github.com/netdata/netdata/pull/23599), [@ktsaou](https://github.com/ktsaou),]8(https://github.com/ktsaou), [https://github.com/ktsaou),]8@)https://github.com/ktsaou
+- Acoperirea profilului Prometheus în stoc publicat ca documentație generată, valorile profilului redate ca tabele grupate și familiile de profil de aplicație aplatizate (go.d/prometheus). ([#23606](https://github.com/netdata/netdata/pull/23606), [#23607](https://github.com/netdata/netdata/pull/23607), [#23616](https://github.com/netdata/netdata/pull/23616), [@ktsaou](https://github.com/ktsaou), [@ilyam8](https://github.com/ilyam8))
+- Rezoluție secretă go.d întărită: secretele fișierelor sunt citite fără privilegii ridicate, privilegiile de renunțare la citirea fișierelor de acreditări configurate, furnizorii de comenzi rulează prin `nd-run`, referințele secrete în joburile descoperite sunt lăsate nerezolvate cu excepția cazului în care conducta setează `trust_discovered_targets`, iar rezultatele activării au fost unificate cu reîncercări secrete restaurate (go.d/.secrets). ([#23847](https://github.com/netdata/netdata/pull/23847), [#23865](https://github.com/netdata/netdata/pull/23865), [#23879](https://github.com/netdata/netdata/pull/23879), [#23884](https://github.com/netdata/netdata/pull/23884), [#23916](https://github.com/netdata/netdata/pull/23916), [#23918](https://github.com/netdata/netdata/pull/23918)](https://github.com/netdata/netdata/pull/23918))(https://github.com/netdata/netdata/pull/23918))
+- S-a adăugat un ciclu de viață de execuție a colectorului conștient de pregătire, `store_first` la nivelul întregului colector pentru diagrame V2, seturi de șabloane de diagrame active denumite, metadate gestionate pentru funcții care conștientizează sarcina utilă și suport pentru câmpurile MeasureSet indisponibile pentru instantanee; Rutele autogen ale șablonului de diagramă sunt stocate în cache și sunt optimizate pentru expirare, calea de publicare V2 alocă mult mai puțin pe ciclu, coliziunile ID-urilor de diagramă setate de șabloane se rezolvă în ordinea de compilare și sunt înregistrate în loc de silențios, iar colectorii pot clasifica eșecurile `Init`/`Check` ca permanente (niciodată reîncercate) sau temporare (go.d, go.dmetrix,.god/d. go.d/collectorapi). ([#23814](https://github.com/netdata/netdata/pull/23814), [#23940](https://github.com/netdata/netdata/pull/23940), [#23971](https://github.com/netdata/netdata/pull/23971), [#23975](https://github.com/netdata/netdata/pull/23975), [#23980](https://github.com/netdata/netdata/pull/23980), [#23982](https://github.com/netdata/netdata/pull/23971), [#23975](https://github.com/netdata/netdata/pull/23975), [#23980](https://github.com/netdata/netdata/pull/23980), [#23982](https://github.com/netdata/netdata/pull/239719), [https://github.com/netdata/netdata/pull/2397199] [#24002](https://github.com/netdata/netdata/pull/24002), [#24004](https://github.com/netdata/netdata/pull/24004), [@ilyam8](https://github.com/ilyam8))
+- A construit un colector experimental Go StatsD — un nucleu de măsurare, timp de rulare a receptorului și profiluri, cu asimilare fără alocare pentru seriile existente — și l-a mutat în propriul `statsd.plugin`, cu un modul `listen` care are o formă de configurare dinamică și un stoc `statsd/listen.conf` care nu permite ascultător. Un ascultător poate folosi UDP, TCP sau ambele; omiterea `protocol` le selectează pe ambele (statsd.plugin). ([#23987](https://github.com/netdata/netdata/pull/23987), [#23992](https://github.com/netdata/netdata/pull/23992), [#23995](https://github.com/netdata/netdata/pull/23995), [#24016](https://github.com/netdata/netdata/pull/24016), [#24028](https://github.com/netdata/netdata/pull/24028), [@ilyam8](https://github.com/ilyam8))
+- **Plugin-ul Go StatsD nu este livrat în pachetele v2.12.0**: versiunile sursă îl includ numai cu opțiunea `ENABLE_PLUGIN_STATSD` CMake sau `netdata-installer.sh --enable-plugin-statsd`, ambele dezactivate implicit, iar serverul C StatsD încorporat rămâne calea StatsD. În plugin, `metric_idle_timeout` acceptă o durată și este implicit de 30 de minute, iar referințele secrete nu sunt rezolvate: `${...}` în configurația sa rămâne literal (statsd.plugin). ([#24016](https://github.com/netdata/netdata/pull/24016), [#24028](https://github.com/netdata/netdata/pull/24028), [#24030](https://github.com/netdata/netdata/pull/24030), [@ilyam8](https://github.com/ilyam8))
+- S-au permis grupuri de rădăcină de șabloane de diagramă fără o familie și au făcut ca valorile implicite ale priorității diagramei să fie moștenite (go/charttpl). ([#23600](https://github.com/netdata/netdata/pull/23600), [#23602](https://github.com/netdata/netdata/pull/23602), [@ilyam8](https://github.com/ilyam8))
+- Am convertit algoritmii eBPF Directory Cache și monitorul File Descriptor în Go (ebpf.plugin). ([#23451](https://github.com/netdata/netdata/pull/23451), [#23642](https://github.com/netdata/netdata/pull/23642), [@thiagoftsm](https://github.com/thiagoftsm))
+- S-au adăugat diagrame CPU și filtrare pe disc la pluginul Windows, s-au normalizat etichetele de gazdă a sistemului de operare Windows (nume, versiune, lansare, ediție, versiune) și a adăugat o diagramă `system.processes_state` pe macOS și FreeBSD (windows.plugin, apps.plugin, daemon). ([#23453](https://github.com/netdata/netdata/pull/23453), [#23534](https://github.com/netdata/netdata/pull/23534), [#23549](https://github.com/netdata/netdata/pull/23549), [#23660](https://github.com/netdata/netdata/pull/23660), [@thiagoftsm](https://github.com/thiagoftsm), [@ktsaou](https://github.com/ktsaou))
+- S-a adăugat monitorizarea spațiului pe disc a volumelor partajate în cluster și a volumelor montate în foldere la căile lor de montare, cu etichete de volum, rediscovery la fiecare 60 de secunde, o perioadă de grație înainte ca volumele indisponibile temporar să-și piardă diagramele și interogările de spațiu pe firele de lucru care pot fi anulate (windows.plugin). ([#23720](https://github.com/netdata/netdata/pull/23720), [@thiagoftsm](https://github.com/thiagoftsm))
+- Dezvoltarea unui colector de scripturi nativ pentru `scripts.d`, care acceptă scripturi one-shot și persistente în orice limbă, metrici etichetate, verificări de sănătate, formulare și funcții de configurare dinamică specifice pachetului, pe un nou `ndexec` API care termină un script împreună cu descendenții din grupul său de procese (un obiect Job sau din Windows este anulat, când scriptul de timp este anulat). **Colectorul nu se livrează în v2.12.0**: se înregistrează numai cu eticheta de compilare `scripts_native_dev` Go, iar contractul său este încă în dezvoltare (scripts.d, ndexec). ([#24075](https://github.com/netdata/netdata/pull/24075), [#24076](https://github.com/netdata/netdata/pull/24076), [#24077](https://github.com/netdata/netdata/pull/24077), [#24078](https://github.com/netdata/netdata/pull/24078), [#24079](https://github.com/netdata/netdata/pull/24079), [#24084](https://github.com/netdata/netdata/pull/24077), [#24078](https://github.com/netdata/netdata/pull/24078), [#24079](https://github.com/netdata/netdata/pull/24079), [#24084](https://github.com/netdata/netdata/pull/240844), [https://github.com/netdata/netdata/pull/2408446), [https://github.com/netdata/netdata/pull/2408446] [@ilyam8](https://github.com/ilyam8))
+- Monitorizare MSSQL îmbunătățită: o rezervă Funcții, interogări de funcții întărite pe SQL Server și Azure, timeout-uri separate ale funcției cu obiectivele de blocaj rezolvate, joburi SQL Agent dezactivate excluse implicit, probleme MSSQL 2014 abordate și funcții izolate în spatele unei interfețe de dependență (go.d/mssql). ([#23460](https://github.com/netdata/netdata/pull/23460), [#23564](https://github.com/netdata/netdata/pull/23564), [#23645](https://github.com/netdata/netdata/pull/23645), [#23748](https://github.com/netdata/netdata/pull/23748), [#23976](https://github.com/netdata/netdata/pull/23976), [#23978](ZZPH468PH46), [ZZPH468PH46), [ZZPH468PH46]@ [@ilyam8](https://github.com/ilyam8))
+- Strângeri de mână centralizate one-shot pentru sarcini și procesare de reetichetare partajată extrasă (go.d). ([#23859](https://github.com/netdata/netdata/pull/23859), [#23985](https://github.com/netdata/netdata/pull/23985), [@ilyam8](https://github.com/ilyam8))
+- Pachetul de asistență îmbunătățit: gestionarea cheilor API în flux, fidelitatea codificării, jurnalele Windows ETW și permisiunile; a oprit colectarea unui fișier de stare go.d eliminat; a capturat ceea ce oferă de fapt accesul jurnalului și a adăugat o depanare a pluginului opt-in; mentenabilitatea și fiabilitatea îmbunătățite a scriptului Unix; și a actualizat scriptul pachetului (suport-bundle). ([#23452](https://github.com/netdata/netdata/pull/23452), [#23818](https://github.com/netdata/netdata/pull/23818), [#23825](https://github.com/netdata/netdata/pull/23825), [#23894](https://github.com/netdata/netdata/pull/23894), [#23947](https://github.com/netdata/netdata/pull/23947), [@shyamvalsan](ZZPH47PHZZ48), [ZZPH47PH48]), [ZZPH47PH48] [@thiagoftsm](https://github.com/thiagoftsm))
+</detalii>
+<detalii deschise>
+<summary><b>Remedieri de erori</b></summary>
+- S-a remediat raportarea stării colecției go.d: starea colecției V2 și diagramele de durată au fost restaurate, eșecurile funcției sunt raportate și contextul finalizatorului onorat, metadatele funcției aferente jobului sunt returnate, activarea jobului acceptată converge asincron, erorile de închidere sunt păstrate prin redactare, atomii nealiniați ale motorului diagramei au fost eliminate și definițiile grafice modificate după expirare, revival/regenerate (go.chartengine). go.d/jobmgr). ([#23540](https://github.com/netdata/netdata/pull/23540), [#23653](https://github.com/netdata/netdata/pull/23653), [#23708](https://github.com/netdata/netdata/pull/23708), [#23858](https://github.com/netdata/netdata/pull/23858), [#23944](https://github.com/netdata/netdata/pull/23944), [#23946](https://github.com/netdata/netdata/pull/239464), [#23946](ZZPH487PH48), [https://github.com/netdata/netdata/pull/2365348), [ZZPH487PH48]), [ZZPH487PH48] [@ilyam8](https://github.com/ilyam8))
+- Adoptarea configurației separată de activarea timpului de execuție în Configurația dinamică pentru joburi go.d, conducte de descoperire a serviciilor și depozite secrete, astfel încât un răspuns afirmă ce a fost adoptat, mai degrabă decât dacă se execută deja: modificările care necesită activare răspund, în general, la `202` și raportează succesul sau eșecul la pornire prin starea configurației, o actualizare respinsă părăsește jobul în execuție și configurația anterioară nu mai este aplicată, anulează sau nu mai este aplicată la jumătatea aplicației. iar descoperirea continuă să se epuizeze atunci când procesul unui loc de muncă este retras (go.d, go.d/jobmgr, go.d/secrets). ([#24010](https://github.com/netdata/netdata/pull/24010), [#24011](https://github.com/netdata/netdata/pull/24011), [#24014](https://github.com/netdata/netdata/pull/24014), [#24020](https://github.com/netdata/netdata/pull/24020), [#24023](https://github.com/netdata/netdata/pull/24023), [@ilyam8](https://github.com/ilyam8))
+- A păstrat numele vnodelor exact așa cum au fost introduse și le-a validat în loc să le rescrie în tăcere, a trecut argumentele comenzii Function la validarea numelui de configurare cu bare oblice inverse și spațiu alb Unicode intacte și a oprit republicarea stărilor neschimbate ale ciclului de viață SNMP (go.d, go.d/snmp). ([#24019](https://github.com/netdata/netdata/pull/24019), [#24024](https://github.com/netdata/netdata/pull/24024), [#24026](https://github.com/netdata/netdata/pull/24026), [@ilyam8](https://github.com/ilyam8))
+- S-a remediat repornirea pluginului NetFlow pentru totdeauna când un port de ascultare UDP este deja luat. Acum așteaptă reconstruirea la pornire a datelor de flux din fluxurile brute stocate și pentru fiecare ascultător UDP să se leagă înainte de a publica `flows:netflow` sau orice diagramă; un eșec de legare sau o scanare de reconstrucție care ajunge la 30 de secunde iese fără publicare. La prima pornire de la începutul Netdata, agentul dezactivează apoi pluginul până când Netdata repornește; dacă a rulat cu succes mai devreme, agentul reîncearcă și îl dezactivează după porniri eșuate repetate (netflow-plugin). ([#24029](https://github.com/netdata/netdata/pull/24029), [@vkalintiris](https://github.com/vkalintiris))
+- S-a remediat corupția ieșirii `apps.plugin` și `freeipmi.plugin` atunci când un răspuns al funcției s-a suprapus actualizării diagramei: suprapunerea ar putea pune valori pe diagrama greșită și ar putea dezactiva pluginul până la repornire, ceea ce s-a întâmplat ușor pe Windows când apelurile de informații `processes` și `processes` s-au suprapus. Răspunsurile folosesc acum aceeași blocare a ieșirii ca și diagramele (apps.plugin, freeipmi.plugin). ([#24050](https://github.com/netdata/netdata/pull/24050), [#24052](https://github.com/netdata/netdata/pull/24052), [@ilyam8](https://github.com/ilyam8))
+- S-a remediat utilizarea CPU inactivă ridicată în serverele de căutare cu memorie partajată NetIPC, inclusiv cele din `apps.plugin` și `cgroups.plugin`, pe versiunile Linux pe 32 de biți cu o libc time64: așteptarea lor de 100 ms expiră acum așa cum este prevăzut, în loc de imediat (netipc). ([#24049](https://github.com/netdata/netdata/pull/24049), [@ktsaou](https://github.com/ktsaou))
+- S-a remediat scurgerea acreditărilor în erorile de comandă `go.d/upsd`. ([#23782](https://github.com/netdata/netdata/pull/23782), [@stelfrag](https://github.com/stelfrag))
+- Identitate normalizată a diagramei dispozitivului `smartctl` (go.d/smartctl). ([#23529](https://github.com/netdata/netdata/pull/23529), [@ilyam8](https://github.com/ilyam8))
+- S-au corectat gruparea diagramelor GPU DCGM, unitățile și selecția sursei (dcgm). ([#23785](https://github.com/netdata/netdata/pull/23785), [@ktsaou](https://github.com/ktsaou))
+- Numărări de rânduri blocate înainte de a converti int64 în int în colectorul AS/400 (ibm.d/as400). ([#23783](https://github.com/netdata/netdata/pull/23783), [@stelfrag](https://github.com/stelfrag))
+- S-au remediat încercările repetate de colectare a socket-urilor în spațiile de nume ale rețelei și au analizat contoarele `/proc/interrupts` adiacente etichetelor (proc). ([#23651](https://github.com/netdata/netdata/pull/23651), [#23778](https://github.com/netdata/netdata/pull/23778), [@stelfrag](https://github.com/stelfrag), [@ktsaou](https://github.com/ktsaou))
+- S-a remediat numele fișierului de configurare a mesajului dezactivat `charts.d`. ([#23662](https://github.com/netdata/netdata/pull/23662), [@Copilot](https://github.com/Copilot))
+- S-au remediat problemele de alertă și revendicare pe Windows și a păstrat indicativul de revendicare în jurnalele MSI (ferestre). ([#23547](https://github.com/netdata/netdata/pull/23547), [#23559](https://github.com/netdata/netdata/pull/23559), [#23735](https://github.com/netdata/netdata/pull/23735), [@thiagoftsm](https://github.com/thiagoftsm), [@stelfrag](https://github.com/stelfrag))
+- S-a remediat o greșeală de tipar în alerta `clickhouse.replicas_max_absolute_delay`. ([#23548](https://github.com/netdata/netdata/pull/23548), [@esafak](https://github.com/esafak))
+</detalii>
+### Ambalare/Instalare <a id="v2120-contributions-packaging"></a>
+<detalii deschise>
+<summary><b>Toate modificările</b></summary>
+- S-au eliminat RHEL 7.x, CentOS 7.x și Amazon Linux 2 din CI și versiunile de pachete, așa cum a fost anunțat în v2.11.0 release notes, și a făcut generarea de matrice de construcție mai robustă (ambalare, CI). ([#22930](https://github.com/netdata/netdata/pull/22930), [@Ferroin](https://github.com/Ferroin))
+- S-au eliminat Ubuntu 25.10 și Debian 11 din CI și versiunile de pachete, ca urmare a sfârșitului de viață în amonte și a LTS (ambalare, CI). ([#22931](https://github.com/netdata/netdata/pull/22931), [#23813](https://github.com/netdata/netdata/pull/23813), [@Ferroin](https://github.com/Ferroin))
+- S-a adăugat o țintă de implementare AlmaLinux la catalogul de integrări (integrări). ([#23725](https://github.com/netdata/netdata/pull/23725), [@kostasapostolopoulos](https://github.com/kostasapostolopoulos))
+- S-au publicat artefacte de lansare nocturnă și stabilă într-o găleată Cloudflare R2, s-a schimbat prefixul artefactului nocturn R2 de la `nightlies/` la `nightly/`, s-au remediat înregistrarea și gestionarea erorilor pentru încărcările nocturne de artefacte, s-a renunțat la reîncercări la descărcări de artefacte și a eliminat o opțiune de încărcare pe care R2 nu o acceptă (CI). ([#23649](https://github.com/netdata/netdata/pull/23649), [#23712](https://github.com/netdata/netdata/pull/23712), [#23990](https://github.com/netdata/netdata/pull/23990), [#24000](https://github.com/netdata/netdata/pull/24000), [#24013](https://github.com/netdata/netdata/pull/24013), [@Ferroin](https://github.com/Ferroin))
+- S-a adăugat gestionarea de bază pentru versiunile candidate la lansare în sistemul de construcție și analizarea versiunilor actualizate în scriptul de actualizare (build, package). ([#23211](https://github.com/netdata/netdata/pull/23211), [#23586](https://github.com/netdata/netdata/pull/23586), [@Ferroin](https://github.com/Ferroin))
+- Publicate arhive sursă comprimate în zstd, cu aproximativ 30% mai mici decât cele gzip și mai rapid de dezambalat, pe care `kickstart.sh` și actualizatorul le preferă acum pentru instalările bazate pe sursă când `zstd` este disponibil (revenirea la gzip); aceasta remediază, de asemenea, verificarea arhivei sursei sărituri de `kickstart.sh` la instalarea unei versiuni specificate de utilizator (ambalaj). ([#22440](https://github.com/netdata/netdata/pull/22440), [@Ferroin](https://github.com/Ferroin))
+- Încercarea de actualizare a instalărilor neacceptate a fost fatală în `kickstart.sh`, igienizarea prefixului de instalare a remediat pentru căi sigure și a rezolvat gestionarea detectării publicării pachetelor în scriptul de actualizare (ambalare). ([#22027](https://github.com/netdata/netdata/pull/22027), [#23253](https://github.com/netdata/netdata/pull/23253), [#23830](https://github.com/netdata/netdata/pull/23830), [@Ferroin](https://github.com/Ferroin), [@Copilot](https://github.com/Copilot))
+- S-a corectat detectarea `install-required-packages.sh` și corectitudinea validării arborelui (instalator). ([#23408](https://github.com/netdata/netdata/pull/23408), [@stelfrag](https://github.com/stelfrag))
+- S-a ridicat linia de bază pentru lanțul de instrumente Go la 1.27, a crescut bibliotecile Kubernetes client la 0.37.0 și s-a actualizat SQLite la 3.53.4 (build). ([#23511](https://github.com/netdata/netdata/pull/23511), [#23679](https://github.com/netdata/netdata/pull/23679), [#23696](https://github.com/netdata/netdata/pull/23696), [@ilyam8](https://github.com/ilyam8), [@stelfrag](https://github.com/stelfrag))
+- A restricționat pluginul eBPF la zonele de utilizator pe 64 de biți, a limitat descoperirea dependenței eBPF Go și a făcut ca AddressSanitizer să detecteze alocătorii grupați folosirea după liberă (build). ([#23446](https://github.com/netdata/netdata/pull/23446), [#23566](https://github.com/netdata/netdata/pull/23566), [#23608](https://github.com/netdata/netdata/pull/23608), [@stelfrag](https://github.com/stelfrag), [@ktsaou](https://github.com/ktsaou))
+- Compatibilitate macOS îmbunătățită cu SDK-uri mai vechi (macos). ([#23421](https://github.com/netdata/netdata/pull/23421), [@stelfrag](https://github.com/stelfrag))
+- S-au evitat construirea de pachete pentru modificările Go-only, a îmbunătățit detectarea modificărilor CI pentru cererile de extragere mari, au crescut limitele de concurență a joburilor pentru fluxurile de lucru GHA și au inclus SHA de bază de comitere în ieșirea PR JSON (CI). ([#23477](https://github.com/netdata/netdata/pull/23477), [#23530](https://github.com/netdata/netdata/pull/23530), [#23637](https://github.com/netdata/netdata/pull/23637), [#23741](https://github.com/netdata/netdata/pull/23741), [@ktsaou](https://github.com/ktsaou), [@ilyam8](https://github.com/ilyam8), [@https://github.com/ilyam8]), [@https://github.com/ilyam8] [@Ferroin](https://github.com/Ferroin))
+- 78 de actualizări Dependabot, în principal module Go, inclusiv pachetele gRPC, AWS SDK și bibliotecile Kubernetes client, plus o dependență Python a instrumentelor de automatizare MCP și o dependență GitHub Actions ([@dependabot](ZZ)PH).
+</detalii>
+### Documentație <a id="v2120-contributions-documentation"></a>
+<detalii deschise>
+<summary><b>Toate modificările</b></summary>
+- A rescris secțiunea Jurnale ca manual al operatorului de gestionare a jurnalelor și a dat paginii de destinație OpenTelemetry un titlu redat distinct (docs/jurnal, docs/opentelemetry). ([#23687](https://github.com/netdata/netdata/pull/23687), [#23755](https://github.com/netdata/netdata/pull/23755), [@ktsaou](https://github.com/ktsaou))
+- S-a adăugat o pagină de stocare și reținere a urmelor la documentația OpenTelemetry, a descris memoria cache de citire de la distanță partajată de jurnale și urme și a eliminat ghidul de selectare a chiriașilor, deoarece interogările din tabloul de bord folosesc doar chiriașul implicit (docs/opentelemetry). ([#24088](https://github.com/netdata/netdata/pull/24088), [@vkalintiris](https://github.com/vkalintiris))
+- A scris pagina de integrare Redfish pentru operatori și a adăugat reguli de conținut pentru metadatele colectorului plus o secțiune de depanare a erorilor cunoscute în conducta de integrări (documente, integrări). ([#23763](https://github.com/netdata/netdata/pull/23763), [#23962](https://github.com/netdata/netdata/pull/23962), [@ilyam8](https://github.com/ilyam8))
+- Privilegii documentate de execuție pentru rezoluție secretă și expunere la scanare SNMP (documente/secrete). ([#23923](https://github.com/netdata/netdata/pull/23923), [@ilyam8](https://github.com/ilyam8))
+- Publicarea stocului de acoperire a profilului Prometheus, emisiunea de detalii de profil MDX-safe, clarificarea cataloagelor de profil generate și întrebările de distribuție vLLM și păstrarea internă a întrebărilor de profil interne (docs/prometheus). ([#23607](https://github.com/netdata/netdata/pull/23607), [#23610](https://github.com/netdata/netdata/pull/23610), [#23611](https://github.com/netdata/netdata/pull/23611), [#23613](https://github.com/netdata/netdata/pull/23613), [#23614](https://github.com/netdata/netdata/pull/23614), [@ktsaou](https://github.com/ktsaou))
+- Adnotări documentate pentru diagrame, cerințe MCP Custom MCP Server și întrebări frecvente, ghidul de conexiune MCP PagerDuty, pagina de cunoștințe privind infrastructura Netdata AI, instrucțiuni de dezafectare a nodurilor și punctul final de adrese IP de ieșire Netdata Cloud; s-au remediat documentele de configurare și de autentificare `netdata-build-mcp` învechite. ([#23537](https://github.com/netdata/netdata/pull/23537), [#23633](https://github.com/netdata/netdata/pull/23633), [#23656](https://github.com/netdata/netdata/pull/23656), [#23752](https://github.com/netdata/netdata/pull/23752), [#23786](https://github.com/netdata/netdata/pull/23786), [#23810](https://github.com/netdata/netdata/pull/23656), [#23752](https://github.com/netdata/netdata/pull/23752), [#23786](https://github.com/netdata/netdata/pull/23786), [#23810](https://github.com/netdata/netdata/pull/238105), [https://github.com/netdata/netdata/pull/238101]), [https://github.com/netdata/netdata/pull/238101] [@shyamvalsan](https://github.com/shyamvalsan), [@juacker](https://github.com/juacker), [@vkalintiris](https://github.com/vkalintiris), [@witalisoft](https://github.com/witalisoft), [@papazach](https://github.com/papazach))
+- S-au finalizat descrierile documentației pentru colector, s-au corectat descrierile zRAM și eBPF VFS, s-au corectat exemplele de integrare Ceph și s-au corectat instrucțiunile de expirare a Prometheus, a îndreptat notificările README către pagina actuală de depanare Netdata AI și a remediat linkul de documentație de notificare Kavenegar. ([#23476](https://github.com/netdata/netdata/pull/23476), [#23487](https://github.com/netdata/netdata/pull/23487), [#23582](https://github.com/netdata/netdata/pull/23582), [#23601](https://github.com/netdata/netdata/pull/23601), [#23644](https://github.com/netdata/netdata/pull/23644), [@ktsaou](https://github.com/ktsaou))
+- Verificările documentației aliniate cu timpul de execuție Learn, sursele de link Learn generate reparate, legăturile învechite remediate în sursele de documentație ale agentului și validarea documentată a sumei de control Learn și a recuperării (docs). ([#23591](https://github.com/netdata/netdata/pull/23591), [#23593](https://github.com/netdata/netdata/pull/23593), [#23595](https://github.com/netdata/netdata/pull/23595), [#23652](https://github.com/netdata/netdata/pull/23652), [@ktsaou](https://github.com/ktsaou))
+- S-au reelaborat abilitățile de asistent AI ale depozitului: nume cu prefixe de zonă, un ghid de creare a abilităților de repo, o abilitate de proiectare Go collector, o abilitate de triare a diagnosticării offline, o abilitate de triare a pachetului de asistență, proprietatea de creație a șabloanelor de diagramă în skill-ul de colector V2, cerințe de dovezi pentru complexitate suplimentară a designului, politici de revizuire și de delegare a eșecului de corectare a riscurilor. căi de script. ([#23742](https://github.com/netdata/netdata/pull/23742), [#23743](https://github.com/netdata/netdata/pull/23743), [#23745](https://github.com/netdata/netdata/pull/23745), [#23754](https://github.com/netdata/netdata/pull/23754), [#23769](https://github.com/netdata/netdata/pull/23769), [#23775](https://github.com/netdata/netdata/pull/23745), [#23754](https://github.com/netdata/netdata/pull/23754), [#23769](https://github.com/netdata/netdata/pull/23769) [#23790](https://github.com/netdata/netdata/pull/23790), [#23792](https://github.com/netdata/netdata/pull/23792), [#23793](https://github.com/netdata/netdata/pull/23793), [#23799](https://github.com/netdata/netdata/pull/23799), [#23805](https://github.com/netdata/netdata/pull/23805), [#23828](https://github.com/netdata/netdata/pull/238283), [https://github.com/netdata/netdata/pull/238283), [https://github.com/netdata/netdata/pull/238283), [https://github.com/netdata/netdata/pull/238283]), [https://github.com/netdata/netdata/pull/238283], [https://github.com/netdata/netdata/pull/238283]), [https://github.com/netdata/netdata/pull/238283] [#23845](https://github.com/netdata/netdata/pull/23845), [#23860](https://github.com/netdata/netdata/pull/23860), [#23866](https://github.com/netdata/netdata/pull/23866), [#23895](https://github.com/netdata/netdata/pull/23895), [#23910](https://github.com/netdata/netdata/pull/23910), [#23917](https://github.com/netdata/netdata/pull/239175), [https://github.com/netdata/netdata/pull/239175), [https://github.com/netdata/netdata/pull/239175]), [https://github.com/netdata/netdata/pull/239175), [https://github.com/netdata/netdata/pull/239175]), [https://github.com/netdata/netdata/pull/239175]), [#23967](https://github.com/netdata/netdata/pull/23967), [@ilyam8](https://github.com/ilyam8), [@shyamvalsan](https://github.com/shyamvalsan))
+- 34 de regenerări ale documentației de integrări menținând catalogul în pas cu metadatele colectorului ([@netdatabot](https://github.com/netdatabot)).
+</detalii>
+### Alte modificări notabile <a id="v2120-contributions-other"></a>
+<detalii deschise>
+<summary><b>Îmbunătățiri</b></summary>
+- S-a adăugat un corpus de contract de interogare stratificat în cutie neagră care afirmă ce trebuie să returneze motorul de interogare independent de modul în care îl calculează (interogare). ([#23130](https://github.com/netdata/netdata/pull/23130), [@ktsaou](https://github.com/ktsaou))
+- Limitele de răspuns pentru ponderi clasificate acceptate în toate formatele API și acceptă cereri HTTP de până la 1 MiB (api). ([#23744](https://github.com/netdata/netdata/pull/23744), [#23777](https://github.com/netdata/netdata/pull/23777), [@ktsaou](https://github.com/ktsaou))
+- Reutilizarea arenei de interogare optimizată a greutăților și reducerea supraîncărcării KS2 cu cursoare monotone (interogare). ([#23759](https://github.com/netdata/netdata/pull/23759), [#23779](https://github.com/netdata/netdata/pull/23779), [@ktsaou](https://github.com/ktsaou))
+- Refactorizarea mecanismului de apelare a funcției într-o componentă de primă clasă (daemon). ([#23532](https://github.com/netdata/netdata/pull/23532), [@vkalintiris](https://github.com/vkalintiris))
+- S-a adăugat verificarea numelui de gazdă TLS și a IP-ului pentru solicitările ACLK HTTPS și a îmbunătățit gestionarea timeout-ului pentru HTTPS și MQTT clients (aclk). ([#23105](https://github.com/netdata/netdata/pull/23105), [#23463](https://github.com/netdata/netdata/pull/23463), [@stelfrag](https://github.com/stelfrag))
+- Utilizarea redusă a memoriei ML cu alocare leneșă a modelului, referințe de diagrame în flux pentru fiecare copil în cache, reinternarea redundante a metadatelor diagramei, alerte indexate după nume pentru căutări mai rapide ale variabilelor și eliminarea indicilor `health_log_detail` neutilizați (ml, puls, rrd, sănătate). ([#23554](https://github.com/netdata/netdata/pull/23554), [#23603](https://github.com/netdata/netdata/pull/23603), [#23710](https://github.com/netdata/netdata/pull/23710), [#23722](https://github.com/netdata/netdata/pull/23722), [#23760](https://github.com/netdata/netdata/pull/23760), [@stelfrag](https://github.com/stelfrag))
+- Diagrame debitul de decompresie a gradului dbengine și lăsați intervalul `mallinfo` să separe măsurătorile finalizate (puls). ([#23671](https://github.com/netdata/netdata/pull/23671), [#23736](https://github.com/netdata/netdata/pull/23736), [@stelfrag](https://github.com/stelfrag))
+- S-au adăugat operațiuni de fișiere neprivilegiate one-shot și conservarea mediului de participare la `nd-run` (nd-run). ([#23868](https://github.com/netdata/netdata/pull/23868), [#23887](https://github.com/netdata/netdata/pull/23887), [@ilyam8](https://github.com/ilyam8))
+- S-a făcut publicitate `minItems` pe parametrii matricei necesari, a renunțat la verificarea NULL în `mcp_function_get_info` și a adăugat acoperire CI care demonstrează că cheile MCP API protejează punctele finale MCP HTTP, SSE și WebSocket fără a debloca REST API (MCP) al agentului. ([#23655](https://github.com/netdata/netdata/pull/23655), [#23809](https://github.com/netdata/netdata/pull/23809), [#24001](https://github.com/netdata/netdata/pull/24001), [@stelfrag](https://github.com/stelfrag))
+- S-a remediat MCP `query_metrics` care returnează rezultate goale atunci când o dimensiune ascunsă, cum ar fi `system.cpu:idle`, a fost solicitată în mod explicit (MCP). ([#24018](https://github.com/netdata/netdata/pull/24018), [@Copilot](https://github.com/Copilot))
+- Dezvoltarea continuă a unui agent de notificare Go nativ (36 de solicitări de extragere: rutare, un cititor pentru `health_alarm_notify.conf` existent și furnizori tipați pentru metodele de notificare pe care `alarm-notify.sh` le acceptă astăzi). **Nu este livrat în v2.12.0**: se construiește numai în spatele opțiunii `ENABLE_ALARM_NOTIFY_GO` CMake, care este dezactivată pentru fiecare artefact de lansare, iar `alarm-notify.sh` rămâne calea de notificare (sănătate/alarma-notificare). ([#23870](https://github.com/netdata/netdata/pull/23870), [#23871](https://github.com/netdata/netdata/pull/23871), [#23872](https://github.com/netdata/netdata/pull/23872), [#23874](https://github.com/netdata/netdata/pull/23874), [#23875](https://github.com/netdata/netdata/pull/23875), [#23876](https://github.com/netdata/netdata/pull/238768), [#23876](https://github.com/netdata/netdata/pull/238768), [https://github.com/netdata/netdata/pull/238758), [https://github.com/netdata/netdata/pull/238767]7] [#23878](https://github.com/netdata/netdata/pull/23878), [#23880](https://github.com/netdata/netdata/pull/23880), [#23881](https://github.com/netdata/netdata/pull/23881), [#23882](https://github.com/netdata/netdata/pull/23882), [#23883](https://github.com/netdata/netdata/pull/23883), [#23886](https://github.com/netdata/netdata/pull/238868), [https://github.com/netdata/netdata/pull/238868), [https://github.com/netdata/netdata/pull/238868), [https://github.com/netdata/netdata/pull/238868]), [https://github.com/netdata/netdata/pull/238868), [https://github.com/netdata/netdata/pull/238868]), [#23893](https://github.com/netdata/netdata/pull/23893), [#23897](https://github.com/netdata/netdata/pull/23897), [#23898](https://github.com/netdata/netdata/pull/23898), [#23900](https://github.com/netdata/netdata/pull/23900), [#23901](https://github.com/netdata/netdata/pull/23901), [#23902](https://github.com/netdata/netdata/pull/23902), [https://github.com/netdata/netdata/pull/239020), [https://github.com/netdata/netdata/pull/239020]), [https://github.com/netdata/netdata/pull/239020], [https://github.com/netdata/netdata/pull/239020]), [https://github.com/netdata/netdata/pull/239020] [#23907](https://github.com/netdata/netdata/pull/23907), [#23908](https://github.com/netdata/netdata/pull/23908), [#23911](https://github.com/netdata/netdata/pull/23911), [#23913](https://github.com/netdata/netdata/pull/23913), [#23914](https://github.com/netdata/netdata/pull/23914), [#23919](https://github.com/netdata/netdata/pull/239192), [https://github.com/netdata/netdata/pull/239192), [https://github.com/netdata/netdata/pull/239192), [https://github.com/netdata/netdata/pull/239192]), [https://github.com/netdata/netdata/pull/239192), [https://github.com/netdata/netdata/pull/239192], [https://github.com/netdata/netdata/pull/239192]), [#23925](https://github.com/netdata/netdata/pull/23925), [#23928](https://github.com/netdata/netdata/pull/23928), [#23930](https://github.com/netdata/netdata/pull/23930), [#23931](https://github.com/netdata/netdata/pull/23931), [#23934](https://github.com/netdata/netdata/pull/23934), [#23937](https://github.com/netdata/netdata/pull/239379), [https://github.com/netdata/netdata/pull/239373), [https://github.com/netdata/netdata/pull/239373]), [https://github.com/netdata/netdata/pull/239373], [https://github.com/netdata/netdata/pull/239373]), [https://github.com/netdata/netdata/pull/239373], [https://github.com/netdata/netdata/pull/239373] [#23941](https://github.com/netdata/netdata/pull/23941), [@ilyam8](https://github.com/ilyam8))
+</detalii>
+<detalii deschise>
+<summary><b>Remedieri de erori</b></summary>
+- S-au remediat șase defecte de corectitudine a motorului de interogare: rezultate exacte `sum` pe rândurile de rezultate și granițele nivelului de stocare, liniile de bază ale sumei incrementale păstrate, numărul corect de contributori ai ratei de anomalie în gruparea în două treceri, `absolute` aplicat la comutatoarele nivelului de stocare, resetări ale contorului și semnalizatoare de anomalie atribuite rândului și timpilor de sursă ZZMP 15 derivate din rândul și ZZMP15. o fereastră solicitată explicită sau relativă, mai degrabă decât de la reținere (interogare). ([#23503](https://github.com/netdata/netdata/pull/23503), [#23504](https://github.com/netdata/netdata/pull/23504), [#23505](https://github.com/netdata/netdata/pull/23505), [#23507](https://github.com/netdata/netdata/pull/23507), [#23508](https://github.com/netdata/netdata/pull/23508), [#23512](https://github.com/netdata/netdata/pull/23505), [ZZPH71tsaou])(https://github.com/netdata/netdata/pull/235122))
+- S-au remediat defecte dbengine: lucrătorii de spălare și oprire care așteaptă scrierea gradului sunt mărginiți, iar firele de execuție nu mai curg în linie, astfel încât ei nu mai pot epuiza singuri pool-ul libuv și agăța agentul (de exemplu la oprire, pe „așteptați ca colectorii dbengine să se termine”); Demontarea interogării de măsura îmbinată este sincronizată, referințele paginilor îmbinate sunt achiziționate înainte de publicare, a fost închisă o scurgere de contor de lot gol, raportarea de reținere a nivelului negativ a fost corectată, cadențe de pagini lungi valide sunt acceptate, a fost remediată o metrică MRG învechită în fișierul jurnal, `-W createdataset` a fost reparat și mesajele de identitate ale cache-ului PGC sunt fatale. ([#23475](https://github.com/netdata/netdata/pull/23475), [#23514](https://github.com/netdata/netdata/pull/23514), [#23521](https://github.com/netdata/netdata/pull/23521), [#23522](https://github.com/netdata/netdata/pull/23522), [#23560](https://github.com/netdata/netdata/pull/23560), [#23648](https://github.com/netdata/netdata/pull/23521), [#23522](https://github.com/netdata/netdata/pull/23522), [#23560](https://github.com/netdata/netdata/pull/23560), [#23648](https://github.com/netdata/netdata/pull/236487), [ZZPH718PH79), [ZZPH718PH79] [#23758](https://github.com/netdata/netdata/pull/23758), [#24027](https://github.com/netdata/netdata/pull/24027), [@stelfrag](https://github.com/stelfrag), [@ktsaou](https://github.com/ktsaou))
+- S-au remediat cursele SQLite pe durata de viață în timpul închiderii agentului și o verificare a erorilor de pregătire a declarațiilor în `sqlite_health` și citirea stării cache-ului SQLite protejată atunci când o bază de date nu este disponibilă, prevenind o prăbușire a `PULSE-SQLITE3` atunci când baza de date cu metadate nu se deschide și sărind eșantioane de cache nevalide în loc să le reseteze contor (sqlite). ([#23545](https://github.com/netdata/netdata/pull/23545), [#23844](https://github.com/netdata/netdata/pull/23844), [#24012](https://github.com/netdata/netdata/pull/24012), [@stelfrag](https://github.com/stelfrag))
+- Comportament de sănătate remediat: alertele nu mai sunt reinițializate pentru diagrame neschimbate, rezumatele alertelor ridicate sunt populate lene pentru notificări, iar comportamentul semnalizatorului de inițializare a sănătății la deconectarea copilului a fost clarificat (sănătate, rrdcalc). ([#23515](https://github.com/netdata/netdata/pull/23515), [#23541](https://github.com/netdata/netdata/pull/23541), [#23544](https://github.com/netdata/netdata/pull/23544), [@stelfrag](https://github.com/stelfrag))
+- Comportament ACLK remediat: dezafectarea gazdei este în siguranță împotriva comenzilor aflate în coadă, închiderea este limitată în timpul configurării conexiunii, timeout-urile MQTT PUBACK sunt raportate separat și păstrate în timp ce sunt offline, certificatele autosemnate renunțate nu mai sunt raportate ca eșecuri de verificare, tranzițiile de alertă puse în coadă în timpul unei trimiteri în timpul zborului nu se mai pierd, mesajele a căror încărcare utilă nu poate fi serializată și trimisă incomplet. înregistrarea publicării manifestului a fost curățată (aclk). ([#23486](https://github.com/netdata/netdata/pull/23486), [#23580](https://github.com/netdata/netdata/pull/23580), [#23732](https://github.com/netdata/netdata/pull/23732), [#23733](https://github.com/netdata/netdata/pull/23733), [#23734](https://github.com/netdata/netdata/pull/23734), [#23864](ZZPH737PH73), [#23733](https://github.com/netdata/netdata/pull/23733), [#23734](https://github.com/netdata/netdata/pull/23734), [#23864]. [#24012](https://github.com/netdata/netdata/pull/24012), [@stelfrag](https://github.com/stelfrag))
+- S-au remediat defectele de siguranță ale memoriei și ale ciclului de viață: un GC de dicționar folosit după eliberare la apelurile de ștergere reintrate, distrugerea dicționarului amânată în timp ce dicționarul API-urile sunt active, segatorul de diagrame învechit eliberând diagramele de referință, tamponuri de răspuns grupate și mascarea fragmentată a sarcinii utile WebSocket, curățarea buffer-ului de text și curățarea elementelor de curățare dinamică ML copii, demontarea cozii de lucrători ML amânată până când colectorii se opresc și crearea/renunțarea gratuită a hărții UUID eliminate din căutările de metrice (libnetdata, ml, mrg, rrd). ([#23485](https://github.com/netdata/netdata/pull/23485), [#23538](https://github.com/netdata/netdata/pull/23538), [#23634](https://github.com/netdata/netdata/pull/23634), [#23657](https://github.com/netdata/netdata/pull/23657), [#23666](https://github.com/netdata/netdata/pull/23666), [#23757](https://github.com/netdata/netdata/pull/237577), [#23757](https://github.com/netdata/netdata/pull/237577), [https://github.com/netdata/netdata/pull/237577), [https://github.com/netdata/netdata/pull/2375776], [https://github.com/netdata/netdata/pull/2375774] [#23819](https://github.com/netdata/netdata/pull/23819), [@stelfrag](https://github.com/stelfrag))
+- S-a remediat un use-after-free în bucla de evenimente Function folosită de `apps.plugin`, `freeipmi.plugin`, `systemd-journal.plugin`, `network-viewer.plugin` și alte plugin-uri C: un fir de lucru ar putea răspunde și elibera o lucrare Function aflată în coadă în timp ce firul de așteptare încă îl citește și scrie, ceea ce sub rZZPH934ZGVG a blocat pluginul Funcție sau apel SIZZGSVD în interiorul SIG `malloc()`. Firul de așteptare deține acum o referință la job atâta timp cât îl folosește, iar o inserare de coadă refuzată răspunde cu o eroare în loc să dereferențează NULL (libnetdata, functions_evloop). ([#24071](https://github.com/netdata/netdata/pull/24071), [@methanoya](https://github.com/methanoya))
+- S-a remediat posibilitatea unui copil de a transmite în flux modele ML pentru o gazdă, alta decât cea pe care a autentificat-o, copiile GUID ale mașinii delimitate la intrare scurtă și au respins GUID-urile de mașină transmise în flux care nu sunt un UUID întreg, închizând o depășire de un octet a bufferului GUID al gazdei (ml, streaming, bază de date). ([#23988](https://github.com/netdata/netdata/pull/23988), [#23991](https://github.com/netdata/netdata/pull/23991), [@stelfrag](https://github.com/stelfrag))
+- S-au remediat prioritatea compresiei în flux și cadența de viață a receptorului, a crescut versiunea etichetei numai pe mutațiile reale ale etichetei și a transmis modificările etichetei gazdei unui copil prin fiecare părinte fără reconectare, păstrând actuale informațiile despre nodul Cloud și potrivirea alertelor; copiii retransmiși nu mai moștenesc eticheta `_net_default_iface` a părintelui (streaming, rrd). ([#23513](https://github.com/netdata/netdata/pull/23513), [#23615](https://github.com/netdata/netdata/pull/23615), [#24015](https://github.com/netdata/netdata/pull/24015), [@ktsaou](https://github.com/ktsaou), [@stelfrag](https://github.com/stelfrag))
+- S-au remediat probleme de siguranță și corectitudine găsite prin analiza statică: `sprintf` înlocuit cu `snprintfz` în `inicfg`, șiruri de format dinamic `proc` netdev înlocuite, un operator logic corectat într-o condiție `jsonwrap`, suport KSM testat înainte de a activa deduplicarea, resetarea copiilor SIGPIPE cu regresie spaterministică pentru copii în spaterministicw de spate DB și caracterele de prefix păstrate la export, supraîncărcarea pulsului glibc `mallinfo2` redusă, scăderile redundante ale versiunii metadatelor diagramei pulsului au fost prevenite și constatări asortate de Coverity (libnetdata, export, puls, spawn). ([#23450](https://github.com/netdata/netdata/pull/23450), [#23553](https://github.com/netdata/netdata/pull/23553), [#23579](https://github.com/netdata/netdata/pull/23579), [#23638](https://github.com/netdata/netdata/pull/23638), [#23639](https://github.com/netdata/netdata/pull/23639), [#23650](https://github.com/netdata/netdata/pull/23579), [#23638](https://github.com/netdata/netdata/pull/23638), [#23639](https://github.com/netdata/netdata/pull/23639), [#23650](https://github.com/netdata/netdata/pull/2365076), [https://github.com/netdata/netdata/pull/2363874] [#23751](https://github.com/netdata/netdata/pull/23751), [#23815](https://github.com/netdata/netdata/pull/23815), [#23822](https://github.com/netdata/netdata/pull/23822), [@stelfrag](https://github.com/stelfrag))
+- S-au remediat două defecte de ponderi (corelații de metrice): ponderile v1 și solicitările `metric_correlations` acum punctează gazda selectată în adresa URL, în loc să o abandoneze, iar scorurile medii ale ratei de anomalie numără eșantioanele lipsă ca zero, așa că o valoare rară cu un eșantion anormal nu mai are scor 100% (api, interogare). ([#24080](https://github.com/netdata/netdata/pull/24080), [#24081](https://github.com/netdata/netdata/pull/24081), [@ktsaou](https://github.com/ktsaou))
+- S-a corectat contabilizarea memoriei ML în versiunile fără mimalloc (implicit): operatorii globali C++ `new` și `delete` țin cont acum de fiecare cale de alocare, inclusiv aliniate, `nothrow` și cross-thread free, la dimensiunile blocurilor de alocător în care platforma le raportează (inclusiv Windows MSYS2) și sunt numărate ca timp de rulare total sub fluxul de urmărire. Dimensiunea `unmatched_free` pe `netdata.ml_memory_ops` (ml, puls). ([#22477](https://github.com/netdata/netdata/pull/22477), [@stelfrag](https://github.com/stelfrag))
+- S-a remediat formatarea marcajului de timp pe 64 de biți pe ținte pe 32 de biți în jurnale, interogări, replicare și ieșire API și avertismentele compilatorului șterse prin codul C; ponderile multinod JSON raportează acum indici de context și instanță neselectați ca `-1` în loc de `4294967295` (libnetdata, daemon, api). ([#23997](https://github.com/netdata/netdata/pull/23997), [#23998](https://github.com/netdata/netdata/pull/23998), [@stelfrag](https://github.com/stelfrag))
+- S-a eliminat funcția `registry_generate_curl_urls` nefolosită și s-a corectat comentariile învechite și diagnosticele de testare (daemon). ([#23464](https://github.com/netdata/netdata/pull/23464), [#23737](https://github.com/netdata/netdata/pull/23737), [@stelfrag](https://github.com/stelfrag))
+</detalii>
+<!-- Fiecare cerere de extragere documentată în v2.11.1 release note se încadrează în intervalul de comitere v2.11.0..v2.12.0, deoarece
+     v2.11.1 a fost tăiat ca o ramură de cireș de pe eticheta v2.11.0. Aceste 67 de solicitări de tragere sunt pliate în secțiuni
+     mai sus prin subiect, mai degrabă decât reanunțat ca nou; evidențierea stabilității spune acest lucru în mod explicit. -->
+## Notă de depreciere <a id="v2120-deprecation-notice"></a>
+### Schimbat în această versiune
+- **Configurație OpenTelemetry, dacă faceți upgrade de la v2.10.x sau mai devreme: verificați un `otel.yaml` personalizat
+  mai întâi.** Pluginul OpenTelemetry a fost rescris în v2.11.0, iar configurația sa este strictă: chei necunoscute, necunoscute
+  Variabilele și cheile `NETDATA_OTEL_CFG_*` din fosta schemă experimentală (`size_of_journal_file`,
+`number_of_journal_files` și celelalte opțiuni de fișier jurnal) opresc pornirea `otel-plugin`. Fostul depozit de bușteni
+  valorile nu sunt migrate, deoarece motorul de stocare și valorile sale implicite s-au schimbat. Când pluginul îl recunoaște pe primul
+  schema, eroarea sa de pornire listează cheile vechi cu înlocuitoarele lor (de exemplu, `size_of_journal_file` devine
+  `logs.rotation.default.max_file_size`; `store_otlp_json` nu are înlocuitor), așa că alegeți valori noi în loc să copiați
+  cele vechi. v2.12.0 adaugă o secțiune opțională `traces` cu aceleași opțiuni de rotație și reținere ca și `logs`.
+  ([#22720](https://github.com/netdata/netdata/pull/22720), [#23479](https://github.com/netdata/netdata/pull/23479))
+- **OpenTelemetry stocare la distanță: memoria cache de descărcare a fost mutată.** Cu `remote_storage.enabled`, jurnalele și urmele partajează acum
+  o descărcare cache la `{base_dir}/remote-read`, iar pornirea mută un `{base_dir}/logs/remote-read` existent acolo.
+  Dacă noua cale există deja sau mutarea eșuează - de exemplu, deoarece directorul vechi este o montare separată -
+  În schimb, fișierele vechi din cache sunt șterse, așa că îndreptați orice montare cache către `{base_dir}/remote-read`.
+  ([#24088](https://github.com/netdata/netdata/pull/24088))
+- **Ceph: un context de diagramă a fost înlocuit.** `ceph.cluster_objects_by_status_distribution` a dispărut; sănătatea obiectului este acum
+  raportate prin diagrame separate de sănătate a copiei obiect și a obiectelor negăsite. Actualizați tablourile de bord personalizate, alertele sau interogările API care
+  face referire la vechiul context. ([#23357](https://github.com/netdata/netdata/pull/23357))
+- **Ceph: setări de job și redirecționări mai stricte.** O lucrare `go.d/ceph` care setează `method` sau `body` sau o operație personalizată
+  Antet `Authorization`, `Cookie` sau `Host`, validarea eșuează. Scoateți-le și autentificați-vă cu `username` și
+  `password` sau cu `bearer_token_file`. De asemenea, colectorul nu mai urmează o redirecționare către o altă origine, cum ar fi
+  ca un manager de așteptare care indică pe cel activ, cu excepția cazului în care acea origine este listată în `allowed_redirect_origins`; lista
+  originea fiecărui manager din tabloul de bord acolo. ([#23357](https://github.com/netdata/netdata/pull/23357))
+- **Ceph: diagramele per-OSD și per-pool sunt limitate.** Colectorul dedicat `go.d/ceph` permite acum cel mult 100 selectate
+  OSD-uri și 100 de pool-uri selectate în mod implicit. Depășirea oricărei limite suprimă valorile pe entitate ale grupului respectiv,
+  iar colecționarul înregistrează de ce. Ridicați `max_osds` sau `max_pools` sau îngustați `osd_selector` sau `pool_selector`. ([#23357](https://github.com/netdata/netdata/pull/23357))
+- **Descoperirea serviciului: referințele secrete din joburile descoperite nu mai sunt rezolvate în mod implicit.** `${env:...}`,
+  `${file:...}`, `${cmd:...}` și `${store:...}` în joburile generate de descoperirea serviciului sunt păstrate acum ca text literal,
+  inclusiv referințe scrise în propriile reguli de descoperire. Dacă o conductă de descoperire s-a bazat pe ele, setați
+  `trust_discovered_targets: yes` pe acea conductă sau adoptați jobul prin Configurare dinamică.
+  ([#23916](https://github.com/netdata/netdata/pull/23916), [#23918](https://github.com/netdata/netdata/pull/23918))
+- **Secretele fișierelor și comenzilor go.d pe Unix rulează fără privilegiile ridicate ale pluginului.** `${file:...}` și `${cmd:...}`
+  referințele se rezolvă acum prin `nd-run` ca un cont neprivilegiat (în mod normal `netdata`), fără nicio rezervă la
+  acces privilegiat. Un fișier de acreditări care putea fi citit doar din cauza privilegiilor pluginului nu se mai rezolvă,
+  iar comenzile primesc acum contul respectiv `USER`, `LOGNAME` și `HOME`, cu `SHELL=/bin/sh`. Asigurați-vă că contul poate
+  citiți acele fișiere și executați acele comenzi și transmiteți căi de configurare explicite instrumentelor care se bazau pe vechiul
+  mediu.
+  ([#23865](https://github.com/netdata/netdata/pull/23865), [#23879](https://github.com/netdata/netdata/pull/23879), [#23884](https://github.com/netdata/netdata/pull/23884))
+- **Răspunsurile din configurația dinamică pentru go.d descriu adoptarea, nu starea de funcționare.** O lucrare acceptată, descoperire
+  schimbarea conductei sau a depozitului secret care încă trebuie să înceapă poate returna `202`; citiți starea configurației sale pentru
+rezultat. O actualizare respinsă păstrează configurația anterioară și jobul care rulează. CliSents care au tratat un răspuns `2xx`
+  ca „în rulare” ar trebui să verifice starea.
+  ([#24011](https://github.com/netdata/netdata/pull/24011), [#24014](https://github.com/netdata/netdata/pull/24014), [#24020](https://github.com/netdata/netdata/pull/24020))
+- **Numele nodurilor go.d create prin configurația dinamică nu mai sunt rescrise.** Numele care conțin spații albe,
+  două puncte, `=`, ghilimele, barele oblice inverse sau caracterele de control sunt acum respinse cu o eroare; anterior spații și două puncte
+  au fost înlocuite în tăcere cu subliniere. Joburile trebuie să facă referire la vnode după numele său exact. litere ASCII, cifre,
+  punctele, caracterele de subliniere și cratimele sunt întotdeauna sigure. ([#24024](https://github.com/netdata/netdata/pull/24024))
+- **Copiii retransmiși nu mai moștenesc eticheta `_net_default_iface` a părintelui.** Anterior, un copil transmitea în flux printr-un
+  părintele ar putea transporta interfața uplink a părintelui. Un copil care furnizează eticheta își păstrează propria valoare; pentru virtual
+  noduri și copii mai mari care nu, eticheta este acum absentă. Examinați filtrele de etichete care se potrivesc cu cele ale unui părinte
+  interfață pe nodurile copil. Modificările etichetei de gazdă copil ajung acum și la fiecare părinte din amonte fără o reconectare.
+  ([#24015](https://github.com/netdata/netdata/pull/24015))
+- **Rezultatele ponderi (corelații metrice) se pot modifica.** `/api/v1/weights` și `/api/v1/metric_correlations` acum
+  scor gazda selectată în adresa URL. Greutățile medii ale ratei de anomalie, în fiecare versiune API, numără colecția lipsă
+  sloturi în fereastră ca zero anomalii, ceea ce scade scorul valorilor rare și le poate schimba clasarea. Revizuire
+  automatizare care compară aceste scoruri sau clasamente. ([#24080](https://github.com/netdata/netdata/pull/24080),
+  [#24081](https://github.com/netdata/netdata/pull/24081))
+- **NetFlow: un conflict de porturi la pornire dezactivează acum pluginul în loc de repornirea în buclă.** Dacă un NetFlow UDP ascultă
+  portul este luat la prima pornire a pluginului, agentul îl dezactivează până când Netdata repornește. Eliberați portul sau schimbați
+  ascultătorului, apoi reporniți Netdata. Diagramele `flows:netflow` și `netflow.*` apar acum numai după pornire
+  completează. ([#24029](https://github.com/netdata/netdata/pull/24029))
+- **SQL Server: joburile agent SQL dezactivate nu mai sunt colectate implicit.** Setați `collect_disabled_jobs: true` să păstreze
+  adunându-le. Acesta a fost expediat pentru prima dată în v2.11.1. ([#23645](https://github.com/netdata/netdata/pull/23645))
+- **Etichetele gazdei sistemului de operare Windows au fost schimbate.** Numele sistemului de operare este acum „Microsoft Windows”, iar `_os_marketing_version`, `_os_release`,
+  S-au adăugat `_os_edition` şi `_os_build`; `_os_version` își păstrează valoarea de afișare moștenită. Examinați filtrele de etichetă
+  se potrivea cu vechile șiruri Windows. ([#23453](https://github.com/netdata/netdata/pull/23453))
+- **Colectorul HAProxy este retras**, atât în `go.d`, cât și în `python.d`. HAProxy expune un punct final nativ Prometheus și
+  Netdata livrează un profil stoc `haproxy` Prometheus, astfel încât monitorizarea HAProxy rulează acum prin
+  [Prometheus colector](https://learn.netdata.cloud/docs/collecting-metrics/prometheus). Activați HAProxy Prometheus
+  punct final (priză `stats` cu exportator Prometheus sau `/metrics` încorporat în HAProxy 2.0+) și direcționați Prometheus
+  colector la el. ([#23631](https://github.com/netdata/netdata/pull/23631),
+  [#23632](https://github.com/netdata/netdata/pull/23632))
+- **Pachetele native pentru RHEL 7.x, CentOS 7.x, Amazon Linux 2 și platformele compatibile nu mai sunt construite.** Acesta a fost
+  anunțat în v2.11.0 release note-uri; seria 2.11.x a fost ultima care le-a furnizat. Construcțiile statice sunt
+  înlocuire recomandată, iar noile instalări trec automat la acestea.
+  ([#22930](https://github.com/netdata/netdata/pull/22930))
+- **Debian 11 și Ubuntu 25.10 nu mai sunt construite sau testate**, după sfârșitul LTS (2026-08-31) și sfârșitul
+  viata (2026-07-09), respectiv. ([#22931](https://github.com/netdata/netdata/pull/22931),
+  [#23813](https://github.com/netdata/netdata/pull/23813))
+- Codul de ambalare RPM moștenit (`netdata.spec.in`) rămâne prezent, dar nefolosit și depreciat; pachetele oficiale RPM sunt
+  construit prin CPack, așa cum au fost de la v2.11.0. Încă se așteaptă să fie eliminat într-o versiune viitoare.
+### Modificări importante în următoarea lansare majoră
+**Componente depreciate**
+| Tip componentă | Versiunile sunt depreciate |
+|----------------|----------------------------|
+| APIs | v1, v2 |
+**Ce înseamnă asta**
+Numai v3 API și v3 Dashboard vor fi acceptate începând cu următoarea versiune majoră. Aceste versiuni mai noi oferă
+performanță îmbunătățită, caracteristici îmbunătățite și securitate mai bună.
+## Opțiuni de asistență <a id="v2120-support-options"></a>
+Pe măsură ce creștem, rămânem angajați să oferim cel mai bun suport văzut vreodată dintr-o soluție open-source. Dacă întâmpinați o problemă cu oricare dintre modificările făcute în această ediție sau cu orice caracteristică a Agentului Netdata, nu ezitați să ne contactați prin unul dintre următoarele canale:
+- [Suport premium](https://www.netdata.cloud/support/): Clienții care doresc să aibă un canal direct cu Netdata și asistență prioritizată cu SLA-uri definite ne pot contacta.
+- [Netdata Learn](https://learn.netdata.cloud): Găsiți documentație, ghiduri și materiale de referință pentru monitorizarea și depanarea sistemelor dvs. cu Netdata.
+- [GitHub Issues](https://github.com/netdata/netdata/issues): Utilizați depozitul Netdata pentru a raporta erori sau pentru a deschide o nouă solicitare de caracteristici.
+- [GitHub Discuții](https://github.com/netdata/netdata/discussions): Alăturați-vă conversației despre procesul de dezvoltare Netdata și fiți parte din acesta.
+- [Forumuri comunitare](https://community.netdata.cloud/): Vizitați forumurile comunității și contribuiți la baza de cunoștințe colaborativă.
+- [Discord Server](https://discord.gg/2eduZdSeC7): Accesați Netdata Discord și petreceți timp cu administratori de sistem, DevOps, SRE și alți instrumente de depanare. Peste 2000 de ingineri îl folosesc deja!
+---
+> **Sursa** [netdata/netdata](https://github.com/netdata/netdata) · `v2.12.0` · 2026-09-30 · [lansare în amonte](https://github.com/netdata/netdata/releases/tag/v2.12.0)
+*Oglindă textual pentru indexare. Toate drepturile aparțin proiectului din amonte.*</section>  <p class="upstream-link"> <a href="https://github.com/netdata/netdata/releases/tag/v2.12.0" target="_blank" rel="noopener"> Schimbați lista · Original pe GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/netdata/2.12.1"> <span class="k">← Ue</span> <span class="t">v2.12.1</span> </a> <a href="/releases/netdata/2.11.1"> <span class="k">Anterior →</span> <span class="t">v2.11.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sursă</div> <ul class="rail-list"> <li> <a href="https://github.com/netdata/netdata/releases/tag/v2.12.0" target="_blank" rel="noopener"> <span>Original pe GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/netdata/netdata" target="_blank" rel="noopener"> <span>netdata/netdata</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pe această pagină</summary> <nav> <a href="#" class>Repere</a><a href="#" class>NOTIFICARE</a><a href="#" class>Cuprins</a><a href="#" class>Rezumatul lansării &lt;a id=&quot;v2120-release-summary&quot;&gt;&lt;/a&gt;</a><a href="#" class>Repere ale lansării &lt;a id=&quot;v2120-release-highlights&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Urme OpenTelemetry, în Acces anticipat &lt;a id=&quot;v2120-highlight-otel-traces&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Redfish: monitorizarea hardware-ului serverului în afara benzii &lt;a id=&quot;v2120-highlight-redfish&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Topologie SNMP: diagnosticare, triaj offline și reluare &lt;a id=&quot;v2120-highlight-snmp-diagnostics&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Noi colectori: S3 Object Storage și SMBIOS Memory &lt;a id=&quot;v2120-highlight-new-collectors&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Ceph, refăcut ca un complement Prometheus &lt;a id=&quot;v2120-highlight-ceph&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Windows: Hyper-V, RDP și acoperire mai largă &lt;a id=&quot;v2120-highlight-windows&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Secrete și întărirea privilegiilor în go.d &lt;a id=&quot;v2120-highlight-secrets&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Motor de interogări: corectitudine și ponderi mai rapide &lt;a id=&quot;v2120-highlight-queries&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Stabilitatea agentului: dbengine, SQLite, ACLK și ML &lt;a id=&quot;v2120-highlight-stability&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Netdata Cloud: cunoștințe despre infrastructură, dezafectarea nodurilor și conversații AI &lt;a id=&quot;v2120-highlight-cloud&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Modificări ale suportului platformei &lt;a id=&quot;v2120-highlight-platforms&quot;&gt;&lt;/a&gt;</a><a href="#" class>Mulțumiri &lt;a id=&quot;v2120-acknowlegments&quot;&gt;&lt;/a&gt;</a><a href="#" class>Contribuții &lt;a id=&quot;v2120-contributions&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Colecționari &lt;a id=&quot;v2120-contributions-collectors&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Ambalare/Instalare &lt;a id=&quot;v2120-contributions-packaging&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Documentație &lt;a id=&quot;v2120-contributions-documentation&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Alte modificări notabile &lt;a id=&quot;v2120-contributions-other&quot;&gt;&lt;/a&gt;</a><a href="#" class>Notă de depreciere &lt;a id=&quot;v2120-deprecation-notice&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Schimbat în această versiune</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Istoricul versiunilor</summary> <ul class="rail-list"> <li> <a href="/releases/netdata/2.12.3"> <span class="v">v2.12.3</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/netdata/2.12.2"> <span class="v">v2.12.2</span> <span class="d">26-10-23</span> </a> </li><li> <a href="/releases/netdata/2.12.1"> <span class="v">v2.12.1</span> <span class="d">26-10-08</span> </a> </li><li> <a href="/releases/netdata/2.12.0" aria-current="true"> <span class="v">v2.12.0</span> <span class="d">26-09-30</span> </a> </li><li> <a href="/releases/netdata/2.11.1"> <span class="v">v2.11.1</span> <span class="d">26-09-16</span> </a> </li><li> <a href="/releases/netdata/2.11.0"> <span class="v">v2.11.0</span> <span class="d">26-08-12</span> </a> </li><li> <a href="/releases/netdata/2.10.4"> <span class="v">v2.10.4</span> <span class="d">26-07-15</span> </a> </li><li> <a href="/releases/netdata/2.10.3"> <span class="v">v2.10.3</span> <span class="d">26-04-27</span> </a> </li> </ul> <a href="/ro/releases/netdata" class="mono rail-all"> Vezi toate 21 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ro/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Informații despre lansări open-source, publicate zilnic.</p> </div> <div class="footer-col"> <h3>Urmări</h3> <ul> <li><a href="/ro/releases">Lansări</a></li> <li><a href="/ro/projects">Proiecte</a></li> <li><a href="/ro/releases.xml">Flux RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arhivă</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arhiva chineză</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Note tehnice</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Me</h3> <ul> <li><a href="/privacy">Politica de confidențialitate</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note-urile aparțin proiectelor lor din amonte.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Căutați versiuni"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Căutați versiuni, proiecte, versiuni..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

@@ -1,0 +1,477 @@
+<!DOCTYPE html><html lang="ro" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ray 2.60.0 Release review — STAGS NextStack</title><meta name="description" content="Ray Data shuffle and Parquet reads: In this Ray release, shuffle v2 is the default shuffle strategy for joins, aggregations (\\#66260)."><meta name="keywords" content="release note-uri cu sursă deschisă, instrument de urmărire a versiunilor, agregator changelog, modificări de ultimă oră, instrument de urmărire a deprecierii, versiuni Kafka, versiuni Spring Boot, versiuni Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ro/releases/ray/2.60.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ro/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="ray 2.60.0 Release review — STAGS NextStack"><meta property="og:description" content="Ray Data shuffle and Parquet reads: In this Ray release, shuffle v2 is the default shuffle strategy for joins, aggregations (\\#66260)."><meta property="og:url" content="https://www.stags.cn/ro/releases/ray/2.60.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ro"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ro","description":"STAGS indexează release note-urile din proiecte de infrastructură și AI — schimbări de ultimă oră, deprecieri și migrări — într-un singur flux în limba engleză.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ro/releases/ray/2.60.0/#article","headline":"ray 2.60.0 Release review","datePublished":"2026-11-04","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/ray-project/ray"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Treci la conținut</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ro/" class="brand" aria-label="STAGS NextStack — Informații despre lansări open-source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ro/releases">Lansări</a><a href="/ro/projects">Proiecte</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ro/releases" class="navmenu-item">Lansări</a><a href="/ro/projects" class="navmenu-item">Proiecte</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Căutați versiuni"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Căutare</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Limbă"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">RO</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Limbă"> <p class="langmenu-head">Limbă</p> <a class="langmenu-item" href="/releases/ray/2.60.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/ray/ray_2.60.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/ray/2.60.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/ray/2.60.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/ray/2.60.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/ray/2.60.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/ray/2.60.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/ray/2.60.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/ray/2.60.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/ray/2.60.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/ray/2.60.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/ray/2.60.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/ray/2.60.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/ray/2.60.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/ray/2.60.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/ray/2.60.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/ray/2.60.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/ray/2.60.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/ray/2.60.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/ray/2.60.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/ray/2.60.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/ray/2.60.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/ray/2.60.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/ray/2.60.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/ray/2.60.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/ray/2.60.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/ray/2.60.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/ray/2.60.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/ray/2.60.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/ray/2.60.0/" hreflang="ro" lang="ro" aria-current="true" data-on="true"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/ray/2.60.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/ray/2.60.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/ray/2.60.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/ray/2.60.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/ray/2.60.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ro/">Acasă</a> <span class="sep">/</span> <a href="/ro/releases">Lansări</a> <span class="sep">/</span> <a href="/ro/releases/ray">ray</a> </nav> <h1 class="detail-title"> <span class="p">ray</span> 2.60.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Conținut din notele de lansare upstream, nemodificat. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/ray-project/ray" target="_blank" rel="noopener">ray-project/ray ↗</a>  <span class="sep" aria-hidden="true"></span> <span>3779 ce · 18 min citire</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">me</span> <span><span class="k">Publicat</span>Nov 4, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ro/releases/ray/2.60.0/">Copiați linkul</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Această pagină este tradusă automat. Textul original englezesc este referința.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Schimbați arhitectura</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：ray ray-2.60.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">ray ray-2.60.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI/UI/docs/</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dataset.w</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not available</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Dataset.write_</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65453</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">unnest() </text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not available</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">unnest() expre</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65241</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">min_bytes</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not present in</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">min_bytes_per_</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65636</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">list_stat</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not available</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">ray.data.list_</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#66294</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Fix write</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Add commu</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Rate-base</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous actor</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">rate-based clu</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65954</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backlog-a</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">default actor-</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">backlog-aware </text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#66035</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fixed checkpoi</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">checkpoint res</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65676</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Track aut</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not tracked pe</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">autoscaling co</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#66001, #66370</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Break ds.</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Warn oper</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Shuffle v</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">external shuff</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">shuffle v2 is </text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#66260, #64875, #66367</text>
+<rect x="337.7" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Read Parq</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">estimate read </text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">size read task</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65596, #65806, #65821</text>
+<rect x="493.3" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Polars st</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous join </text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Polars streami</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#66075, #66341, #66269</text>
+<rect x="649.0" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Default G</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no default CPU</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">default GPU ma</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#66202</text>
+<rect x="804.7" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Speed up </text>
+<text x="818.7" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Fix doubl</text>
+<text x="974.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">storage, ind</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Nested sc</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">limited schema</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">support nested</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65858</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Append su</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">could not appe</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">support append</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#64474</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Groundwor</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no lineage tra</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">groundwork for</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65642, #66136</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Reorganiz</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">DataSourceV2 i</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reorganized Da</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65908, #66244, #66066, #66312, #66357, #66390, #66398, #66450, #66478, #66497</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Keep pand</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Security </text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Shuffle v2 default, security hardening, new I/O capabilities, and DataSourceV2 reorganization</text>
+</svg></div> <figcaption>Desenat de STAGS Research</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>ray ray-2.60.0</h1>
+<h1>Repere</h1>
+<ul>
+<li><strong>Ray Data shuffle and Parquet citește:</strong> În această versiune Ray, shuffle v2 este strategia de amestecare implicită pentru alăturari, agregări (#66260). Parquet citește acum sarcinile de citire a dimensiunii din metadatele grupului de rânduri din subsolul fiecărui fișier, în loc să estimeze din dimensiunea fișierului, astfel încât sarcinile de citire sunt împachetate la un buget precis de octeți (#65596, #65806, #65821).</li>
+<li><strong>Actualizări continue Ray Serve:</strong> am adăugat <code>max_surge_percent</code>, care pornește replicile de înlocuire înainte de a le opri pe cele vechi, astfel încât o actualizare continuă să nu reducă capacitatea de difuzare (#66267). O actualizare continuă ale cărei replici noi continuă să eșueze acum se oprește la <code>DEPLOY_FAILED</code> și lasă replicile vechi rămase rutabile, în loc să înlocuiască fiecare replică sănătoasă (#66252, #66290).</li>
+<li><strong>Securitate:</strong> Ray Data respinge acum coloanele cu obiecte decapate din fiecare cititor care deserializează datele Arrow de la intrarea externă, închizând o cale de execuție a codului la distanță în cititoarele LeRobot, Databricks, Iceberg, Hugging Face, ClickHouse, BigQuery și Delta Sharing (#66042, #66042, \9). Imaginile cu raze și roata creează pinul <code>certifi</code> 2026.10.19 și pip 26.2.2 după compromisul eMudhra CA, iar <code>aiohttp</code> trece la 3.14.4 pentru CVE-2026-111064 și CVE-2026-111066 (#67295,#,#, #67304, #67305, #67350).</li>
+</ul>
+<h1>Ray Data</h1>
+<h3>🎉 Funcții noi</h3>
+<ul>
+<li>Adăugați <code>Dataset.write_orc()</code> pentru scrierea fișierelor ORC (#65453)</li>
+<li>Adăugați o expresie <code>unnest()</code> care extinde o expresie sau o coloană cu valoare structurală într-o coloană per câmp (#65241)</li>
+<li>Adăugați <code>min_bytes_per_file</code> la <code>write_parquet</code> pentru a combina blocuri mici către o dimensiune țintă a fișierului de ieșire (#65636)</li>
+<li>Suportă evoluția schemei imbricate în <code>write_delta</code> prin <code>schema_mode</code> (#65858)</li>
+<li>Acceptă adăugarea unui subset de coloane la un set de date Lance existent (#64474)</li>
+<li>Adăugați un autoscaler de cluster bazat pe rate care se scalează de la randamentul măsurat al operatorului, acum implicit (#65954)</li>
+<li>Adăugați un autoscaler de grup de actori care știe în așteptare, acum implicit; <code>RAY_DATA_ACTOR_AUTOSCALER=DEFAULT</code> îl restaurează pe cel vechi (#66035)</li>
+<li>Faceți restabilirea punctului de control conectabilă prin <code>CheckpointConfig.checkpoint_manager_cls</code> și <code>checkpoint_filter_cls</code> (#65676)</li>
+<li>Adăugați dezvoltatorul <code>ray.data.list_stats_summaries()</code> API pentru statisticile de execuție ale seturilor de date finalizate (#66294)</li>
+<li>Adăugați o diagramă de utilizare a memoriei logice la tabloul de bord Ray Data (#66044)</li>
+</ul>
+<h3>💫 Îmbunătățiri</h3>
+<ul>
+<li>Păstrați metadatele panda pe blocurile Arrow analizabile de către panda (#67576)<br />
+Setați shuffle v2 ca implicit, adăugați shuffle bazat pe sarcini v2 pentru <code>sort</code> și redenumiți shuffle extern în shuffle disc (#66260, #64875, #66367)</li>
+<li>Citiți subsolurile Parquet pentru a împacheta sarcinile de citire în funcție de grupul de rânduri și utilizați un fir de citire per fragment (#65596, #65806, #65821, #65169)</li>
+<li>Folosiți îmbinările Polars în flux pentru îmbinări în partiție cu un fir Polars per reductor și Polars în <code>hash_partitions</code> (#66075, #66341, #66269)</li>
+<li>Asigurați-vă că grupurile de actori sunt conștiente de nodurile: ignorați actorii pe nodurile de scurgere și reîmprospătați locațiile actorilor după reporniri (#66109)</li>
+<li>Numărați sarcinile de reconstrucție a descendenței în utilizarea resurselor grupului de activități, astfel încât datele să nu se trimită în exces în cazul pierderii obiectului (#66217)</li>
+<li>Operatorii de hartă GPU implicit la <code>num_cpus=1</code> când <code>num_cpus</code> nu este specificat; setați <code>num_cpus=0</code> să renunțe (#66202)</li>
+<li>Accelerați agregările, sortările, accesul la rând și conversia de la tensor în panda prin tăierea lucrărilor pe rând și a copiilor (#66194, #66120, #66246, #66254, #66116, #66219, #64961, #66129, #6652)</li>
+<li>Împărțiți timpul <code>ds.stats()</code> UDF în pregătirea intrării, corpul funcției și construcția de ieșire, opțional pentru fiecare etapă fuzionată (#65807, #65810)</li>
+<li>Avertizați când <code>memory</code> configurat de un operator este sub 1,25 ori USS maxim observat (#65512)</li>
+<li>Adăugați un interval de lansare pentru fiecare operator pentru <code>OutputBackpressureGuard</code> (#65202)</li>
+<li>Urmăriți rezervările coordonatorului de scalare automată per nod (#66001, #66370)</li>
+<li>Amână încărcarea <code>pyarrow.dataset</code> pe <code>import ray.data</code> (#66463)</li>
+<li>Preluați numai pachetele rădăcină ale fiecărei sarcini de citit în <code>read_lerobot</code> (#65284)</li>
+<li>Erori mai clare pentru scrierile S3 <code>ACCESS_DENIED</code>, turnarea valorii partiției și citirile V1 care nu găsesc fișiere (#66033, #66078, #65256)</li>
+<li>Depreciere <code>RandomAccessDataset</code> (#61287)</li>
+<li>Baza pentru toleranța la erori de date: urmărirea descendenței pentru activitățile de fan-out și fan-in (#65642, #66136)</li>
+<li>Reorganizați DataSourceV2 astfel încât sursele non-Parquet și susținute de catalog, cum ar fi Iceberg, să poată construi pe el (#65908, #66244, #66066, #66312, #66357, #66390, #66398, #664564, #664647, #66464, #67,9)</li>
+</ul>
+<h3>🔨 Remedieri</h3>
+<ul>
+<li>Remediați pierderea silențioasă a datelor atunci când reîncercă citirea unui fișier la jumătatea unui fișier (#66011)</li>
+<li>Remediați contrapresiunea <code>ResourceBudget</code> care blochează o conductă pe termen nelimitat (#64601)</li>
+<li>Nu mai împingeți filtrele dincolo de <code>limit()</code>, care a schimbat rândurile returnate de <code>limit().filter()</code> (#66143)</li>
+<li>Remediați tăierea partiției: mențineți corect limitele împinse în jos, creșteți filtrele neevaluate, gestionați manifestele complet eliminate (#66010, #65990, #65955)</li>
+<li>Returnează un rezultat pentru agregările globale peste un set de date gol și remediază numele coloanelor de agregare duplicat (#66218)</li>
+<li>Păstrați rândurile anti-unire atunci când cealaltă parte este goală și schema sa este necunoscută (#66126)</li>
+<li>Remediați amestecul de hash după ce lucrătorii scalați la zero (#66043)</li>
+<li>Nu fuzionați un <code>MapOperator</code> cu concurență diferită de zero într-un <code>AllToAllOperator</code> următor (#66350)</li>
+<li>Respectați <code>target_max_block_size=None</code> în reducerea aleatorie (#66451)</li>
+<li>Remediați timpul UDF de dublu numărat în operatorii de hărți fuzionați (#65776)</li>
+<li>Remediați preprocesoarele care s-au rupt la valorile lipsă în loturile panda cu săgeată (#65272)</li>
+<li>Păstrați ieșirile imbricate <code>TorchInference</code> la transferul de la dispozitiv la gazdă (#65997)</li>
+<li>Respingeți cheile LeRobot <code>delta_timestamps</code> necunoscute și o înălțime sau lățime zero în <code>read_images</code> (#65857, #65967)</li>
+</ul>
+<h3>📖 Documentație</h3>
+<ul>
+<li>Documentați amestecarea pe disc în ghidul intern Ray Data (#66488)</li>
+<li>Remediați documentele <code>write_webdataset</code> și tastarea codificatorului și un link PyArrow rupt în <code>write_parquet</code> (#65278, #66154)</li>
+<li>Adăugați conectori de comunitate pentru Apache Doris și Kinetica (#65844)</li>
+<li>Convertiți documentele Ray Data în MyST Markdown cu o trecere de stil și gramatică (#66352, #66375, #66381, #66412, #66413)</li>
+</ul>
+<h1>Ray Servire</h1>
+<h3>🎉 Funcții noi</h3>
+<ul>
+<li><strong>Metrici de autoscaling pe coloană.</strong> Routerele trimit acum rapoarte de metrică de mâner ca matrice numerice plate în loc de obiecte Python decapate în mod implicit, iar controlerul le îmbină într-o singură trecere vectorizată, reducând costul buclei controlerului cu 2,8x-13,5x la 64-4.096 replici per mâner; setați <code>RAY_SERVE_COLUMNAR_AUTOSCALING_METRICS=0</code> să revină (<a href="https://github.com/ray-project/ray/pull/64281">#64281</a>, <a href="https://github.com/ray-project/ray/pull/66104">#66104</a>, <a href="https://github.com/ray-project/ray/pull/66105">#66105</a>, <a href="https://github.com/ray-project/ray/pull/66070">#66070</a>, <a href="https://github.com/ray-project/ray/pull/66240">#66240</a>). Schema de sănătate a controlerului raportează, de asemenea, cât din fiecare buclă de control merge la ingerarea valorilor (<a href="https://github.com/ray-project/ray/pull/66106">#66106</a>).</li>
+<li><strong>Actualizări în plin.</strong> Noua opțiune de implementare a <code>max_surge_percent</code> pornește noi replici înainte de a le opri pe cele vechi, menținând capacitatea la țintă în timpul unei actualizări continue; implicit <code>0</code> păstrează comportamentul de oprire-apoi-pornire existent (<a href="https://github.com/ray-project/ray/pull/66267">#66267</a>).</li>
+<li><strong>Compactarea nodurilor pentru programarea pachetelor.</strong> Cu <code>RAY_SERVE_USE_PACK_SCHEDULING_STRATEGY=1</code>, odată ce toate implementările sunt stabile, controlerul migrează replicile de pe un nod parțial utilizat, astfel încât autoscaler-ul să le poată elibera, începând înlocuirile înainte de a opri originalele, astfel încât capacitatea să nu scadă niciodată; reglați-l cu <code>RAY_SERVE_NODE_COMPACTION_DELAY_S</code> și setările aferente (<a href="https://github.com/ray-project/ray/pull/66108">#66108</a>).</li>
+<li><strong>Reflecție server gRPC.</strong> Instrumente precum <code>grpcurl</code>, <code>grpcui</code> și Postman pot descoperi și apela acum serviciile Serve gRPC prin proxy-ul gRPC fără fișiere proto locale; reflectarea este activată în mod implicit și poate fi dezactivată cu <code>gRPCOptions(enable_reflection=False)</code> sau <code>--grpc-disable-reflection</code> (<a href="https://github.com/ray-project/ray/pull/65854">#65854</a>).</li>
+<li><strong>Multiplexarea modelului pentru intrarea directă și <code>RoundRobinRouter</code>.</strong> Implementările cu intrare directă acceptă ID-uri de model multiplexate atât prin HTTP, cât și pe gRPC (<a href="https://github.com/ray-project/ray/pull/65678">#65678</a>), iar <code>RoundRobinRouter</code> preferă replicile care găzduiesc deja modelul solicitat (<a href="ZZPH">#65679</a>1446](ZZPH1456)).</li>
+<li><strong>Politicile personalizate de scalare automată ajung în versiunea beta.</strong> Funcția iese din experimental (<a href="https://github.com/ray-project/ray/pull/66058">#66058</a>), iar un nou <code>PrometheusQueryMixin</code> alfa permite politicilor să se adapteze la valorile Prometheus, păstrând rezultatele interogărilor PromQL proaspete într-un fir de fundal, astfel încât citirile nu se blochează niciodată la apelurile în rețea ([]8(ZZPH)588).</li>
+</ul>
+<h3>💫 Îmbunătățiri</h3>
+<ul>
+<li><strong>Metodele de sincronizare rulează în mod implicit într-un pool de fire de execuție.</strong> Blocarea I/O sincronă în metodele de implementare sincronizată nu mai blochează bucla de evenimente a replicii; implementările a căror stare partajată nu este sigură pentru fire pot restabili vechiul comportament cu <code>RAY_SERVE_RUN_SYNC_IN_THREADPOOL=0</code> (<a href="https://github.com/ray-project/ray/pull/66436">#66436</a>).</li>
+<li>** <code>_to_object_ref()</code> neblocant.** <code>DeploymentResponse._to_object_ref()</code> revine acum imediat ce cererea este atribuită unei replici în loc să aștepte rezultatul replicii (<a href="https://github.com/ray-project/ray/pull/65243">#65243</a>).</li>
+<li><strong>Actualizări automate eșuate mai sigure.</strong> Când o actualizare continuă eșuează, replicile vechi supraviețuitoare continuă să difuzeze trafic (<a href="https://github.com/ray-project/ray/pull/66252">#66252</a>), iar actualizarea se oprește la pragul de eșec de pornire și rămâne <code>DEPLOY_FAILED</code> (inclusiv la repornirile controlerului) în loc să înlocuiască fiecare replică veche sănătoasă; renunțați cu <code>RAY_SERVE_STOP_FAILED_ROLLING_UPDATES=0</code> (<a href="https://github.com/ray-project/ray/pull/66290">#66290</a>).</li>
+<li><strong>Producție HAProxy implicită.</strong> Încercările de conectare sunt acum limitate la 5 secunde și traficul în direct marchează replicile moarte în jos fără a aștepta o verificare a stării de sănătate, așa că reîncercările ajung mai devreme la o replică sănătoasă (<a href="https://github.com/ray-project/ray/pull/65729">#65729</a>). Buffer-ul de intrare crește de la 256 KiB la 8 MiB, astfel încât rutarea LLM conștientă de corp vede cereri complete de milioane de jetoane, cu <code>maxconn</code> redus de la 20.000 la 4.096 pentru a limita memoria tampon (<a href="https://github.com/ray-project/ray/pull/66360">#66360</a>).</li>
+<li><strong>Drenare grațioasă a replicii HAProxy.</strong> Odată ce fereastra de anulare a înregistrării se termină, o replică de intrare directă de scurgere din spatele HAProxy își închide ascultătorul HTTP, astfel încât solicitările întârziate de la lucrătorii HAProxy învechiți sunt refuzate și reîncercate pe o altă replică în loc să eșueze în timpul zborului; aceasta a eliminat ~40 de erori client per eveniment de întrerupere spot într-o flotă de transfer (<a href="https://github.com/ray-project/ray/pull/65698">#65698</a>).</li>
+<li><strong>Drenaj grațios la preempțiunea nodurilor.</strong> Controlerul vede acum nodurile pe care Ray le-a marcat ca fiind scurse (de exemplu, când <code>ray start --block</code> primește SIGTERM), așa că logica existentă a Serve migrează replicile și proxy-ul de pe ele în loc să eșueze cererile în timpul zborului (<a href="https://github.com/ray-project/ray/pull/65502">#65502</a>).</li>
+<li><strong>Agregarea valorilor numai pentru controler.</strong> Valorile de scalare automată sunt acum întotdeauna agregate la controler, ceea ce este corect pentru toate sursele și pentru agregarea <code>max</code>/<code>min</code>; indicatorul <code>RAY_SERVE_AGGREGATE_METRICS_AT_CONTROLLER</code> este eliminat și, deoarece a fost dezactivat implicit, acest lucru modifică comportamentul implicit (<a href="https://github.com/ray-project/ray/pull/65714">#65714</a>). De asemenea, controlerul nu mai reagregează solicitările doar pentru a scrie linia de jurnal de scalare (<a href="https://github.com/ray-project/ray/pull/64654">#64654</a>).</li>
+</ul>
+<h3>🔨 Remedieri</h3>
+<ul>
+<li>** <code>root_path</code> compatibil cu ASGI (rupere).** <code>root_path</code> urmează acum specificațiile ASGI în fiecare mod de intrare, reparând intrarea directă returnând 404 pentru fiecare solicitare (inclusiv <code>/-/healthz</code>) și HAProxy eliminând prefixul de două ori; uvicorn este actualizat la 0.53 (minimum 0.26). Solicitările care încă includ prefixul <code>root_path</code> returnează acum 404, așa că dezactivează-l la intrare sau dezactivează <code>root_path</code> (<a href="https://github.com/ray-project/ray/pull/66446">#66446</a>).</li>
+<li><strong><code>jinja2</code> import regresie.</strong> <code>from ray import serve</code> nu mai eșuează pe imaginile subțiri fără <code>jinja2</code> (o regresie 2.57); jinja2 este acum importat leneș și declarat în <code>serve</code> extra (<a href="https://github.com/ray-project/ray/pull/65542">#65542</a>).</li>
+<li><strong>Solicitări blocate în rutare.</strong> Sarcinile de rutare rămân acum active până când atribuie cererea pe care o dețin; anterior, o ieșire anticipată putea lăsa cererile în așteptare pentru totdeauna cu routere cu potrivire exactă, cum ar fi <code>KVAwareRouter</code> (<a href="https://github.com/ray-project/ray/pull/66325">#66325</a>).</li>
+<li><strong>Remedieri de rutare multiplexată.</strong> Rutarea printr-un router de solicitare de intrare reîncearcă acum în loc să returneze HTTP 503 în timp ce metadatele despre locația modelului se propagă (<a href="https://github.com/ray-project/ray/pull/66170">#66170</a>), iar replicile moarte sunt eliminate din harta modelului multiplexat, prevenind un <code>KeyError</code> care solicită în mod silențios blocat ([]#6PH365).</li>
+<li><strong>Remedieri de programare a bandei.</strong> Grupul de plasare partajat al unei bande este acum eliminat numai atunci când ultimul său membru se oprește, în loc să ucidă frații care încă mai serveau (<a href="https://github.com/ray-project/ray/pull/66221">#66221</a>), iar controlerul nu se mai blochează la recuperare când starea Ray API nu este accesată în timpul detectării grupului. (<a href="https://github.com/ray-project/ray/pull/66149">#66149</a>).</li>
+<li><strong>Eliberarea nodului proxy pentru scalare la zero.</strong> Replicile routerului de solicitare de intrare nu își mai mențin nodul proxy în viață după ce replicile aplicației se opresc, astfel încât aplicațiile scalate la zero pot elibera nodul (<a href="https://github.com/ray-project/ray/pull/65824">#65824</a>).</li>
+<li><strong>Reinstalare și remedieri de implementare-eliminare.</strong> Redarea unei implementări în timp ce versiunea anterioară este încă demolată nu mai declanșează respingeri false ale <code>DeploymentUnavailableError</code> (<a href="https://github.com/ray-project/ray/pull/66323">#66323</a>), iar eliminarea unei implementări dintr-o aplicație cu scalare automată la nivel de aplicație nu mai ridică controlul <code>DeploymentUnavailableError</code> care blochează aplicația72. (<a href="https://github.com/ray-project/ray/pull/66438">#66438</a>).</li>
+<li><strong>Eliminarea suprascrierii configurației.</strong> Eliminarea unei opțiuni din configurația unei implementări restaurează acum valoarea definită în cod, în loc să păstreze vechea modificare (<a href="https://github.com/ray-project/ray/pull/66266">#66266</a>).</li>
+<li><strong>Valori de măsurare sigure pentru distorsiunea ceasului.</strong> Învechirea valorii de gestionare este acum măsurată din momentul în care controlerul a primit raportul, astfel încât declinarea ceasului dintre noduri nu mai scadă mai devreme valorile noi sau menține în viață mânerele învechite (<a href="https://github.com/ray-project/ray/pull/66307">#66307</a>).</li>
+<li><strong>Valoarea închiderii proxy-ului.</strong> Valoarea duratei închiderii proxy-ului este acum înregistrată pentru fiecare proxy oprit și măsoară întreaga oprire, mai degrabă decât o singură iterație a buclei de control (<a href="https://github.com/ray-project/ray/pull/66151">#66151</a>).</li>
+<li><strong>Manerenți de metodă înregistrată grpcio.</strong> Proxy-ul gRPC direcționează acum serviciile înregistrate prin noul handler de metodă înregistrată al grpcio, care anterior a ocolit rutarea cererilor Serve (<a href="https://github.com/ray-project/ray/pull/66502">#66502</a>).</li>
+</ul>
+<h3>📖 Documentație</h3>
+<ul>
+<li><strong>Pagină autonomă Servire CLI.</strong> Referința <code>serve</code> CLI a fost mutată în propria pagină, potrivindu-se cu modul în care sunt organizate referințele API ale celorlalte biblioteci (<a href="https://github.com/ray-project/ray/pull/65943">#65943</a>).</li>
+<li><strong>Avertisment <code>metrics_interval_s</code>.</strong> Ghidul de scalare automată avertizează acum că valorile foarte mici pot supraîncărca controlerul, iar exemplele folosesc valorile implicite (<a href="https://github.com/ray-project/ray/pull/65972">#65972</a>).</li>
+<li><strong>Exemple KubeRay pe <code>ray.io/v1</code>.</strong> Exemplele, inclusiv ghidul de toleranță la eroare Servire, au fost mutate din <code>ray.io/v1alpha1</code>, iar un exemplu RayService care a folosit câmpul <code>serveConfig</code> neacceptat (și astfel implementat zero aplicații) a fost remediat (<a href="https://github.com/ray-project/ray/pull/65336">#65336</a>).</li>
+</ul>
+<h3>🏗 Refactorizarea arhitecturii:</h3>
+<ul>
+<li><strong>S-a eliminat monitorul cozii de inferență asincrone.</strong> Acest lucru elimină <code>QueueMonitorActor</code> nefolosit, metrica sa din partea controlerului și <code>AutoscalingContext.total_pending_async_requests</code> (care a fost întotdeauna 0); <code>AsyncInferenceAutoscalingPolicy</code> interoghează deja brokerul direct (<a href="https://github.com/ray-project/ray/pull/66405">#66405</a>).</li>
+<li><strong>Verificare completă a tipului <code>serve/_private</code>.</strong> mypy și pyrefly scanează acum întregul arbore <code>serve/_private</code> în loc de o listă de fișiere întreținută manual, astfel încât modulele noi sunt acoperite implicit (<a href="https://github.com/ray-project/ray/pull/65653">#65653</a>).</li>
+<li><strong>Test deflaking.</strong> Corectează rutarea intervalului, valorile, programarea grupelor, intrarea directă și testele de implementare (<a href="https://github.com/ray-project/ray/pull/65654">#65654</a>, <a href="https://github.com/ray-project/ray/pull/65725">#65725</a>, <a href="https://github.com/ray-project/ray/pull/65995">#65995</a>, [#658PH181], [#658PH181] <a href="https://github.com/ray-project/ray/pull/65836">#65836</a>, <a href="https://github.com/ray-project/ray/pull/66000">#66000</a>, <a href="https://github.com/ray-project/ray/pull/66037">#66037</a>, <a href="https://github.com/ray-project/ray/pull/65664">#65664</a>, <a href="https://github.com/ray-project/ray/pull/65822">#65822</a>, <a href="ZZPH188">#66059</a> <a href="https://github.com/ray-project/ray/pull/66101">#66101</a>, <a href="https://github.com/ray-project/ray/pull/66150">#66150</a>, <a href="https://github.com/ray-project/ray/pull/66195">#66195</a>, <a href="https://github.com/ray-project/ray/pull/66317">#66317</a>, <a href="https://github.com/ray-project/ray/pull/66296">#66296</a>, <a href="ZZPH199">#66346</a> <a href="https://github.com/ray-project/ray/pull/66071">#66071</a>, <a href="https://github.com/ray-project/ray/pull/66395">#66395</a>, <a href="https://github.com/ray-project/ray/pull/66206">#66206</a>, <a href="https://github.com/ray-project/ray/pull/66455">#66455</a>, <a href="https://github.com/ray-project/ray/pull/66482">#66482</a>, <a href="ZZPH199%5D">#66495</a>, <a href="https://github.com/ray-project/ray/pull/66492">#66492</a>, <a href="https://github.com/ray-project/ray/pull/67165">#67165</a>); benchmark-ul controlerului își rezervă acum, de asemenea, memorie pentru fiecare replică, astfel încât punctul de control cu ​​8.192 de replici nu mai atinge uciderile OOM (<a href="https://github.com/ray-project/ray/pull/65847">#65847</a>).</li>
+</ul>
+<h1>Ray Train</h1>
+<h3>🎉 Funcții noi</h3>
+<ul>
+<li>Adăugați un apel invers de sănătate NCCL RAS care detectează grupurile blocate, cu istoricul RAS în diagnosticarea blocării (#64928, #66228)</li>
+<li>Acceptă antrenamentul distribuit TorchTPU în mai multe feluri în <code>TorchTrainer</code> (#66055)</li>
+</ul>
+<h3>💫 Îmbunătățiri</h3>
+<ul>
+<li>Relaxați colectivitățile Ray Train la preempțiune, astfel încât rangurile supraviețuitoare să poată efectua un punct de control la timp (#66225)</li>
+<li>Renunțați la clasele de puncte de control ale cadrului V1 <code>TorchCheckpoint</code>, <code>TensorflowCheckpoint</code> și <code>XGBoostCheckpoint</code> (#66179)</li>
+</ul>
+<h3>🔨 Remedieri</h3>
+<ul>
+<li>Apelați <code>record_stream</code> pe tensori imbricați în <code>_WrappedDataLoader</code> (#66344)</li>
+<li>Remediați încărcările unui singur fișier în <code>_upload_to_fs_path</code> (#65959)</li>
+<li>Nu mai utilizați clasa <code>RunDisabled</code> eliminată de wandb, astfel încât integrarea să funcționeze cu viitoarele versiuni wandb (#65736)</li>
+</ul>
+<h3>📖 Documentație</h3>
+<ul>
+<li>Găsirea de documente a blocajelor de încărcare a datelor cu panourile de asimilare a datelor Grafana (#66034)</li>
+<li>Salvați puncte de control Lightning personalizate pe toate rangurile și instalați <code>evaluate</code> și <code>scikit-learn</code> în exemplele care le folosesc (#65838, #65849)</li>
+</ul>
+<h1>Ray Tune</h1>
+<h3>🔨 Remedieri</h3>
+<ul>
+<li>Eșantionați <code>qrandint</code> și <code>qlograndint</code> uniform și cuantificați când <code>q</code> este 1 (#65864, #65535)</li>
+<li>PBT: rotunjiți în loc de trunchierea numerelor întregi perturbate și nu selectați nicio încercare când <code>quantile_fraction</code> este 0 (#65747, #65790)</li>
+<li>Remediați o blocare a <code>Repeater</code> când căutarea se termină (#65960)</li>
+<li>Nu numărați o încercare fără o medie de rulare utilizabilă ca probă <code>MedianStoppingRule</code> (#65957)</li>
+<li>Oferiți fiecărei variante de grilă propriul <code>resolved_vars</code> (#65991)</li>
+<li>Eliminați caracterele rezervate pentru Windows din numele directorului de probă (#65286)</li>
+<li>Remediați soluția de rezervă <code>set_search_properties</code> pentru programatoarele personalizate pe Python 3.10+ (#65250)</li>
+<li>Remediați <code>flatten_dict</code> ridicarea <code>UnboundLocalError</code> pentru listele cu <code>prevent_delimiter=True</code> (#65621)</li>
+</ul>
+<h1>Ray LLM</h1>
+<h3>🎉 Funcții noi</h3>
+<ul>
+<li>Activați LoRA pentru implementări agregate cu difuzare directă și precompletare/decodare dezagregate (#65680)</li>
+</ul>
+<h3>💫 Îmbunătățiri</h3>
+<ul>
+<li>Faceți upgrade la vLLM 0.29.0 (#65756)</li>
+</ul>
+<h3>📖 Documentație</h3>
+<ul>
+<li>Actualizați linkurile de documentație vLLM către adresele URL curente (#65726)</li>
+</ul>
+<h1>Ray RLlib</h1>
+<h3>💫 Îmbunătățiri</h3>
+<ul>
+<li>Eliminați motorul <code>mujoco-py</code> depreciat și mutați mediile MuJoCo la v4 și v5 (#65616)</li>
+</ul>
+<h3>🔨 Remedieri</h3>
+<ul>
+<li>Remediați o nepotrivire a dispozitivului în explorarea DQN (#66198)</li>
+<li>Transmiteți argumentele potrivite lui <code>_update_add_metrics</code> în bufferele de reluare (#66102)</li>
+</ul>
+<h3>📖 Documentație</h3>
+<ul>
+<li>Convertiți documentele RLlib în MyST Markdown, aruncați prefixul fișierului <code>rllib-</code>, aplicați o trecere de stil și remediați legăturile întrerupte (#66062, #66060, #66214, #66239, #66338, #66234)</li>
+</ul>
+<h1>Ray Core</h1>
+<h3>🎉 Funcții noi</h3>
+<ul>
+<li>Ray Sandbox (experimental): adăugați un serviciu HTTP API și o fațadă gRPC autentificată prin token pentru clienți externi (#65633, #65839, #66675)</li>
+<li>Adăugați URI-uri <code>local://</code> runtime_env care folosesc codul deja pe nod fără a-l încărca (#65245, #66302)</li>
+<li>Adăugați o opțiune experimentală per job pentru a dezactiva reconstrucția descendenței Ray Core (#65487)</li>
+<li>Acceptă arhivele <code>.tar.xz</code> runtime_env, cu validarea arhivei unificată pe căile de încărcare și descărcare (#65742)</li>
+<li>Extindeți <code>$VAR</code> și <code>${VAR}</code> în intrările pachetului UV și <code>uv_pip_install_options</code> (#65767)</li>
+<li>Exportați valorile octeților de încărcare utilă Redis prin comandă și tabel GCS (#65554)</li>
+<li>TPU: traduceți măștile de cip fizic pe cipuri cu mai multe dispozitive, păstrați limitele explicite, redenumiți <code>dispatch</code> în <code>run_on_slice</code> (#65723, #66400, #65442)</li>
+<li>Autoscaler: adăugați furnizorul de noduri Spark pentru V2 și ID-urile nodurilor ca ținte proxy SSH prin <code>auth.ssh_proxy_use_node_id</code> (#65579, #65797)</li>
+<li>KubeRay: acceptă <code>idleTerminationOptions</code> și adaugă <code>--gcs-address</code> la <code>ray kuberay-autoscaler</code> (#65763, #65894)</li>
+<li>Autoscaler V2 poate reduce nodurile care nu au nevoie de resurse; dezactivat implicit (#67102)</li>
+<li>Păstrați ID-urile anterioare ale lucrătorilor pe <code>ActorTableData</code> la reporniri, astfel încât jurnalele anterioare să rămână accesibile (#64497)</li>
+<li>GCS activ-pasiv (dezactivat în mod prestabilit): interceptarea RPC lider-elegere și ciclul de viață al capului pasiv (#65711, #66222)</li>
+</ul>
+<h3>💫 Îmbunătățiri</h3>
+<ul>
+<li>Ray Sandbox: cache de imagini EROFS, cache de imagini LRU delimitat, oglindă Hub Docker, spații de nume de rețea pentru fiecare sandbox (#65992, #66407, #66468, #65748, #65745, #65820, #66004)</li>
+<li>Ray Sandbox: utilizator per-executiv, scrieri anexate și gestionarea <code>/etc/hosts</code> și <code>/tmp</code> cu paritate Docker (#65942, #65744)</li>
+<li>RDT: adăugați un pool de memorie NIXL de la partea expeditorului care copiază numai vizualizările solicitate și restrânge descriptorii de transfer (#65205, #66772)</li>
+<li>Randomizați alocarea portului pentru lucrător, astfel încât rayleții care partajează un spațiu de nume de rețea să nu se ciocnească (#65448)</li>
+<li>Accelerați bucla de programare autoscaler V2 pentru clustere mari (#65282, #65171)</li>
+<li>Opriți scrierea resurselor formatate din grupul de plasare în vizualizarea resurselor cluster GCS (#66061)</li>
+<li>Omiteți publicarea locației obiectelor pentru obiectele care nu au avut niciodată un abonat (#66112)</li>
+<li>Spălați valorile OpenTelemetry înainte de ieșirea procesului (#66180)</li>
+<li>Avertizați despre firele de execuție gRPC de lucru pe noduri cu mai mult de 16 procesoare și pe variabile de mediu numerice nevalide (#65637, #65889)</li>
+</ul>
+<h3>🔨 Remedieri</h3>
+<ul>
+<li>Remediați o cursă de comitere a grupului de plasare care a lăsat un pachet pe un nod mort (#66769)</li>
+<li>Obiecte gratuite al căror raport de locație ajunge după ce referința a fost abandonată (#66383)</li>
+<li>Remediați reconstrucția descendenței care nu se declanșează pentru obiectele vărsate după o notificare de scurgere învechită (#65660)</li>
+<li>Nu blocați inițializarea GCS atunci când un actor îi lipsește specificația sarcinii (#66073)</li>
+<li>Eliberați mânerele fișierelor jurnal pentru fiecare job ale agentului de rulare env, care au epuizat descriptorii de fișiere (#65452)</li>
+<li>Activați autentificarea cu token în driverele C++ și Java care își pornesc propriul cluster local (#66778)</li>
+<li>Ray Client: omite bucăți reluate de solicitări finalizate după o reconectare (#66476)</li>
+<li>Remediați coliziunile schemei grupelor de histogramă care au scăzut valorile (#65893)</li>
+<li>Utilizați GCS local client pentru lucrător în <code>JobSupervisor</code> (#65686)</li>
+<li>Remediați nodurile de lucru KubeRay fantomă când este atins limita <code>maxReplicas</code> (#65705)</li>
+<li>Remediați URI-urile <code>file://</code> runtime_env pe Windows (#66365)</li>
+</ul>
+<h3>📖 Documentație</h3>
+<ul>
+<li>Adăugați o prezentare generală a programării cu valorile implicite și dimensiunea implicită a memoriei stocului de obiecte pentru documente (#65264, #66022)</li>
+<li>Documentați că nodurile de lucru au nevoie de <code>RAY_AUTH_MODE=token</code> pentru a se alătura unui cap de autentificare a simbolului (#67096)</li>
+<li>Clarificați opțiunile generatorului API și documentați conflictele semnalului JVM cu PyArrow HDFS (#65127, #65445)</li>
+<li>Documentați configurația clusterului furnizorului local (#65980)</li>
+<li>Recomandați <code>network=&quot;none&quot;</code> pentru codul sandbox untrusted și adăugați un exemplu de suspendare agent-sandbox (#65876, #65863, #65779)</li>
+</ul>
+<h1>Tabloul de bord</h1>
+<h3>🎉 Funcții noi</h3>
+<ul>
+<li>Folosiți numărul și marcajele de timp Kubernetes EventSeries în evenimentele platformei (#66076)</li>
+</ul>
+<h3>💫 Îmbunătățiri</h3>
+<ul>
+<li>Păstrați controalele de sănătate receptive în timpul exportului de valori OTLP (#65915)</li>
+<li>Reveniți la interogarea API pentru verificări de sănătate Prometheus pentru serviciile gestionate (#63428)</li>
+<li>Afișați propriul interval de timp al jobului în panoul de numărare a nodurilor Job Detail (#65926)</li>
+<li>Clarificați indicația de sarcină necontabilizată (#65761)</li>
+</ul>
+<h3>🔨 Remedieri</h3>
+<ul>
+<li>Remediați o blocare a ecranului alb când valorile GPU sunt nule (#65591)</li>
+<li>Omiteți procesul de utilizare a GPU-ului API pe bibliotecile compatibile cu NVML care se blochează pe acesta (#65417)</li>
+</ul>
+<h1>Ray Wheels și imagini</h1>
+<h3>🎉 Funcții noi</h3>
+<ul>
+<li>Creați imaginea <code>ray-torch</code> pentru Python 3.11 (#65774)</li>
+</ul>
+<h3>💫 Îmbunătățiri</h3>
+<ul>
+<li>Fixați <code>certifi</code> 2026.10.19, pip 26.2.2, uv 0.13.4 și virtualenv 21.14.12 pentru compromisul eMudhra CA (#67295, #67298, #67301, #67305, #67375, #67375,)</li>
+<li>Transmiteți <code>aiohttp</code> la 3.14.4 pentru CVE-2026-111064, CVE-2026-111066 și GHSA-2g87-pp6c-29x5 (#67304)</li>
+<li>Creșteți CLI la orice scară din imaginile Ray la 0.26.110 (#67011)</li>
+<li>Sursă <code>torch-scatter</code> din indexul GPU al lui Astral și remediați indexul DeepSpeed cu128 pentru lanterna 2.9 (#65899, #66713, #65936)</li>
+<li>Faceți din poarta versiunii Bazel un etaj în loc de un știft exact și mutați-vă de la <code>rules_python</code> 0.9.0 (#66160, #66207)</li>
+<li>Treceți <code>--skip-existing</code> când încărcați roți în PyPI și TestPyPI (#67254)</li>
+</ul>
+<h1>Documentație</h1>
+<h3>📖 Documentație</h3>
+<ul>
+<li>Adăugați roți de noapte Python 3.13 și 3.14 pentru Linux, macOS și Windows la pagina de instalare (#66099, #66100)</li>
+<li>Eliminați instrucțiunile de instalare Apple Silicon (#65813)</li>
+<li>KubeRay: adăugați ghiduri pentru toleranța la erori mTLS și GCS cu upgrade-uri fără timpi de nefuncționare (#65107, #66057)</li>
+<li>KubeRay: documentați <code>rayStartParams</code> gestionat de operator, mutați exemple în <code>ray.io/v1</code> și sincronizați referința CRD (#65710, #65336, #65932, #66347, #65708)</li>
+<li>Document History Server acces live la cluster (#65845)</li>
+<li>Adăugați noi comisioane pe pagina de guvernare (#66163)</li>
+</ul>
+<h3>💫 Îmbunătățiri</h3>
+<ul>
+<li>Convertiți ghidul utilizatorului Ray Core și paginile doctest prin cablu în MyST Markdown (#66430, #66461)</li>
+<li>Redați specificația Jobs API cu <code>sphinxcontrib-openapi</code> în loc de ReDoc (#65460, #65456)</li>
+<li>Aplicați automat redirecționări docs.ray.io și redirecționați adresele URL de șablon care 404 (#66024, #66427, #66459)</li>
+<li>Ghid de stil și remedieri ale titlurilor, alerte cu linkuri întrerupte și actualizări ale dependențelor de creare a documentelor (#65526, #65568, #65468, #65869, #65728, #65758, #65944, #65947)</li>
+</ul>
+<h1>Construire și dependențe</h1>
+<ul>
+<li>Ray 2.60.0 este ultima versiune care va publica imagini Python 3.10 (-py310).</li>
+</ul>
+<h1>Mulțumesc</h1>
+<h2>Mulțumiri tuturor celor care au contribuit la această lansare!
+@1fanwang, @NightWing1998, @abhishekverma-ray, @chipspeak, @klueska, @XuQianJin-Stars, @zhjwpku, @justinyeh1995, @bveeramani, @richabanker, @eicherseiji, @catamartins, @tttboy1223-, @tttboy1223 @lonexreb, @lindicaphxag-tech, @GNITOAHC, @ankushbbbr, @HuyTran28, @vineethsaivs, @viiccwen, @ps2181, @CrossManger, @celinaky, @Sanskarzz, @ShockYoungCHN, @dancingactor, @wufeiyemachi, @wufeiyemachi, @wufeiyemachi, @Wufeiyemachi @yuhuan130, @qadeptrai123, @sampan-s-nayak, @xuxiaoqiang666, @ryanaoleary, @dmitryduev, @Arnavsharma2, @JasonLi1909, @hungle123-dev, @rayhhome, @rueian, @pseudo-rnd, @pseudo-rnd, @pseudo-rnd @nataliekung, @YashwanthRanjanSingaravel, @michaelloewenstein, @xyuzh, @owenowenisme, @nikitagrover19, @ArturNiederfahrenhorst, @win5923, @makop-atos, @400Ping, @goutamvenkat-anyscale, @phankat-anyscale, @pligan-hammoritz, @phan-barcellin @justinvyu, @mguida22, @marwan116, @martinlhw, @iamjustinhsu, @AarryaSaraf, @Jade07-1, @mottopanikeiku, @mitanshu7, @vicentefb, @onlinerj, @laysfire, @harshit-anyscale, @dstropanikeiku, @dstropanikeiku, @dstropanikeiku @TingXuanChen, @OneSizeFitsQuorum, @Sparks0219, @moiz-naeem, @spencer-p, @MortalHappiness, @richardliaw, @stantheman0128, @Duy-Tuyen, @dragongu, @YoyinZyc, @limarkdcunningha, @limarkdcunningha0, @limarkdcunning05 @Kunchd, @Hyunoh-Yeo, @zupengwang, @Yicheng-Lu-llll, @kevin85421, @sai-miduthuri, @maithilijoshi20, @abrarsheikh, @ai-yang, @zzchun, @liulehui, @ramannanda9, @jeffreywang</h2>
+<blockquote>
+<p><strong>Sursa</strong> <a href="https://github.com/ray-project/ray">ray-project/ray</a> · <code>ray-2.60.0</code> · 2026-11-04 · <a href="https://github.com/ray-project/ray/releases/tag/ray-2.60.0">lansare în amonte</a>
+<em>Oglindă textual pentru indexare. Toate drepturile aparțin proiectului din amonte.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/ray-project/ray/releases/tag/2.60.0" target="_blank" rel="noopener"> Schimbați lista · Original pe GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <span></span> <a href="/releases/ray/2.59.1"> <span class="k">Anterior →</span> <span class="t">2.59.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sursă</div> <ul class="rail-list"> <li> <a href="https://github.com/ray-project/ray/releases/tag/2.60.0" target="_blank" rel="noopener"> <span>Original pe GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/ray-project/ray" target="_blank" rel="noopener"> <span>ray-project/ray</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pe această pagină</summary> <nav> <a href="#" class="lv3">🎉 Funcții noi</a><a href="#" class="lv3">💫 Îmbunătățiri</a><a href="#" class="lv3">🔨 Remedieri</a><a href="#" class="lv3">📖 Documentație</a><a href="#" class="lv3">🎉 Funcții noi</a><a href="#" class="lv3">💫 Îmbunătățiri</a><a href="#" class="lv3">🔨 Remedieri</a><a href="#" class="lv3">📖 Documentație</a><a href="#" class="lv3">🏗 Refactorizarea arhitecturii:</a><a href="#" class="lv3">🎉 Funcții noi</a><a href="#" class="lv3">💫 Îmbunătățiri</a><a href="#" class="lv3">🔨 Remedieri</a><a href="#" class="lv3">📖 Documentație</a><a href="#" class="lv3">🔨 Remedieri</a><a href="#" class="lv3">🎉 Funcții noi</a><a href="#" class="lv3">💫 Îmbunătățiri</a><a href="#" class="lv3">📖 Documentație</a><a href="#" class="lv3">💫 Îmbunătățiri</a><a href="#" class="lv3">🔨 Remedieri</a><a href="#" class="lv3">📖 Documentație</a><a href="#" class="lv3">🎉 Funcții noi</a><a href="#" class="lv3">💫 Îmbunătățiri</a><a href="#" class="lv3">🔨 Remedieri</a><a href="#" class="lv3">📖 Documentație</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Istoricul versiunilor</summary> <ul class="rail-list"> <li> <a href="/releases/ray/2.60.0" aria-current="true"> <span class="v">2.60.0</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/ray/2.59.1"> <span class="v">2.59.1</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/ray/2.58.1"> <span class="v">2.58.1</span> <span class="d">26-10-21</span> </a> </li> </ul> <a href="/ro/releases/ray" class="mono rail-all"> Vezi toate 3 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ro/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Informații despre lansări open-source, publicate zilnic.</p> </div> <div class="footer-col"> <h3>Urmări</h3> <ul> <li><a href="/ro/releases">Lansări</a></li> <li><a href="/ro/projects">Proiecte</a></li> <li><a href="/ro/releases.xml">Flux RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arhivă</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arhiva chineză</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Note tehnice</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Me</h3> <ul> <li><a href="/privacy">Politica de confidențialitate</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note-urile aparțin proiectelor lor din amonte.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Căutați versiuni"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Căutați versiuni, proiecte, versiuni..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

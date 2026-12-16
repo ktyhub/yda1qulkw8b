@@ -1,0 +1,378 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>accelerate v1.13.0 Upgrade planning — STAGS NextStack</title><meta name="description" content="We now have support for AWS Neuron (Trainium/Inferentia) devices. Thanks @michaelbenayoun for adding this. affects AWS Neuron, XPU, FSDP2"><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/accelerate/1.13.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="accelerate v1.13.0 Upgrade planning — STAGS NextStack"><meta property="og:description" content="We now have support for AWS Neuron (Trainium/Inferentia) devices. Thanks @michaelbenayoun for adding this. affects AWS Neuron, XPU, FSDP2"><meta property="og:url" content="https://www.stags.cn/hu/releases/accelerate/1.13.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/accelerate/1.13.0/#article","headline":"accelerate v1.13.0 Upgrade planning","datePublished":"2026-03-04","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/huggingface/accelerate"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/accelerate/1.13.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/accelerate/accelerate_v1.13.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/accelerate/1.13.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/accelerate/1.13.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/accelerate/1.13.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/accelerate/1.13.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/accelerate/1.13.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/accelerate/1.13.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/accelerate/1.13.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/accelerate/1.13.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/accelerate/1.13.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/accelerate/1.13.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/accelerate/1.13.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/accelerate/1.13.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/accelerate/1.13.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/accelerate/1.13.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/accelerate/1.13.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/accelerate/1.13.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/accelerate/1.13.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/accelerate/1.13.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/accelerate/1.13.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/accelerate/1.13.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/accelerate/1.13.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/accelerate/1.13.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/accelerate/1.13.0/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/accelerate/1.13.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/accelerate/1.13.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/accelerate/1.13.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/accelerate/1.13.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/accelerate/1.13.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/accelerate/1.13.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/accelerate/1.13.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/accelerate/1.13.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/accelerate/1.13.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/accelerate/1.13.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/accelerate">accelerate</a> </nav> <h1 class="detail-title"> <span class="p">accelerate</span> v1.13.0 </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Szerkesztőségi</span>  <span class="sep" aria-hidden="true"></span> <span>1123 szavak · 6 min olvasni</span>  <span class="by-mode mode-analysis">STAGS elemzés</span> </div> <div class="detail-meta"> <span class="chip chip--minor">kiskorú</span> <span><span class="k">Közzétett</span>Mar 4, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/accelerate/1.13.0/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS ELEMZÉS</p> <div class="verdict-hd"> <h2 id="verdict-h">Frissítési döntés</h2> <span class="verdict-level level-schedule">Ütemezze be, amikor kényelmes</span> </div>  <div class="verdict-row"> <span class="verdict-k">Kit érdekelne</span> <span class="verdict-tags"> <span class="tag">AWS Neuron</span><span class="tag">XPU</span><span class="tag">FSDP2</span> </span> </div>  <div class="verdict-row verdict-evidence"> <span class="verdict-k">Bizonyíték</span> <span class="verdict-links"> <a href="https://github.com/huggingface/accelerate/pull/3935" target="_blank" rel="noopener">Bizonyíték 1 ↗</a> </span> </div>  </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Változtassa meg az architektúrát</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：accelerate v1.13.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">accelerate v1.13.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-facing </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Accelerat</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No native AWS </text>
+<text x="257.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Native Neuron </text>
+<text x="257.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3935</text>
+<rect x="285.8" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="299.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MS-AMP us</text>
+<text x="299.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Functional wit</text>
+<text x="361.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Emits deprecat</text>
+<text x="361.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3857</text>
+<rect x="389.6" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="403.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MS-AMP de</text>
+<text x="403.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No migration g</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Deprecation/mi</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3929</text>
+<rect x="493.3" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DeepSpeed</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Incorrect loss</text>
+<text x="569.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Corrected refe</text>
+<text x="569.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3858</text>
+<rect x="597.1" y="54" width="91.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="670.9" cy="70" r="5" fill="var(--amber)"/>
+<text x="611.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Environme</text>
+<text x="611.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Explicit ipex </text>
+<text x="672.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="611.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">IPEX dependenc</text>
+<text x="672.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3883</text>
+<rect x="700.9" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="714.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">import ac</text>
+<text x="714.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Heavy imports </text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="714.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Heavy imports </text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3953</text>
+<rect x="804.7" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CP+SP com</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Silent undefin</text>
+<text x="880.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Explicit error</text>
+<text x="880.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3862</text>
+<rect x="908.4" y="54" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Accelerat</text>
+<text x="922.4" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="54" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLI launc</text>
+<text x="1026.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Training/eva</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="245.4" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DeepSpeed</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Evaluation not</text>
+<text x="247.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Evaluation ena</text>
+<text x="247.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3917</text>
+<rect x="275.4" y="186" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="289.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DeepSpeed</text>
+<text x="289.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No dedicated p</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="289.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">DeepSpeed has </text>
+<text x="340.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3916</text>
+<rect x="368.8" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="202" r="5" fill="var(--live)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DeepSpeed</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Device mesh cr</text>
+<text x="434.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Device-mesh cr</text>
+<text x="434.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3914</text>
+<rect x="462.2" y="186" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="476.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">XPU multi</text>
+<text x="476.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fork used for </text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="476.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">spawn replaces</text>
+<text x="527.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3884</text>
+<rect x="555.6" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KMP_AFFIN</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Bad KMP_AFFINI</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Affinity setti</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3912</text>
+<rect x="649.0" y="186" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.com</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Compile hooks </text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Hooks disabled</text>
+<text x="714.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3947, #3888</text>
+<rect x="742.4" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="805.8" cy="202" r="5" fill="var(--live)"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dispatch_</text>
+<text x="756.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Failed on non-</text>
+<text x="807.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Tolerates non-</text>
+<text x="807.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3850</text>
+<rect x="835.8" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="202" r="5" fill="var(--live)"/>
+<text x="849.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Stateful </text>
+<text x="849.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Incorrect DDP </text>
+<text x="901.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="849.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed DDP beha</text>
+<text x="901.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3952</text>
+<rect x="929.2" y="186" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distribut</text>
+<text x="943.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1022.6" y="186" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1036.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="1036.6" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="229.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Neuron ba</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="231.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New backend ta</text>
+<text x="231.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3935</text>
+<rect x="259.8" y="318" width="65.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="273.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">XPU devic</text>
+<text x="273.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">IPEX-coupled, </text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="273.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Rewritten to b</text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3890</text>
+<rect x="337.7" y="318" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 par</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Upcast all par</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Upcast only pa</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3848</text>
+<rect x="415.5" y="318" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 tie</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unclear failur</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Targeted Value</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3878</text>
+<rect x="493.3" y="318" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="541.2" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 DCP</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Could not load</text>
+<text x="543.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">DCP loading of</text>
+<text x="543.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3904</text>
+<rect x="571.2" y="318" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="585.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 bf1</text>
+<text x="585.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Crash in optim</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="585.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Crash fixed</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3905</text>
+<rect x="649.0" y="318" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="696.8" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 ign</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Crash with ign</text>
+<text x="698.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Works on torch</text>
+<text x="698.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3924</text>
+<rect x="726.8" y="318" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="740.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FP8 torch</text>
+<text x="740.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Broken padding</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="740.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed default </text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3831</text>
+<rect x="804.7" y="318" width="65.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Transform</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Broken executi</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Execution repa</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3852</text>
+<rect x="882.5" y="318" width="65.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="930.3" cy="334" r="5" fill="var(--accent)"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MS-AMP ba</text>
+<text x="896.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Supported with</text>
+<text x="932.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Deprecated wit</text>
+<text x="932.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3857</text>
+<rect x="960.3" y="318" width="65.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DeepSpeed</text>
+<text x="974.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1038.2" y="318" width="65.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1052.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Megatron/</text>
+<text x="1052.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dataloader s</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Stateful </text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">KeyError with </text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">KeyError fixed</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3931</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--amber)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">IPEX depe</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ipex required </text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Dependency rem</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3883</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Batch dis</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Non-tensor bat</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Non-tensor bat</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3850</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Deferred </text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Heavy modules </text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Heavy imports </text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3953</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dataloade</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Accelerat</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A low-risk, high-value upgrade: no breaking changes, with new AWS Neuron support, dependency-free device-agnostic XPU, production-hardened FSDP2/DeepSpeed-SP/FP8 paths, and faster import — XPU users should re-test dataloader workers after the fork→spawn switch and plan MS-AMP migration.</text>
+</svg></div> <figcaption>A STAGS Research készítette</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>felgyorsítása v1.13.0</h1>
+<h2>Fénypontok</h2>
+<ul>
+<li><strong>Az AWS Neuron csatlakozik a gyorsítók névsorához</strong> — A <code>accelerate</code> immár natívan megcélozza a Trainium/Inferentiát egy új Neuron háttérrendszeren keresztül (#3935). Ha AWS szilíciumot használ, elhagyhatja az egyedi eszköz-vezetékeket, és használhatja a szabványos <code>Accelerator</code>/<code>AcceleratorConfig</code> áramlást; vegyes pontosságú és elosztott beállításokat kell érvényesíteni a Neuron saját beépülő moduljaival szemben, mivel ez inkább első integráció, mint kiforrott.</li>
+<li><strong>Az XPU függőségmentes és eszköz-agnosztikus</strong> — Az IPEX-függőség megszűnt (#3883), és az XPU kódútvonalai át lettek írva eszköz-agnosztikusra (#3890), a <code>spawn</code> pedig a <code>fork</code> helyett az XPU többfeldolgozáshoz (#3884). Az XPU-felhasználóknak el kell távolítaniuk az explicit <code>ipex</code> érintkezőket a környezetükből, és újra kell tesztelniük az adatbetöltő dolgozókat: a <code>fork</code>→<code>spawn</code> kapcsoló felfedheti a korábban rejtett pácolási/global-state problémákat. Nézze meg a #3912-t is – egy rossz <code>KMP_AFFINITY</code> beállítást alkalmaztak nem CPU-futtatásokra, így az affinitásérzékeny CPU/GPU-feladatok eltérő szálképzési viselkedést tapasztalhatnak a frissítés után.</li>
+<li><strong>Az FSDP2 gyártási keménységet kap</strong> - A javítások fürtje eltávolítja az éles peremeket az FSDP2 alkalmazók számára: a paraméterek csak akkor kerülnek felfelé, ha <code>requires_grad</code> (#3848), a kötött beágyazási hibák most célzott <code>ValueError</code>-t bocsátanak ki (#3878), az optimalizáló állapotának DCP-betöltése működik, a PH110ZZZ4 javítva működik (a#3910ZZZ (#3905), és a <code>ignored_params</code> már nem törik a fáklyán &lt; 2.7.0 (#3924). Nettó hatás: bf16 + kötött beágyazás + ellenőrzőpont-folytatás beállításai, amelyek korábban összeomlottak, most már életképesek, és a 2.7 fáklya alá rögzített felhasználóknak már nem kell pusztán az FSDP2-hez ütközniük.</li>
+<li><strong>A DeepSpeed ​​szekvencia párhuzamossága használhatóvá válik valós edzéshurkok esetén</strong> — A v1.12.0 SP integráció kiértékelési támogatást kap az SP futások során (#3917) és saját dedikált folyamatcsoportját (#3916), az eszközháló létrehozását pedig kihagyják a DeepSpeed ​​és a <code>sp_size &gt; 1</code> kombinálásakor (#3914). Két védőkorlát számít: a kontextus-párhuzamosság és a szekvencia-párhuzam együttes engedélyezése most kifejezetten hibát jelez (#3862), és a veszteségszámítási példa kijavításra került (#3858) – ellenőrizze az egyéni veszteségskálázást a frissített referencia alapján.</li>
+<li><strong>Az FP8 megszigorodik, az MS-AMP értesítésre</strong> — a torchao alapértelmezett FP8 konfigurációja javítva lett a padding és az FSDP2 all-Gather támogatásához (#3831), és a Transformer Engine végrehajtása javítva (#3852). Az MS-AMP mostantól elavulási figyelmeztetéseket ad ki (#3857, dokumentumok a #3929-ben), ezért ha az alacsony pontosságú veremben van, kezdje el az áttelepítés tervezését – még működik, de eltávolításra megjelölve.</li>
+<li><strong>Gyorsabb indítás és biztonságosabb adatkezelés</strong> — A nagy mennyiségű importálást elhalasztják, így a <code>import accelerate</code> észrevehetően gyorsabb (#3953), és a <code>torch.compile</code> horgok most lustán le vannak tiltva (#3947, #3888), csökkentve a nem lefordított futtatások költségeit. Az adatoldalon a <code>dispatch_batches=True</code> mostantól tolerálja a nem tenzoros kötegértékeket (#3850), és az állapotjelző adatbetöltő <code>KeyError</code> <code>num_workers &gt; 0</code>-vel együtt javítva (#3931), valamint DDP-viselkedése (#3952) – érdemes megnézni, ha a mentett adatbetöltő elosztó állapotból folytatja a képzést több munkás feladatelosztásban.
+Ebben a kiadásban nem jelentenek változást.</li>
+</ul>
+<h2>AWS Neuron támogatás</h2>
+<p>Mostantól támogatjuk az AWS Neuron (Trainium/Inferentia) eszközöket. Köszönjük @michaelbenayoun, hogy hozzáadta ezt.</p>
+<ul>
+<li>Neuron integráció @michaelbenayoun által a https://github.com/huggingface/accelerate/pull/3935-ben</li>
+</ul>
+<h3>XPU fejlesztések</h3>
+<p>Eltávolítottuk az IPEX-függőséget, és továbbfejlesztettük az XPU eszköz-agnosztikus kódját.</p>
+<ul>
+<li>spawn használata fork helyett XPU-eszközhöz @kaixuanliu által a https://github.com/huggingface/accelerate/pull/3884-ben</li>
+<li>Távolítsa el az ipex-et a @yao-matrix segítségével a https://github.com/huggingface/accelerate/pull/3883-ben</li>
+<li>javítsa az XPU új kódjait, és tegye őket eszköz-agnosztikussá a @yao-matrix segítségével a https://github.com/huggingface/accelerate/pull/3890-ben</li>
+<li>Javítsa ki a KMP_AFFINITY helytelenül beállított KMP_AFFINITY-t a @hexfaker által nem CPU-képzéshez
+https://github.com/huggingface/accelerate/pull/3912</li>
+</ul>
+<h2>FSDP2 fejlesztések</h2>
+<p>Számos fontos javítást adtunk hozzá az FSDP2 felhasználók számára: csak fokozatot igénylő paraméterek feltöltése, jobban kötött beágyazási hibák, DCP-optimalizáló betöltése, bf16 optimalizáló lépéses összeomlás-javítása és torch &lt; 2.7.0 kompatibilitás.</p>
+<ul>
+<li>Az FSDP2-paraméterek csak akkor használhatók fel, ha a szükséges_grad by @ojh31 a https://github.com/huggingface/accelerate/pull/3848-ben</li>
+<li>Javítsa ki az FSDP2 kötött beágyazási hibákat @amanzoni1 célzott ValueError útmutatásaival a https://github.com/huggingface/accelerate/pull/3878-ben</li>
+<li>hiba: az fsdp nem tudja betölteni az optimalizáló állapotát a dcp használatával a @flymin által a https://github.com/huggingface/accelerate/pull/3904-ben</li>
+<li>Javítsa ki az összeomlást az optimizer.step fájlban, amikor az fsdp2 engedélyezve van, és a modell bfloat16, @sywangyi a https://github.com/huggingface/accelerate/pull/3905-ben</li>
+<li>Javítsa ki az FSDP2 összeomlást figyelmen kívül hagyott_paraméterekkel a fáklyán &lt; 2.7.0, @Mr-Neutr0n, https://github.com/huggingface/accelerate/pull/3924</li>
+</ul>
+<h2>DeepSpeed szekvencia párhuzamosság</h2>
+<p>Számos javítást adtunk a v1.12.0-ben bevezetett DeepSpeed + Sequence Parallelism integrációhoz, beleértve az értékelési támogatást az SP képzés során és a megfelelő folyamatcsoport-kezelést.</p>
+<ul>
+<li>[SP] hibajavítási számítási példa @kashif által a https://github.com/huggingface/accelerate/pull/3858-ben</li>
+<li>[SP és CP] hiba, ha a CP-t és az SP-t is engedélyezte a @kashif a https://github.com/huggingface/accelerate/pull/3862-ben</li>
+<li>A DeepSpeednek saját folyamatcsoportja van a @kashif által a https://github.com/huggingface/accelerate/pull/3916-ben</li>
+<li>[Deepspeed] kihagyja az eszközháló létrehozását, ha deepspeed és sp_size &gt;1, @kashif a https://github.com/huggingface/accelerate/pull/3914-ben</li>
+<li>Engedélyezze a kiértékelést a mélysebességű szekvencia párhuzamos során a @jp1924 által a https://github.com/huggingface/accelerate/pull/3917-ben</li>
+</ul>
+<h3>FP8</h3>
+<p>Továbbfejlesztettük az FP8 képzést. Köszönjük @shimizust a torchao támogatás javításáért.</p>
+<ul>
+<li>Javítsa ki az FP8 torchao alapértelmezett konfigurációját padding és FSDP2 all-Gather támogatással a @shimizust által a https://github.com/huggingface/accelerate/pull/3831-ben</li>
+<li>Javítsa ki a végrehajtást a @ksivaman Transformer Engine segítségével a https://github.com/huggingface/accelerate/pull/3852-ben</li>
+<li>MS-AMP elavulási figyelmeztetések hozzáadása a @neha222222 által a https://github.com/huggingface/accelerate/pull/3857-ben</li>
+</ul>
+<h3>Teljesítmény</h3>
+<p>Az Accelerate most gyorsabban importál a súlyos függőségek elhalasztásával, és a torch.compile hook lustán le vannak tiltva.</p>
+<ul>
+<li>Gyorsabb importálás a @SunMarc által a https://github.com/huggingface/accelerate/pull/3953-ben</li>
+<li>lusta fordítás letiltása @SunMarc által a https://github.com/huggingface/accelerate/pull/3947-ben</li>
+<li>A @SunMarc által készített horogfordítás letiltása a https://github.com/huggingface/accelerate/pull/3888-ben</li>
+</ul>
+<h3>Kisebb javítások</h3>
+<ul>
+<li>Nem Tensor értékek engedélyezése egy kötegben: dispatch_batches=True, @tomaarsen in https://github.com/huggingface/accelerate/pull/3850</li>
+<li>Javítsa ki a modul és az optimalizáló paramétereinek eltérését a előkészítés_tp_ előtt @naomili0924 által a https://github.com/huggingface/accelerate/pull/3845-ben</li>
+<li>Javítsa ki a KeyError-t az extract_model_from_parallel fájlban a részleges torch.compile esetén @amanzoni1 által a https://github.com/huggingface/accelerate/pull/3881 fájlban</li>
+<li>A hf_device_map eszközindex-összehasonlítás javítása a preparat_modelben @rezaqorbani által a https://github.com/huggingface/accelerate/pull/3895-ben</li>
+<li>Javítsa ki a StatefulDataLoader KeyError-t, ha num_workers &gt; 0, @veeceey a https://github.com/huggingface/accelerate/pull/3931-ben</li>
+<li>Javítsa ki a @SunMarc állapotalapú adatbetöltő DDP-t a https://github.com/huggingface/accelerate/pull/3952-ben</li>
+<li>Javítás: távolítsa el az ismétlődő W&amp;B inicializálást offline módban @shantanugupta2004 által a https://github.com/huggingface/accelerate/pull/3886-ben</li>
+<li>Kerülje az nvidia-smi használatát a csak CPU-t használó Colab-példányokon, amelyet @FlorianVal készített a https://github.com/huggingface/accelerate/pull/3872-ben.</li>
+<li>Javítsa ki a naplózási logikát, amikor az in_order értéke True a @yuxinyuan által a https://github.com/huggingface/accelerate/pull/3280-ben</li>
+<li>Javítsa ki a CPU tehermentesítési ellenőrzését a @SunMarc által a https://github.com/huggingface/accelerate/pull/3946-ben</li>
+<li>javítsa ki a hibát, ha a cpu_ram_efficient_loading és a cpu_offload is engedélyezve van a @kaixuanliu által a https://github.com/huggingface/accelerate/pull/3910-ben</li>
+<li>Javítsa ki az aszinkron kompatibilitást a python verziók között a @SunMarc által a https://github.com/huggingface/accelerate/pull/3901-ben</li>
+<li>Javítsa ki a tp only hibáját @sywangyi a https://github.com/huggingface/accelerate/pull/3908-ben</li>
+<li>Javítsa ki a parallelism_config Nincs hiba @jp1924 által a https://github.com/huggingface/accelerate/pull/3927-ben</li>
+<li>Np párhuzamos javítás @sywangyi által a https://github.com/huggingface/accelerate/pull/3900-ben</li>
+<li>módosítsa az fsdp_min_num_params alapértelmezett értékét int-re @CodeMan62 által a https://github.com/huggingface/accelerate/pull/3902-ben</li>
+<li>Javítsa ki a megváltoztatható alapértelmezett Megatron init és IndexError hibát az üres ModuleListben @jashshah999 által a https://github.com/huggingface/accelerate/pull/3944-ben</li>
+<li>Készítse elő a TP-javítást @michaelbenayoun által a https://github.com/huggingface/accelerate/pull/3945-ben</li>
+<li>Feat: hozzáadott finomhangolási példa a TPU-kra összpontosítva @tengomucho a https://github.com/huggingface/accelerate/pull/3847-ben</li>
+<li>Távolítsa el a 8 bites erőhorgot a bnb-hez @SunMarc a https://github.com/huggingface/accelerate/pull/3907-ben</li>
+<li>Dokumentumok: jelölje meg az MS-AMP-t elavultként @ManasVardhan, https://github.com/huggingface/accelerate/pull/3929 alacsony pontosságú edzési útmutatóiban</li>
+<li>javítás: helyes elírási hiba a „garancia” a „garancia” kifejezésre @thecaptain789, https://github.com/huggingface/accelerate/pull/3922</li>
+<li>A Megatron-LM támogatásának frissítése a @pengdurice által a https://github.com/huggingface/accelerate/pull/3842-ben</li>
+<li>Frissítse a Megatron-LM PR 2 támogatását a @pengdurice által a https://github.com/huggingface/accelerate/pull/3887-ben</li>
+<li>Javítsa ki az RNG állapotbeállítást a HPU-hoz @michaelbenayoun által a https://github.com/huggingface/accelerate/pull/3936-ben</li>
+<li>javítás: töltse be a HPU RNG állapotát @michaelbenayoun a https://github.com/huggingface/accelerate/pull/3937-ben</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Forrás</strong> <a href="https://github.com/huggingface/accelerate">ölelőarc/gyorsítás</a> · <code>v1.13.0</code> · 2026-03-04 · [Kiadás előtti kiadás] (https://github.com/huggingface/accelerate/releases/tag/v1.13.0)
+<em>Szó szerint tükrözve az indexeléshez. Minden jog az upstream projektet illeti.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/huggingface/accelerate/releases/tag/v1.13.0" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/accelerate/1.14.0"> <span class="k">← Következő</span> <span class="t">v1.14.0</span> </a> <a href="/releases/accelerate/1.12.0"> <span class="k">Előző →</span> <span class="t">v1.12.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/huggingface/accelerate/releases/tag/v1.13.0" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/huggingface/accelerate" target="_blank" rel="noopener"> <span>huggingface/accelerate</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class>Fénypontok</a><a href="#" class>AWS Neuron támogatás</a><a href="#" class="lv3">XPU fejlesztések</a><a href="#" class>FSDP2 fejlesztések</a><a href="#" class>DeepSpeed szekvencia párhuzamosság</a><a href="#" class="lv3">FP8</a><a href="#" class="lv3">Teljesítmény</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/accelerate/1.16.0"> <span class="v">v1.16.0</span> <span class="d">26-11-16</span> </a> </li><li> <a href="/releases/accelerate/1.15.0"> <span class="v">v1.15.0</span> <span class="d">26-09-09</span> </a> </li><li> <a href="/releases/accelerate/1.14.0"> <span class="v">v1.14.0</span> <span class="d">26-06-11</span> </a> </li><li> <a href="/releases/accelerate/1.13.0" aria-current="true"> <span class="v">v1.13.0</span> <span class="d">26-03-04</span> </a> </li><li> <a href="/releases/accelerate/1.12.0"> <span class="v">v1.12.0</span> <span class="d">25-11-21</span> </a> </li><li> <a href="/releases/accelerate/1.11.0"> <span class="v">v1.11.0</span> <span class="d">25-10-20</span> </a> </li><li> <a href="/releases/accelerate/1.10.1"> <span class="v">v1.10.1</span> <span class="d">25-08-25</span> </a> </li><li> <a href="/releases/accelerate/1.10.0"> <span class="v">v1.10.0</span> <span class="d">25-08-07</span> </a> </li> </ul> <a href="/hu/releases/accelerate" class="mono rail-all"> Az összes megtekintése 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

@@ -1,0 +1,629 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ragflow v0.27.2 Performance — STAGS NextStack</title><meta name="description" content="Agentic RAG: Refactored the Agentic RAG retrieval framework, significantly improving reasoning speed and benchmark performance."><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/ragflow/0.27.2/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="ragflow v0.27.2 Performance — STAGS NextStack"><meta property="og:description" content="Agentic RAG: Refactored the Agentic RAG retrieval framework, significantly improving reasoning speed and benchmark performance."><meta property="og:url" content="https://www.stags.cn/hu/releases/ragflow/0.27.2/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/ragflow/0.27.2/#article","headline":"ragflow v0.27.2 Performance","datePublished":"2026-09-10","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/infiniflow/ragflow"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/ragflow/0.27.2/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/ragflow/ragflow_v0.27.2" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/ragflow/0.27.2/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/ragflow/0.27.2/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/ragflow/0.27.2/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/ragflow/0.27.2/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/ragflow/0.27.2/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/ragflow/0.27.2/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/ragflow/0.27.2/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/ragflow/0.27.2/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/ragflow/0.27.2/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/ragflow/0.27.2/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/ragflow/0.27.2/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/ragflow/0.27.2/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/ragflow/0.27.2/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/ragflow/0.27.2/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/ragflow/0.27.2/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/ragflow/0.27.2/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/ragflow/0.27.2/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/ragflow/0.27.2/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/ragflow/0.27.2/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/ragflow/0.27.2/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/ragflow/0.27.2/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/ragflow/0.27.2/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/ragflow/0.27.2/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/ragflow/0.27.2/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/ragflow/0.27.2/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/ragflow/0.27.2/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/ragflow/0.27.2/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/ragflow/0.27.2/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/ragflow/0.27.2/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/ragflow/0.27.2/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/ragflow/0.27.2/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/ragflow/0.27.2/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/ragflow/0.27.2/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/ragflow">ragflow</a> </nav> <h1 class="detail-title"> <span class="p">ragflow</span> v0.27.2 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> A tartalom a kiadási jegyzetekből származik, szerkesztés nélkül. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/infiniflow/ragflow" target="_blank" rel="noopener">infiniflow/ragflow ↗</a>  <span class="sep" aria-hidden="true"></span> <span>4837 szavak · 22 min olvasni</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--patch">tapasz</span> <span><span class="k">Közzétett</span>Sep 10, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/ragflow/0.27.2/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Változtassa meg az architektúrát</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：ragflow v0.27.2" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">ragflow v0.27.2 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">UI surfaces,</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Localizat</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Partial Turkis</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Completed Turk</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19009</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Knowledge</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Node counts hi</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Shows total an</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19142, #19095, #19114, #19320</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Retrieval</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No match highl</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Search match h</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18981, #18974</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RERANK_TO</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">(absent)</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New configurat</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19404</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Document </text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No EPUB previe</text>
+<text x="932.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">EPUB preview; </text>
+<text x="932.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19242, #18853</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Sidebar &</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agentic R</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Legacy Agentic</text>
+<text x="270.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Refactored fra</text>
+<text x="270.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19046, #19112, #19172, #19209, #19424, #19459</text>
+<rect x="298.8" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--live)"/>
+<text x="312.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Knowledge</text>
+<text x="312.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No runtime set</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Runtime settin</text>
+<text x="387.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19254, #19156</text>
+<rect x="415.5" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent &am</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No MCP task de</text>
+<text x="504.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Deadlines enfo</text>
+<text x="504.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18869, #18964, #18967</text>
+<rect x="532.2" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="546.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat visi</text>
+<text x="546.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Uploaded chat </text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Images passed </text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18884</text>
+<rect x="649.0" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Ingestion</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No sitemap sou</text>
+<text x="737.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Sitemap data s</text>
+<text x="737.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19344, #16901, #18961</text>
+<rect x="765.8" y="186" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="779.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Pipeline </text>
+<text x="779.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Component outp</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Component outp</text>
+<rect x="882.5" y="186" width="104.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="969.2" cy="202" r="5" fill="var(--amber)"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Discord b</text>
+<text x="896.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">discord_svr.py</text>
+<text x="971.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="896.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Deleted (unuse</text>
+<text x="971.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#17682</text>
+<rect x="999.2" y="186" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Deploymen</text>
+<text x="1013.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Parsing engi</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OCR/docum</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No MonkeyOCRv2</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MonkeyOCRv2 pa</text>
+<text x="340.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18887, #19011</text>
+<rect x="368.8" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--live)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model pro</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No Hubris/llmm</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Hubris and llm</text>
+<text x="527.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19341, #19030, #16993, #17013, #18627</text>
+<rect x="555.6" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--live)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent sea</text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No Sofya tool;</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Sofya search t</text>
+<text x="714.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19323, #18963</text>
+<rect x="742.4" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HTTP fram</text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">starlette &lt;</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">starlette 1.3.</text>
+<text x="901.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18947</text>
+<rect x="929.2" y="318" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Authentic</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage sche</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">chatchann</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Missing chatch</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Table migrated</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18944</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Text deco</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Non-UTF-8 enco</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Non-UTF-8 enco</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19222, #19253</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Infinity </text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">field_map keye</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">field_map keye</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18318</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">File &amp</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Missing-parent</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Robust parent </text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18930, #17105, #18867</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="466" r="5" fill="var(--live)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Parse sta</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Python and Go </text>
+<text x="932.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Parse status a</text>
+<text x="932.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18841, #18877</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vector/ca</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A broad quality release: Agentic RAG refactoring and new parsers/connectors lead, backed by many small correctness and security fixes.</text>
+</svg></div> <figcaption>A STAGS Research készítette</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>ragflow v0.27.2</h1>
+<h2>Új funkciók</h2>
+<ul>
+<li>Agentic RAG: Újrafaktorálta az Agentic RAG visszakeresési keretrendszert, jelentősen javítva az érvelési sebességet és a benchmark teljesítményt. (<a href="https://github.com/infiniflow/ragflow/pull/19046">#19046</a>, <a href="https://github.com/infiniflow/ragflow/pull/19112">#19112</a>, <a href="https://github.com/infiniflow/ragflow/pull/19172">#19172</a>, <a href="https://github.com/infiniflow/ragflow/pull/19209">#19209</a>, <a href="https://github.com/infiniflow/ragflow/pull/19424">#19424</a>, <a href="https://github.com/infiniflow/ragflow/pull/19459">#19459</a></li>
+<li>A tudásgyűjtés futásidejű beállításai (<a href="https://github.com/infiniflow/ragflow/pull/19254">#19254</a>)</li>
+<li>A tudás-összeállítási folyamat sebességkorlátozásának érvényesítése (<a href="https://github.com/infiniflow/ragflow/pull/19156">#19156</a>)</li>
+<li>A tudásdiagram a teljes és aktuális csomópontszámot mutatja (<a href="https://github.com/infiniflow/ragflow/pull/19142">#19142</a>,<a href="https://github.com/infiniflow/ragflow/pull/19095">#19095</a>, <a href="https://github.com/infiniflow/ragflow/pull/19114">#19114</a>)</li>
+<li>A grafikon keresése kiemeli a csomópontot, ha az entitásnévnél megnyomja az Enter billentyűt (<a href="https://github.com/infiniflow/ragflow/pull/19320">#19320</a>)</li>
+<li>Új webhelytérkép-adatforrás a sitemap.xml alapú webfeldolgozáshoz (<a href="https://github.com/infiniflow/ragflow/pull/19344">#19344</a>)</li>
+<li>A WebDAV-csatlakozó támogatja az egyéni CA-tanúsítványokat (<a href="https://github.com/infiniflow/ragflow/pull/16901">#16901</a>)</li>
+<li>MonkeyOCRv2 elemzési támogatás (<a href="https://github.com/infiniflow/ragflow/pull/18887">#18887</a>)</li>
+<li>Saját üzemeltetésű PaddleOCR-VL telepítési támogatás (<a href="https://github.com/infiniflow/ragflow/pull/19011">#19011</a>)</li>
+<li>Új Sofia keresőeszköz ügynökökhöz (<a href="https://github.com/infiniflow/ragflow/pull/19323">#19323</a>)</li>
+<li>EPUB-dokumentum előnézete (<a href="https://github.com/infiniflow/ragflow/pull/19242">#19242</a>)</li>
+<li>A dokumentum előnézetében található Excel hivatkozási források (<a href="https://github.com/infiniflow/ragflow/pull/18853">#18853</a>)</li>
+</ul>
+<h2>Modelltámogatás</h2>
+<ul>
+<li>Új Hubris modellszolgáltató (<a href="https://github.com/infiniflow/ragflow/pull/19341">#19341</a>)</li>
+<li>Új llmman modellszolgáltató (<a href="https://github.com/infiniflow/ragflow/pull/19030">#19030</a>)</li>
+</ul>
+<h2>Fejlesztések</h2>
+<ul>
+<li>Új RERANK_TOKEN_LIMIT_MODE konfiguráció (<a href="https://github.com/infiniflow/ragflow/pull/19404">#19404</a>)</li>
+<li>Kiemelés a visszakeresési tesztelésben és keresésben (<a href="https://github.com/infiniflow/ragflow/pull/18981">#18981</a>)</li>
+<li>A hasonlósági küszöb százalékban jelenik meg (<a href="https://github.com/infiniflow/ragflow/pull/18974">#18974</a>)</li>
+</ul>
+<h2>UI/UX</h2>
+<ul>
+<li>Befejezett török nyelvi beállítás (<a href="https://github.com/infiniflow/ragflow/pull/19009">#19009</a>)</li>
+<li>Keresési egyezés kiemelése a csapatbeállítások táblázatában (<a href="https://github.com/infiniflow/ragflow/pull/15985">#15985</a>)</li>
+</ul>
+<h2>Hibajavítások</h2>
+<ul>
+<li>Javítva a chatben feltöltött képeket a látásmodellek figyelmen kívül hagyják (<a href="https://github.com/infiniflow/ragflow/pull/18884">#18884</a>)</li>
+<li>Javítva a nem UTF-8 kódolás a CSV/TXT előnézetben és a dokumentumdekódolásban (<a href="https://github.com/infiniflow/ragflow/pull/19222">#19222</a>, <a href="https://github.com/infiniflow/ragflow/pull/19253">#19253</a>)</li>
+</ul>
+<h2>Mi változott</h2>
+<ul>
+<li>fix(agentic_rag): tartalmazza a konfigurált rendszerpromptot a RAGTools.sys_prompt() fájlban @chakshu-dhannawattól a https://github.com/infiniflow/ragflow/pull/18927-ben</li>
+<li>Javítás (web): tegye reaktívvá az i18n oldalsávot, és finomítsa a sablonkártya/ikon felhasználói felületet a @yooxdb által a https://github.com/infiniflow/ragflow/pull/16646-ben</li>
+<li>fix(dataset): az elemző metódusok sorrendjének igazítása a python-hez a @6ba3i által a https://github.com/infiniflow/ragflow/pull/18877-ben</li>
+<li>feat(webdav): támogatja a @taek105 egyedi CA-tanúsítványait a https://github.com/infiniflow/ragflow/pull/16901-ben</li>
+<li>Az Azure beágyazás végpontkezelésének javítása a @zcxGGmu által a https://github.com/infiniflow/ragflow/pull/16993-ben</li>
+<li>fix go: a hiányzó asztali csevegési csatorna migrálása @myf-bee által a https://github.com/infiniflow/ragflow/pull/18944-ben</li>
+<li>Python &amp;&amp; Go: az elemzés állapotának javítása @JinHai-CN által a https://github.com/infiniflow/ragflow/pull/18841-ben</li>
+<li>fix(ollama): natív API alap URL megőrzése az OllamaCV-ben @iwasaki1112, https://github.com/infiniflow/ragflow/pull/17013</li>
+<li>fix(file): stop is_parent_folder_exist emelés hiányzó szülő esetén @marmar9615-cloud in https://github.com/infiniflow/ragflow/pull/18930</li>
+<li>fix(agent): az MCP-feladatok határidőinek érvényesítése a dolgozóban a @Lem0nTea2002 által a https://github.com/infiniflow/ragflow/pull/18869-ben</li>
+<li>javítás: frissítse a starlette-et 1.3.1-re (CVE-2026-54283) @anupamme a https://github.com/infiniflow/ragflow/pull/18947-ben</li>
+<li>refactor: törölje a fel nem használt discord_svr.py bot szkriptet @noron12234 in https://github.com/infiniflow/ragflow/pull/17682</li>
+<li>Refaktor: tegye az összes URL-t az elemleírásba @wangq8 hivatkozásként a https://github.com/infiniflow/ragflow/pull/18943-ben</li>
+<li>Py: az update_time hozzáadása a kiválasztási listához, amikor a listaadatokat szinkronizálja @JinHai-CN a https://github.com/infiniflow/ragflow/pull/18867-ben</li>
+<li>javítás: a fájlnév szerepeltetése a fájl letöltésében, a Content-Disposition fejlécet @huang-aoqin készítette: https://github.com/infiniflow/ragflow/pull/17105</li>
+<li>fix(beágyazás): drop_params: Az igazat a Together AI és más szigorú szolgáltatók elutasították @Harsh23Kashyap, https://github.com/infiniflow/ragflow/pull/18627</li>
+<li>fix(rag): kulcs Infinity field_map az eredeti oszlopnevek alapján, nem pedig pinyin a @Taranum01 által a https://github.com/infiniflow/ragflow/pull/18318-ben</li>
+<li>feat(go-syncer): Zendesk-csatlakozó hozzáadása @mkaaadtól a https://github.com/infiniflow/ragflow/pull/18961-ben</li>
+<li>Javítás: Távolítsa el az üres válaszmezőt a visszakeresési operátorból. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/18963</li>
+<li>fix(agent): tört egész DSL-paraméterek elutasítása @6ba3i által a https://github.com/infiniflow/ragflow/pull/18964-ben</li>
+<li>Javítás: frissítse az eszköztipp URL-jét a helyes hivatkozáshoz @wangq8 által a https://github.com/infiniflow/ragflow/pull/18966-ben</li>
+<li>javítás: Az argparse bevezetése a keménykódolt paraméterértékek feloldásához a SDK tesztfájlban @Ricardo-shuo-liu által a https://github.com/infiniflow/ragflow/pull/16763 fájlban</li>
+<li>@wangq8 adatkészlet LLM eszközleírásának javítása a https://github.com/infiniflow/ragflow/pull/18971-ben</li>
+<li>fix(web): blokkolja az ügynök mentését, ha egy szerkesztett elemző csomópont érvénytelen a @dcc123456 által a https://github.com/infiniflow/ragflow/pull/18967-ben</li>
+<li>fix(betöltés): a komponensek kimeneteinek átvitele a folyamatban lévő DSL-műveleti naplóban @euvre in https://github.com/infiniflow/ragflow/pull/18774</li>
+<li>feat(web): a hasonlósági küszöb megjelenítése százalékban a @dcc123456 által a https://github.com/infiniflow/ragflow/pull/18974-ben</li>
+<li>fix(agent): lehetővé teszi a globális változó szövegterületek függőleges átméretezését @dcc123456 értékkel a https://github.com/infiniflow/ragflow/pull/18972-ben</li>
+<li>fix(web): megakadályozza, hogy a jegyzetcsomópont-átméretező fogantyú lefedje a szövegterületét @dcc123456 a https://github.com/infiniflow/ragflow/pull/18969-ben</li>
+<li>fix(dataflow): dekódolja a nem UTF-8 HTML-fájlokat, mielőtt az @euvre elemzi a Go folyamatban a https://github.com/infiniflow/ragflow/pull/18801-ben</li>
+<li>fix(elemző): dobja el az egyesített blokkokat és a csomagolt PDF TOC bejegyzéseket, ha az @euvre engedélyezi a remove_toc-t a https://github.com/infiniflow/ragflow/pull/18793-ben</li>
+<li>Javítás: A Go verzió adatkészlet-konfigurációs oldalán nem jelenik meg hibaüzenet mentéskor, ha a kötelező mezők üresen maradnak. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/18970</li>
+<li>Javítsa ki a @wangq8 elemleírás hibás URL-jét a https://github.com/infiniflow/ragflow/pull/18975-ben</li>
+<li>fix(admin): állítsa le a csendes szuperfelhasználók létrehozását az auth probe-n, és keményítse meg a bootstrapet a @simpleqt által a https://github.com/infiniflow/ragflow/pull/18702-ben</li>
+<li>docs(deepdoc): mutasson a felépítési példákat a Dockerfile valódi elérési útjára a @marmar9615-cloud által a https://github.com/infiniflow/ragflow/pull/18820-ben</li>
+<li>Javítás: A doc, docx vagy markdown formátumú adatkészletek esetében az &quot;eredeti könyvtár eltávolítása&quot; kapcsolót nem sikerül menteni. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/18976</li>
+<li>Javítás (ingestor,nats): fogyasztás helyreállítása, gyors hiba a NATS indításakor és megerősített egyeztetés (P0 blokkolók) @jay77721 in https://github.com/infiniflow/ragflow/pull/18942</li>
+<li>Javítás (csevegés): rendezze át az Újrarangsorolás és a Cross Language űrlapmezőket a ChatPromptEngine-ben @cike8899 által a https://github.com/infiniflow/ragflow/pull/18978-ben</li>
+<li>Javítás: távolítsa el az elavult qwen tts modellt @Lynn-Inf által a https://github.com/infiniflow/ragflow/pull/18977-ben</li>
+<li>Feat(modellek): adj hozzá 13 Volcengine Ark chat-modellt @chyroctól a https://github.com/infiniflow/ragflow/pull/18973-ben</li>
+<li>fix(agent): a felhasználó által hozzáadott üres bejegyzések mentése sikertelen a @6ba3i által a https://github.com/infiniflow/ragflow/pull/18979-ben</li>
+<li>Funkció: kiemelés hozzáadása a visszakeresési teszteléshez és a @wangq8 szerinti kereséshez a https://github.com/infiniflow/ragflow/pull/18981-ben</li>
+<li>dokumentumok: javítson ki néhány dokumentumhibát @Yannnnnnny, https://github.com/infiniflow/ragflow/pull/18984</li>
+<li>Javítás: adja át a kb azonosítót @muhzuhaib wikioldal beszúrási hiba figyelmeztetésének a https://github.com/infiniflow/ragflow/pull/18985-ben</li>
+<li>Finomítsa az ügynöki keresést @yingfeng segítségével a https://github.com/infiniflow/ragflow/pull/18798-ben</li>
+<li>Refaktor ügynök keresés @yingfeng által a https://github.com/infiniflow/ragflow/pull/19000-ben</li>
+<li>feat(elemző): nulla leosztású rúnaszám, bmp/tiff dekóderek és tiszta OCR kaputesztek (#18794), @avikumart in https://github.com/infiniflow/ragflow/pull/18829</li>
+<li>feat(dataflow): max debug-run chunk előnézet és felületi futtatási korlátok elemleírásában, @xugangqiang, https://github.com/infiniflow/ragflow/pull/18881</li>
+<li>fix(agent): a webhook nyomkövetések megtartása JSON objektumként @T1mn által a https://github.com/infiniflow/ragflow/pull/18883-ben</li>
+<li>Feat: keresse meg az Excel hivatkozási forrásait @huang-aoqin dokumentum előnézetében a https://github.com/infiniflow/ragflow/pull/18853-ben</li>
+<li>fix(agentic_rag): a számítási eszköz eredményének visszaadása @yzl0ng által a https://github.com/infiniflow/ragflow/pull/19012-ben</li>
+<li>Refaktor: a hasonlósági küszöb elemleírásának frissítése 0.2-ről 20-ra @wangq8 által a https://github.com/infiniflow/ragflow/pull/19033-ben</li>
+<li>@wangq8 visszaállítása a &quot;Refaktor: hasonlósági küszöb frissítése 0.2-ről 20-ra&quot; elemleírására a https://github.com/infiniflow/ragflow/pull/19034-ben</li>
+<li>Refaktor: a hasonlósági küszöb elemleírásának frissítése 0.2-ről 20-ra @wangq8 által a https://github.com/infiniflow/ragflow/pull/19036-ben</li>
+<li>fix(agentic_rag): normalizálja a szerkezeti válaszokat @yzl0ng segítségével a https://github.com/infiniflow/ragflow/pull/19025-ben</li>
+<li>Javítás: korlátozza az automatikus címkék beviteli mezőjét, hogy csak a @cike8899 által írt egész számokat fogadja el a https://github.com/infiniflow/ragflow/pull/19038-ben</li>
+<li>Refaktor ügynök keresés @yingfeng által a https://github.com/infiniflow/ragflow/pull/19040-ben</li>
+<li>Javítsa ki az llm.py fájlt a @qinling0210 által a https://github.com/infiniflow/ragflow/pull/19037 fájlban</li>
+<li>Funkció: támogatja a @maxiaolong03 saját üzemeltetésű PaddleOCR-VL telepítését a https://github.com/infiniflow/ragflow/pull/19011-ben</li>
+<li>Javítás(elemző): a PDF „tartalomjegyzék eltávolítása” és a „fejléc/lábléc eltávolítása” opciók működése az @euvre által a https://github.com/infiniflow/ragflow/pull/18602-ben található DeepDoc-következtetés nélkül</li>
+<li>feat(deepdoc): folyamat közbeni statikus linkelt ONNX Runtime DeepDoc háttérrendszer, @xugangqiang, https://github.com/infiniflow/ragflow/pull/18731</li>
+<li>feat(go-syncer): adjon hozzá OneDrive-csatlakozót lusta letöltéssel, és folytassa @mkaaad által a https://github.com/infiniflow/ragflow/pull/18968-ben</li>
+<li>fix(agent): lehetővé teszi az élek törlését az iteráción belül a vásznon @huang-aoqin által a https://github.com/infiniflow/ragflow/pull/16925-ben</li>
+<li>fix(web): figyelmeztet az üres üzenetkomponens-tartalomra az ügynökön, amelyet @euvre ment a https://github.com/infiniflow/ragflow/pull/18993-ben</li>
+<li>fix(rag/nlp): tartalmazza a question_tks-t, amikor az @immuhammadfurqan által a https://github.com/infiniflow/ragflow/pull/18473-ben szereplő újrarangsorolási modellel újra rangsorol</li>
+<li>Javítás(api): az elemzési állapot számlálását adja vissza az egyes adatkészletek legfelső szintjén (#17595), @Anai-Guo in https://github.com/infiniflow/ragflow/pull/17611</li>
+<li>Javítás: adja át a Qwen3 enable_thinking-et a chat_template_kwargs segítségével @FJH886 in https://github.com/infiniflow/ragflow/pull/17592</li>
+<li>javítás (gyakori): törölje az OAuth / API hitelesítő adatokat a ConnectorRunner hibanaplókból @Harsh23Kashyap által a https://github.com/infiniflow/ragflow/pull/17588-ben</li>
+<li>fix(rag): zárja ki a túlcsordulási darabot a kb_prompt token költségvetéséből @Harsh23Kashyap in https://github.com/infiniflow/ragflow/pull/16377</li>
+<li>fix(chat): tartsa megalapozottan az érvelési csevegést, ha az LLM-nek hiányzik a @georgelichen eszközhívása a https://github.com/infiniflow/ragflow/pull/18983-ben</li>
+<li>Adjon hozzá go build fájlokat, csökkentse a képméretet, frissítse az enterpoint-go.sh fájlt @myf-bee a https://github.com/infiniflow/ragflow/pull/19041-ben</li>
+<li>fix(agent): az Excel kimeneti lapneveinek megtisztítása @uczltw6 által a https://github.com/infiniflow/ragflow/pull/18505-ben</li>
+<li>fix(migrations): elemzi a --config jelzőt a használati sor dokumentumaiban a @marmar9615-cloud által a https://github.com/infiniflow/ragflow/pull/18817-ben</li>
+<li>feat(go-syncer): adjon hozzá Airtable csatlakozót lusta letöltéssel, és folytassa @mkaaad a https://github.com/infiniflow/ragflow/pull/19032-ben</li>
+<li>fix(web): az alapértelmezett számbeviteli pontosság 2-re @dcc123456 által a https://github.com/infiniflow/ragflow/pull/19051-ben</li>
+<li>javítás (docker): hagyja, hogy a háttérindító újrapróbálkozzon a @marmar9615-cloud által a https://github.com/infiniflow/ragflow/pull/18926-ben</li>
+<li>javítás: speciális tokenek engedélyezése a tokenszámlálásban @buua436 által a https://github.com/infiniflow/ragflow/pull/19052-ben</li>
+<li>Javítás: A KnowledgebaseService.dfs_update összeomlik a @BaptisteJosh által a https://github.com/infiniflow/ragflow/pull/15964 tárolt None parser_config értékeinél</li>
+<li>dokumentumok: keresési dokumentumok hozzáadása @Yannnnnnny által a https://github.com/infiniflow/ragflow/pull/19057-ben</li>
+<li>Javítás: a csővezeték összeállítással + transzformátorral (extrator) nem működik @wangq8 által a https://github.com/infiniflow/ragflow/pull/19045-ben</li>
+<li>fix(agent): mentési időben figyelmeztet, ha egy ügynök csomópontnak nincs az @euvre által kiválasztott modellje a https://github.com/infiniflow/ragflow/pull/18996-ben</li>
+<li>fix(dify): keresés az adatkészlet tulajdonosának indexében, nem a hívóéban a @marmar9615-cloud szerint a https://github.com/infiniflow/ragflow/pull/18987-ben</li>
+<li>fix(rag): 1-D vektor visszaadása a BaiduYiyan encode_queries-ből @Harsh23Kashyap in https://github.com/infiniflow/ragflow/pull/16398</li>
+<li>feat(web): fejezze be a török nyelvi beállítást, és javítsa ki a törött helyőrzőket @bakiburakogun a https://github.com/infiniflow/ragflow/pull/19009-ben</li>
+<li>Javítás: CliAz adatkészlet konfigurációs oldalának Go verziójában található mentés gomb megnyomásával automatikusan megkeresi azt a mezőt, ahol a hiba történt. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19061</li>
+<li>javítás (sdk): az ütköző adatkészlet-azonosító szűrők elutasítása @WOLIKIMCHENG által a https://github.com/infiniflow/ragflow/pull/19047-ben</li>
+<li>javítás(memória): Python-oldali szabályok visszaállítása a Go TYPE_INSTRUCTIONS-ben, készítette: @anneheartrecord a https://github.com/infiniflow/ragflow/pull/19002-ben</li>
+<li>Állítsa vissza a látható Markdown-lista stílusát @georgelichen chatjében a https://github.com/infiniflow/ragflow/pull/19010-ben</li>
+<li>fix(serenedb): tartsa meg a @marmar9615-cloud elérhető_int=0 darabszűrőjét a https://github.com/infiniflow/ragflow/pull/18928-ben</li>
+<li>fix(confluence): ne hagyja abba az _retrieve_all_slim_docs kezdetének/végének átadását @Anai-Guo, https://github.com/infiniflow/ragflow/pull/18995</li>
+<li>javítás: visszakeresés az asszisztens konfigurált beállításaival a @martincivan által a https://github.com/infiniflow/ragflow/pull/19016-ben</li>
+<li>feat(go-syncer): adjon hozzá Asana csatlakozót az önéletrajzhoz, és vágja le @mkaaad a https://github.com/infiniflow/ragflow/pull/19049-ben</li>
+<li>fix(web): rövidítse le a wiki lap üres állapotú másolatát @dcc123456-tal a https://github.com/infiniflow/ragflow/pull/19062-ben</li>
+<li>fix(chat): a csevegési felületre feltöltött képeket a látásmodellek figyelmen kívül hagyták (agentic loop / Go melléklet drop) @euvre in https://github.com/infiniflow/ragflow/pull/18884</li>
+<li>fix(web): kötött port és max rekordok az Execute SQL űrlapon @dcc123456 által a https://github.com/infiniflow/ragflow/pull/19072-ben</li>
+<li>Feat: Felsorolja az összes fájltípus-elemző konfigurációt az értelmező operátorhoz. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19050</li>
+<li>dokumentumok: törölje a redundáns dokumentumokat @Yannnnnnny in https://github.com/infiniflow/ragflow/pull/19078</li>
+<li>javítás: mindig használja a teljes hierarchikus elérési utat a Confluence melléklethez/oldalazonosítókhoz a @OSHA-B által a https://github.com/infiniflow/ragflow/pull/16711-ben</li>
+<li>javítás: hasonlítsa össze az adatkészleteket @yiheng-kkk feloldott beágyazási modellnév alapján a https://github.com/infiniflow/ragflow/pull/19069-ben</li>
+<li>fix(teszt): adja meg a rag_agent párbeszédablak csonkjának azokat a visszakeresési beállításokat, amelyeket most beolvas a @marmar9615-cloud a https://github.com/infiniflow/ragflow/pull/19081-ben</li>
+<li>Menj: @JinHai-CN refaktorálta a https://github.com/infiniflow/ragflow/pull/19084-ben</li>
+<li>javítás(keresés): tartsa tiszteletben a gyorsítótárazott dokumentum-törlés jelzőt, így a törölt dokumentumokat a @marmar9615-cloud kezeli a https://github.com/infiniflow/ragflow/pull/19070-ben</li>
+<li>fix(agent): megakadályozza az egyidejű webhook nyomkövetés @T1mn általi felülírását a https://github.com/infiniflow/ragflow/pull/19026-ben</li>
+<li>feat(agent): tegye fel a max_concurrency iterációt a vásznon @huang-aoqin által a https://github.com/infiniflow/ragflow/pull/19066-ben</li>
+<li>feat(go-syncer): adjon hozzá SeaFile csatlakozót @mkaaadtól a https://github.com/infiniflow/ragflow/pull/19073-ben</li>
+<li>fix(agent): kerülje el a @alaningtrump által megosztott StringTransform egyesítési argumentumokat a https://github.com/infiniflow/ragflow/pull/19023-ben</li>
+<li>Javítás: ne küldjön üres eszköztömböt @martincivan a https://github.com/infiniflow/ragflow/pull/19015-ben</li>
+<li>fix(go): a PPTX elemzése diánként egy darabot @euvre segítségével a https://github.com/infiniflow/ragflow/pull/18254-ben</li>
+<li>javítás(betöltés): a NATS-feladatütemezés összeomlásbiztossá tétele, @jay77721 in https://github.com/infiniflow/ragflow/pull/19074</li>
+<li>Refaktor ügynökkeresés @yingfeng által a https://github.com/infiniflow/ragflow/pull/19046-ben</li>
+<li>fix(go-syncer): mindig használja a teljes hierarchikus elérési utat a Confluence azonosítóhoz… írta: @mkaaad itt: https://github.com/infiniflow/ragflow/pull/19085</li>
+<li>fix(web): térjen vissza a háttérbeállítások alapértelmezéseihez a @LuckTerence által a https://github.com/infiniflow/ragflow/pull/19079-ben beállított LLM-paraméterek visszavonása esetén</li>
+<li>refactor: adja hozzá a kontextus_hosszát a list_models-hez és a content_length-t a @Haruko386 által a https://github.com/infiniflow/ragflow/pull/19075-ben</li>
+<li>CI : a ci lépés javítása ragflow_native_backend megköveteli a következő feltételt @myf-bee-től a https://github.com/infiniflow/ragflow/pull/19086-ben</li>
+<li>Javítson ki 2 folyamatos képet, az első képet @wangq8 elvesztette a https://github.com/infiniflow/ragflow/pull/19083-ben</li>
+<li>Refaktor: az összes/visszaadott entitás/reláció hozzáadása @wangq8 által a https://github.com/infiniflow/ragflow/pull/19095-ben</li>
+<li>fix(nats): használja a DiscardNewt az összes JetStream munkasor adatfolyamához @jay77721, https://github.com/infiniflow/ragflow/pull/19099</li>
+<li>fix(agent): a megszakított webhook nyomkövetések véglegesítése @T1mn által a https://github.com/infiniflow/ragflow/pull/19089-ben</li>
+<li>fix(memória): helyezze a kulcsszó súlyát a @marmar9615-cloud fúziós kifejezésének szöveghelyébe a https://github.com/infiniflow/ragflow/pull/18989-ben</li>
+<li>fix(agent): csak a valóban üres határoló bejegyzések elutasítása a vásznon, @euvre mentése a https://github.com/infiniflow/ragflow/pull/19048-ben</li>
+<li>javítás(web): a webhook nyomkövetési terminál állapotának tiszteletben tartása @T1mn által a https://github.com/infiniflow/ragflow/pull/19087-ben</li>
+<li>feat(go-syncer): BigQuery-csatlakozó hozzáadása @mkaaadtól a https://github.com/infiniflow/ragflow/pull/19106-ben</li>
+<li>Javítás: A teszt adatbázis-kapcsolat meghiúsult, és ismétlődő hibák. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19102</li>
+<li>Javítás: Engedélyezze a kiválasztott címkék törlését a kivonatoló operátor űrlapon. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19097</li>
+<li>fix(agent): megakadályozza az eszközök megkettőzését egy ügynök csomóponton az @euvre által létrehozva a https://github.com/infiniflow/ragflow/pull/19053-ben</li>
+<li>Tovább: kontextus hozzáadása, part5, @JinHai-CN, https://github.com/infiniflow/ragflow/pull/19108</li>
+<li>javítás (dokumentum előnézete): tartsa az xlsx lapfüleket egy sorban, dobja el a duplikált lekérést @dcc123456 segítségével a https://github.com/infiniflow/ragflow/pull/19105-ben</li>
+<li>javítás(memória): használja a @dcc123456 által megadott hőmérsékletmező megosztott számbevitelét a https://github.com/infiniflow/ragflow/pull/19109-ben</li>
+<li>Javítás: ellenőrizze a minerU.net kapcsolatot a @Lynn-Inf segítségével a https://github.com/infiniflow/ragflow/pull/19115-ben</li>
+<li>Javítsd ki a hibát, ahol a nem található adatkészlet hibát ad vissza egy 500-as burkolóban @6ba3i a https://github.com/infiniflow/ragflow/pull/19059-ben</li>
+<li>fix(agentic_rag): táblázat-tudatos visszakeresési csonkolási javítások + akció-munkamenet-hurokvédők a @Caobaining1 által a https://github.com/infiniflow/ragflow/pull/19112-ben</li>
+<li>Javítás: Használja az alapértelmezett csővezeték-konfigurációt a dokumentumok HTTP-n keresztüli elemzéséhez API- #13297, @JinHai-CN a https://github.com/infiniflow/ragflow/pull/19116-ben</li>
+<li>dokumentumok: a szószedet dokumentumainak frissítése @Yannnnnnny, https://github.com/infiniflow/ragflow/pull/19077</li>
+<li>fix(agent): a késleltetett adatfolyam-hibák terjesztése @Lem0nTea2002 üzenetén keresztül a https://github.com/infiniflow/ragflow/pull/18796-ben</li>
+<li>build: bump office_oxide a v0.1.9 és pdf_oxide a v0.3.73 által @xugangqiang in https://github.com/infiniflow/ragflow/pull/19124</li>
+<li>build(deps): a nanoid összeállítása 3.3.11-ről 3.3.18-re a /webben, @dependabot[bot] a https://github.com/infiniflow/ragflow/pull/19128-ben</li>
+<li>Javítás (mélydokumentum): az ORT építési védelem megerősítése, az OCR tesztelési szerződés, @xugangqiang, https://github.com/infiniflow/ragflow/pull/19082</li>
+<li>Javítás (elemző): növelje a régi .doc elemzési pontosságot @xugangqiang által strukturált infravörös kapcsolaton keresztül a https://github.com/infiniflow/ragflow/pull/18192-ben</li>
+<li>build(deps): bump google.golang.org/grpc a 1.82.1-ről 1.83.1-re @dependabot[bot] által a https://github.com/infiniflow/ragflow/pull/19127-ben</li>
+<li>fix(utils): kerek minimum_should_match tört a @RahilOp általi csonkítás helyett a https://github.com/infiniflow/ragflow/pull/19031-ben</li>
+<li>javítás (docker): tiltsa le az elavult macOS nginx csatlakoztatását @dynnfa által a https://github.com/infiniflow/ragflow/pull/19126-ben</li>
+<li>fix(teszt): várja a letöltési útvonal által kibocsátott csupasz csatolmány elrendezést a @marmar9615-cloud által a https://github.com/infiniflow/ragflow/pull/19132-ben</li>
+<li>teszt(chunker): pin aktuális alkalmazásaChildrenDelimText viselkedés (#17876 részleges lefedettség) @Taranum01 in https://github.com/infiniflow/ragflow/pull/18315</li>
+<li>fix(rag/app/table): megtartja azokat a táblázatcellákat, amelyeket az oszloptípus-konverzió nem tud az @OmarFaig által képviselni a https://github.com/infiniflow/ragflow/pull/18460-ben</li>
+<li>fix(file): Fix link mappa mindig használja az &quot;add&quot; parancsot, és használja a API eredményt a linkelt adatkészletek frissítéséhez @dcc123456 a https://github.com/infiniflow/ragflow/pull/19134-ben</li>
+<li>javítás (integráció): folyamat közbeni DeepDoc háttérrendszer regisztrálása + @xugangqiang elavult darab/knn állításainak helyesbítése a https://github.com/infiniflow/ragflow/pull/19107-ben</li>
+<li>Refaktor: az összes/visszaadott entitás/reláció hozzáadása 2 @wangq8 által a https://github.com/infiniflow/ragflow/pull/19114-ben</li>
+<li>fix(tagging): a @marmar9615-cloud által a https://github.com/infiniflow/ragflow/pull/18991-ben megakadályozza, hogy egy nem objektum LLM-válasz meghiúsítsa a teljes köteget</li>
+<li>Feat: Megjeleníti a csomópontok teljes számát és az aktuális csomópontok számát az ArtifactForceGraphban. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19142</li>
+<li>fix(agent): visszaállítási üzenet letöltési gomb, ha a kimeneti fájl típusát @euvre választja ki a https://github.com/infiniflow/ragflow/pull/18955-ben</li>
+<li>build(deps): bump nltk a 3.10.0-ről 3.10.3-re @dependabot[bot] által a https://github.com/infiniflow/ragflow/pull/19129-ben</li>
+<li>fix(mcp): köti a metaadat-gyorsítótárat, és megakadályozza a részleges lapozási gyorsítótárat a @6ba3i által a https://github.com/infiniflow/ragflow/pull/19138-ben</li>
+<li>feat(ingestor): az alapértelmezett max_concurrent_workers 1-ről 2-re emelése @jay77721 által a https://github.com/infiniflow/ragflow/pull/19133-ben</li>
+<li>Javítás (betöltés): a futási bemenet megőrzése az önéletrajznál, és a kontextus leválasztása a termináltisztításhoz @jay77721 által a https://github.com/infiniflow/ragflow/pull/19088-ben</li>
+<li>fix(agent): az üres üzenetsorok elutasítása a vászon @6ba3i által történő mentésekor a https://github.com/infiniflow/ragflow/pull/19149-ben</li>
+<li>Javítás: a meglévő adatkészletre mutató hivatkozás a dokumentumdarabok tisztítása @wangq8 által a https://github.com/infiniflow/ragflow/pull/19143-ben</li>
+<li>Javítás: az elfelejtett üzenet elrejtése alapértelmezés szerint. írta: @Lynn-Inf itt: https://github.com/infiniflow/ragflow/pull/19144</li>
+<li>Javítás(elemző): a törlés propagálása, miközben a jövőképre várva @iwasaki1112 in https://github.com/infiniflow/ragflow/pull/17014</li>
+<li>teszt(deepdoc): 1.pdf colspan végpontok közötti újrajátszási teszt hozzáadása, @xugangqiang, https://github.com/infiniflow/ragflow/pull/19139</li>
+<li>refactor(go-syncer): a GetConnector hozzáférési hibáit irányítsa a helperen keresztül, @mkaaad in https://github.com/infiniflow/ragflow/pull/19146</li>
+<li>Javítsa ki a NameError hibát az audio chunkerben, ha a fájl kiterjesztése hiányzik, vagy a @blueOf nem támogatja a https://github.com/infiniflow/ragflow/pull/19007 fájlban</li>
+<li>chore(deepdoc): a natív tesztadatok forrása az infiniflow/ragflow-tesztadatokból @xugangqiangtól, https://github.com/infiniflow/ragflow/pull/19136</li>
+<li>feat(nats): adjon hozzá megosztott NatsKVStore segédet a gyorsítótár névtereihez @xugangqiang által a https://github.com/infiniflow/ragflow/pull/19148-ben</li>
+<li>javítás: a wiki módosításának eredetének igazítása @buua436 által a https://github.com/infiniflow/ragflow/pull/19140-ben</li>
+<li>fix(mcp): olvassa be a total_datasets fájlt, így az összes lekérési korai kilépés funkciót @xu-jia-ming működik a https://github.com/infiniflow/ragflow/pull/19020-ben</li>
+<li>Javítás: korlátozza a bérlői frissítéseket az aktuális felhasználó saját bérlőjére a @Lynn-Inf által a https://github.com/infiniflow/ragflow/pull/19155-ben</li>
+<li>Refaktor: törölje a @wangq8 által nem használt kódot a https://github.com/infiniflow/ragflow/pull/19164-ben</li>
+<li>Javítás: ellenőrizze a szükséges adatkészlet_azonosítót/memóriaazonosítót a @Lynn-Inf általi mentéskor a https://github.com/infiniflow/ragflow/pull/19125-ben</li>
+<li>Javítás: Távolítsa el a módot a fordító operátorából. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19150</li>
+<li>fix(dify): visszaadja azokat az egyéni dokumentum-metaadatokat, amelyeket a kezelő a @marmar9615-cloud által már letöltött a https://github.com/infiniflow/ragflow/pull/19123-ben</li>
+<li>Dokumentumok: frissítse a dokumentációt a jelenlegi Python API implementációhoz, amelyet @Yannnnnnnny készített a https://github.com/infiniflow/ragflow/pull/19163-ben</li>
+<li>fix(deepdoc): emelje a TextDetector limit_side_len alapértelmezett értékét 960-ról 2048-ra (#18509), @Harsh23Kashyap a https://github.com/infiniflow/ragflow/pull/18888-ben</li>
+<li>Refaktor(pptx): egyszerűsítse az összeépítéstPPTXJSONSections + dobja el a Python-kompatibilis megfogalmazást (19076. 1+2. nyomon követése) @Harsh23Kashyap in https://github.com/infiniflow/ragflow/pull/19098</li>
+<li>fix(elemző): előnyben részesítse a strukturált IR-t a laposabb nézetekkel szemben a @xugangqiang által készített .doc fájlhoz, https://github.com/infiniflow/ragflow/pull/19147</li>
+<li>docs(examples): adjon hozzá dokumentum-életciklus API példákat @6ba3i által a https://github.com/infiniflow/ragflow/pull/19153-ben</li>
+<li>Javítás: megszabaduljon a graphrag raptortól a parser_config fájlban a REST API-ben, @wangq8 a https://github.com/infiniflow/ragflow/pull/19161-ben</li>
+<li>build(deps-dev): böngészők listája a 4.28.1-ről 4.28.8-re a /webben, @dependabot[bot] a https://github.com/infiniflow/ragflow/pull/19170-ben</li>
+<li>fix(file): az ősi hitelesítési hibákat a @6ba3i adathibának minősíti a https://github.com/infiniflow/ragflow/pull/19157-ben</li>
+<li>fix(web): görgessen a szerkeszthető leírás szövegterülete, ha a @dcc123456 rögzíti a https://github.com/infiniflow/ragflow/pull/19167-ben</li>
+<li>Javítás: Állítsa be a keresőoldal újrarangsorolási modelljét kötelező mezőként. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19154</li>
+<li>Javítás: Az adatkészlet-fájllistában és a fájlkezelésben az összes kiválasztása opció mostantól csak az aktuális oldalra vonatkozik; oldalváltás törli az előző kijelölést. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19158</li>
+<li>Javítás: érvénytelenítse a felhasználót a jelszó megváltoztatásakor, vagy állítsa be a felhasználót inaktívvá @wangq8 a https://github.com/infiniflow/ragflow/pull/19186-ben</li>
+<li>build(deps): bump pypdf a 6.15.0-ről 6.16.1-re, @dependabot[bot] a https://github.com/infiniflow/ragflow/pull/19171-ben</li>
+<li>Ne bontsa fel az önéletrajzi dokumentumokat oldalankénti elemzési feladatokra @devYRPauli a https://github.com/infiniflow/ragflow/pull/18713-ben</li>
+<li>Állítsa be a navigációs eszközöket az ügynökkereséshez @yingfeng segítségével a https://github.com/infiniflow/ragflow/pull/19172-ben</li>
+<li>fix(parser): állítsa le az .msg dátumtesztet a gazdagép időzónájától függően @devYRPauli in https://github.com/infiniflow/ragflow/pull/19182</li>
+<li>Javítás(searchbots): KB-engedélyezés érvényesítése a @6ba3i általi lehívás előtt a https://github.com/infiniflow/ragflow/pull/19165-ben</li>
+<li>build(deps): qs összeállítása 6.14.0-ről 6.16.0-re a /webben, @dependabot[bot] a https://github.com/infiniflow/ragflow/pull/19192-ben</li>
+<li>build(deps): gyors-uri bump a 3.1.5-ről 3.1.7-re a /webben, @dependabot[bot] a https://github.com/infiniflow/ragflow/pull/19191-ben</li>
+<li>Refaktor: megszabaduljon a graphragtól és a raptortól a @wangq8 által a feladat létrehozása során a https://github.com/infiniflow/ragflow/pull/19194-ben</li>
+<li>Javítás: A API háttérprogram nem adta vissza az alapértelmezett tervsablont a wikiből. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19131</li>
+<li>build(deps): bump mistune 3.3.0-ről 3.3.3-re, @dependabot[bot] a https://github.com/infiniflow/ragflow/pull/19193-ben</li>
+<li>Pontosan két cella szükséges a @devYRPauli által készített CSV minőségbiztosítási párhoz a https://github.com/infiniflow/ragflow/pull/19008-ben</li>
+<li>fix(py-go-connector): kb-engedély kényszerítése a @mkaaad újraépítésében a https://github.com/infiniflow/ragflow/pull/19190-ben</li>
+<li>feat(ingestion): felszíni sorba állított dokumentumfeladat állapota @jay77721 által a https://github.com/infiniflow/ragflow/pull/19137-ben</li>
+<li>javítás(biztonság): véletlenszerű UUIDv4 azonosítók generálása a @6ba3i által a https://github.com/infiniflow/ragflow/pull/19159-ben</li>
+<li>Refaktor(bevonás): a memóriafeladat végrehajtásának egyesítése szívverési bérletekkel @jay77721 által a https://github.com/infiniflow/ragflow/pull/19189-ben</li>
+<li>fix(pdf): a _table_transformer_job honorálása alapértelmezés szerint a TABLE_AUTO_ROTATE beállítást a @helloxjade által a https://github.com/infiniflow/ragflow/pull/16079-ben</li>
+<li>Javítás(tárhely): a gyűjtőtár törlése az AWS_S3 háttérrendszeren a @Huang-404-Q által a https://github.com/infiniflow/ragflow/pull/19162-ben</li>
+<li>Javítsa ki az OAuth átirányítási URI példáit a @zz80900 által a https://github.com/infiniflow/ragflow/pull/15683-ben</li>
+<li>docs: a macOS vm.max_map_count beállítási útmutatójának hozzáadása a @helloxjade által a https://github.com/infiniflow/ragflow/pull/19177-ben</li>
+<li>Refaktor: az alapértelmezett sablon többé ne legyen _0, @wangq8 in https://github.com/infiniflow/ragflow/pull/19204</li>
+<li>A javítási/végső válasz streamelési szakaszát nem szakítja meg a @Caobaining1 kutatási költségvetése a https://github.com/infiniflow/ragflow/pull/19209-ben</li>
+<li>Fejlesztő: launch_backend_service.sh a --debug by @wangq8 támogatásához a https://github.com/infiniflow/ragflow/pull/19215-ben</li>
+<li>Javítás: @cike8899 készségbejegyzésének elrejtése a https://github.com/infiniflow/ragflow/pull/19205-ben</li>
+<li>Javítás: Csak az oxlint és az oxfmt telepítését biztosítsa a webfájlok CI-ellenőrzésének biztosításához. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19197</li>
+<li>Refaktor(elemző): a docElementText összecsukása docxElementTextté, @xugangqiang, https://github.com/infiniflow/ragflow/pull/19135</li>
+<li>Javítás(tárhely): kezelje a verziójú S3 vödör törlését @6ba3i által a https://github.com/infiniflow/ragflow/pull/19199-ben</li>
+<li>fix(rag): egységesítse a parser_config határoló alapértelmezéseit egyetlen állandóra @euvre-vel a https://github.com/infiniflow/ragflow/pull/19058-ben</li>
+<li>fix(dataset): sikertelen lezárás a @6ba3i ismeretlen engedélyeivel a https://github.com/infiniflow/ragflow/pull/19213-ben</li>
+<li>[Go] Javítsa ki a @wangq8 kapcsoló beágyazási jelentésének hibáját a https://github.com/infiniflow/ragflow/pull/19201-ben</li>
+<li>fix(dynamic-form): nem karakterlánc-értékek engedélyezése a szegmentált mezőkben (#15106) @dcc123456 által a https://github.com/infiniflow/ragflow/pull/19212-ben</li>
+<li>Javítás(tárhely): A hatókör helyesen konfigurálta az egyvödrű S3 eltávolításokat a @6ba3i által a https://github.com/infiniflow/ragflow/pull/19217-ben</li>
+<li>Feat: llmman hozzáadása modellszolgáltatóként @ericcurtin által a https://github.com/infiniflow/ragflow/pull/19030-ben</li>
+<li>Javítás: A szűrőadatok nem frissültek az ügynök elemének törlése után. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19220</li>
+<li>javítás (előzetes verzió): a nem UTF-8 kódolások kezelése CSV/TXT előnézetben, @dcc123456, https://github.com/infiniflow/ragflow/pull/19222</li>
+<li>javítás: az érvelési adatfolyam-jelzők normalizálása @buua436 által a https://github.com/infiniflow/ragflow/pull/19216-ben</li>
+<li>@xugangqiang által a https://github.com/infiniflow/ragflow/pull/19224-ben található deepdoc háttérregiszter refaktora</li>
+<li>refactor(go): az messagefit egyesítése a belső/tokenizerbe @jay77721 készítette a https://github.com/infiniflow/ragflow/pull/19225-ben</li>
+<li>fix(agent): fogadja el a user_id csomópont paramétert a Retrieval agent eszközben @euvre által a https://github.com/infiniflow/ragflow/pull/19090-ben</li>
+<li>Dokumentumok: frissítse az indexelőt @wangq8 által a https://github.com/infiniflow/ragflow/pull/19227-ben</li>
+<li>fix(model_meta): fedezze fel a @dawNotPoi által készített TEI újrarangozó modelleket a https://github.com/infiniflow/ragflow/pull/19210-ben</li>
+<li>fix(agent): vezetékes dokumentumszolgáltatás, így az adatfolyam újrafuttatása az @euvre 500-as újrafutása helyett működik a https://github.com/infiniflow/ragflow/pull/19094-ben</li>
+<li>Feat: adaptálja a tudás-összeállítás egyidejűségét @buua436 által a https://github.com/infiniflow/ragflow/pull/19156-ben</li>
+<li>javítás(betöltés): irányítsd az xlsx QA JSON táblázatelemeket a @leilei3167 által a QATable kivonásához a https://github.com/infiniflow/ragflow/pull/19198-ben</li>
+<li>Javítsa ki a @myf-bee telepített 'wordnet' csomagjában a https://github.com/infiniflow/ragflow/pull/19251-ben nem található ci egységtesztet</li>
+<li>fix(parser): támogatja a nem UTF-8 dekódolást szöveges, csv és epub elemzők között @jay77721 által a https://github.com/infiniflow/ragflow/pull/19243-ben</li>
+<li>Javítsa ki a hiányzó content_ltks-t, amikor @wangq8 általi átsorolást végez a https://github.com/infiniflow/ragflow/pull/19230-ben</li>
+<li>fix(chunker): igazítsa a vászon TokenChunker alapértelmezett határolóit a @xugangqiang általános értelmezőjéhez a https://github.com/infiniflow/ragflow/pull/19226-ben</li>
+<li>chore(deps): függ a szervezeti tükörtől: infiniflow/onnxruntime_go, @xugangqiang in https://github.com/infiniflow/ragflow/pull/19169</li>
+<li>teszt (web): fedje le a decodeBlobText-et mind az öt dekódoló ágban @Harsh23Kashyap által a https://github.com/infiniflow/ragflow/pull/19240-ben</li>
+<li>javítás(elemző): dekódolja a nem UTF-8 dokumentum szövegét @6ba3i segítségével a https://github.com/infiniflow/ragflow/pull/19253-ben</li>
+<li>fix(token_utils): a tiktoken kódolót az első használatkor kell megépíteni, nem a @marmar9615-cloud által importálva a https://github.com/infiniflow/ragflow/pull/18986-ben</li>
+<li>Javítás: töltsön fel képet a modellre a @Lynn-Inf chatben a https://github.com/infiniflow/ragflow/pull/19257-ben</li>
+<li>Javítás(betöltési naplók): normalizálja az adatkészlet állapotszűrőit a @6ba3i segítségével a https://github.com/infiniflow/ragflow/pull/19261-ben</li>
+<li>fix(betöltés): adatfolyam megjelenítése a sikertelen elemzési naplóbejegyzéseknél @euvre által a https://github.com/infiniflow/ragflow/pull/19231-ben</li>
+<li>fix(web): megtisztítja azokat a munkalapneveket, amelyek összeomlik az Excel előnézeti programban @dcc123456, https://github.com/infiniflow/ragflow/pull/19260</li>
+<li>Javítás: ellenőrizze a kötelező mezőket, ha @Lynn-Inf sablont használ a https://github.com/infiniflow/ragflow/pull/19228-ben</li>
+<li>Javítás: Az első oldaltól eltérő oldalak adatainak törlése után a szűrőkben és a keresőmezőben lévő adatokat is törölni kell. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19255</li>
+<li>feat(preview): EPUB-dokumentum előnézet hozzáadása a kódolás normalizálásával a @dcc123456 által a https://github.com/infiniflow/ragflow/pull/19242-ben</li>
+<li>Feat: konfigurálja a tudás-összeállítás futásidejű beállításait @buua436 által a https://github.com/infiniflow/ragflow/pull/19254-ben</li>
+<li>javítás: zárja ki az üres dokumentumokat a @buua436 által végrehajtott szerkezetmódosításból a https://github.com/infiniflow/ragflow/pull/19246-ben</li>
+<li>fix(web): alapértelmezett Textarea átméretezés függőlegesre @dcc123456 által a https://github.com/infiniflow/ragflow/pull/19263-ben</li>
+<li>Javítás: alkalmazza a dia.llm_id felülírásait a @Lynn-Inf által a https://github.com/infiniflow/ragflow/pull/19214-ben</li>
+<li>Javítás: a kötött modellválaszt a @Lynn-Inf olvassa be a https://github.com/infiniflow/ragflow/pull/19211-ben</li>
+<li>javítás(ügynök): várja meg az MCP szállítási tisztítását, mielőtt leállítja az eseményhurkot @Lem0nTea2002 által a https://github.com/infiniflow/ragflow/pull/19093-ben</li>
+<li>fix(dataset): felszíni Go feldolgozás QUEUED állapot és tisztelet terminál futtatási állapot @dcc123456 által a https://github.com/infiniflow/ragflow/pull/19249-ben</li>
+<li>fix(elemző): az érvénytelen XLSX-lapnevek visszaállítása @jay77721 által a https://github.com/infiniflow/ragflow/pull/19264-ben</li>
+<li>CI: a Dockerfile_go build és a api teszt hozzáadása a @myf-bee által a https://github.com/infiniflow/ragflow/pull/19232-ben</li>
+<li>fix(web): a tr locale capitalizáció konzisztenssé tétele a @bakiburakogun kiterjesztett címkéihez a https://github.com/infiniflow/ragflow/pull/19273-ben</li>
+<li>feat(task_executor): adjon hozzá MAX_TASKS_PER_WORKER-t a @HamsterPark régóta dolgozó dolgozóinak újrahasznosításához a https://github.com/infiniflow/ragflow/pull/14501-ben</li>
+<li>javítás(feladat): az elavult beágyazási modell konfigurációjának frissítése @ump45nose által a https://github.com/infiniflow/ragflow/pull/18089-ben</li>
+<li>fix(elemző): kezelje a MinerU diagramblokkokat ahelyett, hogy @yaoper csendben eldobná őket a https://github.com/infiniflow/ragflow/pull/19096-ben</li>
+<li>fix (chunker): megakadályozza az átfedő fej PDF-pozícióinak láncolt túlhordását @xugangqiang által a https://github.com/infiniflow/ragflow/pull/19068-ben</li>
+<li>Perf: link onnxruntime --whole-archive nélkül a @xugangqiang bináris méretének csökkentéséhez a https://github.com/infiniflow/ragflow/pull/19277-ben</li>
+<li>docs(api): használja a memóriafrissítési mezők neveit, amelyeket a @marmar9615-cloud olvas be a https://github.com/infiniflow/ragflow/pull/19279-ben</li>
+<li>fix(api): a teljes hibasort adja vissza, ha az azonosítót és az azonosítót is megadja a dokumentumok listázásához a @marmar9615-cloud a https://github.com/infiniflow/ragflow/pull/19280-ben</li>
+<li>javítás(cli): adja meg a keresési számot fájlkorlátként @helloxjade a https://github.com/infiniflow/ragflow/pull/19285-ben</li>
+<li>Javítás: Törölje az iconfont.js eszközkönyvtárában elhelyezett ikonokat. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19300</li>
+<li>házimunka: távolítsa el @xugangqiang DeepDoc Go igazítási jelentését a https://github.com/infiniflow/ragflow/pull/19311-ben</li>
+<li>fix(web): letiltja a mappafeltöltést a darabonkénti modális létrehozása @dcc123456 által a https://github.com/infiniflow/ragflow/pull/19309-ben</li>
+<li>Ugrás: @JinHai-CN refaktor a https://github.com/infiniflow/ragflow/pull/19312-ben</li>
+<li>Refaktor: a API adatkészlet frissítése nem tartalmazhat ext by @wangq8 a https://github.com/infiniflow/ragflow/pull/19272 fájlban</li>
+<li>docs: tisztázza a user_default_llm elavultságát @liwu96 által a https://github.com/infiniflow/ragflow/pull/19321-ben</li>
+<li>Javítás: Click ügynök létrehozásához; ha a név már létezik, hibaüzenet jelenik meg a név beviteli mezőben. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19324</li>
+<li>fix(agent): visszatartja azt a csomópontot, amelynek felfelé fut ugyanabban a kötegben @ebarkhordar a https://github.com/infiniflow/ragflow/pull/19282-ben</li>
+<li>javítás(memória): az Infinity FIFO kilakoltatási és karbantartási lekérdezései visszaállítása @AnnaSuSu által a https://github.com/infiniflow/ragflow/pull/19290-ben</li>
+<li>Javítás(tárhely): tiszteletben tartja a client régiót a Python S3-ban @AnnaSuSu készítette a https://github.com/infiniflow/ragflow/pull/19291-ben</li>
+<li>fix(web): töltse be a chunk metódus példaképeit a távoli repóból @dcc123456 által a https://github.com/infiniflow/ragflow/pull/19328-ben</li>
+<li>feat(llm): OpenAI-felhasználó továbbítása @ondery beágyazási és elemzési kérelmére a https://github.com/infiniflow/ragflow/pull/19065-ben</li>
+<li>fix(mcp): köti össze a dokumentum-metaadat-gyorsítótárat, mint az @xu-jia-ming adatkészlet-gyorsítótárát a https://github.com/infiniflow/ragflow/pull/19022-ben</li>
+<li>fix(exesql): a Vászon SSE JSON DÁTUM/IDŐ oszlopainak sorba rendezése, @leilei3167, https://github.com/infiniflow/ragflow/pull/19266</li>
+<li>fix(mcp): a Go Streamable HTTP-munkamenetek megszüntetése @Lem0nTea2002 által a https://github.com/infiniflow/ragflow/pull/19151-ben</li>
+<li>Dokumentumok: frissítse a API hivatkozásokat, hogy megfeleljenek @Yannnnnnny implementációjának a https://github.com/infiniflow/ragflow/pull/19334-ben</li>
+<li>feat(parser): adjon hozzá MonkeyOCRv2-elemzési támogatást @zenosaitól a https://github.com/infiniflow/ragflow/pull/18887-ben</li>
+<li>fix(web): blokkolja a darab mentését, és hibajelzést jelenít meg, ha a @dcc123456 nem választotta ki a címkét a https://github.com/infiniflow/ragflow/pull/19337-ben</li>
+<li>javítás: a wikitérkép időtúllépési hibáinak jelentése @buua436, https://github.com/infiniflow/ragflow/pull/19329</li>
+<li>Javítás: Az ügynöklista adatainak törlése után a megfelelő szűrőadatokat is törölni kell. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19336</li>
+<li>fix(excel): dobja el a „Nincs” címkét egy üres táblázatfejléccellákhoz a @marmar9615-cloud által a https://github.com/infiniflow/ragflow/pull/19175-ben</li>
+<li>build: használjon stabil dinamikus lista elérési utat az OrtGetApiBase exportálásához @xugangqiang által a https://github.com/infiniflow/ragflow/pull/19302-ben</li>
+<li>javítás(api): nyelv beállításának engedélyezése az adatkészlet-létrehozáskor (#15703) @manan-tech által a https://github.com/infiniflow/ragflow/pull/16242-ben</li>
+<li>javítás(ügynök/eszközök): futtasson egy DuckDuckGo hírkeresést, ha a csatorna hírei a @marmar9615-cloud által a https://github.com/infiniflow/ragflow/pull/19176-ben</li>
+<li>Javítsa ki a fennmaradó rag/alkalmazás-csonkokat, amelyek egy üres feltöltést hiányzó binárisként kezelnek @JessYanCoding által a https://github.com/infiniflow/ragflow/pull/19256-ben</li>
+<li>test(rag/nlp): fedje le a BOM és a LookupError ágait a decode_text @Harsh23Kashyap által a https://github.com/infiniflow/ragflow/pull/19292-ben</li>
+<li>javítás: jelentse az LLM tudás-összeállítási hibákat @buua436, https://github.com/infiniflow/ragflow/pull/19313</li>
+<li>Javítás: frissítse a GiteeAI base_url-t és néhány modell_nevet @Lynn-Inf által a https://github.com/infiniflow/ragflow/pull/19338-ben</li>
+<li>fix(natív): 0-eredetű raszter létrehozása a FromImage/Decode alkalmazásban @xugangqiang által levágott alképekhez a https://github.com/infiniflow/ragflow/pull/19308-ben</li>
+<li>javítás: támogatja az ügynök bemeneti leképezését és a konvergens éleket a @buua436 által a https://github.com/infiniflow/ragflow/pull/19317-ben</li>
+<li>javítás (betöltés): megakadályozza, hogy a Q&amp;A/Címke darabok egyetlen indexelt darabká essenek össze az @euvre által a https://github.com/infiniflow/ragflow/pull/18480-ben</li>
+<li>Refaktor: kombinálja a 3 visszakeresést/keresést a API egyként a @wangq8 által a https://github.com/infiniflow/ragflow/pull/19303-ben</li>
+<li>Javítás(api): ismétlődő memóriatípus és bérlőazonosító szűrők elfogadása, amikor a @marmar9615-cloud memóriákat listázza a https://github.com/infiniflow/ragflow/pull/19281-ben</li>
+<li>feat(agent): add hozzá a Sofya keresőeszközt @yusufgurdogantól a https://github.com/infiniflow/ragflow/pull/19323-ben</li>
+<li>fix(elemző): a text_box és a beágyazott táblázat/lista szövegének helyreállítása az Office IR-ben, @jay77721, https://github.com/infiniflow/ragflow/pull/19319</li>
+<li>javítás(memória): a kibontott üzenetdokumentum azonosítóját igazítsa a @jay77721 üzenet_azonosítójához a https://github.com/infiniflow/ragflow/pull/19326-ben</li>
+<li>feat(deepdoc): folyamat közbeni váltás Váltson háttérrendszert .onnx-ről FlatBuffer (.ort) modellekre @xugangqiang, https://github.com/infiniflow/ragflow/pull/19318</li>
+<li>Javítás: a szűrőszerkezet módosítása a dokumentumtermékek által a @buua436 által a https://github.com/infiniflow/ragflow/pull/19346-ben</li>
+<li>fix(web): tiltsa le a szövegterület átméretezését az ügynök megjegyzés csomópontjában @dcc123456 által a https://github.com/infiniflow/ragflow/pull/19349-ben</li>
+<li>Javítás: @wangq8 készségek mappájának megjelenítése a https://github.com/infiniflow/ragflow/pull/19351-ben</li>
+<li>fix(agent): a DataOperations skalárlista értékeinek egyesítése a @WOLIKIMCHENG által a https://github.com/infiniflow/ragflow/pull/19111-ben</li>
+<li>fix (web): a regisztráció elrejtése, amíg a @shixy96 engedélyezi a regisztrációt a https://github.com/infiniflow/ragflow/pull/19343-ben</li>
+<li>fix(docs): a dokumentum adatkészlet nyelvének létrehozása és frissítése a @6ba3i által a https://github.com/infiniflow/ragflow/pull/19372-ben</li>
+<li>feat(connector): Webhelytérkép-adatforrás hozzáadása a sitemap.xml alapú webfeldolgozáshoz @vincentlambert, https://github.com/infiniflow/ragflow/pull/19344</li>
+<li>fix(llm): egyértelmű hiba felvetése a nem támogatott Bedrock beágyazási modelleknél, @kimnamu, https://github.com/infiniflow/ragflow/pull/16044</li>
+<li>feat(channels): lehetővé teszi, hogy a csevegőcsatornák kapcsolódjanak a @Gonghan-Princess ügynökeihez a https://github.com/infiniflow/ragflow/pull/19307-ben</li>
+<li>fix(papír): kötött cím-pivot egyesítés a chunk_token_num (#12109) által, @deadtrickster in https://github.com/infiniflow/ragflow/pull/16959</li>
+<li>Dockerfile_go optimalizálás @myf-bee által a https://github.com/infiniflow/ragflow/pull/19385-ben</li>
+<li>fix(web): igazítsa az állapotjelvény színeit a lista pontjaihoz, és nevezze át a táblázat fejlécét a @dcc123456 segítségével a https://github.com/infiniflow/ragflow/pull/19400-ben</li>
+<li>fix(web): mozgassa a műterméktörlés gombot az eszköztár sorába @dcc123456 által a https://github.com/infiniflow/ragflow/pull/19381-ben</li>
+<li>Javítás: Alapértelmezés szerint a wikioldal nem jeleníti meg a wiki tartalmat a jobb oldalon. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19388</li>
+<li>fix(agent): törölje az elavult sablonadatkészlet-hivatkozásokat @6ba3i által a https://github.com/infiniflow/ragflow/pull/19399-ben</li>
+<li>Refaktor: RERANK_TOKEN_LIMIT_MODE hozzáadása @wangq8 által a https://github.com/infiniflow/ragflow/pull/19404-ben</li>
+<li>Javítás(ügynök): a sandbox műtermékek megőrzése a @6ba3i streamelésével a https://github.com/infiniflow/ragflow/pull/19355-ben</li>
+<li>javítás: Oldja fel a Go szerkezet gráfsablonneveit @buua436 által a https://github.com/infiniflow/ragflow/pull/19373-ben</li>
+<li>javítás: a darabok szűrése a @buua436 által kért azonosítók alapján a https://github.com/infiniflow/ragflow/pull/19377-ben</li>
+<li>Javítás(api): a &quot;keresés nem található&quot; visszaadása az IndexError helyett, amikor @euvre szerint frissíti a hiányzó keresést a https://github.com/infiniflow/ragflow/pull/19380-ben</li>
+<li>Javítás (api): csak olvasási hozzáférés kényszerítése a csapat által megosztott csevegésekhez és ügynöki munkamenetekhez az @euvre által a https://github.com/infiniflow/ragflow/pull/19340-ben</li>
+<li>javítás (sdk): a JSON dokumentumletöltések megőrzése @AnnaSuSu által a https://github.com/infiniflow/ragflow/pull/19367-ben</li>
+<li>fix(syncer): rögzítse a webhelytérkép PDF-ellenőrzőpontjait, és deklarálja a regex-függőséget @mkaaad által a https://github.com/infiniflow/ragflow/pull/19383-ben</li>
+<li>Javítás (api): az adatkészlet és a munkaterület véglegesítési útvonalainak engedélyezése @Harsh23Kashyap által a https://github.com/infiniflow/ragflow/pull/19357-ben</li>
+<li>fix(agent): a hiányzó List Operations bemenetet üres listaként kezeli @euvre a https://github.com/infiniflow/ragflow/pull/19275-ben</li>
+<li>fix(dataset): tisztelet kulcsszavak szűrője a Go wiki műterméklistájában APIs, @euvre in https://github.com/infiniflow/ragflow/pull/19310</li>
+<li>fix(összeállítás): grafikon keresés készítése Írjon be egy entitás nevébe, jelölje ki a csomópontot ahelyett, hogy a teljes gráfot @euvre-vel renderelné a https://github.com/infiniflow/ragflow/pull/19320-ben</li>
+<li>Feat(bevonás): az ellenőrzőpont konszolidálása az elemzőbe + darabonkénti eredménygyorsítótár @xugangqiang által a https://github.com/infiniflow/ragflow/pull/19386-ben</li>
+<li>javítás: Kerülje el a KeyError-t, ha az adatbázis-konfigurációhoz nincs jelszó (#11051), @RykerFeng a https://github.com/infiniflow/ragflow/pull/16064-ben</li>
+<li>fix(mineru): igazítsa a háttérneveket a jelenlegi MinerU API-hez @huang-aoqin, https://github.com/infiniflow/ragflow/pull/19055</li>
+<li>Javítás: ellenőrizze az sql összetevő kötelező mezőit a @Lynn-Inf által a https://github.com/infiniflow/ragflow/pull/19418 fájlban</li>
+<li>fix(beágyazás): használja a API replikálási futtatását a @LostSnowfluff beágyazásainak lekérdezéséhez a https://github.com/infiniflow/ragflow/pull/19405-ben</li>
+<li>Refaktor(bevonás): a dolgozó által vezérelt feladatlekérő diszpécser használata, @jay77721, https://github.com/infiniflow/ragflow/pull/19314</li>
+<li>fix(agentic_rag): utasítsa el a prózai fan-outokat, tartsa életben a kutatási ciklust az SCA időtúllépése esetén, és bővítse a nyerőgép-asztal újrapróbálkozási költségkeretét @Caobaining1 segítségével a https://github.com/infiniflow/ragflow/pull/19424-ben</li>
+<li>Javítás: A VariableAggregator operátor újonnan hozzáadott csoportneve nem található. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19440</li>
+<li>javítás: az IndexError elkerülése a PUT /api/v1/searches/<id> fájlban, ha a keresést @MKP999 nem találja a https://github.com/infiniflow/ragflow/pull/16027 fájlban</li>
+<li>javítás: jelentse a növekményes wikitérkép hibáit @buua436, https://github.com/infiniflow/ragflow/pull/19422</li>
+<li>chore(deps): a download_go_deps.py lekérheti a Go DeepDoc .ort súlyait @xugangqiang in https://github.com/infiniflow/ragflow/pull/19376</li>
+<li>fix(fordító): a globális beépített sablon hatókörének feloldása a @6ba3i által a https://github.com/infiniflow/ragflow/pull/19426-ben</li>
+<li>Refaktor: Kövesse a #19404-et a RERANK_TOKEN_LIMIT_MODE=truncate|passthrough|raise_error hozzáadásához @wangq8 által a https://github.com/infiniflow/ragflow/pull/19421-ben</li>
+<li>Javítás: a táblázatoszlop hiányzó metaadatainak automatikus elemzése @wangq8 által a https://github.com/infiniflow/ragflow/pull/19439-ben</li>
+<li>fix(chunk): a dokumentum hatókörének érvényesítése a @WOLIKIMCHENG frissítéseinél a https://github.com/infiniflow/ragflow/pull/19221-ben</li>
+<li>bravúr: a Hubrist modellszolgáltatóként adja hozzá @Aimagine-life a https://github.com/infiniflow/ragflow/pull/19341-ben</li>
+<li>fix(agent): sablon visszakeresési összerendelés létrehozáskor + hamis &quot;nincs kiválasztva adatkészlet&quot; mentési figyelmeztetés @euvre in https://github.com/infiniflow/ragflow/pull/19316</li>
+<li>bravúr: a keresési találatok kiemelése a csapatbeállítások táblázatában, @carlh7777, https://github.com/infiniflow/ragflow/pull/15985</li>
+<li>Javítás: futtassa a biztos_db_init programot a szerver indítása előtt a @Lynn-Inf által a https://github.com/infiniflow/ragflow/pull/19423-ben</li>
+<li>CI: A api tesztesetek optimalizálása sikertelen volt a @myf-bee által a https://github.com/infiniflow/ragflow/pull/19450-ben</li>
+<li>Tovább: frissítse a build.sh és a development.md fájlt @JinHai-CN által a https://github.com/infiniflow/ragflow/pull/19448-ben</li>
+<li>Helyes parser_config példák a API dokumentumokban, @AlightSoulmate, https://github.com/infiniflow/ragflow/pull/16002</li>
+<li>Dokumentum: távolítsa el a szóközt @JinHai-CN segítségével a https://github.com/infiniflow/ragflow/pull/19462-ben</li>
+<li>fix(llm): aszinkron csevegési módszerek alkalmazása a GoogleChat (Vertex AI Gemini) számára a @glu000 által a https://github.com/infiniflow/ragflow/pull/15994-ben</li>
+<li>adjon hozzá pytest-időtartamokat a teszt munkafolyamatához @myf-bee által a https://github.com/infiniflow/ragflow/pull/19443-ben</li>
+<li>feat(agentic_rag): adjon hozzá szerszám-leírást, tisztázza az eszköz specifikációit, hagyja abba a pazarlást… @Caobaining1 in https://github.com/infiniflow/ragflow/pull/19459</li>
+<li>javítás(tárhely): felülírja a meglévő Azure SAS-objektumokat @AnnaSuSu által a https://github.com/infiniflow/ragflow/pull/19458-ben</li>
+<li>fix(tárhely): bérlői argumentumok elfogadása a @AnnaSuSu titkosított Azure-hívásaiban a https://github.com/infiniflow/ragflow/pull/19457-ben</li>
+<li>Teszt: Állítsa be néhány teszteset prioritását P1/P2-ről P3-ra. írta: @asiroliu itt: https://github.com/infiniflow/ragflow/pull/19461</li>
+<li>build(deps): bump github.com/buger/jsonparser a 1.1.1-ről 1.1.2-re @dependabot[bot] által a https://github.com/infiniflow/ragflow/pull/19463-ben</li>
+<li>Javítás (nyugalmi tesztek): igazítsa a Go elemző konfigurációs szerződését a @6ba3i által a https://github.com/infiniflow/ragflow/pull/19442-ben</li>
+<li>fix(agent): a kezdő értékek megőrzése a @6ba3i lekérdezési bemenetei mellett a https://github.com/infiniflow/ragflow/pull/19420-ben</li>
+<li>Dekódoljon egy egyrészes e-mail törzset a tartalomátviteli kódolásával, amelyet @devYRPauli készítette a https://github.com/infiniflow/ragflow/pull/19178-ben</li>
+<li>javítás(beágyazás): nulla fájlnév beágyazási súly megőrzése a @LostSnowfluff által a https://github.com/infiniflow/ragflow/pull/19397-ben</li>
+<li>Feat(bekeverés): a kép finomítása bmp/tiff dekóderekkel és nulla-alloc RuneCount-tal (javítás #18794), @Jaymr1031-Z, https://github.com/infiniflow/ragflow/pull/18988</li>
+<li>Javítás: NE generálja az összes entitást/relációt gráfdarabként @wangq8 által a https://github.com/infiniflow/ragflow/pull/19474-ben</li>
+<li>Javítás: Az operátor alapértelmezett neve nem tartalmaz numerikus utótagot. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19451</li>
+<li>docs: Az eszköztipp URL-jének frissítése @wangq8 által a https://github.com/infiniflow/ragflow/pull/19484-ben</li>
+<li>fix(llm): a Bedrock és az Anthropic által elutasított Claude-mintavételi paraméterek eldobása, @vincentlambert, https://github.com/infiniflow/ragflow/pull/19295</li>
+<li>Javítás: Ha engedélyezi a nyitóüzenet kapcsolót a &quot;begin&quot; operátor számára, akkor a korábban elküldött üzenetek felülírásra kerülnek. írta: @cike8899 itt: https://github.com/infiniflow/ragflow/pull/19492</li>
+<li>fix(betöltés): lehetővé teszi egy olyan dokumentum újraelemzését, amelynek elemzését a 0. folyamatban az @euvre megszakította a https://github.com/infiniflow/ragflow/pull/19258-ben</li>
+<li>[Refaktor] Használja a regex-et a @wangq8 kiemeléséhez a https://github.com/infiniflow/ragflow/pull/19488-ben</li>
+<li>fix(go): ne takarja el a dokumentum előnézeti hibáit &quot;dokumentum nem található&quot;-ként, és adja hozzá a bérlői hozzáférés-ellenőrzést @euvre a https://github.com/infiniflow/ragflow/pull/19348-ben</li>
+<li>javítás: útvonal-navigáció API a fa keresésén keresztül @buua436 által a https://github.com/infiniflow/ragflow/pull/19493-ben</li>
+<li>javítás: támogatja a kulcsszavas keresést az adatkészlet-struktúra grafikonjaihoz @buua436 által a https://github.com/infiniflow/ragflow/pull/19473-ben</li>
+<li>Javítás: a sablonban lévő kötési adatkészletek száma a @Lynn-Inf által a https://github.com/infiniflow/ragflow/pull/19454-ben lévő összetevők szerint</li>
+<li>Javítás: a @Lynn-Inf szám token használata a https://github.com/infiniflow/ragflow/pull/19495-ben</li>
+<li>Dokumentumok: Frissítse a v0.27.2 verzióhivatkozásait a README-ben és a @asiroliu dokumentumait a https://github.com/infiniflow/ragflow/pull/19501-ben</li>
+<li>Dokumentumok: v0.27.2 release notes, @wangq8 in https://github.com/infiniflow/ragflow/pull/19504</li>
+</ul>
+<h2>Új közreműködők</h2></section>  <p class="upstream-link"> <a href="https://github.com/infiniflow/ragflow/releases/tag/v0.27.2" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/ragflow/1.0.0-rc1"> <span class="k">← Következő</span> <span class="t">v1.0.0-rc1</span> </a> <a href="/releases/ragflow/0.27.1"> <span class="k">Előző →</span> <span class="t">v0.27.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/infiniflow/ragflow/releases/tag/v0.27.2" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/infiniflow/ragflow" target="_blank" rel="noopener"> <span>infiniflow/ragflow</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class>Új funkciók</a><a href="#" class>Modelltámogatás</a><a href="#" class>Fejlesztések</a><a href="#" class>UI/UX</a><a href="#" class>Hibajavítások</a><a href="#" class>Mi változott</a><a href="#" class>Új közreműködők</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/ragflow/1.0.0"> <span class="v">v1.0.0</span> <span class="d">26-11-06</span> </a> </li><li> <a href="/releases/ragflow/1.0.0-rc3"> <span class="v">v1.0.0-rc3</span> <span class="d">26-10-30</span> </a> </li><li> <a href="/releases/ragflow/0.27.3"> <span class="v">v0.27.3</span> <span class="d">26-10-23</span> </a> </li><li> <a href="/releases/ragflow/1.0.0-rc2"> <span class="v">v1.0.0-rc2</span> <span class="d">26-10-16</span> </a> </li><li> <a href="/releases/ragflow/1.0.0-rc1"> <span class="v">v1.0.0-rc1</span> <span class="d">26-09-29</span> </a> </li><li> <a href="/releases/ragflow/0.27.2" aria-current="true"> <span class="v">v0.27.2</span> <span class="d">26-09-10</span> </a> </li><li> <a href="/releases/ragflow/0.27.1"> <span class="v">v0.27.1</span> <span class="d">26-08-28</span> </a> </li><li> <a href="/releases/ragflow/0.27.0"> <span class="v">v0.27.0</span> <span class="d">26-08-19</span> </a> </li> </ul> <a href="/hu/releases/ragflow" class="mono rail-all"> Az összes megtekintése 32 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

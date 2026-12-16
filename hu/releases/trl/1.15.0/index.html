@@ -1,0 +1,491 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>trl v1.15.0 Release review — STAGS NextStack</title><meta name="description" content="SFT, DPO, KTO, GRPO, RLOO and Distillation now score tokens with a fused LM head: a Triton kernel projects the hidden states through the LM head in tiles a"><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/trl/1.15.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="trl v1.15.0 Release review — STAGS NextStack"><meta property="og:description" content="SFT, DPO, KTO, GRPO, RLOO and Distillation now score tokens with a fused LM head: a Triton kernel projects the hidden states through the LM head in tiles a"><meta property="og:url" content="https://www.stags.cn/hu/releases/trl/1.15.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/trl/1.15.0/#article","headline":"trl v1.15.0 Release review","datePublished":"2026-10-08","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/huggingface/trl"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/trl/1.15.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/trl/trl_v1.15.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/trl/1.15.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/trl/1.15.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/trl/1.15.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/trl/1.15.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/trl/1.15.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/trl/1.15.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/trl/1.15.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/trl/1.15.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/trl/1.15.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/trl/1.15.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/trl/1.15.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/trl/1.15.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/trl/1.15.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/trl/1.15.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/trl/1.15.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/trl/1.15.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/trl/1.15.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/trl/1.15.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/trl/1.15.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/trl/1.15.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/trl/1.15.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/trl/1.15.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/trl/1.15.0/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/trl/1.15.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/trl/1.15.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/trl/1.15.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/trl/1.15.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/trl/1.15.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/trl/1.15.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/trl/1.15.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/trl/1.15.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/trl/1.15.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/trl/1.15.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/trl">trl</a> </nav> <h1 class="detail-title"> <span class="p">trl</span> v1.15.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> A tartalom a kiadási jegyzetekből származik, szerkesztés nélkül. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/huggingface/trl" target="_blank" rel="noopener">huggingface/trl ↗</a>  <span class="sep" aria-hidden="true"></span> <span>3729 szavak · 17 min olvasni</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">kiskorú</span> <span><span class="k">Közzétett</span>Oct 8, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/trl/1.15.0/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Változtassa meg az architektúrát</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：trl v1.15.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">trl v1.15.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-visible</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">use_liger</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">supported opti</text>
+<text x="287.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">deprecated, fu</text>
+<text x="287.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7389</text>
+<rect x="315.4" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="70" r="5" fill="var(--accent)"/>
+<text x="329.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">modules_t</text>
+<text x="329.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">PEFT adapter o</text>
+<text x="420.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">raises; use mo</text>
+<text x="420.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7389</text>
+<rect x="448.9" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="552.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="462.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">compute_m</text>
+<text x="462.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">received full </text>
+<text x="554.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">still receive </text>
+<text x="554.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7390</text>
+<rect x="582.3" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="70" r="5" fill="var(--live)"/>
+<text x="596.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SFTConfig</text>
+<text x="596.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not available</text>
+<text x="687.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">selective acti</text>
+<text x="687.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7194</text>
+<rect x="715.7" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="70" r="5" fill="var(--live)"/>
+<text x="729.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SFTConfig</text>
+<text x="729.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">refused on vis</text>
+<text x="821.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">works via proc</text>
+<rect x="849.1" y="54" width="121.4" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="952.6" cy="70" r="5" fill="var(--amber)"/>
+<text x="863.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">patch_fus</text>
+<text x="863.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">patch_fused_lm</text>
+<text x="954.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="863.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">add_fused_lm_h</text>
+<text x="954.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7415</text>
+<rect x="982.6" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--live)"/>
+<text x="996.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">model_ini</text>
+<text x="996.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">use_liger_kern</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="996.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">recommended re</text>
+<text x="1088.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7389</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Trainer trai</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GRPO/RLOO</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">full-logits pa</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">fused LM head </text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7389</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DPO/KTO s</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">full-logits pa</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">fused LM head </text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7390</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SFT loss </text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">chunked_nll de</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">fused LM head </text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7466</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distillat</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">standard diver</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">computed with </text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7465</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="930.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SFT visio</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no assistant m</text>
+<text x="932.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">tokenizes via </text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Trainer l</text>
+<text x="974.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">logits-based m</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="974.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">kernel opt-in </text>
+<text x="1088.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7406</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core kernels</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Fused LM </text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent; [batch</text>
+<text x="287.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">tiled projecti</text>
+<text x="287.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7387</text>
+<rect x="315.4" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="334" r="5" fill="var(--live)"/>
+<text x="329.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chunked l</text>
+<text x="329.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="420.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">computes chunk</text>
+<text x="420.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7386</text>
+<rect x="448.9" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="334" r="5" fill="var(--live)"/>
+<text x="462.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Patched f</text>
+<text x="462.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no fused head </text>
+<text x="554.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">opt-in fused L</text>
+<text x="554.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7387</text>
+<rect x="582.3" y="318" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="685.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="596.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Fused hea</text>
+<text x="596.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">all outputs co</text>
+<text x="687.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="596.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">only requested</text>
+<text x="687.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7406</text>
+<rect x="715.7" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="334" r="5" fill="var(--live)"/>
+<text x="729.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">logits_sc</text>
+<text x="729.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not honored in</text>
+<text x="821.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">honored in fus</text>
+<text x="821.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7439</text>
+<rect x="849.1" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="952.6" cy="334" r="5" fill="var(--live)"/>
+<text x="863.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Multi-dev</text>
+<text x="863.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fused LM head </text>
+<text x="954.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="863.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed for mode</text>
+<text x="954.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7479</text>
+<rect x="982.6" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="996.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Selective</text>
+<text x="996.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">attention outp</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="996.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">attention outp</text>
+<text x="1088.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7194</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dependencies</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">transform</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">assistant mask</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">requires trans</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Triton ru</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">optional</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">required for f</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7389</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Per-layer</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">recomputed in </text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">one extra hidd</text>
+<text x="854.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7194</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--live)"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Benchmark</text>
+<text x="896.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no fused-head </text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">gemma-3-1b 262</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Major memory/throughput upgrade: default fused LM head Triton scoring across SFT/DPO/KTO/GRPO/RLOO/Distillation (up to 6.9x longer sequences), plus SAC in SFT and vision assistant-only loss, with breaking deprecations (use_liger_kernel, lm_head adapters, full-logits metrics) targeting removal in v2.0.0.</text>
+</svg></div> <figcaption>A STAGS Research készítette</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>trl v1.15.0</h1>
+<img width="1672" height="941" alt="Neonmarkolatú ipari szelep" src="https://github.com/user-attachments/assets/329793d4-cef1-49ae-9ab6-5b1387d13071" />
+## Jellemzők
+### ⚡ Egyesített LM fej: akár 6.9× hosszabb sorozatok ugyanazon a GPU-n
+Az SFT, a DPO, a KTO, a GRPO, az RLOO és a Desztilláció mostantól **összeolvasztott LM fejjel** szerez tokeneket: a Triton kernel a rejtett állapotokat az LM fejen keresztül vetíti ki a csempékbe, és közvetlenül tokenenkénti log-próbákra és entrópiára redukálja, így a `[batch, seq, vocab]` logits tenzor soha nem épül fel. **Alapértelmezés szerint be van kapcsolva**, nincs mit bekapcsolni.
+**Maximális betanítható sorozathossz** (gemma-3-1b, 262 KB szókincs, 79 GiB GPU memória, bf16, kötegméret 1, gradiens-ellenőrzőpont, sdpa):
+| Edző | v1.14.2 | v1.15.0 | |
+| --- | --- | --- | --- |
+| adatvédelmi tisztviselő | 10 240 | **59 392** | **5.80×** |
+| KTO (2. tételnagyság) | 9,216 | **63,488** | **6.89×** |
+| GRPO (csak pontozás) | 28,672 | **114,688** | **4.00×** |
+| RLOO (csak pontozás) | 23,552 | **100 352** | **4.26×** |
+| SFT (`loss_type="nll"`) | 20 480 | **107 520** | **5.25×** |
+| SFT (alapértelmezett `chunked_nll`) | 107,520 | 107,520 | 1.00× |
+**8192 tokennél** a csúcsmemória 52%-ról 82%-ra csökken, és a lépések 2.3%-ról 10.9%-ra gyorsabbak:
+| Edző | Csúcs GiB v1.14.2 → v1.15.0 | Tokenek/k |
+| --- | --- | --- |
+| adatvédelmi tisztviselő | 48.97 → **12.00** (-75.5%) | 1.035× |
+| KTO | 64.91 → **11.98** (-81.5%) | 1.045× |
+| GRPO | 24.15 → **10.30** (-57.4%) | 1.023× |
+| RLOO | 29.28 → **14.02** (-52.1%) | 1.029× |
+| SFT (`nll`) | 30.33 → **8.87** (-70.7%) | 1.029× |
+A nyereség a nagy szókinccsel rendelkező kis modelleknél a legnagyobb. Az SFT korábbi alapértelmezése (`chunked_nll`) már elkerülte a teljes logikát, így változatlan. A pontozáshoz Tritonra van szükség GPU-n (Linux CUDA-val, ROCm-mel vagy XPU-val).
+**💥 Mit változtat meg ez az Ön számára.** A teljes logikát tartalmazó pontozási útvonal, a `use_liger_kernel` darabolt elérési út és a `_forward_redirection` megszűnt a GRPO-tól, az RLOO-tól, a DPO-tól és a KTO-tól:
+* Egy PEFT adapter **a `lm_head`-n** most emel. Használja helyette a `modules_to_save=["lm_head"]`-t.
+* A `use_liger_kernel=True` ebben a négy oktatóban elavult, és a v2.0.0-ből eltávolítjuk. A Liger rétegmagjai továbbra is érvényesek, de a `fused_linear_cross_entropy` `False`-re van kényszerítve (ez helyettesítené a fuzionált fejet), és ennek beállítása kifejezetten emel. Használja a `model_init_kwargs={"use_kernels": True}`-t.
+* A DPO-ban és a KTO-ban a `compute_metrics` és a `compute_loss(..., return_outputs=True)` továbbra is megkapja a teljes logitokat, egy extra előrepasszból, amelyet csak használatkor vesznek fel. Mindketten arra figyelmeztetnek, hogy ez elavult, és eltávolítjuk a v2.0.0-ből.
+Semmi más, amit a trénerek naplóztak, nem veszett el: a kernel a `log_sum_sq_probs` (WPO súlyozás), a `mean_logits` (`logits/chosen`, `logits/rejected`) és a `is_top1` (DPO `mean_token_accuracy`) értékeket kapta, amelyek mindegyikét a teljes logitokkal ellenőrzik a tesztekben.
+<részletek>
+<summary>Részletek az összehasonlításról</summary>
+1× B300 PyTorch allokátorral 79 GiB-ra korlátozva (körülbelül egy H100 80 GB használható memóriája), a konfigurációjából felépített `google/gemma-3-1b-pt` véletlenszerű bf16 súlyokkal, lr 1e-6, AdamW, szintetikus token azonosítókkal pontos hosszúságban. Maximális hossz: kísérletenként egy friss folyamat, 2 edzési lépés, 8k-ról megduplázva, majd felezéskor 1024 tokenre, karok átlapolt körbefutása ugyanabban a munkában. Átmenőképesség: 12 lépés, az első 2 eldobva, medián 3 A/B/A/B ismétlés ugyanabban a munkában. Zajszint (A vs A) 0.1% és 0.8% között van, minden jelentett hézag alatt van. A GRPO/RLOO a generálást rögzített véletlenszerű befejezésekre cseréli, így csak a pontozást mérik.
+Nincs mérve: maga a H100 hardver, flash-attention (csak sdpa), valós generáció, több GPU.
+</details>
+* Számítsa ki a csonka log-valószínűségeket Triton kernellel @qgallouedec által a https://github.com/huggingface/trl/pull/7386-ben
+* Adjon hozzá egy opt-in olvadó LM fejet a @qgallouedec által javított előlaphoz a https://github.com/huggingface/trl/pull/7387-ben
+* 💥 Pontozzon GRPO és RLOO tokeneket @qgallouedec összeolvasztott LM fejével a https://github.com/huggingface/trl/pull/7389-ben
+* 💥 Pontozzon DPO és KTO tokeneket @qgallouedec összeolvasztott LM fejével a https://github.com/huggingface/trl/pull/7390-ben
+* SFT tokeneket szerezhet a @qgallouedec összeolvasztott LM fejével a https://github.com/huggingface/trl/pull/7466-ben
+* Számítsa ki a desztillációs divergenciát Triton kernellel, @qgallouedec, https://github.com/huggingface/trl/pull/7465
+* Csak a kért biztosítékkal ellátott LM fejkimeneteket számítsa ki @qgallouedec a https://github.com/huggingface/trl/pull/7406-ben
+* @qgallouedec nevezze át a `patch_fused_lm_head`-t `add_fused_lm_head`-re a https://github.com/huggingface/trl/pull/7415-ben
+* A `logits_scaling` és `lm_head_multiplier` tiszteletben tartása a @YaseenBashaT által a https://github.com/huggingface/trl/pull/7439 olvadó LM fejében
+* Javítsa meg a biztosítékkal ellátott LM fejet a @albertvillanova által eszközökre osztott modelleknél a https://github.com/huggingface/trl/pull/7479-ben
+### Szelektív aktiválási ellenőrzőpont az SFT-ben
+Ha a gradiens-ellenőrzési pont be van kapcsolva, a figyelemkimenetet a rendszer menti az előremenet során, ahelyett, hogy visszafelé számítaná újra, és helyreállítja az ellenőrzőpont lassításának nagy részét hosszú kontextusban egy extra rejtett állapotú tenzorral rétegenként. Ugyanaz a lelkes SAC megközelítés, amelyet a torchtitan használ FSDP2 alatt, nincs szükség `torch.compile`-re.
+```python
+SFTConfig(
+    gradient_checkpointing=True,
+    gradient_checkpointing_kwargs={"selective": True},
+)
+```
+A PEFT + DeepSpeed ZeRO-3 elutasítva: ehhez a kombinációhoz újra belépő ellenőrzőpontra van szükség, amelyet a SAC nem használhat.
+írta @kashif itt: https://github.com/huggingface/trl/pull/7194
+### Csak asszisztens elvesztése az SFT látásadatkészleteinél
+A `assistant_only_loss=True` mostantól látási adatkészleteken dolgozik. A `SFTTrainer` korábban visszautasította, mert a processzorok nem adtak vissza használható segédmaszkokat a képhelyőrzők kiterjesztése után; [transformers#48793](https://github.com/huggingface/transformers/pull/48793) kijavította ezt, és `transformers` 5.18 változatban szállítják.
+```python
+SFTConfig(assistant_only_loss=True)  # now fine with an image dataset
+```
+A látásleválogató tokenizálja a beszélgetési példákat a processzor `apply_chat_template`-jén keresztül, és arra kéri az asszisztens maszkokat, hogy takarják el a nem asszisztens tokeneket a címkékben. A régebbi `transformers` továbbra is emel, most a szükséges verzióval az üzenetben.
+írta: @albertvillanova itt: https://github.com/huggingface/trl/pull/7377
+### Beszélgetések a kitöltések táblázatában
+A felszólítások és a befejezések nyers beszélgetési listákként kerülnek naplózásra a `batch_decode` lapos karakterláncok helyett, így a táblázat soronként jelenik meg. Sokkal jobban olvasható többfordulatú és szerszámhívásos beállításoknál, valamint VLM-eknél.
+<img width="1627" alt="A befejezések táblázata lépésről lépésre renderelve" src="https://github.com/user-attachments/assets/649cf786-d4e5-4955-b486-ff7cd8d7439b" />
+A megjelenített rendszerprompt (beleértve a csevegési sablon által beinjektált eszközdefiníciókat is) már nem látható, mivel az eredeti üzenetek jelennek meg, nem pedig a teljesen sablonozott karakterlánc.
+írta @qgallouedec itt: https://github.com/huggingface/trl/pull/5309
+### AsyncGRPO és AsyncDistillation
+* AsyncGRPO: OpenEnv-hámok betanítása a @adithya-s-k által jóváhagyott tokenrögzítésekből a https://github.com/huggingface/trl/pull/6947-ben
+* PEFT-támogatás hozzáadása a `AsyncDistillationTrainer`-hez @kashif által a https://github.com/huggingface/trl/pull/7476-ben
+* Javítsa ki az AsyncGRPO-csoportok duplikált kiegészítését a @lewtun adatpárhuzamos vLLM-mel a https://github.com/huggingface/trl/pull/7549-ben
+### Egyéb
+* Adja hozzá a SmolVLM eredeti és képzési csevegési sablonját generációs jelzőkkel @aazizyantól a https://github.com/huggingface/trl/pull/5868-ben
+* A gradiens felhalmozási veszteség skálázásának deklarálása a `loss_is_scaled_for_ga` segítségével @qgallouedec által a https://github.com/huggingface/trl/pull/7508-ben
+* A @qgallouedec a https://github.com/huggingface/trl/pull/7570-ben tartsa független az SFT MoE aux veszteségét a világ méretétől és a gradiens felhalmozódásától
+* Fedezze fel a környezeti eszközöket az osztályban, ne a @Rome-1 példányát a https://github.com/huggingface/trl/pull/7360-ben
+* IPv6 `base_url` elfogadása `VLLMClient`-ben, @qgallouedec, https://github.com/huggingface/trl/pull/7462
+* Adja át a processzor kwargjait a `processor_kwargs`-n keresztül a VLM SFT válogatóban, a @qgallouedec a https://github.com/huggingface/trl/pull/7547-ben
+* Hívja a `trainer.end()`-t @qgallouedec szkriptjei és példái végén a https://github.com/huggingface/trl/pull/7384-ben
+* Telepítse a vLLM-et a TRL Docker képeibe @qgallouedec, https://github.com/huggingface/trl/pull/7464
+* Vonat kábelköteg a kikötőn keresztül: dobja el a @sergiopaniego önálló nyílt kódú példáját a https://github.com/huggingface/trl/pull/7457-ben
+* VLLM 0.31.0 támogatás hozzáadása a @qgallouedec által a https://github.com/huggingface/trl/pull/7567-ben
+## Megszakító változtatások és eltávolítások
+* **Drop Python 3.10 támogatás**, @qgallouedec in https://github.com/huggingface/trl/pull/7497
+* **A `nn.DataParallel` visszautasítása** (és a több GPU lassú tesztfeladatának eldobása) @qgallouedec a https://github.com/huggingface/trl/pull/7407-ben
+* ** Távolítsa el a kísérleti MiniLLM trénert**, @qgallouedec in https://github.com/huggingface/trl/pull/7500
+* **A `use_liger_kernel` elavult** a `DPOTrainer`, `KTOTrainer`, `GRPOTrainer` és `RLOOTrainer` verziókban, és eltávolítjuk a v2.0.0-ben. Ezek a trénerek most az összeolvasztott LM fejet használják, így csak a Liger rétegmagjai érvényesek; használja helyette a `model_init_kwargs={"use_kernels": True}`-t. A dokumentumokat @qgallouedec frissítette a https://github.com/huggingface/trl/pull/7535-ben
+* VLLM 0.20.0 / 0.20.1 / 0.20.2 támogatás megszüntetése a @qgallouedec által a https://github.com/huggingface/trl/pull/7435, https://github.com/huggingface/trl/pull/7499 és https://github.com/huggingface/trl/pull/7568 fájlokban
+* Távolítsa el a @behroozazarkhalili által elérhetetlen `prepare_multimodal_messages_vllm`-t a https://github.com/huggingface/trl/pull/6946-ből
+## Javítások
+* **Csevegősablon-eltolódás javítása**: felismeri az aktuális LFM2 (#7494) és LFM2.5 (#7493) csevegősablonokat, a többi Gemma 4 változatot (#7495), elemzi az aktuális LFM2 eszközhívásokat (#7522), és olvassa el az alapértelmezett sablonokat, amelyeket a @villa0 változata névvel szállított (#7 variánsok az 5 villa3-tól).
+* **Javítsa ki, hogy a `SFTTrainer` nem fűzi hozzá az EOS-t, ha a `dataset_text_field` nem `"text"`**, @JoeyTan21 a https://github.com/huggingface/trl/pull/7446-ben
+* **A modell által deklarált minden eos azonosítónál a végkifejezések** a GRPO, RLOO és a desztillációban @albertvillanova a https://github.com/huggingface/trl/pull/7505,-ben és a kísérleti trénerekben a https://github.com/huggingface/trl/pull/7506-ben
+* **Kezdje a befejezést ott, ahol a tokenizált prompt és a prompt+kifejezés eltér** @qgallouedec, https://github.com/huggingface/trl/pull/7463
+* **Javítsa ki a szerver módú összeomlást a vLLM 0.20 és 0.25** első súlyszinkronizálásakor, @albertvillanova in https://github.com/huggingface/trl/pull/7410
+* **Mintánként egy befejezést generál az eszközhívások után vLLM szerver módban** @qgallouedec a https://github.com/huggingface/trl/pull/7418-ben
+* **A `precompute_ref_log_probs` javítása FSDP alatt referenciamodell nélkül**, @qgallouedec, https://github.com/huggingface/trl/pull/7507
+* **A DFT-veszteség véges maradjon egy kötegnél, ahol nincsenek betanítható tokenek**, @albertvillanova in https://github.com/huggingface/trl/pull/7471
+* **Őrizze a `requests` és `urllib3` importálást a vLLM client**-ben (@qgallouedec) a https://github.com/huggingface/trl/pull/7545,-ben és a kísérleti aszinkron vLLM clientsben (@albertvillanova in https://github.com/huggingface/trl/pull/7561)
+* `fix(cpo, orpo)`: a válaszokat függetlenül csonkolja, hogy megakadályozza, hogy @RohanMali2003 üresen fejezze be a https://github.com/huggingface/trl/pull/6588-ben
+* Javítsa ki a FLOP-túlszámlálást a @jayzuccarelli kötetlen szóbeágyazásait tartalmazó modelleknél a https://github.com/huggingface/trl/pull/7450-ben
+* `[MFU]` Használjon eszközcsúcs flopokat a @dwarez által kódolt H100-asok helyett a https://github.com/huggingface/trl/pull/7197-ben
+* Javítsa ki az Apple Silicon segfault-ját, amikor a bf16 ellenőrzőpontokat @albertvillanova modellazonosítójából tölti be a https://github.com/huggingface/trl/pull/7455-ben
+* Tartsa a DoRA magnitúdó vektort float32-ben QLoRA alatt, @qgallouedec a https://github.com/huggingface/trl/pull/7342-ben
+* Javítsa ki a hiányzó OpenReward eredményjutalmakat @adithya-s-k által a https://github.com/huggingface/trl/pull/7467-ben
+* Tartsa távol a következő kör első jelzőjét @albertvillanova Llava-Next asszisztens maszkjából a https://github.com/huggingface/trl/pull/7375-ben
+* Kösse meg a súlyokat a 5.3.0 transzformátorral ellátott távoli kódmodellek betöltése után, @albertvillanova, https://github.com/huggingface/trl/pull/7559
+* Tegye importálhatóvá az SDFT-t peft nélkül, és igazítsa az SSD-t @albertvillanova a https://github.com/huggingface/trl/pull/7562-ben
+* Az explicit `model_init_kwargs` megőrzése a CLI szkriptekben (@DaoyuanLi2816, https://github.com/huggingface/trl/pull/7394)
+* A `resume_from_checkpoint` tiszteletben tartása a CLI szkriptekben, @DaoyuanLi2816, https://github.com/huggingface/trl/pull/7391
+* Seed a modell létrehozása előtt, hogy a PEFT adapter initjét a @qgallouedec reprodukálja a https://github.com/huggingface/trl/pull/7385,-ben, és a kísérleti trénerekben @albertvillanova a https://github.com/huggingface/trl/pull/7401-ben
+* Húzza el a redundáns spawn start módszert a `trl vllm-serve`-ből @albertvillanova in https://github.com/huggingface/trl/pull/7379
+* `FIX`: `test_offloading_with_peft_models` L40-en, modellparaméterek regisztrálása a @AmineDiro által végzett aktiválási tehermentesítési tesztekben a https://github.com/huggingface/trl/pull/7380-ben
+* Dobja el a halott `gate_proj` LoRA célpontot a Nemotron 3 SFT példából @behroozazarkhalili által a https://github.com/huggingface/trl/pull/6866-ben
+* Célozza meg a Mamba `in_proj`-t a Nemotron 3 LoRA példában @behroozazarkhalili, https://github.com/huggingface/trl/pull/6870
+* Cserélje ki az önellenőrző védőburkolatot a `sft_qwen3_8b_1m_context.py`-ben a @kumarrah2002 verzióellenőrzésével a https://github.com/huggingface/trl/pull/7537-ben
+## Dokumentáció
+* Bővítse ki a @davanstrien által készített Jobs képzési útmutatót a https://github.com/huggingface/trl/pull/7441-ben
+* Dokumentum `expandable_segments` allokátor konfigurációt a memória hangolásához @akshansh47 által a https://github.com/huggingface/trl/pull/5794-ben
+* Frissítse az „Újdonságok” elemet az olvasztott LM fejhez @qgallouedec által a https://github.com/huggingface/trl/pull/7593-ben
+* Dokumentáljon minden tárolt csevegési sablont, és ellenőrizze a CI-ben @albertvillanova, https://github.com/huggingface/trl/pull/7502
+* Dokumentálja, hogy mi kerül @albertvillanova javításába a https://github.com/huggingface/trl/pull/7440-ben
+* @albertvillanova dokumentumbeviteli ellenőrzési irányelvei a https://github.com/huggingface/trl/pull/7472-ben
+* Csomagolja ki a keményen becsomagolt bekezdéseket a dokumentumokban @qgallouedec, https://github.com/huggingface/trl/pull/7405
+* A `SimpleNamespace`, `object.__new__` és a gúnyolódások visszaszorítása a tesztekben a @qgallouedec ügynöki utasításaiban a https://github.com/huggingface/trl/pull/7459-ben
+* Az első közreműködőktől meg kell követelni a @qgallouedec által számukra kijelölt probléma linkjét a https://github.com/huggingface/trl/pull/7313-ben
+* A mesterséges intelligencia használati szabályzatának kiterjesztése @albertvillanova által a https://github.com/huggingface/trl/pull/7473-ben megjelent problémákra
+* Hibajelentések megkövetelése, hogy közöljék, hogyan érte el a problémát @albertvillanova a https://github.com/huggingface/trl/pull/7474-ben
+* A CONTRIBUTING.md címke módosul @albertvillanova dokumentációjaként a https://github.com/huggingface/trl/pull/7475-ben
+## CI
+**Csevegési sablonok lefedettsége**, így megszűnik az ismétlődés, mindezt @albertvillanova: dokumentáljon minden tárolt csevegősablont, és ellenőrizze a CI-ben (#7502), adjon hozzá egy szkriptet, amely ellenőrzi, hogy a referencia Hub-repók továbbra is szállítanak-e tárolt csevegési sablont (#7523), hetente ellenőrizze (#7521), és tartsa a korábbi LFM2-teszt alatt (#757)
+**Apró modell konfigurációk igazítása**, a sweep folytatása, mindezt @albertvillanova készítette: DeepSeek-V3 (#7398) és V3-0528 (#7399), GPT-OSS (#7424), Qwen2-VL (#7425) és Qwen2.5 section26, VL Nemotron-3-Nano (#7443), Nemotron-3.5-Lightning (#7444), Nemotron-3-Super (#7447), Nemotron-3-Ultra (#7448), LFM2 (#7400), LFM2.5 (#7532)
+**Teszt minősége**, a "valódi objektumok, nem gúnyolatok" szabályt követve, mindezt @albertvillanova: építeni valódi trénereket `object.__new__` helyett a GRPO és SDFT tesztekben (#7531), valódi konfigurációkat készíteni `SimpleNamespace` helyett a GOLD és GKD tesztekben (#7564), építeni a `SimpleNamespace` helyett a ciklusokat (PHZ57 futtatni az aszinkront#7), async GRPO rollout loop tesztek a valódi tokenizátoron és válaszelemzőn (#7556), igazítsa a DFT veszteségteszteket egy valós modellkimenethez (#7481)
+**Suite higiénia**, mindezt @albertvillanova, hacsak nincs megjegyzés: a vLLM képzés (#7488), a folyamatos kötegelés (#7487) és az SFT-aktiválási tehermentesítés (#7477) tesztek áthelyezése a normál csomagba, törölje a vLLM client/szervertesztek lassúként való jelölését, cserélje le őket (#74974-en) (#74974) Lassú SFT-tesztek fp16 teszttel (#7550), távolítsa el a mindig kihagyott Gemma 3n teszteket (#7485), dobja el a no-op lassú és alacsony prioritású jelzőket (#7486), hagyja abba a vLLM tesztszerver kimenetének csővezetékét (#7414), futtassa a VLM tesztszervert az utolsó látható gyorsítón, (#764LLZ2 teszt) dokumentált `vllm serve` parancs (#7378), `MODEL_REVISIONS` befecskendezése az automatikus betöltőkbe (#7528), tükrözze a pad tokent a modell konfigurációjába a visszahívási tesztekben (#7383), távolítsa el a DataParallel összegyűjtési figyelmeztető szűrőt (#7554), kösse össze a mamba-ssm autocast figyelmeztető szűrőt távolítsa el, távolítsa el a figyelmeztető szűrőt éjszaka, távolítsa el a transzformátorokat Z1Z PH7 #34 munkafolyamat (#7395), hatókör `GITHUB_TOKEN` engedélyek munkánként a @hf-security-analysis által (#7381), a doc-builder munkafolyamat-tűjének ütköztetése @paulinebm által (#7542), Dependabot csoport bump (#7411)
+**Gyorsjavítások**: x sikertelen a GRPO folyamatos kötegelési tesztjén a DataParallel alatt (#7422), xsikertelen a Qwen3.5-MoE VLM tesztje a transzformátorok fejlesztői felépítésének meghibásodása ellen (#7437), és visszaállítás a javítás után (#7460)
+## Új közreműködők
+* @dwarez először járult hozzá a https://github.com/huggingface/trl/pull/7197-hez
+* @Róma-1 először járult hozzá a https://github.com/huggingface/trl/pull/7360-hez
+* @JoeyTan21 először járult hozzá a https://github.com/huggingface/trl/pull/7446-hez
+* @jayzuccarelli először járult hozzá a https://github.com/huggingface/trl/pull/7450-hez
+* @RohanMali2003 először járult hozzá a https://github.com/huggingface/trl/pull/6588-hez
+* @kumarrah2002 először járult hozzá a https://github.com/huggingface/trl/pull/7537-hez
+## Mi változott
+* ⬆️ Bump dev verzió, @albertvillanova in https://github.com/huggingface/trl/pull/7393
+* A GITHUB_TOKEN engedélyek hatóköre feladatonként a @hf-security-analysis[bot] segítségével a https://github.com/huggingface/trl/pull/7381-ben
+* Tükrözze a pad tokent a modell konfigurációjára @albertvillanova visszahívási tesztjeiben a https://github.com/huggingface/trl/pull/7383-ben
+* Húzza el a redundáns spawn start módszert a `trl vllm-serve`-ből @albertvillanova in https://github.com/huggingface/trl/pull/7379
+* A modell létrehozása előtt adjon magot, hogy a PEFT adapter initje a @qgallouedec által reprodukálható legyen a https://github.com/huggingface/trl/pull/7385-ben
+* Számítsa ki a csonka log-valószínűségeket Triton kernellel @qgallouedec által a https://github.com/huggingface/trl/pull/7386-ben
+* Adjon hozzá egy opt-in olvadó LM fejet a @qgallouedec által javított előlaphoz a https://github.com/huggingface/trl/pull/7387-ben
+* @qgallouedec, a https://github.com/huggingface/trl/pull/7405 dokumentumban lévő keménybe csomagolt bekezdések kibontása
+* Pontozzon GRPO és RLOO tokeneket @qgallouedec összeolvasztott LM fejével a https://github.com/huggingface/trl/pull/7389-ben
+* Javítsa ki a szerver módú összeomlást a vLLM 0.20 első súlyszinkronizálásánál a 0.25-re @albertvillanova in https://github.com/huggingface/trl/pull/7410
+* A "github-actions-and-pre-commit" csoport 2 frissítésével több ökoszisztémán keresztül a @dependabot[bot] által a https://github.com/huggingface/trl/pull/7411-ben
+* A modell létrehozása előtt kísérleti trénerekben, @albertvillanova, https://github.com/huggingface/trl/pull/7401
+* Illessze az apró DeepSeek-V3-0528 konfigurációt a deepseek-ai/DeepSeek-R1-0528-hoz @albertvillanova, https://github.com/huggingface/trl/pull/7399
+* Hotfix CI: x sikertelen a GRPO folyamatos kötegelési tesztjén a DataParallel alatt, @albertvillanova, https://github.com/huggingface/trl/pull/7422
+* Illessze az apró DeepSeek-V3 konfigurációt a deepseek-ai/DeepSeek-R1-hez @albertvillanova, https://github.com/huggingface/trl/pull/7398
+* Távolítsa el a @albertvillanova éjszakai gyorsítótár-tisztítási munkafolyamatát a https://github.com/huggingface/trl/pull/7395-ben
+* [Javítás] Mintaként egy befejezést generál az eszközhívások után vLLM-kiszolgáló módban @qgallouedec által a https://github.com/huggingface/trl/pull/7418-ben
+* Az explicit model_init_kwargs megőrzése a CLI szkriptekben, @DaoyuanLi2816, https://github.com/huggingface/trl/pull/7394
+* A resume_from_checkpoint tiszteletben tartása a CLI szkriptekben @DaoyuanLi2816, https://github.com/huggingface/trl/pull/7391
+* Hívja a trainer.end() parancsot a @qgallouedec szkriptjei és példái végén a https://github.com/huggingface/trl/pull/7384-ben
+* @qgallouedec nevezze át a `patch_fused_lm_head`-t `add_fused_lm_head`-re a https://github.com/huggingface/trl/pull/7415-ben
+* Hotfix CI: Az Xfail Qwen3.5-MoE VLM tesztel egy törött transzformátor-fejlesztőt, amelyet @albertvillanova készített a https://github.com/huggingface/trl/pull/7437-ben
+* Igazítsa az apró GPT-OSS konfigurációt az openai/gpt-oss-20b fájlhoz @albertvillanova, https://github.com/huggingface/trl/pull/7424
+* Igazítsa az apró Qwen2-VL mrope_section-t a Qwen/Qwen2-VL-2B-Utasításhoz @albertvillanova, https://github.com/huggingface/trl/pull/7425
+* Igazítsa az apró Qwen2.5-VL mrope_section-t a Qwen/Qwen2.5-VL-3B-Utasításhoz @albertvillanova, https://github.com/huggingface/trl/pull/7426
+* Bővítse ki a @davanstrien által készített Jobs képzési útmutatót a https://github.com/huggingface/trl/pull/7441-ben
+* Tartsa távol a következő kör első jelzőjét @albertvillanova Llava-Next asszisztens maszkjából a https://github.com/huggingface/trl/pull/7375-ben
+* Kösse a mamba-ssm autocast figyelmeztető szűrő eltávolítását a 5.6 transzformátorokhoz @albertvillanova, https://github.com/huggingface/trl/pull/7431
+* Hagyja abba a vLLM tesztszerver kimenetének vezetékezését, hogy többé ne rejtse el a hibákat, és ne blokkolja a szervert @albertvillanova in https://github.com/huggingface/trl/pull/7414
+* Futtassa a VLM-tesztszervert az utolsó látható gyorsítón, hogy az elindulhasson 24 GB-os GPU-kon @albertvillanova in https://github.com/huggingface/trl/pull/7412
+* Illessze az apró Nemotron-3-Nano konfigurációt az nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16-hoz @albertvillanova, https://github.com/huggingface/trl/pull/7443
+* Illessze az apró Nemotron-3.5-Lightning konfigurációt az nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16-hez @albertvillanova a https://github.com/huggingface/trl/pull/7444-ben
+* Illessze az apró Nemotron-3-Super konfigurációt az nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16-hoz @albertvillanova a https://github.com/huggingface/trl/pull/7447-ben
+* Illessze az apró Nemotron-3-Ultra konfigurációt az nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16-hoz @albertvillanova a https://github.com/huggingface/trl/pull/7448-ben
+* Javítsa ki a FLOP-túlszámlálást a @jayzuccarelli által a https://github.com/huggingface/trl/pull/7450 nem kötött szóbeágyazásokkal rendelkező modelleknél
+* Szelektív aktiválási ellenőrzőpont (SAC) hozzáadása az SFT-hez @kashif által a https://github.com/huggingface/trl/pull/7194-ben
+* Javítsa ki az SFTTrainert, amely nem fűzi hozzá az EOS-t, amikor a `dataset_text_field` nem `"text"`, készítette @JoeyTan21 a https://github.com/huggingface/trl/pull/7446-ben
+* Az első közreműködőktől meg kell követelni a @qgallouedec által számukra kijelölt probléma linkjét a https://github.com/huggingface/trl/pull/7313-ben
+* Állítsa vissza az xfailt a Qwen3.5-MoE VLM-tesztekhez most, amikor a transzformátorok javították a router_logits paramétereit @albertvillanova a https://github.com/huggingface/trl/pull/7460-ben
+* VLLM 0.20.0 támogatás megszüntetése a @qgallouedec által a https://github.com/huggingface/trl/pull/7435-ben
+* [MFU] Használjon eszközcsúcs flopokat a @dwarez által kódolt H100-asok helyett a https://github.com/huggingface/trl/pull/7197-ben
+* Javítsa ki az Apple Silicon segfaultját, amikor a bf16 ellenőrzőpontokat @albertvillanova modellazonosítójából tölti be a https://github.com/huggingface/trl/pull/7455-ben
+* Tesztelje a vLLM client @albertvillanova dokumentált `vllm serve` parancsát a https://github.com/huggingface/trl/pull/7378-ben
+* Csak asszisztens-vesztés támogatása az SFT-ben lévő látásadatkészleteknél, @albertvillanova, https://github.com/huggingface/trl/pull/7377
+* AsyncGRPO: OpenEnv-eszközök képzése a @adithya-s-k által jóváhagyott tokenrögzítésekből a https://github.com/huggingface/trl/pull/6947-ben
+* A SimpleNamespace, az object.__new__ és a gúnyok visszaszorítása a tesztekben a @qgallouedec ügynök utasításaiban a https://github.com/huggingface/trl/pull/7459-ben
+* IPv6 base_url elfogadása a VLLMClientben, @qgallouedec, https://github.com/huggingface/trl/pull/7462
+* FIX: teszt_offloading_with_peft_models L40-en. Modellparaméterek regisztrálása a @AmineDiro által végzett aktiválási tehermentesítési tesztekben a https://github.com/huggingface/trl/pull/7380-ben
+* Távolítsa el a @behroozazarkhalili által elérhetetlen ready_multimodal_messages_vllm fájlt a https://github.com/huggingface/trl/pull/6946-ben
+* docs: dokumentum expandable_segments allokátor konfigurációja a memória hangolásához @akshansh47 által a https://github.com/huggingface/trl/pull/5794-ben
+* @albertvillanova dokumentumbeviteli érvényesítési irányelvei a https://github.com/huggingface/trl/pull/7472-ben
+* A mesterséges intelligencia használati szabályzatának kiterjesztése @albertvillanova által a https://github.com/huggingface/trl/pull/7473-ben megjelent problémákra
+* Hibajelentések megkövetelése, hogy közöljék, hogyan érte el a problémát @albertvillanova a https://github.com/huggingface/trl/pull/7474-ben
+* A CONTRIBUTING.md címke megváltozik @albertvillanova dokumentációjaként a https://github.com/huggingface/trl/pull/7475-ben
+* A DFT-veszteség véges maradjon egy kötegnél, ahol nincsenek betanítható tokenek @albertvillanova, https://github.com/huggingface/trl/pull/7471
+* Helyezze át az SFT aktiválási tehermentesítési tesztjét a normál csomagba @albertvillanova, https://github.com/huggingface/trl/pull/7477
+* Tartsa a DoRA magnitúdó vektort float32-ben QLoRA alatt, @qgallouedec a https://github.com/huggingface/trl/pull/7342-ben
+* Dokumentálja, hogy mi kerül @albertvillanova javításába a https://github.com/huggingface/trl/pull/7440-ben
+* Telepítse a vLLM-et a TRL Docker képeibe @qgallouedec, https://github.com/huggingface/trl/pull/7464
+* Dobja el a halott gate_proj LoRA célt a Nemotron 3 SFT példából @behroozazarkhalili által a https://github.com/huggingface/trl/pull/6866-ben
+* Célozza meg a Mamba in_proj elemet a Nemotron 3 LoRA példában, @behroozazarkhalili, https://github.com/huggingface/trl/pull/6870
+* Adja hozzá a SmolVLM eredeti és képzési csevegési sablonját generációs jelzőkkel @aazizyantól a https://github.com/huggingface/trl/pull/5868-ben
+* A logits_scaling és az lm_head_multiplier tiszteletben tartása az egyesített LM fejben @YaseenBashaT által a https://github.com/huggingface/trl/pull/7439-ben
+* Fedezze fel a környezeti eszközöket az osztályban, ne a @Rome-1 példányát a https://github.com/huggingface/trl/pull/7360-ben
+* fix(cpo, orpo): a válaszokat függetlenül csonkolja, hogy megakadályozza, hogy @RohanMali2003 üresen fejezze be a https://github.com/huggingface/trl/pull/6588-ben
+* Ismerje fel @albertvillanova aktuális LFM2.5 chatsablonját a https://github.com/huggingface/trl/pull/7493-ben
+* Ismerje fel a Gemma 4 csevegősablon többi verzióját, amelyet @albertvillanova készítette: https://github.com/huggingface/trl/pull/7495
+* Futtassa a vLLM szerverteszteket egyetlen xdist dolgozón @albertvillanova, https://github.com/huggingface/trl/pull/7489
+* Törölje a vLLM client/szervertesztek lassúként való megjelölését @albertvillanova a https://github.com/huggingface/trl/pull/7490-ben
+* A jelenlegi LFM2 chat-sablon felismerése csak asszisztens elvesztése miatt @albertvillanova in https://github.com/huggingface/trl/pull/7494
+* Igazítsa az apró LFM2 konfigurációt a LiquidAI/LFM2-1.2B-hez @albertvillanova, https://github.com/huggingface/trl/pull/7400
+* Távolítsa el a mindig kihagyott Gemma 3n teszteket @albertvillanova in https://github.com/huggingface/trl/pull/7485
+* Dobja el a no-op lassú és alacsony prioritású jelzőket @albertvillanova kísérleti tesztjéből a https://github.com/huggingface/trl/pull/7486-ben
+* Helyezze át a vLLM edzéstesztet a normál csomagba, és adja hozzá az RLOO-hoz @albertvillanova, https://github.com/huggingface/trl/pull/7488
+* Python 3.10 támogatás megszüntetése a @qgallouedec által a https://github.com/huggingface/trl/pull/7497-ben
+* VLLM 0.20.1 támogatás megszüntetése a @qgallouedec által a https://github.com/huggingface/trl/pull/7499-ben
+* Vonat kábelkötegek a Harboron keresztül: dobja el a @sergiopaniego önálló nyílt kódú példáját a https://github.com/huggingface/trl/pull/7457-ben
+* A `precompute_ref_log_probs` javítása FSDP alatt referenciamodell nélkül @qgallouedec által a https://github.com/huggingface/trl/pull/7507-ben
+* Javítsa ki a hiányzó OpenReward eredményjutalmakat @adithya-s-k által a https://github.com/huggingface/trl/pull/7467-ben
+* Javítsa meg a biztosítékkal ellátott LM fejet a @albertvillanova által eszközök között osztott modelleknél a https://github.com/huggingface/trl/pull/7479-ben
+* Fecskendezze be a MODEL_REVISIONS-t az Auto tokenizer- és processzorbetöltőkbe @albertvillanova tesztjei során a https://github.com/huggingface/trl/pull/7528-ben
+* Igazítsa az apró LFM2.5 konfigurációt a LiquidAI/LFM2.5-230M-hez @albertvillanova, https://github.com/huggingface/trl/pull/7532
+* Adjon hozzá egy szkriptet, amely ellenőrzi, hogy a referencia Hub repók továbbra is szállítanak-e egy tárolt csevegési sablont @albertvillanova, https://github.com/huggingface/trl/pull/7523
+* Hetente ellenőrizze, hogy a referencia Hub-repók továbbra is szállítanak-e egy tárolt csevegési sablont @albertvillanova által a https://github.com/huggingface/trl/pull/7521-ben
+* Igazítsa a DFT veszteségteszteket @albertvillanova valós modell kimenetéhez a https://github.com/huggingface/trl/pull/7481-ben
+* Dokumentáljon minden tárolt csevegési sablont, és ellenőrizze a CI-ben @albertvillanova, https://github.com/huggingface/trl/pull/7502
+* A doc-builder munkafolyamat gombostűje @paulinebm által a https://github.com/huggingface/trl/pull/7542-ben
+* Távolítsa el a @qgallouedec kísérleti MiniLLM trénert a https://github.com/huggingface/trl/pull/7500-ben
+* Hagyja vissza az nn.DataParallel-t, és dobja el a @qgallouedec több GPU-s lassú tesztfeladatát a https://github.com/huggingface/trl/pull/7407-ben
+* Cserélje ki az önvizsgálati védőt az sft_qwen3_8b_1m_context.py fájlban @kumarrah2002 verzióellenőrzésére a https://github.com/huggingface/trl/pull/7537-ben
+* Javítás: Indítsa el a befejezést ott, ahol a tokenizált prompt és a prompt+completion eltér a @qgallouedec által a https://github.com/huggingface/trl/pull/7463-ben
+* Beszélgetések megjelenítése dekódolt szöveg helyett @qgallouedec befejezési táblázatában a https://github.com/huggingface/trl/pull/5309-ben
+* A modell minden eos azonosítójának befejezése a GRPO-ban, RLOO-ban és a desztillációban @albertvillanova, https://github.com/huggingface/trl/pull/7505
+* A kérések és az urllib3 importálások védelme a vLLM clientben, amelyet @qgallouedec a https://github.com/huggingface/trl/pull/7545-ben
+* PEFT-támogatás hozzáadása az AsyncDistillationTrainerhez @kashiftől a https://github.com/huggingface/trl/pull/7476-ben
+* Javítsa ki az AsyncGRPO-csoportok duplikált kiegészítéseit adatpárhuzamos vLLM-mel a @lewtun által a https://github.com/huggingface/trl/pull/7549-ben
+* A modell minden eos azonosítójának befejezését a kísérleti trénerekben deklarálja @albertvillanova, https://github.com/huggingface/trl/pull/7506
+* Építsen valódi trénereket az objektum helyett.__new__ a GRPO és SDFT tesztekben @albertvillanova, https://github.com/huggingface/trl/pull/7531
+* Helyezze át a folyamatos adagolási tesztet a normál csomagba, és adja hozzá az RLOO-hoz @albertvillanova, https://github.com/huggingface/trl/pull/7487
+* A processzor kwargs átadása a processor_kwargs-on keresztül a VLM SFT válogatóban, @qgallouedec, https://github.com/huggingface/trl/pull/7547
+* Csak a szükséges biztosítékkal ellátott LM fejkimeneteket számítsa ki @qgallouedec a https://github.com/huggingface/trl/pull/7406-ben
+* Pontozzon DPO és KTO tokeneket a @qgallouedec összeolvasztott LM fejével a https://github.com/huggingface/trl/pull/7390-ben
+* VLLM 0.31.0 támogatás hozzáadása a @qgallouedec által a https://github.com/huggingface/trl/pull/7567-ben
+* VLLM 0.20.2 támogatás megszüntetése a @qgallouedec által a https://github.com/huggingface/trl/pull/7568-ben
+* Pontozzon SFT tokeneket a @qgallouedec olvasztott LM fejével a https://github.com/huggingface/trl/pull/7466-ben
+* Elemezze az aktuális LFM2 chat-sablon eszközhívásait @albertvillanova in https://github.com/huggingface/trl/pull/7522
+* Tartsa a korábbi LFM2 chatsablon-verziót @albertvillanova tesztelése alatt a https://github.com/huggingface/trl/pull/7527-ben
+* Olvassa el a @albertvillanova által a https://github.com/huggingface/trl/pull/7530-ben elnevezett változatként szállított csevegési sablonokat alapértelmezett változatuk szerint
+* Cserélje le az SFT lassú teszteket @albertvillanova fp16 tesztjére a https://github.com/huggingface/trl/pull/7550-ben
+* Távolítsa el @albertvillanova DataParallel összegyűjtési figyelmeztető szűrőjét a https://github.com/huggingface/trl/pull/7554-ben
+* Kösse meg a súlyokat a 5.3.0 transzformátorral ellátott távkódos modellek betöltése után, @albertvillanova, https://github.com/huggingface/trl/pull/7559
+* Őrizze meg a kérelmek importálását a kísérleti aszinkron vLLM clientsben, amelyet @albertvillanova in https://github.com/huggingface/trl/pull/7561
+* Tegye az SDFT-t importálhatóvá peft nélkül, és igazítsa az SSD-t @albertvillanova a https://github.com/huggingface/trl/pull/7562-ben
+* Valódi konfigurációkat készíthet a SimpleNamespace helyett a GOLD és GKD tesztekben @albertvillanova, https://github.com/huggingface/trl/pull/7564
+* A @qgallouedec a https://github.com/huggingface/trl/pull/7570-ben tartsa független az SFT MoE aux veszteségét a világ méretétől és a gradiens felhalmozódásától
+* Építsd meg az aszinkron közzétételi hurkokat a tesztek során a __init__ segítségével, @albertvillanova in https://github.com/huggingface/trl/pull/7555
+* Futtassa az aszinkron GRPO kibocsátási ciklusteszteket a valódi tokenizátoron és válaszelemzőn @albertvillanova, https://github.com/huggingface/trl/pull/7556
+* Számítsa ki a desztillációs divergenciát Triton kernellel, @qgallouedec, https://github.com/huggingface/trl/pull/7465
+* Az elavult `use_liger_kernel` eltávolítása a dokumentumokból @qgallouedec, https://github.com/huggingface/trl/pull/7535
+* A gradiens felhalmozási veszteség skálázásának deklarálása a `loss_is_scaled_for_ga` segítségével @qgallouedec által a https://github.com/huggingface/trl/pull/7508-ben
+* Frissítse az „Újdonságok” elemet az olvasztott LM fejhez @qgallouedec által a https://github.com/huggingface/trl/pull/7593-ben
+* Kiadás: v1.15, @qgallouedec, https://github.com/huggingface/trl/pull/7594
+**Teljes Changelog**: https://github.com/huggingface/trl/compare/v1.14.0...v1.15.0
+---
+> **Forrás** [huggingface/trl](https://github.com/huggingface/trl) · `v1.15.0` · 2026-10-08 · [feladás] (https://github.com/huggingface/trl/releases/tag/v1.15.0)
+*Szó szerint tükrözve az indexeléshez. Minden jog az upstream projektet illeti.*</section>  <p class="upstream-link"> <a href="https://github.com/huggingface/trl/releases/tag/v1.15.0" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/trl/1.16.0"> <span class="k">← Következő</span> <span class="t">v1.16.0</span> </a> <a href="/releases/trl/1.14.2"> <span class="k">Előző →</span> <span class="t">v1.14.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/huggingface/trl/releases/tag/v1.15.0" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/huggingface/trl" target="_blank" rel="noopener"> <span>huggingface/trl</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class>Jellemzők</a><a href="#" class="lv3">⚡ Egyesített LM fej: akár 6.9× hosszabb sorozatok ugyanazon a GPU-n</a><a href="#" class="lv3">Szelektív aktiválási ellenőrzőpont az SFT-ben</a><a href="#" class="lv3">Csak asszisztens elvesztése az SFT látásadatkészleteinél</a><a href="#" class="lv3">Beszélgetések a kitöltések táblázatában</a><a href="#" class="lv3">AsyncGRPO és AsyncDistillation</a><a href="#" class="lv3">Egyéb</a><a href="#" class>Megszakító változtatások és eltávolítások</a><a href="#" class>Javítások</a><a href="#" class>Dokumentáció</a><a href="#" class>CI</a><a href="#" class>Új közreműködők</a><a href="#" class>Mi változott</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/trl/1.18.2"> <span class="v">v1.18.2</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/trl/1.18.1"> <span class="v">v1.18.1</span> <span class="d">26-11-17</span> </a> </li><li> <a href="/releases/trl/1.18.0"> <span class="v">v1.18.0</span> <span class="d">26-11-13</span> </a> </li><li> <a href="/releases/trl/1.17.1"> <span class="v">v1.17.1</span> <span class="d">26-10-30</span> </a> </li><li> <a href="/releases/trl/1.17.0"> <span class="v">v1.17.0</span> <span class="d">26-10-29</span> </a> </li><li> <a href="/releases/trl/1.16.0"> <span class="v">v1.16.0</span> <span class="d">26-10-15</span> </a> </li><li> <a href="/releases/trl/1.15.0" aria-current="true"> <span class="v">v1.15.0</span> <span class="d">26-10-08</span> </a> </li><li> <a href="/releases/trl/1.14.2"> <span class="v">v1.14.2</span> <span class="d">26-10-06</span> </a> </li> </ul> <a href="/hu/releases/trl" class="mono rail-all"> Az összes megtekintése 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

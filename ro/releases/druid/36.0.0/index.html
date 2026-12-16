@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="ro" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 36.0.0 Performance — STAGS NextStack</title><meta name="description" content="Apache Druid 36.0.0 contains over 189 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 34 c"><meta name="keywords" content="release note-uri cu sursă deschisă, instrument de urmărire a versiunilor, agregator changelog, modificări de ultimă oră, instrument de urmărire a deprecierii, versiuni Kafka, versiuni Spring Boot, versiuni Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ro/releases/druid/36.0.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ro/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 36.0.0 Performance — STAGS NextStack"><meta property="og:description" content="Apache Druid 36.0.0 contains over 189 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 34 c"><meta property="og:url" content="https://www.stags.cn/ro/releases/druid/36.0.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ro"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ro","description":"STAGS indexează release note-urile din proiecte de infrastructură și AI — schimbări de ultimă oră, deprecieri și migrări — într-un singur flux în limba engleză.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ro/releases/druid/36.0.0/#article","headline":"druid 36.0.0 Performance","datePublished":"2026-02-09","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Treci la conținut</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ro/" class="brand" aria-label="STAGS NextStack — Informații despre lansări open-source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ro/releases">Lansări</a><a href="/ro/projects">Proiecte</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ro/releases" class="navmenu-item">Lansări</a><a href="/ro/projects" class="navmenu-item">Proiecte</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Căutați versiuni"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Căutare</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Limbă"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">RO</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Limbă"> <p class="langmenu-head">Limbă</p> <a class="langmenu-item" href="/releases/druid/36.0.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-36.0.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/druid/36.0.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/druid/36.0.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/druid/36.0.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/druid/36.0.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/druid/36.0.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/druid/36.0.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/druid/36.0.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/druid/36.0.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/druid/36.0.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/druid/36.0.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/druid/36.0.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/druid/36.0.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/druid/36.0.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/druid/36.0.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/druid/36.0.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/druid/36.0.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/druid/36.0.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/druid/36.0.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/druid/36.0.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/druid/36.0.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/druid/36.0.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/druid/36.0.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/druid/36.0.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/druid/36.0.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/druid/36.0.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/druid/36.0.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/druid/36.0.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/druid/36.0.0/" hreflang="ro" lang="ro" aria-current="true" data-on="true"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/druid/36.0.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/druid/36.0.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/druid/36.0.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/druid/36.0.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/druid/36.0.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ro/">Acasă</a> <span class="sep">/</span> <a href="/ro/releases">Lansări</a> <span class="sep">/</span> <a href="/ro/releases/druid">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 36.0.0 </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Editorial</span>  <span class="sep" aria-hidden="true"></span> <span>2663 ce · 13 min citire</span>  <span class="by-mode mode-analysis">Analiza STAGS</span> </div> <div class="detail-meta"> <span class="chip chip--major">major</span> <span><span class="k">Publicat</span>Feb 9, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ro/releases/druid/36.0.0/">Copiați linkul</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Această pagină este tradusă automat. Textul original englezesc este referința.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">ANALIZA STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Verdictul de upgrade</h2> <span class="verdict-level level-upgrade">Upgrade recomandat</span> </div>      </section>    <section data-strength="strong" class="prose analysis-body"><h1>druid druid-36.0.0</h1>
+<h2>Repere</h2>
+<ul>
+<li><strong>Format de segment v10 — singura ușă reală într-un singur sens</strong> — Druid 36 adaugă un format de segment versiunea 10 (<code>druid.indexer.task.buildV10=true</code>, #18880, #18901) care se îmbunătățește pe v9, dar este <strong>dezactivat implicit și incompatibil cu versiunile de segment mai vechi</strong>. Consecința care contează în momentul actualizării: odată ce ați construit segmente v10, un downgrade vă obligă să reindexați acele date într-un format acceptat - utilizați <code>bin/dump-segment</code> pentru a inspecta segmentele înainte de a reveni. Dacă rollback-ul este o nevoie realistă, lăsați steagul dezactivat; în caz contrar, aceasta este o înscriere sigură.</li>
+<li><strong>Metrici și monitorizare — așteptați reluarea tabloului de bord/alerte, plus o depreciere</strong> — Aceasta este cea mai largă suprafață de schimbare și principalul cost ascuns al modernizării. Toate valorile sarcinilor emit acum <code>taskId</code>, <code>dataSource</code>, <code>taskType</code>, <code>groupId</code> și <code>id</code> (#18876), cu <code>id</code> în mod explicit retras pentru eliminare într-o versiune viitoare — migrați interogările la <code>taskId</code> acum. <code>ingest/merge/time</code>, <code>ingest/merge/cpu</code> și <code>ingest/persists/cpu</code> raportează în cele din urmă valori reale în loc de 0 (#18866), care pot schimba pragurile de alertă; statisticile implicite câștigă <code>task/action/run/time</code>, <code>task/status/queue/count</code>, <code>task/status/updated/count</code> și <code>ingest/handoff/time</code> (#18846). Noile semnale includ <code>reason</code> pe <code>ingest/events/thrownAway</code>, <code>tier</code>/<code>priority</code> pe <code>segments/max</code>, <code>supervisorId</code> pe valorile sarcinilor de streaming, <code>jetty/threadPool/utilized|ready|utilizationRate</code>, <code>GroupByStatsMonitor</code>, <code>task/waiting/time</code>, <code>StorageMonitor</code> și <code>query/bytes</code> pentru solicitările eșuate. Urmărește comportamentul TTL al emițătorului Prometheus, care urmărește acum toate combinațiile de etichetă-valoare, mai degrabă decât doar nume de valori (#18718, #18689) – care pot schimba cardinalitatea și costul seriei.</li>
+<li><strong>Asimilarea în flux și operațiunile Kubernetes — cel mai puternic motiv pentru a face upgrade</strong> — Un nou autoscaler bazat pe costuri (#18819) tranzacționează recuperarea întârzierilor împotriva deșeurilor inactive prin <code>totalCost = lagWeight × lagRecoveryTime + idleWeight × idlenessCost</code>, alături de remedieri ale autoscalerului bazate pe întârzieri (#18745, #18715). Utilizatorii Kubernetes beneficiază de un mod experimental <code>fabric8</code> <code>SharedInformers</code> client (<code>druid.indexer.runner.useK8sSharedInformers=true</code>, #18599) care reduce drastic traficul Overlord→plan de control API, capacitatea dinamică de rulare a sarcinilor prin <code>capacity</code> într-un POST către <code>/druid/indexer/v1/k8s/taskrunner/executionconfig</code>391 (supragruparea <code>/druid/indexer/v1/k8s/taskrunner/executionconfig</code>391), Suport v2 cu o dimensiune <code>cgroupversion</code> și monitoare cu comutare automată (#18705). Dacă rulați streaming/MSQ la scară pe k8s, doar aceste caracteristici justifică mutarea.</li>
+<li><strong>Ingestie SQL și instrumente de interogare — comenzi noi, o redenumire soft de configurare</strong> — MSQ câștigă <code>maxInputFilesPerWorker</code> și <code>maxPartitions</code> pentru paralelismul de intrare/ieșire (#18826). <code>rowsInMemory</code> este înlocuit de <code>maxRowsInMemory</code> și ignorat atunci când ambele sunt setate (#18832): compatibil cu înapoi, dar actualizați configurațiile pentru a evita ambiguitatea. Punctul final <code>/druid/v2/sql/queries/&lt;sqlQueryId&gt;/reports</code> (#18886) este util, dar reținerea este <strong>dezactivată în mod implicit</strong> (<code>druid.msq.dart.controller.maxRetainedReportCount=0</code>, <code>druid.msq.dart.controller.maxRetainedReportDuration=PT0S</code>), deci activați-o în mod deliberat. <code>KafkaInputFormat</code> poate acum ingera <code>offsetColumnName</code>/<code>partitionColumnName</code> (implicit <code>kafka.offset</code>/<code>kafka.partition</code>, #18757); rețineți, de asemenea, că interogările din tabelul de sistem folosesc acum automat motorul nativ (#18857), <code>regex_exp</code> nevalid returnează o eroare (#18762), iar funcțiile SQL <code>SPECTATOR_COUNT</code>/<code>SPECTATOR_PERCENTILE</code> ajung cu vectorizarea SpectatorHistogram (#18885, #18813).</li>
+<li><strong>Verdict — upgrade pentru clustere grele de monitorizare, streaming sau k8s; ignorați dacă sunteți stabil</strong> — Aceasta este o versiune de caracteristică autentică (189+ modificări de la 34 de colaboratori), nu o reetichetare sau o actualizare doar cu metadate. Faceți upgrade dacă rulați streaming/MSQ bazat pe Kubernetes, vă bazați foarte mult pe valori sau doriți cgroup v2, politica de compactare <code>mostFragmentedFirst</code> (#18802) sau Operatorul Druid (#18435) - dar bugetați timp pentru a reelabora interogările de valori și a efectua un apel deliberat pe segmentele v10. Puteți sări peste în cazul în care cluster-ul dvs. este stabil, nu sunteți pe k8s asimilare în flux și monitorizarea dvs. nu atinge valorile modificate. Avertisment: changelog furnizat se întrerupe la „## Upgrad” (secțiunea cu note de actualizare este incompletă), așa că verificați notele complete de actualizare și calea versiunii multiple pe pagina de note de upgrade a proiectului înainte de un salt între versiuni.</li>
+</ul>
+<!--Înlocuiți {{DRUIDVERSION}} cu versiunea corectă de Druid.-->
+<p>Apache Druid 36.0.0 conține peste 189 de caracteristici noi, remedieri de erori, îmbunătățiri ale performanței, îmbunătățiri ale documentației și acoperire suplimentară a testelor de la 34 de colaboratori.</p>
+<!--
+Înlocuiți {{MILESTONE}} cu numărul de reper corect. De exemplu: https://github.com/apache/druid/issues?q=is%3Aclosed+milestone%3A28.0+sort%3Aupdated-desc+
+-->
+<p>Consultați <a href="https://github.com/apache/druid/issues?q=is%3Aclosed+milestone%3A36.0.0+sort%3Aupdated-desc+">setul complet de modificări</a> pentru detalii suplimentare, inclusiv remedieri de erori.
+Consultați <a href="#upgrade-notes">notele de actualizare</a> înainte de a face upgrade la Druid 36.0.0.
+Dacă faceți upgrade la mai multe versiuni, consultați pagina <a href="upgrade-notes.md">Upgrade notes</a>, care listează notele de actualizare pentru cele mai recente versiuni Druid.</p>
+<!-- 
+Acest fișier este o lucrare de colaborare în curs. Adăugarea unui release note la acest fișier nu garantează prezența acestuia în următoarea ediție până când ramura de lansare este tăiată și release note-urile sunt finalizate.
+Acest fișier conține următoarele secțiuni:
+- Caracteristici, modificări și deprecieri importante
+- Zona funcțională și modificările aferente
+- Note de upgrade și modificări incompatibile
+Vă rugăm să adăugați release note dvs. în secțiunea corespunzătoare și includeți următoarele:
+- Titlu detaliat
+- Rezumatul modificărilor (câteva propoziții) destinate utilizatorilor Druid
+- Link către PR-ul asociat
+Dacă release note conține imagini, puneți-le în folderul release-info/assets.
+Pentru sfaturi despre cum să scrieți un release note bun, consultați [Release notes](https://github.com/apache/druid/blob/master/CONTRIBUTING.md#release-notes).
+-->
+<h2>Caracteristici, modificări și deprecieri importante</h2>
+<p>Această secțiune conține informații importante despre funcțiile noi și existente.</p>
+<h2>Zona funcțională și modificările aferente</h2>
+<p>Această secțiune conține release note-uri detaliate separate pe zone.</p>
+<h4>Operator druid</h4>
+<p>Druid Operator este un controler Kubernetes care gestionează ciclul de viață al clusterelor dumneavoastră Druid. Operatorul simplifică gestionarea clusterelor Druid cu logica personalizată care este configurabilă prin intermediul
+CRD-uri Kubernetes.
+<a href="https://github.com/apache/druid/pull/18435">#18435</a></p>
+<h4>Autoscaling bazat pe costuri pentru asimilarea în flux</h4>
+<p>Druid acceptă acum scalarea automată bazată pe costuri pentru asimilarea în flux care optimizează numărul de sarcini prin echilibrarea reducerii decalajului cu eficiența resurselor. Această strategie de scalare automată folosește următoarea formulă:</p>
+<pre><code>totalCost = lagWeight × lagRecoveryTime + idleWeight × idlenessCost
+</code></pre>
+<p>care ține cont de timpul de eliminare a restanțelor și timpul de calcul:</p>
+<pre><code>lagRecoveryTime = aggregateLag / (taskCount × avgProcessingRate) — time to clear backlog
+idlenessCost = taskCount × taskDuration × predictedIdleRatio — wasted compute time
+</code></pre>
+<p><a href="https://github.com/apache/druid/pull/18819">#18819</a></p>
+<h4>Kubernetes cliMod lent (experimental)</h4>
+<p>În <code>kubernetes-overlord-extensions</code> a fost adăugat un mod experimental Kubernetes client. Noul mod folosește <code>fabric8</code> <code>SharedInformers</code> pentru a stoca în cache metadatele k8s. Acest lucru reduce foarte mult traficul API între Overlord și planul de control k8s. Puteți încerca această funcție folosind următoarea configurație:</p>
+<pre><code>druid.indexer.runner.useK8sSharedInformers=true
+</code></pre>
+<p><a href="https://github.com/apache/druid/pull/18599">#18599</a></p>
+<h4>suport pentru cgroup v2</h4>
+<p>cgroup v2 este acum acceptat, iar toate valorile cgroup emit acum <code>cgroupversion</code> pentru a identifica ce versiune este utilizată.
+Următoarele valori trec automat la v2 dacă este detectată v2: <code>CgroupCpuMonitor</code> , <code>CgroupCpuSetMonitor</code>, <code>CgroupDiskMonitor</code>,<code>MemoryMonitor</code>. <code>CpuAcctDeltaMonitor</code> eșuează grațios dacă v2 este detectat.
+În plus, <code>CgroupV2CpuMonitor</code> emite acum și <code>cgroup/cpu/shares</code> și <code>cgroup/cpu/cores_quota</code>.
+<a href="https://github.com/apache/druid/pull/18705">#18705</a></p>
+<h4>Interogați rapoarte pentru Dart</h4>
+<p>Dart acceptă acum rapoarte de interogări pentru interogări în curs și finalizate recent. Rapoartele pot fi preluate de la punctul final <code>/druid/v2/sql/queries/&lt;sqlQueryId&gt;/reports</code>.
+Formatul răspunsului este un obiect JSON cu două chei, „interogare” și „raport”. Cheia „interogare” este aceeași informație disponibilă de la punctul final <code>/druid/v2/sql/queries</code> existent. Tasta „raport” este o hartă a raportului care include un raport MSQ.
+Puteți controla comportamentul de reținere pentru rapoarte utilizând următoarele configurații:</p>
+<ul>
+<li><code>druid.msq.dart.controller.maxRetainedReportCount</code>: Numărul maxim de rapoarte care sunt reținute. Valoarea implicită este 0, ceea ce înseamnă că nu sunt reținute rapoarte</li>
+<li><code>druid.msq.dart.controller.maxRetainedReportDuration</code>: Cât timp sunt păstrate rapoartele în formatul de durată ISO 8601. Valoarea implicită este <code>PT0S</code>, ceea ce înseamnă că expirarea bazată pe timp este dezactivată
+<a href="https://github.com/apache/druid/pull/18886">#18886</a></li>
+</ul>
+<h4>Nou format de segment</h4>
+<p>Noul format de segment din versiunea 10 se îmbunătățește față de versiunea 9. Este dezactivat în mod implicit și nu este compatibil cu versiunile mai vechi de format de segment.
+Setați <code>druid.indexer.task.buildV10=true</code> să creeze segmente în noul format.
+Dacă faceți downgrade, trebuie să vă reindexați datele cu o versiune de format de segment acceptată.
+Puteți utiliza instrumentul <code>bin/dump-segment</code> pentru a vizualiza metadatele segmentului. Instrumentul iese serializat JSON.
+<a href="https://github.com/apache/druid/pull/18880">#18880</a> <a href="https://github.com/apache/druid/pull/18901">#18901</a></p>
+<h3>Consolă web</h3>
+<h4>Informații noi disponibile în consola web</h4>
+<p>Consola web include acum informații despre numărul de procesoare disponibile și memoria totală (în octeți binari).
+Aceste informații sunt disponibile și prin tabelul <code>sys.servers</code>.
+<a href="https://github.com/apache/druid/pull/18613">#18613</a></p>
+<h4>Alte îmbunătățiri ale consolei web</h4>
+<ul>
+<li>S-a adăugat urmărirea pentru lucrătorii inactivi pentru etapele de execuție MSQ <a href="https://github.com/apache/druid/pull/18768">#18768</a></li>
+<li>S-a adăugat un buton de reîmprospătare pentru vizualizările JSON și spectatorii scenei <a href="https://github.com/apache/druid/pull/18768">#18768</a></li>
+<li>Acum puteți defini parametrii de tip <code>ARRAY</code> în vizualizarea de interogare <a href="https://github.com/apache/druid/pull/18586">#18586</a></li>
+<li>S-au schimbat interogările din tabelul de sistem pentru a utiliza acum automat motorul nativ <a href="https://github.com/apache/druid/pull/18857">#18857</a></li>
+<li>Diagrame de timp îmbunătățite pentru a accepta mai multe măsuri <a href="https://github.com/apache/druid/pull/18701">#18701</a></li>
+</ul>
+<h3>Ingestie</h3>
+<ul>
+<li>S-a adăugat suport pentru reîncercări de cod AWS <code>InternalError</code> <a href="https://github.com/apache/druid/pull/18720">#18720</a></li>
+<li>Ingestie îmbunătățită pentru a fi mai rezistent. Activitățile de asimilare nu mai eșuează dacă încărcarea jurnalului de activități eșuează cu o excepție <a href="https://github.com/apache/druid/pull/18748">#18748</a></li>
+<li>S-a îmbunătățit modul în care Druid gestionează situațiile în care datele nu se potrivesc cu tipul așteptat <a href="https://github.com/apache/druid/pull/18878">#18878</a></li>
+<li>Ingestie îmbunătățită a JSON, astfel încât Druid să poată calcula valorile JSON direct din structurile de dicționar sau index, permițând ingerării să ignore complet datele brute JSON persistente. Acest lucru reduce dimensiunea de stocare pe disc <a href="https://github.com/apache/druid/pull/18589">#18589</a></li>
+<li>Acum puteți alege între indexarea completă bazată pe dicționar și indexarea numai cu valori nule pentru câmpurile lungi/duble dintr-o coloană imbricată <a href="https://github.com/apache/druid/pull/18722">#18722</a></li>
+</ul>
+<h4>Ingestie bazată pe SQL</h4>
+<h5>Configurații suplimentare de asimilare</h5>
+<p>Acum puteți utiliza următoarele configurații pentru a controla modul în care datele dvs. sunt ingerate și stocate:</p>
+<ul>
+<li><code>maxInputFilesPerWorker</code>: Controlează numărul maxim de fișiere de intrare sau segmente per lucrător.</li>
+<li><code>maxPartitions</code>: Controlează numărul maxim de partiții de ieșire pentru orice etapă, care afectează câte segmente sunt generate în timpul ingerării.
+<a href="https://github.com/apache/druid/pull/18826">#18826</a></li>
+</ul>
+<h5>Alte îmbunătățiri de asimilare bazate pe SQL</h5>
+<ul>
+<li>S-a adăugat <code>maxRowsInMemory</code> pentru a înlocui <code>rowsInMemory</code>. <code>rowsInMemory</code> funcționează acum ca o modalitate alternativă de a furniza acea configurație și este ignorat dacă este specificat <code>maxRowsInMemory</code>. Anterior, exista doar <code>rowsInMemory</code> <a href="https://github.com/apache/druid/pull/18832">#18832</a></li>
+</ul>
+<h4>Ingestie în flux</h4>
+<h5>Înregistrează offset și partiție</h5>
+<p>Acum puteți ingera offset-ul de înregistrare (<code>offsetColumnName</code>) și partiția (<code>partitionColumnName</code>) folosind <code>KafkaInputFormat</code>. Numele lor implicite sunt <code>kafka.offset</code> și, respectiv, <code>kafka.partition</code>.
+<a href="https://github.com/apache/druid/pull/18757">#18757</a></p>
+<h5>Alte îmbunătățiri privind absorbția în flux</h5>
+<ul>
+<li>Supraveghetori îmbunătățiți, astfel încât să nu poată ucide sarcini în timp ce supervizorul se oprește <a href="https://github.com/apache/druid/pull/18767">#18767</a></li>
+<li>S-a îmbunătățit autoscaler-ul bazat pe lag pentru asimilarea în flux <a href="https://github.com/apache/druid/pull/18745">#18745</a></li>
+<li>S-a îmbunătățit autoscaler-ul de supervizor <code>SeekableStream</code> pentru a aștepta finalizarea sarcinilor înainte de a încerca operațiunile de scalare ulterioare. Acest lucru ajută la prevenirea intrărilor duplicate în istoricul supervizorului <a href="https://github.com/apache/druid/pull/18715">#18715</a></li>
+</ul>
+<h3>Interogare</h3>
+<h4>Alte îmbunătățiri de interogare</h4>
+<ul>
+<li>Experiența utilizatorului a fost îmbunătățită pentru interogările <code>regex_exp</code> nevalide. O eroare este returnată acum <a href="https://github.com/apache/druid/pull/18762">#18762</a></li>
+</ul>
+<h3>Managementul clusterelor</h3>
+<h4>Capacitate dinamică pentru implementări bazate pe Kubernetes</h4>
+<p>Druid poate acum regla dinamic capacitatea de alergare a sarcinilor.
+Includeți câmpul <code>capacity</code> într-un apel POST API către <code>/druid/indexer/v1/k8s/taskrunner/executionconfig</code>. Setarea unei valori în acest fel înlocuiește <code>druid.indexer.runner.capacity</code>.
+<a href="https://github.com/apache/druid/pull/18591">#18591</a></p>
+<h4>Tabel cu proprietăți server</h4>
+<p>Tabelul <code>sys.server_properties</code> expune proprietățile de rulare configurate pentru fiecare server Druid. Fiecare rând reprezintă o singură pereche cheie-valoare de proprietate asociată cu un anumit server.
+<a href="https://github.com/apache/druid/pull/18692">#18692</a></p>
+<h4>Alte îmbunătățiri ale managementului clusterului</h4>
+<ul>
+<li>S-a adăugat filtrarea calității serviciului pentru Overlord, astfel încât firele de verificare a stării de sănătate să nu fie blocate <a href="https://github.com/apache/druid/pull/18033">#18033</a></li>
+</ul>
+<h3>Gestionarea datelor</h3>
+<h4>Alte îmbunătățiri ale managementului datelor</h4>
+<ul>
+<li>S-a adăugat politica de compactare <code>mostFragmentedFirst</code> care prioritizează intervalele cu cele mai mici segmente necompactate <a href="https://github.com/apache/druid/pull/18802">#18802</a></li>
+<li>S-a îmbunătățit modul în care fișierele de segmente sunt șterse pentru a preveni să rămână fișiere cu segmente parțiale în cazul unei erori în timpul unei operațiuni de ștergere <a href="https://github.com/apache/druid/pull/18696">#18696</a></li>
+<li>Compactare îmbunătățită, astfel încât să identifice dimensiunile cu mai multe valori pentru schemele de dimensiuni care le pot produce <a href="https://github.com/apache/druid/pull/18760">#18760</a></li>
+<li>Fiabilitatea îmbunătățită la tragerea segmentelor <a href="https://github.com/apache/druid/pull/18821">#18821</a></li>
+</ul>
+<h3>Valori și monitorizare</h3>
+<h4>Valori pentru sarcini</h4>
+<p>Toate valorile sarcinii emit acum următorii parametri: <code>taskId</code>, <code>dataSource</code>, <code>taskType</code>, <code>groupId</code> și <code>id</code>. Rețineți că <code>id</code> este emis pentru compatibilitate inversă. Acesta va fi eliminat în favoarea dimensiunii <code>taskId</code> într-o versiune viitoare.
+<a href="https://github.com/apache/druid/pull/18876">#18876</a></p>
+<h4>Valori de asimilare</h4>
+<p>Următoarele valori pentru activitățile în flux și lot emit acum valorile reale în loc de 0: <code>ingest/merge/time</code>, <code>ingest/merge/cpu</code> și <code>ingest/persists/cpu</code>.
+<a href="https://github.com/apache/druid/pull/18866">#18866</a></p>
+<h5>Valori <code>statsd</code></h5>
+<p>Următoarele valori au fost adăugate la lista implicită pentru <code>statsd</code>:</p>
+<ul>
+<li><code>task/action/run/time</code></li>
+<li><code>task/status/queue/count</code></li>
+<li><code>task/status/updated/count</code></li>
+<li><code>ingest/handoff/time</code>
+<a href="https://github.com/apache/druid/pull/18846">#18846</a></li>
+</ul>
+<h4>Alte valori și îmbunătățiri de monitorizare</h4>
+<ul>
+<li>S-a adăugat dimensiunea <code>reason</code> la valoarea <code>ingest/events/thrownAway</code>. Acest lucru permite o observabilitate sporită asupra motivului pentru care anumite evenimente sunt excluse în mod logic de la asimilare <a href="https://github.com/apache/druid/pull/18855">#188855</a></li>
+<li>S-a adăugat înregistrarea în jurnal pentru toți gestionanții pentru o etapă înainte de începerea sau oprirea acestora, ceea ce vă poate ajuta să înțelegeți ordinea de execuție <a href="https://github.com/apache/druid/pull/18662">#18662</a></li>
+<li>S-au adăugat noi valori pentru grupul de fire Jetty pentru a capta statistici despre firele de difuzare a cererilor: <code>jetty/threadPool/utilized</code>, <code>jetty/threadPool/ready</code> și <code>jetty/threadPool/utilizationRate</code> <a href="https://github.com/apache/druid/pull/18883">#18883</a></li>
+<li>S-au adăugat dimensiuni <code>tier</code> și <code>priority</code> la valoarea <code>segments/max</code> <a href="https://github.com/apache/druid/pull/18890">#18890</a></li>
+<li>S-a adăugat <code>GroupByStatsMonitor</code>, care include dimensiunile <code>dataSource</code> și <code>taskId</code> pentru valorile emise pe peoni <a href="https://github.com/apache/druid/pull/18711">#18711</a></li>
+<li>S-a adăugat măsurarea <code>task/waiting/time</code>, care măsoară timpul necesar pentru ca o sarcină să fie plasată pe rulerul de sarcini pentru programarea și rularea <a href="https://github.com/apache/druid/pull/18735">#18735</a></li>
+<li>S-a adăugat <code>supervisorId</code> la valorile sarcinilor de streaming pentru a ajuta la clarificarea situațiilor în care mai mulți supraveghetori ingerează date într-o singură sursă de date <a href="https://github.com/apache/druid/pull/18803">#18803</a></li>
+<li>S-a adăugat <code>StorageMonitor</code> la <code>druid.monitoring.monitors</code> pentru a măsura spațiul de stocare și utilizarea stocării virtuale prin cache-ul segmentului <a href="https://github.com/apache/druid/pull/18742">#18742</a></li>
+<li>Druid înregistrează acum următoarele:
+<ul>
+<li>totalul de octeți adunați când este atinsă limita maximă de împrăștiere a octeților <a href="https://github.com/apache/druid/pull/18841">#18841</a></li>
+<li>Valoarea <code>query/bytes</code> pentru cererile nereușite <a href="https://github.com/apache/druid/pull/18842">#18842</a></li>
+</ul>
+</li>
+<li>S-a schimbat urmărirea TTL emițătorului Prometheus pentru a lua în considerare toate combinațiile de valori ale etichetei în loc de doar numele valorii. Etichetele nu sunt urmărite atunci când TTL nu este setat <a href="https://github.com/apache/druid/pull/18718">#18718</a> <a href="https://github.com/apache/druid/pull/18689">#18689</a></li>
+<li>Ciclul de viață modificat <code>stop()</code> pentru a fi înregistrat la nivelul <code>info</code> pentru a se potrivi cu <code>start()</code> <a href="https://github.com/apache/druid/pull/18640">#18640</a></li>
+<li>S-a schimbat declanșatorul pentru emisia de valori, astfel încât valorile să fie emise de fiecare dată când se finalizează o sarcină <a href="https://github.com/apache/druid/pull/18766">#18766</a></li>
+<li>S-a îmbunătățit emițătorul de valori, astfel încât să emită valori pentru toate sarcinile finalizate <a href="https://github.com/apache/druid/pull/18766">#18766</a></li>
+</ul>
+<h3>Extensii</h3>
+<h4>Extensia SpectatorHistogram</h4>
+<ul>
+<li>S-au adăugat funcții SQL <code>SPECTATOR_COUNT</code> și <code>SPECTATOR_PERCENTILE</code> <a href="https://github.com/apache/druid/pull/18885">#18885</a></li>
+<li>S-a îmbunătățit performanța extensiei SpectatorHistogram prin vectorizare <a href="https://github.com/apache/druid/pull/18813">#18813</a></li>
+</ul>
+<h2>Note de upgrade și modificări incompatibile</h2>
+<h3>Note de actualizare</h3>
+<h4>Sarcini de controler MSQ</h4>
+<p>La actualizarea de la Druid 30 sau o versiune anterioară, sarcinile MSQ <code>query_controller</code> pot eșua în timpul unei actualizări continue din cauza adăugării de contoare noi care nu sunt compatibile cu aceste versiuni mai vechi. Puteți fie să reîncercați orice interogări nereușite după finalizarea actualizării; sau puteți seta <code>includeAllCounters</code> la <code>false</code> în contextul interogării pentru orice job MSQ care trebuie să ruleze în timpul actualizării continue; sau puteți face upgrade la Druid 31–35 înainte de a face upgrade la Druid 36.
+<a href="https://github.com/apache/druid/pull/18761">#18761</a></p>
+<h4>Format de segment</h4>
+<p>Druid 36.0.0 acceptă versiunea de format de segment 10. Versiunile anterioare de Druid nu acceptă versiunea 10. Dacă treceți la o versiune superioară, trebuie să vă reindexați datele cu o versiune de format de segment acceptată.
+<a href="https://github.com/apache/druid/pull/18880">#18880</a></p>
+<h4>Valori învechite</h4>
+<p>Monitoarele peonii care au emis anterior dimensiunea <code>id</code> de la <code>JettyMonitor</code>, <code>OshiSysMonitor</code>, <code>JvmMonitor</code>, <code>JvmCpuMonitor</code>, <code>JvmThreadsMonitor</code> și <code>SysMonitor</code> pentru a reprezenta ID-ul sarcinii sunt depreciate și vor fi eliminate într-o versiune viitoare. Utilizați în schimb dimensiunea <code>taskId</code>.
+<a href="https://github.com/apache/druid/pull/18709">#18709</a></p>
+<h4>Valori eliminate</h4>
+<p>Următoarele valori învechite au fost eliminate:</p>
+<ul>
+<li><code>segment/cost/raw</code> <a href="https://github.com/apache/druid/pull/18846">#18846</a></li>
+<li><code>segment/cost/normalized</code> <a href="https://github.com/apache/druid/pull/18846">#18846</a></li>
+<li><code>segment/cost/normalization</code> <a href="https://github.com/apache/druid/pull/18846">#18846</a></li>
+<li><code>task/action/log/time</code> <a href="https://github.com/apache/druid/pull/18649">#18649</a></li>
+</ul>
+<h3>Note ale dezvoltatorului</h3>
+<h4>Segmentează interfețele fișierelor</h4>
+<p>Au fost definite noi interfețe <code>SegmentFileBuilder</code> și <code>SegmentFileMapper</code> pentru a înlocui utilizările directe ale <code>FileSmoosher</code> și <code>SmooshedFileMapper</code> pentru a abstractiza procesul de construire și citire a segmentelor.
+Principalele modificări vizibile ale dezvoltatorului pentru scriitorii de extensii cu implementări de coloane personalizate sunt că interfața <code>Serializer</code> a schimbat metoda <code>writeTo</code>:</p>
+<ul>
+<li>Acum acceptă un <code>SegmentFileBuilder</code> în loc de un <code>FileSmoosher</code></li>
+<li>Metoda <code>ColumnBuilder</code> <code>getFileMapper</code> returnează acum un <code>SegmentFileMapper</code> în loc de <code>SmooshedFileMapper</code>.
+Extensiile care nu oferă implementări personalizate de coloane nu ar trebui să fie afectate de aceste modificări.
+<a href="https://github.com/apache/druid/pull/18608">#18608</a></li>
+</ul>
+<h4>Alte îmbunătățiri pentru dezvoltatori</h4>
+<ul>
+<li>S-a adăugat posibilitatea de a suprascrie imaginea Kafka implicită pentru testare <a href="https://github.com/apache/druid/pull/18739">#18739</a></li>
+<li>S-a schimbat <code>fastDecompressor</code> în <code>safeDecompressor</code> <a href="https://github.com/apache/druid/pull/18930">#18930</a></li>
+<li>Extensiile pot oferi acum implementări de kit de interogări <a href="https://github.com/apache/druid/pull/18875">#18875</a></li>
+<li>Înlăturarea versiunilor eliminate în fișierele individuale <code>pom</code>. Pentru o listă completă, consultați cererea de extragere <a href="https://github.com/apache/druid/pull/18708">#18708</a></li>
+</ul>
+<h4>Actualizări de dependență</h4>
+<p>Versiunile lor au fost eliminate pentru următoarele dependențe:</p>
+<ul>
+<li><code>org.apache.logging.log4j:log4j-core</code> de la <code>2.22.1</code> la <code>2.25.3</code> <a href="https://github.com/apache/druid/pull/18874">#18874</a></li>
+<li><code>org.mozilla:rhino</code> de la <code>1.7.14</code> la <code>1.7.14.1</code> <a href="https://github.com/apache/druid/pull/18868">#18868</a></li>
+<li>Versiunile <code>net.java.dev.jna</code> și <code>net.java.dev.jna</code> de la <code>5.13.0</code> la <code>5.18.1</code> pentru monitorul Oshi <a href="https://github.com/apache/druid/pull/18848">#18848</a></li>
+<li><code>com.github.oshi:oshi-core from</code> de la <code>6.4.4</code> la <code>6.9.1</code> <a href="https://github.com/apache/druid/pull/18839">#18839</a></li>
+<li><code>bcpkix-jdk18on</code> de la <code>1.78.1</code> la <code>1.79</code> <a href="https://github.com/apache/druid/pull/18834">#18834</a></li>
+<li><code>org.eclipse.jetty</code> de la <code>12.0.25</code> la <code>12.0.30</code> <a href="https://github.com/apache/druid/pull/18773">#18773</a></li>
+<li><code>hamcrest</code> de la <code>1.3</code> la <code>2.2</code> <a href="https://github.com/apache/druid/pull/18708">#18708</a></li>
+<li><code>org.apache.commons:commons-lang3</code> de la <code>3.18.0</code> la <code>3.19.0</code> <a href="https://github.com/apache/druid/pull/18695">#18695</a></li>
+<li><code>org.apache.maven.plugins:maven-shade-plugin</code> de la <code>3.5.0</code> la <code>3.6.1</code></li>
+<li><code>com.netflix.spectator</code> de la <code>1.7.0</code> la <code>1.9.0</code> <a href="https://github.com/apache/druid/pull/18887">#18887</a></li>
+<li><code>org.bouncycastle:bcpkix-jdk18on</code> de la <code>1.79</code> la <code>1.81</code> pentru a rezolva <code>SONATYPE-2025-001911</code></li>
+</ul>
+<h1>Credite</h1>
+<h2>@317brian
+@abhishekrb19
+@AdheipSingh
+@aho135
+@Akshat-Jain
+@amaechler
+@ashwintumma23
+@capistrant
+@cecemei
+@clintropolis
+@cryptoe
+@dependabot[bot]
+@EdwinIngJ
+@Fly-Style
+@GabrielCWT
+@gargvishesh
+@gianm
+@GWphua
+@hfukada
+@inponomarev
+@jtuglu1
+@keoliva
+@kfaraz
+@kgyrtkirk
+@Pankaj260100
+@Rasnar
+@rohangarg
+@Shiyang-Zhao
+@TessaIO
+@tinnou
+@uds5501
+@vogievetsky
+@vtlim
+@writer-jill</h2>
+<blockquote>
+<p><strong>Sursa</strong> <a href="https://github.com/apache/druid">apache/druid</a> · <code>druid-36.0.0</code> · 2026-02-09 · <a href="https://github.com/apache/druid/releases/tag/druid-36.0.0">lansare în amonte</a>
+<em>Oglindă textual pentru indexare. Toate drepturile aparțin proiectului din amonte.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/36.0.0" target="_blank" rel="noopener"> Schimbați lista · Original pe GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/37.0.0"> <span class="k">← Ue</span> <span class="t">37.0.0</span> </a> <a href="/releases/druid/35.0.1"> <span class="k">Anterior →</span> <span class="t">35.0.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sursă</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/36.0.0" target="_blank" rel="noopener"> <span>Original pe GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d">↗</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d">↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pe această pagină</summary> <nav> <a href="#" class>Repere</a><a href="#" class>Caracteristici, modificări și deprecieri importante</a><a href="#" class>Zona funcțională și modificările aferente</a><a href="#" class="lv3">Consolă web</a><a href="#" class="lv3">Ingestie</a><a href="#" class="lv3">Interogare</a><a href="#" class="lv3">Managementul clusterelor</a><a href="#" class="lv3">Gestionarea datelor</a><a href="#" class="lv3">Valori și monitorizare</a><a href="#" class="lv3">Extensii</a><a href="#" class>Note de upgrade și modificări incompatibile</a><a href="#" class="lv3">Note de actualizare</a><a href="#" class="lv3">Note ale dezvoltatorului</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Istoricul versiunilor</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0" aria-current="true"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/ro/releases/druid" class="mono rail-all"> Vezi toate 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ro/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Informații despre lansări open-source, publicate zilnic.</p> </div> <div class="footer-col"> <h3>Urmări</h3> <ul> <li><a href="/ro/releases">Lansări</a></li> <li><a href="/ro/projects">Proiecte</a></li> <li><a href="/ro/releases.xml">Flux RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arhivă</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arhiva chineză</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Note tehnice</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Me</h3> <ul> <li><a href="/privacy">Politica de confidențialitate</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note-urile aparțin proiectelor lor din amonte.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Căutați versiuni"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Căutați versiuni, proiecte, versiuni..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

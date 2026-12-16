@@ -1,0 +1,1324 @@
+<!DOCTYPE html><html lang="ro" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>pytorch v2.12.0 Release review — STAGS NextStack</title><meta name="description" content="结论先行：pytorch v2.12.0 是行为变更，升级前要逐项核对说明。[事实] 从可见条目看：不再支持通过不带图形中断的 FSDP2 挂钩进行编译；DCP：修复验证失败期间的保存计划缓存错误；修复scaled_mm 错误地验证不受支持的 swizzle。"><meta name="keywords" content="release note-uri cu sursă deschisă, instrument de urmărire a versiunilor, agregator changelog, modificări de ultimă oră, instrument de urmărire a deprecierii, versiuni Kafka, versiuni Spring Boot, versiuni Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ro/releases/pytorch/2.12.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ro/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="pytorch v2.12.0 Release review — STAGS NextStack"><meta property="og:description" content="结论先行：pytorch v2.12.0 是行为变更，升级前要逐项核对说明。[事实] 从可见条目看：不再支持通过不带图形中断的 FSDP2 挂钩进行编译；DCP：修复验证失败期间的保存计划缓存错误；修复scaled_mm 错误地验证不受支持的 swizzle。"><meta property="og:url" content="https://www.stags.cn/ro/releases/pytorch/2.12.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ro"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ro","description":"STAGS indexează release note-urile din proiecte de infrastructură și AI — schimbări de ultimă oră, deprecieri și migrări — într-un singur flux în limba engleză.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ro/releases/pytorch/2.12.0/#article","headline":"pytorch v2.12.0 Release review","datePublished":"2026-05-13","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/pytorch/pytorch"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Treci la conținut</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ro/" class="brand" aria-label="STAGS NextStack — Informații despre lansări open-source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ro/releases">Lansări</a><a href="/ro/projects">Proiecte</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ro/releases" class="navmenu-item">Lansări</a><a href="/ro/projects" class="navmenu-item">Proiecte</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Căutați versiuni"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Căutare</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Limbă"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">RO</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Limbă"> <p class="langmenu-head">Limbă</p> <a class="langmenu-item" href="/releases/pytorch/2.12.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/pytorch/pytorch_v2.12.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/pytorch/2.12.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/pytorch/2.12.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/pytorch/2.12.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/pytorch/2.12.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/pytorch/2.12.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/pytorch/2.12.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/pytorch/2.12.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/pytorch/2.12.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/pytorch/2.12.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/pytorch/2.12.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/pytorch/2.12.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/pytorch/2.12.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/pytorch/2.12.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/pytorch/2.12.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/pytorch/2.12.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/pytorch/2.12.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/pytorch/2.12.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/pytorch/2.12.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/pytorch/2.12.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/pytorch/2.12.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/pytorch/2.12.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/pytorch/2.12.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/pytorch/2.12.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/pytorch/2.12.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/pytorch/2.12.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/pytorch/2.12.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/pytorch/2.12.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/pytorch/2.12.0/" hreflang="ro" lang="ro" aria-current="true" data-on="true"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/pytorch/2.12.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/pytorch/2.12.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/pytorch/2.12.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/pytorch/2.12.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/pytorch/2.12.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ro/">Acasă</a> <span class="sep">/</span> <a href="/ro/releases">Lansări</a> <span class="sep">/</span> <a href="/ro/releases/pytorch">pytorch</a> </nav> <h1 class="detail-title"> <span class="p">pytorch</span> v2.12.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Conținut din notele de lansare upstream, nemodificat. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener">pytorch/pytorch ↗</a>  <span class="sep" aria-hidden="true"></span> <span>10430 ce · 48 min citire</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">me</span> <span><span class="k">Publicat</span>May 13, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ro/releases/pytorch/2.12.0/">Copiați linkul</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Această pagină este tradusă automat. Textul original englezesc este referința.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Schimbați arhitectura</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：pytorch v2.12.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">pytorch v2.12.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI behavior</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torchrun CLI</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Single-node to</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Single-node to</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#175699</text>
+<rect x="493.3" y="54" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.accele</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Graph capture </text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">A unified torc</text>
+<rect x="804.7" y="54" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Source build</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Builds accepte</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Builds require</text>
+<text x="1088.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#178925</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Compiler orc</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distributed </text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">torch.distribu</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">These ops rais</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#177342</text>
+<rect x="493.3" y="186" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Inductor max</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">max_autotune d</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Immediate layo</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#175330</text>
+<rect x="804.7" y="186" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CUDA Graphs </text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">torch.cond con</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">torch.cond bra</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core kernels</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Batched lina</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Batched eigenv</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Updated cuSolv</text>
+<rect x="493.3" y="318" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Adagrad fuse</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Adagrad had no</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Adagrad suppor</text>
+<rect x="804.7" y="318" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ROCm acceler</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ROCm lacked ex</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">ROCm adds all </text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Memory alloc</text>
+<rect x="182.0" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MPS tensor m</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MPS tensors co</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">All MPS tensor</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#175818</text>
+<rect x="493.3" y="450" width="299.3" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--amber)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CUDA binary </text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CUDA 12.8 bina</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">CUDA 12.8 bina</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#179072</text>
+<rect x="804.7" y="450" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--live)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.export</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">torch.export.s</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">torch.export.s</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Upgrade after updating build toolchains and migrating distributed collectives; major gains land in CUDA linalg, graph capture, optimizers, and ROCm.</text>
+</svg></div> <figcaption>Desenat de STAGS Research</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>pytorch v2.12.0</h1>
+<h1>PyTorch 2.12.0 Release Notes</h1>
+<ul>
+<li><a href="#highlights">Repere</a></li>
+<li>[Modificări incompatibile înapoi](#modificări incompatibile înapoi)</li>
+<li><a href="#depreca%C8%9Bii">Deprecații</a></li>
+<li>[Funcții noi](#funcții noi)</li>
+<li><a href="#improvements">Îmbunătățiri</a></li>
+<li>[Remedieri de erori](#remedieri de erori)</li>
+<li><a href="#performan%C8%9B%C4%83">Performanță</a></li>
+<li><a href="#documentation">Documentație</a></li>
+<li><a href="#dezvoltatori">Dezvoltatori</a></li>
+<li><a href="#security">Securitate</a></li>
+</ul>
+<h1>Repere</h1>
+<tabel>
+  <tr><td><strong>Linalg.eigh în lot pe CUDA</strong> este de până la 100 de ori mai rapid datorită selecției backend cuSolver actualizate.</td></tr>
+  <tr><td>Noul <strong>torch.accelerator.Graph</strong> API unifică captarea și reluarea graficelor în CUDA, XPU și backend-uri în afara arborelui.</td></tr>
+  <tr><td><strong>torch.export.save</strong> acceptă acum formatele de cuantizare Microscaling (MX), permițând exportul complet al modelelor comprimate agresiv.</td></tr>
+  <tr><td><strong>Adagrad</strong> acceptă acum <code>fused=True</code>, alăturând Adam, AdamW și SGD cu o implementare a optimizatorului cu un singur kernel.</td></tr>
+  Fluxul de control <tr><td><strong>torch.cond</strong> poate fi acum capturat și reluat în CUDA Graphs.</td></tr>
+  Utilizatorii <tr><td><strong>ROCm</strong> obțin segmente de memorie extensibile, colective de memorie simetrice rocSHMEM și canalizare FlexAttention.</td></tr>
+</tabel>
+Pentru mai multe detalii despre aceste caracteristici evidențiate, puteți consulta articolul de blog al lansării. Mai jos sunt release note-urile complete pentru această versiune.
+# Schimbări incompatibile înapoi
+## Construiți front-end
+- Verificări de compilare SVE consolidate în `FindARM.cmake`, care pot respinge configurațiile SVE acceptate anterior, dar incorecte ([#176646](https://github.com/pytorch/pytorch/pull/176646))
+  Build-urile sursă care activează SVE validează acum configurația compilatorului mai strict. Dacă o versiune a trecut anterior cu o configurare SVE incompletă sau nepotrivită, acum poate eșua în timpul configurării CMake și nu mai târziu în compilare. Actualizați semnalizatoarele compilatorului/lanțului de instrumente astfel încât acestea să descrie cu exactitate suportul SVE țintă sau dezactivați SVE pentru acea versiune.
+- S-a actualizat versiunea CUDA minimă necesară pentru a construi PyTorch de la sursă la CUDA 12.6 ([#178925](https://github.com/pytorch/pytorch/pull/178925))
+  Construirea PyTorch din sursă cu versiuni CUDA mai vechi decât 12.6 nu mai este acceptată. Utilizatorii care construiesc binare personalizate ar trebui să instaleze CUDA 12.6 sau mai nou și să se asigure că `CUDA_HOME` indică acea instalare.
+  Versiunea 2.11:
+  ```bash
+  CUDA_HOME=/usr/local/cuda-12.4 python setup.py develop
+  ```
+  Versiunea 2.12:
+  ```bash
+  CUDA_HOME=/usr/local/cuda-12.6 python setup.py develop
+  ```
+- S-a impus un minim C++20 în fișierele de compilare CMake ([#178662](https://github.com/pytorch/pytorch/pull/178662))
+  Compilările sursă necesită acum un compilator și o configurație de compilare care acceptă C++20. Dacă mențineți scripturi de construire personalizate sau extensii în aval care construiesc PyTorch din sursă, actualizați compilatorul și eliminați presupunerile că PyTorch poate fi construit ca C++17.
+## Distribuit
+- Operațiunile `torch.distributed.nn.functional` ridică acum `RuntimeError` sub `torch.compile` ([#177342](https://github.com/pytorch/pytorch/pull/177342))
+  Toate operațiunile din `torch.distributed.nn.functional` (de ex., `broadcast`, `all_reduce`, `all_gather`, `reduce_scatter`, `all_to_all_single`) ridică acum `RuntimeError` atunci când sunt apelate în interiorul `torch.compile`. Utilizatorii ar trebui să migreze la colectivele funcționale API în `torch.distributed._functional_collectives`.
+  Versiunea 2.11:
+  ```python
+  @torch.compile
+  def my_func(x):
+      return torch.distributed.nn.functional.all_reduce(x, op=ReduceOp.SUM)
+  ```
+  Versiunea 2.12:
+  ```python
+  @torch.compile
+  def my_func(x):
+      return torch.distributed._functional_collectives.all_reduce(x, reduceOp="sum", group=group)
+  ```
+## TorchElastic
+- `torchrun` este acum implicit la un port liber atribuit de sistemul de operare pentru antrenament cu un singur nod în loc de portul 29500 ([#175699](https://github.com/pytorch/pytorch/pull/175699))
+Când rulați `torchrun --nproc-per-node=N script.py` fără a specifica `--master-port` sau `--standalone`, comportamentul implicit utilizează acum automat un port liber atribuit de sistemul de operare prin backend-ul de întâlnire `c10d`. Acest lucru elimină erorile „Adresă deja în uz” atunci când rulează mai multe joburi de antrenament simultan. Antrenamentul cu mai multe noduri, `--master-port` explicit, `PET_MASTER_PORT` env var și `--standalone` sunt neschimbate.
+  Versiunea 2.11:
+  ```bash
+  # Used static rendezvous on port 29500 by default
+  torchrun --nproc-per-node=4 train.py
+  ```
+  Versiunea 2.12:
+  ```bash
+  # Uses OS-assigned free port by default
+  torchrun --nproc-per-node=4 train.py
+<h1>To explicitly use a fixed port:</h1>
+<p>torchrun --nproc-per-node=4 --master-port=29500 train.py</p>
+<pre><code>## MPS
+- Toți tensorii MPS sunt acum alocați în memoria unificată ([#175818](https://github.com/pytorch/pytorch/pull/175818))
+Anterior, tensorii MPS puteau fi alocați fie în memoria unificată, fie numai pentru dispozitiv. Acum toți tensorii MPS folosesc memoria unificată necondiționat. Acest lucru simplifică gestionarea memoriei și permite accesul CPU la datele tensorilor MPS fără copii explicite. Codul care se baza pe plasarea memoriei numai pe dispozitiv poate observa caracteristici de performanță diferite.
+## Inductor
+- Amânarea constrângerii de aspect `max_autotune` introdusă în 2.11 este acum înscrisă ([#175330](https://github.com/pytorch/pytorch/pull/175330))
+În 2.11, Inductor a amânat înghețarea aspectului pentru șabloanele `max_autotune` pentru a expune mai multe oportunități de fuziune. Acest lucru a cauzat un mod de defectare a inductorului regional, astfel încât implicit în 2.12 revine la înghețarea imediată a aspectului. Utilizatorii care s-au bazat pe comportamentul amânat pentru oportunitățile de fuziune ar trebui să opteze în mod explicit prin `torch._inductor.config.max_autotune_defer_layout_freezing` sau `TORCHINDUCTOR_MAX_AUTOTUNE_DEFER_LAYOUT_FREEZING=1`.
+Versiunea 2.11:
+```python
+# Deferred layout freezing was the default
+torch.compile(model, mode=&quot;max-autotune&quot;)
+</code></pre>
+<p>Versiunea 2.12:</p>
+<pre><code class="language-python">import torch._inductor.config as cfg
+cfg.max_autotune_defer_layout_freezing = True
+# or set TORCHINDUCTOR_MAX_AUTOTUNE_DEFER_LAYOUT_FREEZING=1
+torch.compile(model, mode=&quot;max-autotune&quot;)
+</code></pre>
+<h1>Deprecieri</h1>
+<h2>Inginerie de lansare</h2>
+<ul>
+<li>Renunțați la versiunea CUDA 12.8 în favoarea CUDA 13.0 (<a href="https://github.com/pytorch/pytorch/pull/179072">#179072</a>)
+Binarele CUDA 12.8 au fost eliminate din matricea de construcție binară PyTorch. CUDA 13.0 este acum implicit stabil și CUDA 12.6 rămâne disponibil pentru utilizatorii cu drivere mai vechi. Utilizatorii care fixează în mod explicit adresa URL a indexului <code>cu128</code> vor trebui să treacă la <code>cu130</code> (recomandat) sau <code>cu126</code>.
+Versiunea 2.11:
+<pre><code class="language-bash">pip install torch --index-url https://download.pytorch.org/whl/cu128
+</code></pre>Versiunea 2.12:
+<pre><code class="language-bash"># Use CUDA 13.0 (default on PyPI):pip install torch# Or explicitly:pip install torch --index-url https://download.pytorch.org/whl/cu130# Older driver fallback:pip install torch --index-url https://download.pytorch.org/whl/cu126
+</code></pre></li>
+<li>Compatibilitatea cu CMake &lt; 3.10 va fi eliminată într-o versiune viitoare (<a href="https://github.com/pytorch/pytorch/pull/166259">#166259</a>)
+Compilările sursă împotriva versiunilor CMake mai vechi decât 3.10 emit acum un avertisment de depreciere. O versiune viitoare va necesita CMake 3.10 sau mai nou; vă rugăm să faceți upgrade CMake înainte de atunci.</li>
+</ul>
+<h2>Algebră liniară</h2>
+<ul>
+<li>Mai mulți operatori de algebră liniară CUDA nu mai folosesc backend-ul MAGMA și acum trimit la cuSolver sau cuBLAS necondiționat:
+<ul>
+<li><code>torch.linalg.eigh</code> acum trimite către cuSolver (<a href="https://github.com/pytorch/pytorch/pull/174619">#174619</a>)</li>
+<li><code>torch.linalg.lu_solve</code> acum trimite către cuSolver/cuBLAS (<a href="https://github.com/pytorch/pytorch/pull/174248">#174248</a>)</li>
+<li><code>torch.linalg.cholesky_inverse</code> acum trimite către cuSolver (<a href="https://github.com/pytorch/pytorch/pull/174681">#174681</a>)</li>
+<li><code>torch.linalg.cholesky_solve</code> acum trimite către cuSolver (<a href="https://github.com/pytorch/pytorch/pull/174769">#174769</a>)
+Codul de utilizator care apelează aceste API-uri nu trebuie schimbat. Impactul practic este pentru utilizatorii care depind de comportamentul numeric specific MAGMA, de caracteristicile de performanță sau de depanare. Aceste apeluri folosesc acum implementările cuSolver/cuBLAS pe CUDA.</li>
+</ul>
+</li>
+</ul>
+<h2>FullyShardedDataParallel2 (FSDP2)</h2>
+<ul>
+<li>Compilarea prin cârlige FSDP2 fără întreruperi de grafic nu mai este acceptată (<a href="https://github.com/pytorch/pytorch/pull/174863">#174863</a>, <a href="https://github.com/pytorch/pytorch/pull/174906">#174906</a>). Dacă utilizați autogradul compilat cu FSDP2, actualizați codul pentru a permite rupturi de grafic în jurul cârligelor FSDP2 sau dezactivați autogradul compilat pentru pasul de antrenament FSDP2.
+Versiunea 2.11:
+<pre><code class="language-python">with torch._dynamo.config.patch(compiled_autograd=True):    compiled_model = torch.compile(fsdp_model, fullgraph=True)    loss = compiled_model(input).sum()    loss.backward()
+</code></pre>Versiunea 2.12:
+<pre><code class="language-python"># Either run FSDP2 backward without fullgraph.compiled_model = torch.compile(fsdp_model, fullgraph=False)loss = compiled_model(input).sum()loss.backward()# Or apply compile before applying FSDP.compiled_model_pre_fsdp = torch.compile(model, fullgraph=True)compiled_model = fully_shard(compiled_model_pre_fsdp, ...)loss = compiled_model(input).sum()loss.backward()
+</code></pre></li>
+</ul>
+<h2>Profiler</h2>
+<ul>
+<li>Câmpul <code>metadata_json</code> al Profiler este acum depreciat; utilizați în schimb <code>event_metadata</code> (<a href="https://github.com/pytorch/pytorch/pull/179417">#179417</a>)
+Versiunea 2.11:
+<pre><code class="language-python">metadata = event.metadata_json
+</code></pre>Versiunea 2.12:
+<pre><code class="language-python">metadata = event.event_metadata
+</code></pre></li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li><code>torch.compile(fullgraph=True)</code> avertizează acum când un apel rulează niciun cod compilat; va eroa în 2.13 (<a href="https://github.com/pytorch/pytorch/pull/181940">#181940</a>)
+Anterior, <code>fullgraph=True</code> a fost validat doar după ce Dynamo a compilat și a rulat funcția. Dacă Dynamo a fost ocolit în timpul apelului (de exemplu, sub un <code>TorchDispatchMode</code> definit de utilizator), adnotarea în tăcere nu a avut niciun efect. 2.12 emite un avertisment; <strong>2.13 va crește.</strong> Pentru erori de întrerupere a graficului fără garanțiile mai puternice ale <code>fullgraph</code>, utilizați <code>torch._dynamo.error_on_graph_break</code>.
+Versiunea 2.12:
+<pre><code class="language-python">from torch.utils._python_dispatch import TorchDispatchModeclass LoggingMode(TorchDispatchMode):    def __torch_dispatch__(self, func, types, args=(), kwargs=None):        return func(*args, **(kwargs or {}))@torch.compile(fullgraph=True)def model(x):    return x.sin() + 1# A user-defined TorchDispatchMode is active, so Dynamo skips the frame# and no compiled code runs — emits a warning in 2.12, will raise in 2.13.with LoggingMode(): # Remove this to fix warning    model(torch.randn(3, 4))
+</code></pre></li>
+<li>Configurația Dynamo <code>inline_inbuilt_nn_modules</code> este depreciată (<a href="https://github.com/pytorch/pytorch/pull/177489">#177489</a>, <a href="https://github.com/pytorch/pytorch/pull/178205">#178205</a>)
+Integrarea instanțelor <code>nn.Module</code> încorporate este acum implicit; setarea steagului emite un avertisment de depreciere și va fi eliminat într-o versiune viitoare.
+Versiunea 2.11:
+<pre><code class="language-python">import torch._dynamo.config as cfgcfg.inline_inbuilt_nn_modules = True  # was a tunable knob
+</code></pre>Versiunea 2.12:
+<pre><code class="language-python"># No action needed — inlining is on by default.# Remove any explicit references to torch._dynamo.config.inline_inbuilt_nn_modules.
+</code></pre></li>
+<li>S-a adăugat un cadru de depreciere la modulul de configurare <code>torch.compile</code>, astfel încât opțiunile individuale să poată fi marcate ca depreciate (<a href="https://github.com/pytorch/pytorch/pull/169837">#169837</a>)</li>
+</ul>
+<h1>Caracteristici noi</h1>
+<h2>Inginerie de lansare</h2>
+<ul>
+<li>Adăugați fluxul de lucru al consilierului AI de revertire autoreversie cu ajutorul lui Claude (<a href="https://github.com/pytorch/pytorch/pull/177404">#177404</a>, <a href="https://github.com/pytorch/pytorch/pull/178810">#178810</a>)</li>
+<li>Adăugați teste torchtitan la PyTorch CI (<a href="https://github.com/pytorch/pytorch/pull/175901">#175901</a>, <a href="https://github.com/pytorch/pytorch/pull/176774">#176774</a>, <a href="https://github.com/pytorch/pytorch/pull/179749">#179749</a>, <a href="https://github.com/pytorch/pytorch/pull/177572">#177572</a>)</li>
+<li>Adăugați configurația CI Pallas TPU (<a href="https://github.com/pytorch/pytorch/pull/173870">#173870</a>, <a href="https://github.com/pytorch/pytorch/pull/174532">#174532</a>, <a href="https://github.com/pytorch/pytorch/pull/175650">#175650</a>, <a href="https://github.com/pytorch/pytorch/pull/175590">#175590</a>)</li>
+<li>Adăugați urme de profiler descărcabile și rezultate TLParse din rulările CI (<a href="https://github.com/pytorch/pytorch/pull/178488">#178488</a>)</li>
+<li>Activați testarea completă a unităților AArch64 pentru solicitările de extragere, cu acoperire periodică m7g menținută pe trunchi (<a href="https://github.com/pytorch/pytorch/pull/178270">#178270</a>)</li>
+</ul>
+<h2>Python Frontend</h2>
+<ul>
+<li>S-a introdus <code>torch.accelerator.Graph</code> ca interfață unificată de front-end Graph (<a href="https://github.com/pytorch/pytorch/pull/171285">#171285</a>)</li>
+</ul>
+<h2>Foreach</h2>
+<ul>
+<li>Adăugați operator <code>_foreach_clone</code>, cu o cale rapidă pentru CUDA utilizând <code>_foreach_copy_</code> (<a href="https://github.com/pytorch/pytorch/pull/177421">#177421</a>)</li>
+</ul>
+<h2>Distribuit</h2>
+<ul>
+<li>Adăugați suport pentru <code>Store::barrier</code> API și TCPStore client <code>BARRIER</code>, reducând deplasările dus-întors de sincronizare în comparație cu modelul existent <code>ADD</code>+<code>WAIT</code> (<a href="https://github.com/pytorch/pytorch/pull/174920">#174920</a>)</li>
+<li>Adăugați comunicatorul NCCL <code>suspend()</code>, <code>resume()</code> și <code>memory_stats()</code> API pentru gestionarea ciclului de viață al memoriei comunicatorului (<a href="https://github.com/pytorch/pytorch/pull/176300">#176300</a>)</li>
+<li>Adăugați suport <code>all_to_all</code> în backend-ul Gloo (<a href="https://github.com/pytorch/pytorch/pull/165435">#165435</a>)</li>
+<li>Adăugați <code>reduce_scatter_offset</code> la memoria simetrică, compatibil cu reduceri de blocuri de dimensiuni variabile cu multicast NVLink sau fallback LSA (<a href="https://github.com/pytorch/pytorch/pull/177791">#177791</a>)</li>
+<li>Activați <code>batch_isend_irecv</code> să funcționeze sub <code>torch.compile</code> (<a href="https://github.com/pytorch/pytorch/pull/161213">#161213</a>)</li>
+<li>Adăugați <code>torch.distributed.symmetric_memory.is_symm_mem_tensor()</code> API pentru a verifica dacă un tensor este un tensor de memorie simetric (<a href="https://github.com/pytorch/pytorch/pull/178947">#178947</a>)</li>
+<li>Convertiți <code>NanCheck</code> într-o operațiune autonomă (<code>torch.ops.c10d.check_for_nan</code>) care poate fi utilizată în afara <code>ProcessGroupNCCL</code> (<a href="https://github.com/pytorch/pytorch/pull/174990">#174990</a>)</li>
+</ul>
+<h2>Dtensor</h2>
+<ul>
+<li>Adăugați suport pentru DTensor redistribution de două ori diferențiat (<a href="https://github.com/pytorch/pytorch/pull/160509">#160509</a>)</li>
+<li>DeviceMesh este acum trasabil prin torch.compile. Faceți opace DeviceMesh (<a href="https://github.com/pytorch/pytorch/pull/176661">#176661</a>), Faceți opace destinațiile de plasare (<a href="https://github.com/pytorch/pytorch/pull/171482">#171482</a>).</li>
+<li>Adăugați parametrul <code>grad_placements</code> la <code>DTensor.from_local()</code>, permițând controlul explicit asupra plasărilor de gradient în trecerea înapoi (<a href="https://github.com/pytorch/pytorch/pull/175867">#175867</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel2 (FSDP2)</h2>
+<ul>
+<li>Suportă rețele per-parametru în FSDP2, permițând diferite grupuri de parametri să se fragmenteze peste diferite rețele (<a href="https://github.com/pytorch/pytorch/pull/173509">#173509</a>)</li>
+<li>Suport <code>fully_shard</code> cu DTensori pe o plasă completă SPMD prin <code>DataParallelMeshDims</code> (<a href="https://github.com/pytorch/pytorch/pull/176334">#176334</a>)</li>
+<li>Adăugați suport FSDP2 pentru parametrii non-floating-point prin excluderea parametrilor non-float de la reduce-scatter în timp ce încă se fragmentează și adunându-i după cum este necesar (<a href="https://github.com/pytorch/pytorch/pull/177948">#177948</a>)</li>
+</ul>
+<h2>TorchElastic</h2>
+<ul>
+<li>Adăugați <code>--shutdown-timeout</code> configurabil la <code>torchrun</code> pentru a controla timeout-ul SIGTERM-to-SIGKILL în timpul opririi lucrătorului (<a href="https://github.com/pytorch/pytorch/pull/172596">#172596</a>)</li>
+</ul>
+<h2>CPU x86</h2>
+<ul>
+<li>Expuneți un <code>CPUBlas</code> brgemm API pentru fp8 (e4m3 și e5m2) GEMM, susținut de oneDNN (<a href="https://github.com/pytorch/pytorch/pull/172548">#172548</a>)</li>
+</ul>
+<h2>CUDA</h2>
+<ul>
+<li>S-a adăugat suport pentru <code>torch.cond</code> cu grafice CUDA, folosind noduri de grafic condiționat (CUDA 12.4+), astfel încât fluxul de control dependent de date să poată fi capturat în întregime într-un singur grafic CUDA. Funcționează cu backend-urile <code>eager</code> și <code>cudagraphs</code> <code>torch.compile</code> (fără suport pentru inductor încă). (<a href="https://github.com/pytorch/pytorch/pull/168912">#168912</a>)</li>
+</ul>
+<h2>MPS</h2>
+<ul>
+<li>Implementat <code>linalg_qr</code> pentru MPS (<a href="https://github.com/pytorch/pytorch/pull/172536">#172536</a>)</li>
+<li>S-a adăugat suport <code>cholesky_solve</code> pe MPS (<a href="https://github.com/pytorch/pytorch/pull/176703">#176703</a>)</li>
+<li>S-a adăugat <code>index_reduce</code> pe MPS (<a href="https://github.com/pytorch/pytorch/pull/174936">#174936</a>)</li>
+<li>Implementat <code>torch.distributions.Gamma</code> (înainte + înapoi) pe MPS (<a href="https://github.com/pytorch/pytorch/pull/179228">#179228</a>)</li>
+<li><code>mvlgamma</code> activat pe MPS (<a href="https://github.com/pytorch/pytorch/pull/178914">#178914</a>)</li>
+<li>S-a adăugat implementarea <code>nonzero_static</code> pe MPS (<a href="https://github.com/pytorch/pytorch/pull/179589">#179589</a>) <em>(din categoria greșită)</em></li>
+</ul>
+<h2>ROCm</h2>
+<ul>
+<li>Activați segmentele extensibile (<a href="https://github.com/pytorch/pytorch/pull/173330">#173330</a>, <a href="https://github.com/pytorch/pytorch/pull/177974">#177974</a>, <a href="https://github.com/pytorch/pytorch/pull/179930">#179930</a>, <a href="https://github.com/pytorch/pytorch/pull/179781">#179781</a>)</li>
+<li>hipSPARSELt
+<ul>
+<li>Activați pentru ROCm &gt;= 7.12 (<a href="https://github.com/pytorch/pytorch/pull/170852">#170852</a>, <a href="https://github.com/pytorch/pytorch/pull/178285">#178285</a>)</li>
+<li>Activați sparsitatea semi-structurată FP8 (<a href="https://github.com/pytorch/pytorch/pull/179310">#179310</a>)</li>
+</ul>
+</li>
+<li>amdgcnspirv este acum o țintă de descărcare acceptată, neactivată implicit (<a href="https://github.com/pytorch/pytorch/pull/172559">#172559</a>)</li>
+</ul>
+<h2>XPU</h2>
+<ul>
+<li>Suport <code>torch.accelerator.Graph</code> pe XPU (<a href="https://github.com/pytorch/pytorch/pull/176421">#176421</a>)</li>
+<li>S-au adăugat <code>memory_clock_rate</code> și <code>memory_bus_width</code> la proprietățile dispozitivului XPU (<a href="https://github.com/pytorch/pytorch/pull/171967">#171967</a>)</li>
+<li>Activați <code>split_group</code> API când TorchComms este folosit ca backend pentru TorchTitan pe XPU (<a href="https://github.com/pytorch/pytorch/pull/178236">#178236</a>)</li>
+</ul>
+<h2>Profiler</h2>
+<ul>
+<li>Selectarea activității Profiler permite o selecție precisă a tipului de activitate. (<a href="https://github.com/pytorch/pytorch/pull/176351">#176351</a>)</li>
+<li>Vizualizarea memoriei are o filă nouă pentru a afișa vizualizarea memoriei private a piscinei (<a href="https://github.com/pytorch/pytorch/pull/177289">#177289</a>)</li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>A făcut public <code>torch._dynamo.aot_compile</code>, cu suport pentru backend <code>aot_eager</code> și <code>inductor</code> și documente (<a href="https://github.com/pytorch/pytorch/pull/179917">#179917</a>, <a href="https://github.com/pytorch/pytorch/pull/180008">#180008</a>)</li>
+<li>S-a adăugat un argument al cuvântului cheie <code>recompile_limit</code> la <code>torch.compile</code> pentru a anula limita de recompilare per funcție fără a atinge configurația globală (<a href="https://github.com/pytorch/pytorch/pull/177936">#177936</a>)</li>
+<li>S-au adăugat limite min/max la <code>torch._dynamo.mark_unbacked</code> pentru comunicarea intervalelor de valori către sistemul de forme simbolice (<a href="https://github.com/pytorch/pytorch/pull/176313">#176313</a>)</li>
+<li>S-a adăugat <code>bdb</code>, un depanator în stil <code>pdb</code> pentru trecerea prin cadre imbricate în timpul urmăririi Dynamo (<code>n</code>, <code>u</code>, <code>d</code>, <code>r</code>, <code>bt</code>), plus un <code>breakpoint()</code> apelabil de utilizator care îl pornește automat (<code>breakpoint()</code>), (<code>breakpoint()</code>) <a href="https://github.com/pytorch/pytorch/pull/174746">#174746</a>, <a href="https://github.com/pytorch/pytorch/pull/175200">#175200</a>)</li>
+</ul>
+<h2>Inductor</h2>
+<ul>
+<li>S-a adăugat suport pentru fluxuri definite de utilizator la <code>torch.compile</code>. Inductor acum codegens manageri de context de flux (intrare/ieșire) și apeluri <code>record_stream</code> în wrapper, permițând fluxurilor de utilizator să circule prin regiuni compilate cu sincronizare adecvată, integrare planificator și urmărire a dependențelor încrucișate (<a href="https://github.com/pytorch/pytorch/pull/165390">#165390</a>, <a href="https://github.com/pytorch/pytorch/pull/165391">#165391</a>, <a href="https://github.com/pytorch/pytorch/pull/165391">#165391</a>, <a href="https://github.com/pytorch/pytorch/pull/165504">#165504</a>, <a href="https://github.com/pytorch/pytorch/pull/165505">#165505</a>, <a href="https://github.com/pytorch/pytorch/pull/174223">#174223</a>, <a href="https://github.com/pytorch/pytorch/pull/176700">#176700</a>, <a href="https://github.com/pytorch/pytorch/pull/177694">#177694</a>)</li>
+<li>S-au adăugat operațiuni <code>ao::offload</code>, <code>ao::reload</code> și <code>ao::wait</code> pentru descărcarea activării asincrone. Aceste operațiuni încapsulează gestionarea fluxului de descărcare a CPU asincronă urmând același model asincron cu 2 operațiuni ca și colectivele funcționale c10d, reducând dimensiunea IR de la 7 noduri (descărcare) și 5 noduri (reîncărcare) la 2 noduri fiecare (<a href="https://github.com/pytorch/pytorch/pull/177621">#177621</a>)</li>
+<li>S-a adăugat fuziunea epilog unar pentru nucleul Triton, definită de utilizator. Inductorul poate acum fuziona nucleele utilizatorului Triton cu epiloguri punctiforme în aval (de exemplu, <code>relu()</code>), analizând sursa nucleului utilizatorului prin AST și integrând epilogul în expresia <code>tl.store</code> (<a href="https://github.com/pytorch/pytorch/pull/173662">#173662</a>)</li>
+<li>S-au adăugat descoperirea și reducerea variantelor pentru operațiuni personalizate. Când o operațiune personalizată înregistrează supraîncărcări atât funcționale, cât și <code>.out</code>, Inductor reduce automat operațiunile funcționale cu o singură ieșire și cu mai multe ieșiri la variantele lor <code>.out</code> ca <code>ExternKernelOut</code>, permițând reutilizarea memoriei tampon a planificatorului de memorie (<a href="https://github.com/pytorch/pytorch/pull/175116">#175116</a>, <a href="https://github.com/pytorch/pytorch/pull/175116">#176117</a>, <a href="https://github.com/pytorch/pytorch/pull/175116">#176117</a></li>
+<li><code>max_autotune</code> se extinde acum la nucleele combo. Conducta de reglare automată generează și evaluează configurații de fază pentru dimensiunea blocului pe sub-kernel, cu autotuning secvențial înlănțuit și sugestii de reducere pe sub-kernel (<a href="https://github.com/pytorch/pytorch/pull/177715">#177715</a>, <a href="https://github.com/pytorch/pytorch/pull/178936">#178936</a>, <a href="ZZ">#179317</a>PH752ZZ)</li>
+<li>S-au adăugat șabloane Triton persistente non-TMA pentru <code>mm</code> și <code>addmm</code> pentru max-autotune, permițând nuclee persistente pe hardware fără TMA (<a href="https://github.com/pytorch/pytorch/pull/177781">#177781</a>, <a href="https://github.com/pytorch/pytorch/pull/179095">#179095</a>)</li>
+<li>S-a adăugat suport backend CUTLASS pentru <code>torch.float8_e5m2</code> dtype, inclusiv înregistrarea pentru autotuning FP8 GEMM (<a href="https://github.com/pytorch/pytorch/pull/171176">#171176</a>)</li>
+<li>S-au adăugat codificarea nucleului XPU CUTLASS GEMM și codecache-ul la <code>max-autotune-gemm</code>, permițând șabloanelor GEMM în stil CUTLASS să vizeze GPU-urile Intel (<a href="https://github.com/pytorch/pytorch/pull/161938">#161938</a>, <a href="https://github.com/pytorch/pytorch/pull/161939">#161939</a>)</li>
+<li>S-a adăugat codul MTIA Triton pentru operațiunile <code>sort</code>, <code>median</code> și <code>mode</code> (<a href="https://github.com/pytorch/pytorch/pull/178525">#178525</a>)</li>
+<li>S-a adăugat un șablon Triton pentru <code>conv1d</code> în profunzime (<a href="https://github.com/pytorch/pytorch/pull/175280">#175280</a>)</li>
+<li>S-au adăugat intrinseci AVX10.2 fp32↔fp8 în <code>at::vec::convert</code> pentru backend-ul Inductor C++ x86 (<a href="https://github.com/pytorch/pytorch/pull/172309">#172309</a>)</li>
+<li>Backend Pallas: a adăugat preluare scalară și suport pentru acces indirect (<a href="https://github.com/pytorch/pytorch/pull/177212">#177212</a>)</li>
+<li>S-a adăugat un semnalizator de configurare <code>disable_welford_reduction</code> pentru a renunța la reducerea Welford în codegen (<a href="https://github.com/pytorch/pytorch/pull/175778">#175778</a>)</li>
+</ul>
+<h2>Inductor înainte de timp (AOTI)</h2>
+<ul>
+<li>Adăugați suport MXFP4 dtype (<code>float8_e8m0fnu</code> și <code>float4_e2m1fn_x2</code>) la stratul shim AOTInductor C, permițând cuantizarea MXFP4 (de exemplu, pentru AMD MI350) (<a href="https://github.com/pytorch/pytorch/pull/176496">#176496</a>)</li>
+<li>Adăugați un registru backend de compilare și suport de dispozitiv personalizat pentru AOTI Eager, permițând backend-urilor dispozitivelor din afara arborelui să se conecteze la fluxul de compilare/încărcare dornic AOTI fără a modifica codul din amonte (<a href="https://github.com/pytorch/pytorch/pull/175605">#175605</a>)</li>
+</ul>
+<h2>torch.fx</h2>
+<ul>
+<li>Adăugați opțiunea <code>tuple_return</code> la <code>split_module</code> care împachetează ieșirile submodulului într-un tuplu (<a href="https://github.com/pytorch/pytorch/pull/179007">#179007</a>)</li>
+<li>Adăugați opțiunea <code>ignore_raw_node</code> la <code>GraphPickler</code> (<a href="https://github.com/pytorch/pytorch/pull/176939">#176939</a>)</li>
+<li>Adăugați metoda <code>_merge_overlapping_fusions()</code> la <code>FxNetSplitter</code> care detectează și îmbină grupurile de fuziune suprapuse (<a href="https://github.com/pytorch/pytorch/pull/177099">#177099</a>)</li>
+</ul>
+<h2>torță.export</h2>
+<ul>
+<li>Adăugați suport pentru serializare pentru <code>float8_e8m0fnu</code> dtype (<a href="https://github.com/pytorch/pytorch/pull/176270">#176270</a>)</li>
+<li>Adăugați suport pentru serializare pentru tipurile d <code>torch.uint32</code> și <code>torch.uint64</code> (<a href="https://github.com/pytorch/pytorch/pull/179434">#179434</a>)</li>
+<li>Adăugați suport de serializare pentru listele flotante imbricate (<code>List[List[float]]</code>) (<a href="https://github.com/pytorch/pytorch/pull/178081">#178081</a>)</li>
+</ul>
+<h2>JIT</h2>
+<ul>
+<li>S-a adăugat optimizarea grafică independentă de intrare API (<a href="https://github.com/pytorch/pytorch/pull/179393">#179393</a>)</li>
+</ul>
+<h1>Îmbunătățiri</h1>
+<h2>Inginerie de lansare</h2>
+<ul>
+<li>Adăugați suport pentru CUDA 13.2 în CI/CD, inclusiv versiuni binare, magmă și fluxuri de lucru Windows CD; actualizați fișierele binare la CUDA 13.2.1 (<a href="https://github.com/pytorch/pytorch/pull/177083">#177083</a>, <a href="https://github.com/pytorch/pytorch/pull/177197">#177197</a>, <a href="https://github.com/pytorch/pytorch/pull/177918">#177918</a>, <a href="https://github.com/pytorch/pytorch/pull/178660">#178660</a>, <a href="ZZPH776%5D">#180288</a>, <a href="https://github.com/pytorch/pytorch/pull/177975">#177975</a>, <a href="https://github.com/pytorch/pytorch/pull/177567">#177567</a>, <a href="https://github.com/pytorch/pytorch/pull/180293">#180293</a>)</li>
+<li>Upgrade Triton la 3.7 (<a href="https://github.com/pytorch/pytorch/pull/174896">#174896</a>, <a href="https://github.com/pytorch/pytorch/pull/178821">#178821</a>, <a href="https://github.com/pytorch/pytorch/pull/179586">#179586</a>, <a href="https://github.com/pytorch/pytorch/pull/179971">#179971</a>, <a href="ZZPH784">#177364</a>, <a href="https://github.com/pytorch/pytorch/pull/177723">#177723</a>)</li>
+<li>Actualizați NCCL la 2.29.7 (<a href="https://github.com/pytorch/pytorch/pull/176299">#176299</a>)</li>
+<li>Actualizați cusparseLt la 0.8.1 pentru versiunile CUDA 12.9 / 13.0 (<a href="https://github.com/pytorch/pytorch/pull/177456">#177456</a>)</li>
+<li>Migrați joburile clang15 CI la clang18 și consolidați imaginile ASAN/ONNX (<a href="https://github.com/pytorch/pytorch/pull/178801">#178801</a>, <a href="https://github.com/pytorch/pytorch/pull/178803">#178803</a>, <a href="https://github.com/pytorch/pytorch/pull/178928">#178928</a>)</li>
+<li>Creșteți MACOSX_DEPLOYMENT_TARGET la 14.0 (<a href="https://github.com/pytorch/pytorch/pull/179083">#179083</a>)</li>
+<li>Bump numpy pin la 2.3.4 pentru versiunile Python 3.14 (<a href="https://github.com/pytorch/pytorch/pull/179720">#179720</a>)</li>
+<li>Adăugați eticheta platformei roților macOS față de validarea dylib minos (<a href="https://github.com/pytorch/pytorch/pull/177609">#177609</a>, <a href="https://github.com/pytorch/pytorch/pull/177993">#177993</a>)</li>
+<li>Activați compilarea offline pentru umbrele Metal-4 (<a href="https://github.com/pytorch/pytorch/pull/179378">#179378</a>)</li>
+<li>Migrați scame și alte fluxuri de lucru de la EC2 la k8s ARC runners (OSDC) (<a href="https://github.com/pytorch/pytorch/pull/177431">#177431</a>, <a href="https://github.com/pytorch/pytorch/pull/177899">#177899</a>, <a href="https://github.com/pytorch/pytorch/pull/177950">#177950</a>, <a href="https://github.com/pytorch/pytorch/pull/1779537">#177953</a>, <a href="https://github.com/pytorch/pytorch/pull/1779537">#177953</a>, <a href="https://github.com/pytorch/pytorch/pull/1779537">#177953</a>, <a href="https://github.com/pytorch/pytorch/pull/1779537">#177953</a>, [#177950] <a href="https://github.com/pytorch/pytorch/pull/178585">#178585</a>, <a href="https://github.com/pytorch/pytorch/pull/178973">#178973</a>, <a href="https://github.com/pytorch/pytorch/pull/179058">#179058</a>)</li>
+<li>Adăugați imagini XPU client docker și teste CI (<a href="https://github.com/pytorch/pytorch/pull/174188">#174188</a>, <a href="https://github.com/pytorch/pytorch/pull/177831">#177831</a>, <a href="https://github.com/pytorch/pytorch/pull/178380">#178380</a>, <a href="https://github.com/pytorch/pytorch/pull/178383">#178383</a>, <a href="https://github.com/pytorch/pytorch/pull/178383">83</a>, <a href="78PH">48</a>, <a href="78ZZ">83</a>, <a href="https://github.com/pytorch/pytorch/pull/179786">#179786</a>)</li>
+<li>Îmbinați majoritatea versiunilor libtorch în versiunile CD cu roți (<a href="https://github.com/pytorch/pytorch/pull/174753">#174753</a>, <a href="https://github.com/pytorch/pytorch/pull/177802">#177802</a>)</li>
+<li>Activați încărcarea dublă R2/S3 pentru pachetele de noapte cu lanternă (<a href="https://github.com/pytorch/pytorch/pull/175352">#175352</a>, <a href="https://github.com/pytorch/pytorch/pull/175570">#175570</a>)</li>
+<li>Faceți ca CUDA 13.0 să funcționeze încrucișarea (<a href="https://github.com/pytorch/pytorch/pull/181287">#181287</a>)</li>
+</ul>
+<h2>Python Frontend</h2>
+<ul>
+<li>S-a folosit wrapper al compilatorului la construirea extensiilor C++ (<a href="https://github.com/pytorch/pytorch/pull/175696">#175696</a>)</li>
+<li>Eșantionarea <code>uniform</code> și <code>normal</code> actualizată pe CPU pentru a îmbunătăți rezultatele fp16/bf16 (<a href="https://github.com/pytorch/pytorch/pull/175988">#175988</a>)</li>
+<li>S-a schimbat <code>requires_grad</code> în <code>Optional[bool]</code> în <code>torch.asarray</code> (<a href="https://github.com/pytorch/pytorch/pull/170897">#170897</a>)</li>
+</ul>
+<h2>Autograd</h2>
+<ul>
+<li>Implementat derivat <code>narrow_copy</code> (<a href="https://github.com/pytorch/pytorch/pull/175609">#175609</a>)</li>
+<li>S-au implementat derivate de ordin superior pentru <code>grid_sample</code> (<a href="https://github.com/pytorch/pytorch/pull/177487">#177487</a>)</li>
+<li>Implementat AD înapoi și înainte pentru <code>torch.aminmax</code> (<a href="https://github.com/pytorch/pytorch/pull/175215">#175215</a>)</li>
+<li><code>num_splits</code> a fost expus în atenție pentru a permite dezactivarea split_kv (<a href="https://github.com/pytorch/pytorch/pull/176905">#176905</a>)</li>
+<li>S-a adăugat suport pentru utilizatorul <code>AutoNamingMode</code> în Punctul de verificare pentru activare selectivă (<a href="https://github.com/pytorch/pytorch/pull/175348">#175348</a>)</li>
+<li><code>torch.utils.checkpoint</code> refactorizat pentru a nu mai folosi <code>autograd.Function</code> pentru salvarea intrărilor (<a href="https://github.com/pytorch/pytorch/pull/174327">#174327</a>)</li>
+</ul>
+<h2>Încărcător de date</h2>
+<ul>
+<li>S-a adăugat o funcție de utilitate RNG sigură pentru fire (<a href="https://github.com/pytorch/pytorch/pull/175375">#175375</a>)</li>
+</ul>
+<h2>Algebră liniară</h2>
+<ul>
+<li>S-a adăugat <code>_int_mm</code> unsigned int8 × signed int8 (u8s8) suport pe CPU (<a href="https://github.com/pytorch/pytorch/pull/168226">#168226</a>)</li>
+<li>S-a adăugat suport FP64 pentru TunableOp pe ROCm prin hipBLASLt (<a href="https://github.com/pytorch/pytorch/pull/178195">#178195</a>)</li>
+</ul>
+<h2>Tensor imbricat (NJT)</h2>
+<ul>
+<li>S-a adăugat suport pentru deserializarea tensorului imbricat (<a href="https://github.com/pytorch/pytorch/pull/174843">#174843</a>)</li>
+</ul>
+<h2>torță.nn</h2>
+<ul>
+<li>S-a adăugat argumentul <code>bias</code> la metodele de normalizare <code>nn</code> (<code>LayerNorm</code>, <code>GroupNorm</code>, <code>RMSNorm</code> etc.) (<a href="https://github.com/pytorch/pytorch/pull/176573">#176573</a>)</li>
+<li>Mesaj de eroare <code>MultiMarginLoss</code> îmbunătățit pentru dimensiunea țintă inconsecventă (<a href="https://github.com/pytorch/pytorch/pull/174072">#174072</a>)</li>
+<li>S-a adăugat steag <code>enable_gqa</code> la <code>varlen_attn</code> (<a href="https://github.com/pytorch/pytorch/pull/179468">#179468</a>)</li>
+<li>Permis <code>eps=0</code> în <code>batch_norm</code> în timpul modului de evaluare (<a href="https://github.com/pytorch/pytorch/pull/175508">#175508</a>)</li>
+<li>S-a adăugat suport pentru meta dispozitiv în inițializarea <code>trunc_normal_</code> (<a href="https://github.com/pytorch/pytorch/pull/176240">#176240</a>)</li>
+<li>Împărțiți verificări onehot pentru procesor și acceleratoare (<a href="https://github.com/pytorch/pytorch/pull/181211">#181211</a>)</li>
+</ul>
+<h2>Rară</h2>
+<ul>
+<li>Operator <code>clone</code> implementat pentru tensori rari semistructurați (<a href="https://github.com/pytorch/pytorch/pull/174991">#174991</a>)</li>
+<li>Tensorii rari semi-structurați au permis să fie instanțiați cu <code>alg_id</code> (<a href="https://github.com/pytorch/pytorch/pull/178659">#178659</a>)</li>
+<li>S-a activat FP8 semi-structurat sparsity pe ROCm prin hipSPARSELt (<a href="https://github.com/pytorch/pytorch/pull/179310">#179310</a>)</li>
+</ul>
+<h2>Construiți front-end</h2>
+<ul>
+<li>Detectare SVE256 simplificată (<a href="https://github.com/pytorch/pytorch/pull/176247">#176247</a>)</li>
+<li>Verificările ARMv7 au fost eliminate (<a href="https://github.com/pytorch/pytorch/pull/176645">#176645</a>)</li>
+</ul>
+<h2>C++ Frontend</h2>
+<ul>
+<li>S-a actualizat <code>cpp_extension</code> și <code>cpp_builder</code> la C++20 (<a href="https://github.com/pytorch/pytorch/pull/176659">#176659</a>)</li>
+<li>Reintroduceți modificările numai antetului <code>at::Tag</code> și adăugați o modificare a <code>library.def</code> pentru etichete (<a href="https://github.com/pytorch/pytorch/pull/181608">#181608</a>)</li>
+</ul>
+<h2>Distribuit</h2>
+<ul>
+<li>Adăugați timeout configurabil pentru lucrător și suport parțial pentru date la serverul de depanare distribuit (<a href="https://github.com/pytorch/pytorch/pull/176058">#176058</a>)</li>
+<li>Adăugați parametrul <code>timeout</code> la <code>torch.distributed.barrier()</code> (<a href="https://github.com/pytorch/pytorch/pull/174974">#174974</a>)</li>
+<li>Adăugați suport <code>reduce_scatter_tensor_coalesced</code> la <code>ProcessGroupWrapper</code> (<a href="https://github.com/pytorch/pytorch/pull/168961">#168961</a>)</li>
+<li>Colectivele funcționale API gestionează acum automat intrările necontigue în loc să afirme (<a href="https://github.com/pytorch/pytorch/pull/177965">#177965</a>)</li>
+<li>DDP: Adăugați opțiunea <code>batched_grad_copy</code> pentru a reduce lansările de nucleu pe parametru la 2 nuclee pe găleată (<a href="https://github.com/pytorch/pytorch/pull/176638">#176638</a>)</li>
+<li>DDP: Refactorează configurația capacității găleții în clasa de date <code>BucketCapacityConfig</code> (<a href="https://github.com/pytorch/pytorch/pull/175217">#175217</a>)</li>
+<li>Adăugați numele semnalului la ieșirea codului de ieșire <code>ChildFailedError</code> pentru o depanare mai bună (<a href="https://github.com/pytorch/pytorch/pull/175254">#175254</a>)</li>
+<li>Adăugați detectarea CUDA pentru Cray MPICH (<a href="https://github.com/pytorch/pytorch/pull/178323">#178323</a>)</li>
+<li>Suport <code>dist.broadcast</code> pentru tensorii FP8 pe GPU-uri mai vechi decât SM90 (<a href="https://github.com/pytorch/pytorch/pull/175884">#175884</a>)</li>
+<li>Adăugați handlere <code>__torch_function__</code> pentru funcții distribuite (<a href="https://github.com/pytorch/pytorch/pull/176376">#176376</a>)</li>
+<li>Activați <code>split_group</code> API pentru TorchComms pe XPU (<a href="https://github.com/pytorch/pytorch/pull/178236">#178236</a>)</li>
+<li>Faceți ca depozitele py-spy să nu fie blocate în mod prestabilit (<a href="https://github.com/pytorch/pytorch/pull/178312">#178312</a>)</li>
+<li>Adăugați <code>ncclx</code> și <code>gloo</code> la lista de permisiuni pentru analizatorul de urme FlightRecorder (<a href="https://github.com/pytorch/pytorch/pull/180268">#180268</a>)</li>
+<li>Îmbunătățiți mesajul de eroare la schimbul de mâner de memorie simetric (<a href="https://github.com/pytorch/pytorch/pull/178989">#178989</a>)</li>
+<li>SymmMem: adăugați siguranța firelor la backend-urile NCCL și NVSHMEM (<a href="https://github.com/pytorch/pytorch/pull/176551">#176551</a>)</li>
+<li>Verificați semnalul de terminare NCCL mai des când ieșiți din monitorul ritmului cardiac (<a href="https://github.com/pytorch/pytorch/pull/170000">#170000</a>)</li>
+<li><code>Implement missing methods in ProcessGroupWrapper</code> (<a href="https://github.com/pytorch/pytorch/pull/178779">#178779</a>)</li>
+<li>Adăugați opțiunea compute_estimator pentru programarea prin suprapunere (<a href="https://github.com/pytorch/pytorch/pull/175204">#175204</a>)</li>
+<li>[local_tensor] Adăugați funcții autonome rank_map/tensor_map (<a href="https://github.com/pytorch/pytorch/pull/174795">#174795</a>)</li>
+</ul>
+<h2>Punct de control distribuit (DCP)</h2>
+<ul>
+<li>DCP: Îmbunătățiți mesajele de eroare de validare a planului de salvare (<a href="https://github.com/pytorch/pytorch/pull/176728">#176728</a>)</li>
+<li>DCP: Păstrați excepția originală în eșecul citirii metadatelor pentru o mai bună depanare (<a href="https://github.com/pytorch/pytorch/pull/177739">#177739</a>)</li>
+</ul>
+<h2>Dtensor</h2>
+<ul>
+<li>Suportă operațiuni de vizualizare DTensor (aplatizare/neplatire) cu <code>_StridedSharding</code> pentru compatibilitate completă cu <code>nn.Linear(DTensor)</code> (<a href="https://github.com/pytorch/pytorch/pull/166483">#166483</a>)</li>
+<li>Adăugați căutarea strategiei single-dim bazată pe Dijkstra pentru propagarea fragmentării DTensor, evitând enumerarea exponențială a combinațiilor de strategii (<a href="https://github.com/pytorch/pytorch/pull/169438">#169438</a>)</li>
+<li>DTensor: adăugați suport <code>is_pinned()</code> (<a href="https://github.com/pytorch/pytorch/pull/177235">#177235</a>)</li>
+<li>DTensor: adăugați suport pentru <code>print()</code> HOP (<a href="https://github.com/pytorch/pytorch/pull/175222">#175222</a>)</li>
+<li>DTensor: Emiteți zero padding pentru sharding-uri inegale pentru a activa compilarea SPMD (<a href="https://github.com/pytorch/pytorch/pull/177758">#177758</a>)</li>
+<li>DTensor: faceți <code>run_dtensor_rng_op</code> compatibil cu <code>compile_on_one_rank</code> (<a href="https://github.com/pytorch/pytorch/pull/177447">#177447</a>)</li>
+<li>DTensor: manipulare îngăduitoare a vizualizării redis atribute în fluxul de descompunere (<a href="https://github.com/pytorch/pytorch/pull/175194">#175194</a>)</li>
+<li>DTensor: Redistribut de la/către <code>_StridedShard</code> prin <code>Replicate</code> (<a href="https://github.com/pytorch/pytorch/pull/179059">#179059</a>)</li>
+<li>DTensor: ridicați o eroare mai clară pentru propagarea sharding neacceptată <code>Split(Flatten)</code> (<a href="https://github.com/pytorch/pytorch/pull/179632">#179632</a>)</li>
+<li>DTensor: <code>view_groups</code> fără suport (<a href="https://github.com/pytorch/pytorch/pull/174629">#174629</a>)</li>
+<li>DTensor: acoperire extinsă a strategiei de fragmentare pentru <code>index_select</code>, <code>index</code>, <code>index_fill</code>, <code>index_reduce</code>, <code>roll</code>, <code>fft</code>, <code>constant_pad_nd</code>, <code>squeeze.dims</code>, <code>interpolate</code>, <code>linalg</code>PH20ZZ, <code>linalg</code>PH20ZZ FW/BW, <code>foreach</code>/<code>fused</code> operațiuni și liniaritatea einsum (<a href="https://github.com/pytorch/pytorch/pull/176037">#176037</a>, <a href="https://github.com/pytorch/pytorch/pull/176038">#176038</a>, <a href="https://github.com/pytorch/pytorch/pull/178456">#178456</a>, <a href="https://github.com/pytorch/pytorch/pull/176037">#175463</a>, [https://github.com/pytorch/pytorch/pull/175463), [ZZPH8775]), [https://github.com/pytorch/pytorch/pull/175463), [ZZPH8756] <a href="https://github.com/pytorch/pytorch/pull/173563">#173563</a>, <a href="https://github.com/pytorch/pytorch/pull/176991">#176991</a>, <a href="https://github.com/pytorch/pytorch/pull/176955">#176955</a>, <a href="https://github.com/pytorch/pytorch/pull/179173">#179173</a>, <a href="https://github.com/pytorch/pytorch/pull/177186">#177186</a>, <a href="ZZPH882%5D">#177187</a>, <a href="https://github.com/pytorch/pytorch/pull/176150">#176150</a>, <a href="https://github.com/pytorch/pytorch/pull/174830">#174830</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel (FSDP)</h2>
+<ul>
+<li>Eliminați respingerea de tip d mixt din FSDP <code>clip_grad_norm</code> pentru a se potrivi cu comportamentul documentat (<a href="https://github.com/pytorch/pytorch/pull/173641">#173641</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel2 (FSDP2)</h2>
+<ul>
+<li>Permiteți subclasele <code>ModuleList</code>/<code>ModuleDict</code> care implementează <code>forward()</code> (<a href="https://github.com/pytorch/pytorch/pull/175033">#175033</a>)</li>
+<li>FSDP2: Suportă ieșire args/kwargs din clasa de date fără pierderi de memorie (<a href="https://github.com/pytorch/pytorch/pull/174692">#174692</a>)</li>
+<li>Partajați mai mult cod de implementare între replicat și FSDP2 <code>fully_shard</code> (<a href="https://github.com/pytorch/pytorch/pull/173580">#173580</a>)</li>
+<li>Consolidați gestionarea FSDP2 <code>shard_mesh</code> și <code>shard_mesh_from_root</code> (<a href="https://github.com/pytorch/pytorch/pull/174107">#174107</a>)</li>
+</ul>
+<h2>Conductă distribuită</h2>
+<ul>
+<li>Fundația metadatelor DTensor pentru Pipeline Parallelism cu DTensor-aware stadiu și refactoring program (<a href="https://github.com/pytorch/pytorch/pull/177727">#177727</a>, <a href="https://github.com/pytorch/pytorch/pull/177728">#177728</a>)</li>
+<li>Pipeline Parallel: trimiteți operațiuni P2P omogene în mod individual pentru a evita serializarea fluxului (<a href="https://github.com/pytorch/pytorch/pull/175712">#175712</a>)</li>
+</ul>
+<h2>TorchElastic</h2>
+<ul>
+<li>[elastic] Adăugați suport Windows pentru redirecționări stdout/stderr (<a href="https://github.com/pytorch/pytorch/pull/176789">#176789</a>)</li>
+<li>torchelastic: mențineți în viață verificarea sănătății în timpul barierei de ieșire (<a href="https://github.com/pytorch/pytorch/pull/178197">#178197</a>)</li>
+</ul>
+<h2>CUDA</h2>
+<ul>
+<li>[CUDA] Remediați operatorii <code>offset_t</code> să fie <code>__host__</code> <code>__device__</code> în <code>SortStable.cu</code> (<a href="https://github.com/pytorch/pytorch/pull/175997">#175997</a>)</li>
+<li>[CUDA] [Context verde] Adăugați suport pentru limita cozii de lucru (<a href="https://github.com/pytorch/pytorch/pull/177242">#177242</a>)</li>
+<li>Eliminați variabilele de verificare a formei înapoi ale <code>avg_pool3d</code> în CUDA (<a href="https://github.com/pytorch/pytorch/pull/178893">#178893</a>)</li>
+<li>[BE] adăugați afirmația lipsă pe sincronizarea dispozitivului cuda în testele ATen (<a href="https://github.com/pytorch/pytorch/pull/174966">#174966</a>)</li>
+<li>[reland 2][pytorch] Respingere OOM preventivă folosind <code>per_process_memory_fraction</code> + <code>throw_on_cudamalloc_oom</code> (#179473) (<a href="https://github.com/pytorch/pytorch/pull/179473">#179473</a>)</li>
+<li>[grafice cuda] Adăugați <code>enable_annotations kwarg to </code>torch.cuda.graph` (<a href="https://github.com/pytorch/pytorch/pull/179867">#179867</a>)</li>
+<li>[CUDA/ROCm] evitați turnarea dublă în <code>ReduceLogicKernel</code> (<a href="https://github.com/pytorch/pytorch/pull/176132">#176132</a>)</li>
+<li>Remediere: Aliniați tensorul state_step max la tensorul max param (<a href="https://github.com/pytorch/pytorch/pull/178913">#178913</a>)</li>
+</ul>
+<h2>cuDNN</h2>
+<ul>
+<li>Actualizați roțile 12.8, 13.0 (și 12.9) la cuDNN 9.20.0.48 (<a href="https://github.com/pytorch/pytorch/pull/177321">#177321</a>)</li>
+</ul>
+<h2>MPS</h2>
+<ul>
+<li>S-a remediat complexul <code>abs</code> depășire/depășire pe MPS (<a href="https://github.com/pytorch/pytorch/pull/174346">#174346</a>)</li>
+<li><code>index_fill_</code> migrat la metal nativ (<a href="https://github.com/pytorch/pytorch/pull/175822">#175822</a>)</li>
+<li><code>histogram</code> extins la tipurile float/bfloat pe MPS (<a href="https://github.com/pytorch/pytorch/pull/176913">#176913</a>)</li>
+<li><code>unfold_backward</code> extins la <code>torch.complex64</code> pe MPS (<a href="https://github.com/pytorch/pytorch/pull/177274">#177274</a>)</li>
+<li>S-a adăugat suport de intrare complex la <code>scatter</code>, <code>gather</code>, <code>repeat</code>, <code>cumsum</code>, <code>logcumsumexp</code>, <code>cumprod</code> și <code>nn.functional.linear</code> pe MPS (<a href="https://github.com/pytorch/pytorch/pull/177794">#177794</a>, <a href="ZZPH909">#178198</a>, <a href="https://github.com/pytorch/pytorch/pull/178328">#178328</a>, <a href="https://github.com/pytorch/pytorch/pull/178411">#178411</a>, <a href="https://github.com/pytorch/pytorch/pull/178436">#178436</a>, <a href="https://github.com/pytorch/pytorch/pull/178799">#178799</a>)</li>
+<li><code>lerp</code>, <code>eye</code>, <code>relu</code>, <code>silu</code>, <code>fill_</code>, <code>xlogy</code>, <code>norm</code> s-au migrat la nuclee metalice native (<a href="https://github.com/pytorch/pytorch/pull/177093">#177093</a>, <a href="ZZPH915%5D">#178683</a>, <a href="https://github.com/pytorch/pytorch/pull/178866">#178866</a>, <a href="https://github.com/pytorch/pytorch/pull/179071">#179071</a>, <a href="https://github.com/pytorch/pytorch/pull/176101">#176101</a>, <a href="https://github.com/pytorch/pytorch/pull/177749">#177749</a>, <a href="https://github.com/pytorch/pytorch/pull/177328">#177328</a>)</li>
+<li><code>DeviceCapability</code> înregistrat pentru backend MPS (<a href="https://github.com/pytorch/pytorch/pull/178180">#178180</a>)</li>
+<li>S-a schimbat distribuția exponențială la metal nativ (<a href="https://github.com/pytorch/pytorch/pull/174277">#174277</a>)</li>
+<li>Adăugați parametrul <code>enable_gqa</code> la meta-înregistrarea SDPA MPS (<a href="https://github.com/pytorch/pytorch/pull/181550">#181550</a>)</li>
+</ul>
+<h2>ROCm</h2>
+<ul>
+<li>Extensiile CPP se compilează numai pentru arcul detectat de utilizator (<a href="https://github.com/pytorch/pytorch/pull/168998">#168998</a>)</li>
+<li>Eliminați soluțiile învechite de manipulare HIP NaN; eliminați datoria tehnică (<a href="https://github.com/pytorch/pytorch/pull/171104">#171104</a>)</li>
+</ul>
+<h2>XPU</h2>
+<ul>
+<li>Acceptă FFT cu jumătate de precizie pe backend XPU (<a href="https://github.com/pytorch/pytorch/pull/171231">#171231</a>)</li>
+<li>Adăugați o manipulare float64 adecvată pentru <code>addmv</code>, <code>addmm</code> și <code>baddbmm</code> pe XPU (<a href="https://github.com/pytorch/pytorch/pull/174590">#174590</a>)</li>
+<li>Activați coborârea <code>addcdiv</code> bazată pe FMA pentru XPU (<a href="https://github.com/pytorch/pytorch/pull/176163">#176163</a>)</li>
+<li>Activați anularea <code>bmm_outer_product</code> Triton pentru XPU (<a href="https://github.com/pytorch/pytorch/pull/180816">#180816</a>)</li>
+<li>Utilizați verificarea versiunii pentru înregistrarea de rezervă XPU în Inductor (<a href="https://github.com/pytorch/pytorch/pull/174679">#174679</a>)</li>
+<li>Obțineți erori de compilare/rulare Intel Triton ca <code>IntelGPUError</code> în Inductor (<a href="https://github.com/pytorch/pytorch/pull/169167">#169167</a>)</li>
+<li>Îmbunătățiți acoperirea UT a inductorului pentru XPU (<a href="https://github.com/pytorch/pytorch/pull/174053">#174053</a>, <a href="https://github.com/pytorch/pytorch/pull/174054">#174054</a>, <a href="https://github.com/pytorch/pytorch/pull/174055">#174055</a>, <a href="https://github.com/pytorch/pytorch/pull/174056">#174056</a>, <a href="https://github.com/pytorch/pytorch/pull/174057">#174057</a>ZZ3), [https://github.com/pytorch/pytorch/pull/174057)75]</li>
+<li>S-a adăugat suport Uint16/Uint32/Uint64/FP8 la raportarea capabilității dispozitivului XPU (<a href="https://github.com/pytorch/pytorch/pull/178467">#178467</a>)</li>
+</ul>
+<h2>Profiler</h2>
+<ul>
+<li>Metoda events() a lui Profiler are acum paritate cu informațiile returnate în export_chrome_trace(). (<a href="https://github.com/pytorch/pytorch/pull/177662">#177662</a>, <a href="https://github.com/pytorch/pytorch/pull/177888">#177888</a>, <a href="https://github.com/pytorch/pytorch/pull/178168">#178168</a>, <a href="https://github.com/pytorch/pytorch/pull/178597">#178597</a>, <a href="https://github.com/pytorch/pytorch/pull/178901">#178901</a>, <a href="ZZPH">#179714</a>94](ZZPH)94</li>
+<li>Restructurați Memviz și adăugați teste (<a href="https://github.com/pytorch/pytorch/pull/179488">#179488</a>)</li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>Urmărire Python mai largă: iterație <code>enum.Enum</code>, <code>nn.Module.__getattribute__</code>, <code>_enter_autocast</code>/<code>_exit_autocast</code> și alți manageri de context, <code>next()</code> pe <code>itertools.count</code>, <code>itertools.takewhile</code>, <code>bool(OrderedDict)</code>, <code>NamedTuple.__eq__(tuple)</code>, numpy ZZ, <code>NamedTuple.__eq__(tuple)</code> și numpy <code>locals()</code>/<code>vars()</code> (<a href="https://github.com/pytorch/pytorch/pull/175176">#175176</a>, <a href="https://github.com/pytorch/pytorch/pull/175527">#175527</a>, <a href="https://github.com/pytorch/pytorch/pull/173877">#173877</a>, <a href="https://github.com/pytorch/pytorch/pull/176521">#176521</a>, <a href="https://github.com/pytorch/pytorch/pull/175527">#178818</a>, [https://github.com/pytorch/pytorch/pull/173877), <a href="https://github.com/pytorch/pytorch/pull/176521">#176521</a>, <a href="https://github.com/pytorch/pytorch/pull/175527">#178818</a>, <a href="ZZ970">ZZPH</a>, [ZZPH6970] <a href="https://github.com/pytorch/pytorch/pull/175394">#175394</a>, <a href="https://github.com/pytorch/pytorch/pull/176729">#176729</a>, <a href="https://github.com/pytorch/pytorch/pull/175787">#175787</a>, <a href="https://github.com/pytorch/pytorch/pull/179595">#179595</a>)</li>
+<li>Sloturi CPython <code>nb_index</code>/<code>nb_bool</code>/<code>nb_float</code>, astfel încât Dynamo să poată urmări <code>operator.index(tensor)</code>, <code>bool(...)</code> și <code>float(...)</code>; ruptura de grafic pe metodele <code>torch.Generator</code> (<a href="https://github.com/pytorch/pytorch/pull/178921">#178921</a>, <a href="https://github.com/pytorch/pytorch/pull/178931">#178931</a>, <a href="https://github.com/pytorch/pytorch/pull/179114">#179114</a>, <a href="https://github.com/pytorch/pytorch/pull/180198">#180198</a>, <a href="ZZPH">#178519</a>960</li>
+<li>Operațiuni și subgrafe de ordin mai înalt: <code>cond</code> acceptă aliasuri și mutații sub <code>no_grad</code>, modulele frunze autogradabile acceptă ieșiri pytree, <code>nonstrict_trace</code> acceptă intrări <code>nn.Module</code> și <code>invoke_subgraph</code> acceptă reutilizarea subgrafului (<a href="ZZPH961%5D">#172836</a>, <a href="https://github.com/pytorch/pytorch/pull/172152">#172152</a>, <a href="https://github.com/pytorch/pytorch/pull/175010">#175010</a>, <a href="https://github.com/pytorch/pytorch/pull/172372">#172372</a>, <a href="https://github.com/pytorch/pytorch/pull/176644">#176644</a>)</li>
+<li>Fluxuri și Triton: gestionarea fluxului curent prin <code>torch.cuda.stream</code>, bariere de sincronizare printr-un HOP de dependență, <code>triton.set_allocator</code> în interiorul <code>torch.compile</code> și reutilizarea obiectelor urmărite pentru Triton <code>prune_configs_by</code> (<a href="https://github.com/pytorch/pytorch/pull/177610">#177610</a>, <a href="ZZPH967">#168894</a>, <a href="https://github.com/pytorch/pytorch/pull/177470">#177470</a>, <a href="https://github.com/pytorch/pytorch/pull/177874">#177874</a>)</li>
+</ul>
+<h2>Inductor</h2>
+<ul>
+<li>Flux de codificare unificat <code>OUT_DTYPE</code>, <code>ACC_TYPE</code> și <code>INDEX_DTYPE</code> în șabloanele Triton (<a href="https://github.com/pytorch/pytorch/pull/179453">#179453</a>)</li>
+<li>Cudagraph activat fără partiție pentru cpp-wrapper (<a href="https://github.com/pytorch/pytorch/pull/179249">#179249</a>)</li>
+<li>S-a adăugat scăderea <code>addcdiv</code> bazată pe FMA pentru paritatea CUDA cu <code>_foreach_addcdiv</code> dornic și potrivit cu <code>_foreach_addcmul</code> (<a href="https://github.com/pytorch/pytorch/pull/174912">#174912</a>, <a href="https://github.com/pytorch/pytorch/pull/175309">#175309</a>, <a href="https://github.com/pytorch/pytorch/pull/175310">#175310</a>, <a href="https://github.com/pytorch/pytorch/pull/175310">#175310</a>, <a href="https://github.com/pytorch/pytorch/pull/174912">#174912</a>, <a href="https://github.com/pytorch/pytorch/pull/175309">#175309</a>, <a href="https://github.com/pytorch/pytorch/pull/175310">#175310</a>, <a href="https://github.com/pytorch/pytorch/pull/175310">#175310</a>, <a href="https://github.com/pytorch/pytorch/pull/175310">#175310</a>, [#175310] <a href="https://github.com/pytorch/pytorch/pull/176237">#176237</a>)</li>
+<li>S-au adăugat descompoziții <code>lerp</code> pentru paritatea biți cu eager (<a href="https://github.com/pytorch/pytorch/pull/176804">#176804</a>)</li>
+<li>S-a adăugat descompunerea produsului exterior (<a href="https://github.com/pytorch/pytorch/pull/176552">#176552</a>)</li>
+<li>S-a activat fuziunea de umplutură cu <code>torch.cat</code> și s-a evitat calculul duplicat în <code>cat</code>/<code>pad</code> atunci când intrările au mai mulți consumatori (<a href="https://github.com/pytorch/pytorch/pull/175729">#175729</a>)</li>
+<li>S-au redus operațiunile de memorie funcțională simetrică la <code>ExternKernelOut</code> pentru reutilizarea tamponului de ieșire și s-a adăugat planificarea <code>symm_mem</code> pentru intrările grafice și regiunile de rezervă (<a href="https://github.com/pytorch/pytorch/pull/174856">#174856</a>, <a href="https://github.com/pytorch/pytorch/pull/175449">#175449</a>)</li>
+<li>Apelul șablonului addmm modificat pentru a suporta nucleele hipblaslt combinate cu părtinire pe ROCm (<a href="https://github.com/pytorch/pytorch/pull/177130">#177130</a>)</li>
+<li>PadMM AutoHeuristics nou pregătit pentru A100 și H200, plus suport pentru <code>pad_mm</code> AutoEuristics în modul determinist (<a href="https://github.com/pytorch/pytorch/pull/176186">#176186</a>, <a href="https://github.com/pytorch/pytorch/pull/179826">#179826</a>)</li>
+<li>Propagați metadatele în modelul de potrivire și adăugați validare (<a href="https://github.com/pytorch/pytorch/pull/179113">#179113</a>)</li>
+<li>FlexAttention: ridicați un <code>NotImplementedError</code> clar când <code>return_aux=AuxRequest(max_scores=True)</code> este solicitat cu <code>BACKEND='FLASH'</code> în loc să eșueze mai târziu cu o eroare opac (<a href="https://github.com/pytorch/pytorch/pull/177434">#177434</a>)</li>
+<li>S-au migrat elementele interne ale inductorului de la vechiul <code>allow_tf32</code> la <code>fp32_precision</code> pentru a evita divergențele cu noul TF32 API (<a href="https://github.com/pytorch/pytorch/pull/176098">#176098</a>)</li>
+<li>Backend Pallas: operațiuni activate în funcție de elemente, mascare nativă TPU OOB DMA prin specificații de bloc aliniate și detectarea generalizată a permutării transpunerii N-D (<a href="https://github.com/pytorch/pytorch/pull/174743">#174743</a>, <a href="https://github.com/pytorch/pytorch/pull/175458">#175458</a>, <a href="ZZ">#176952</a>PH990ZZ</li>
+<li>Coborâri înregistrate pentru <code>prims.scalar_tensor</code> și <code>aten.arange.start_step</code> (<a href="https://github.com/pytorch/pytorch/pull/179017">#179017</a>, <a href="https://github.com/pytorch/pytorch/pull/179028">#179028</a>)</li>
+<li>S-a adăugat suport pentru potrivirea modelului SDPA pentru visformer (<a href="https://github.com/pytorch/pytorch/pull/177826">#177826</a>)</li>
+<li>Fuziune concat-liniară relaxată pentru a sprijini GQA QKV (<a href="https://github.com/pytorch/pytorch/pull/178523">#178523</a>)</li>
+<li>Subgrafele permise să fie comparate cu autotuning async pipelined (<a href="https://github.com/pytorch/pytorch/pull/175455">#175455</a>)</li>
+<li>S-a adăugat coborârea <code>convert_element_type</code> pentru a emula cifrele dornice PyTorch (<a href="https://github.com/pytorch/pytorch/pull/176781">#176781</a>)</li>
+<li>S-au adăugat configurații GEMM la euristica de autotuning XPU (<a href="https://github.com/pytorch/pytorch/pull/177647">#177647</a>)</li>
+<li>S-au adăugat opțiuni de compilare <code>kpack</code> Triton pe ROCm (<a href="https://github.com/pytorch/pytorch/pull/173179">#173179</a>)</li>
+<li>ROCm: autotuning exhaustiv activat pentru FP8 (<a href="https://github.com/pytorch/pytorch/pull/177797">#177797</a>)</li>
+<li>Anulați descompunerea pentru <code>aten.index_add</code> (<a href="https://github.com/pytorch/pytorch/pull/179486">#179486</a>)</li>
+<li>Eliminați <code>tile_k</code> din potrivirea nvMatmulHeuristics (<a href="https://github.com/pytorch/pytorch/pull/176845">#176845</a>)</li>
+</ul>
+<h2>Inductor înainte de timp (AOTI)</h2>
+<ul>
+<li>Adăugați <code>aten._grouped_mm</code> la operațiunile de rezervă AOTInductor, permițând modul cpp-wrapper pentru grouped_mm (<a href="https://github.com/pytorch/pytorch/pull/177307">#177307</a>)</li>
+<li>Acceptă compilarea nucleului Triton leneș pentru cpp-wrapper pe XPU (<a href="https://github.com/pytorch/pytorch/pull/179239">#179239</a>)</li>
+<li>Adăugați suport pentru forme dinamice la AOTI Eager prin <code>AOTIPythonKernelHolder</code>, permițând unui singur nucleu compilat să servească mai multe forme de intrare (<a href="https://github.com/pytorch/pytorch/pull/176018">#176018</a>)</li>
+<li>Acceptă operațiuni cu retur multiplu în AOTI Eager (de ex., <code>native_layer_norm</code>, <code>aminmax</code>) (<a href="https://github.com/pytorch/pytorch/pull/176019">#176019</a>)</li>
+<li>Permite operațiuni personalizate cu argumente <code>Optional[List[T]]</code> în wrapper cpp (<a href="https://github.com/pytorch/pytorch/pull/174460">#174460</a>)</li>
+<li>Adăugați o compilație lazy Triton kernel pentru cpp-wrapper (<a href="https://github.com/pytorch/pytorch/pull/175416">#175416</a>)</li>
+<li>Adăugați suport TMA pentru compilarea lazy Triton kernel (<a href="https://github.com/pytorch/pytorch/pull/175548">#175548</a>)</li>
+<li>Apelați cea mai recentă versiune c_shim pentru operațiuni de rezervă cu versiune (<a href="https://github.com/pytorch/pytorch/pull/181548">#181548</a>)</li>
+<li>Adăugați BC-safe c_shim v2 pentru <code>_scaled_dot_product_attention_math_for_mps</code> <code>enable_gqa</code> (<a href="https://github.com/pytorch/pytorch/pull/181549">#181549</a>)</li>
+</ul>
+<h2>torch.fx</h2>
+<ul>
+<li>Actualizați <code>get_source_partitioner</code> pentru a analiza metadatele <code>nn_module_stack</code> pentru o partiționare îmbunătățită a graficelor bazate pe sursă (<a href="https://github.com/pytorch/pytorch/pull/175788">#175788</a>)</li>
+<li><code>split_module</code> folosește acum <code>_make_graph_module</code> pentru a sprijini recompilarea leneșă (<a href="https://github.com/pytorch/pytorch/pull/177907">#177907</a>)</li>
+<li>Remediați <code>fuser_utils.topo_sort</code> pentru a produce o comandă stabilă (<a href="https://github.com/pytorch/pytorch/pull/175378">#175378</a>)</li>
+<li>Remediați GraphPickler pentru a accepta noduri cu argumente slice() (<a href="https://github.com/pytorch/pytorch/pull/175996">#175996</a>)</li>
+</ul>
+<h2>Componabilitate</h2>
+<ul>
+<li>S-au adăugat metodele <code>DynamicInt</code> <code>__pow__</code> și <code>__rpow__</code> (<a href="https://github.com/pytorch/pytorch/pull/179868">#179868</a>)</li>
+<li>S-a adăugat implementarea procesorului <code>scaled_mm_v2</code> (<a href="https://github.com/pytorch/pytorch/pull/176266">#176266</a>)</li>
+</ul>
+<h1>Remedieri de erori</h1>
+<h2>Inginerie de lansare</h2>
+<ul>
+<li>Remediați inductorul periodic CI, sărind în tăcere toate testele (<a href="https://github.com/pytorch/pytorch/pull/177695">#177695</a>)</li>
+<li>Remediați build-ul de documente python suspendat în CI (<a href="https://github.com/pytorch/pytorch/pull/180177">#180177</a>)</li>
+<li>Evitați să instalați dll de testare în roata Windows și remediați calea de copiere a libuv (<a href="https://github.com/pytorch/pytorch/pull/179024">#179024</a>)</li>
+<li>Remediați aarch64 build-osdc folosind x86 runner pe ARC (<a href="https://github.com/pytorch/pytorch/pull/179783">#179783</a>)</li>
+<li>Remediați dict <code>PYTORCH_RELEASES_CODE_CC</code> învechit (<a href="https://github.com/pytorch/pytorch/pull/182369">#182369</a>)</li>
+</ul>
+<h2>Python Frontend</h2>
+<ul>
+<li>S-a remediat o eroare de difuzare a <code>torch.isclose</code> cu <code>equal_nan=True</code> (<a href="https://github.com/pytorch/pytorch/pull/175244">#175244</a>)</li>
+</ul>
+<h2>Autograd</h2>
+<ul>
+<li>S-a remediat <code>torch.trace</code> înapoi pentru matrice non-pătrată (<a href="https://github.com/pytorch/pytorch/pull/175068">#175068</a>)</li>
+<li>S-a adăugat o eroare explicită când <code>layer_norm</code> calculează derivate de ordinul 3 (<a href="https://github.com/pytorch/pytorch/pull/176234">#176234</a>)</li>
+<li>S-a rezolvat <code>_wrap_sync_node</code> pentru a înlocui dep-urile în argumentele imbricate ale nodului de ieșire (<a href="https://github.com/pytorch/pytorch/pull/178471">#178471</a>)</li>
+<li>S-a remediat o inițiere leneșă nesigură pentru fire a memoriei cache <code>setup_context</code> (<a href="https://github.com/pytorch/pytorch/pull/179475">#179475</a>)</li>
+</ul>
+<h2>Algebră liniară</h2>
+<ul>
+<li>S-a remediat eșecul de trecere înapoi <code>addmv</code> (<a href="https://github.com/pytorch/pytorch/pull/165777">#165777</a>)</li>
+<li>Gradient determinant fix pentru matrice 1×1 (<a href="https://github.com/pytorch/pytorch/pull/171225">#171225</a>)</li>
+<li>S-a remediat <code>linalg.det</code> înapoi pentru intrări 0-dimensionale (<a href="https://github.com/pytorch/pytorch/pull/177498">#177498</a>)</li>
+<li>S-a remediat <code>cholesky(upper=True)</code> pe macOS pentru matrici mai mari decât dimensiunea blocului (<a href="https://github.com/pytorch/pytorch/pull/179154">#179154</a>)</li>
+<li>Reveniți pytorch/pytorch#172340 (<a href="https://github.com/pytorch/pytorch/pull/181364">#181364</a>)</li>
+</ul>
+<h2>torță.nn</h2>
+<ul>
+<li>S-a remediat problema de precizie scăzută a <code>trunc_normal_</code> atunci când este utilizat cu tipuri d de jumătate de precizie (<a href="https://github.com/pytorch/pytorch/pull/174997">#174997</a>)</li>
+<li>S-a adăugat verificarea dtype la metafuncția <code>nll_loss</code> pentru a preveni tipurile de intrare nevalide (<a href="https://github.com/pytorch/pytorch/pull/175151">#175151</a>)</li>
+<li>S-a remediat incoerența numerică în <code>Conv3d.reset_parameters</code> pentru formatul channels_last (<a href="https://github.com/pytorch/pytorch/pull/175990">#175990</a>)</li>
+<li>S-a remediat <code>MSELoss</code> care nu a calculat gradienții atunci când intrările au diferite dtypes (<a href="https://github.com/pytorch/pytorch/pull/175743">#175743</a>)</li>
+<li>S-a remediat eroarea de corectitudine inversă <code>GroupNorm</code> pe GPU-urile AMD wavefront-64 (<a href="https://github.com/pytorch/pytorch/pull/178872">#178872</a>)</li>
+<li>S-a remediat blocarea compilației <code>nn.functional.pad</code> cu modul determinist și umplutură de replicare (<a href="https://github.com/pytorch/pytorch/pull/177166">#177166</a>)</li>
+<li>S-a rezolvat problema #110505 (<a href="https://github.com/pytorch/pytorch/pull/176559">#176559</a>)</li>
+<li>Remediați integrarea FA4 pentru varlen (<a href="https://github.com/pytorch/pytorch/pull/177675">#177675</a>)</li>
+</ul>
+<h2>Rară</h2>
+<ul>
+<li>S-a remediat nealinierea memoriei <code>torch.bmm(COO, Dense)</code> pe CUDA (<a href="https://github.com/pytorch/pytorch/pull/175347">#175347</a>)</li>
+</ul>
+<h2>Construiți front-end</h2>
+<ul>
+<li>S-a remediat <code>TORCH_BUILD_VERSION</code> care nu se actualizează când <code>version.txt</code> se modifică (<a href="https://github.com/pytorch/pytorch/pull/176167">#176167</a>)</li>
+</ul>
+<h2>Distribuit</h2>
+<ul>
+<li>Remediați <code>_CoalescingManager</code> care nu transmite <code>Opts</code> către <code>allgather_into_tensor_coalesced()</code> (<a href="https://github.com/pytorch/pytorch/pull/175379">#175379</a>)</li>
+<li>Remediați <code>_CoalescingManager</code> pentru a ridica excepții atunci când operațiunile din lista combinată nu sunt de același tip (<a href="https://github.com/pytorch/pytorch/pull/175573">#175573</a>)</li>
+<li>Remediați condiția de cursă <code>getenv</code>/<code>setenv</code> care provoacă eroare de segment în timpul inițializării NCCL cu firul de ritm cardiac (<a href="https://github.com/pytorch/pytorch/pull/167523">#167523</a>)</li>
+<li>Remediați scurgerile intrărilor <code>AsyncCollectiveTensor</code> în regiunile compilate, provocând <code>RuntimeError</code> sau coruperea datelor silențioase în fluxurile de lucru TP + compilare (<a href="https://github.com/pytorch/pytorch/pull/179849">#179849</a>)</li>
+<li>Remediați bucla infinită potențială în FlightRecorder atunci când mai multe ProcessGroups intră în barieră (<a href="https://github.com/pytorch/pytorch/pull/179449">#179449</a>)</li>
+<li>Remediați două treceri înainte ale erorii de ridicare BatchNorm împachetate în DDP (<a href="https://github.com/pytorch/pytorch/pull/175851">#175851</a>)</li>
+<li>Remediați greșeala <code>USE_RCOM</code> la <code>USE_ROCM</code> în <code>intra_node_comm.cpp</code> (<a href="https://github.com/pytorch/pytorch/pull/175078">#175078</a>)</li>
+<li>Remediați problema de mapare a backend-ului HPU (<a href="https://github.com/pytorch/pytorch/pull/174764">#174764</a>)</li>
+<li>Remediați nepotrivirea simetrică a memoriei NCCL utilizând contorul de timp de alocare pentru comanda bloc (<a href="https://github.com/pytorch/pytorch/pull/178362">#178362</a>)</li>
+<li>Remediați destructorul <code>NCCLPeerAllocInfo</code> pentru a anula în mod corespunzător ferestrele și resursele gratuite (<a href="https://github.com/pytorch/pytorch/pull/177459">#177459</a>)</li>
+<li>Remediați DDP imbricat care provoacă _active_ddp_module șters de _inside_ddp_module() interior (<a href="https://github.com/pytorch/pytorch/pull/178364">#178364</a>)</li>
+<li>Remediați maparea dep-urilor și ciclurile suplimentare după grupare (<a href="https://github.com/pytorch/pytorch/pull/177688">#177688</a>)</li>
+<li>Adăugați ochiuri adecvate pentru FP8 pe sm &lt; 89 (<a href="https://github.com/pytorch/pytorch/pull/170528">#170528</a>)</li>
+<li>Remediați găleată tip cruce (<a href="https://github.com/pytorch/pytorch/pull/175150">#175150</a>)</li>
+</ul>
+<h2>Punct de control distribuit (DCP)</h2>
+<ul>
+<li>DCP: Remediați eroarea de memorare a planului de salvare în timpul eșecurilor de validare (<a href="https://github.com/pytorch/pytorch/pull/176289">#176289</a>)</li>
+<li>DCP: Remediați regresia <code>Metadata.storage_meta</code> de la <code>dataclasses.replace()</code> (<a href="https://github.com/pytorch/pytorch/pull/178001">#178001</a>)</li>
+<li>DCP: Remediați <code>FrameSummary._code</code> care nu poate fi fixat pe Python 3.13+ (<a href="https://github.com/pytorch/pytorch/pull/177754">#177754</a>)</li>
+</ul>
+<h2>Dtensor</h2>
+<ul>
+<li>Remediați ocolirea subclasei DTensorului <code>__torch_dispatch__</code> (<a href="https://github.com/pytorch/pytorch/pull/177878">#177878</a>)</li>
+<li>Remediați gestionarea formelor simbolice prin copierea formelor simbolice după cum este necesar (<a href="https://github.com/pytorch/pytorch/pull/178210">#178210</a>)</li>
+<li>Remediați <code>_StridedShard</code> care nu este în valori globale sigure pentru încărcarea punctului de control (<a href="https://github.com/pytorch/pytorch/pull/178560">#178560</a>)</li>
+<li>Remediați normalizarea luminozității tensorului <code>stack</code> (<a href="https://github.com/pytorch/pytorch/pull/174640">#174640</a>)</li>
+<li>Remediați DTensorul <code>view_as_complex</code> cu destinații de plasare <code>P(max)</code>/<code>P(min)</code> (<a href="https://github.com/pytorch/pytorch/pull/173935">#173935</a>)</li>
+<li>Remediați DTensorul <code>get_mesh_from_args</code> când primul arg nu este un tensor (<a href="https://github.com/pytorch/pytorch/pull/169265">#169265</a>)</li>
+<li>Remediați DTensorul <code>tp_conv</code> care respinge sharding-ul doar pentru dim-batch pentru configurații valide (<a href="https://github.com/pytorch/pytorch/pull/176448">#176448</a>)</li>
+<li>Remediați DTensorul <code>compute_local_stride</code> pentru tensori cu fragmente neuniforme (<a href="https://github.com/pytorch/pytorch/pull/177174">#177174</a>)</li>
+<li>Remediați strategia de fragmentare a DTensor <code>scaled_mm</code> (<a href="https://github.com/pytorch/pytorch/pull/177234">#177234</a>)</li>
+<li>Remediați validarea DTensorului dublu fragment în <code>propagate_shape_and_sharding</code> (<a href="https://github.com/pytorch/pytorch/pull/177973">#177973</a>)</li>
+<li>Remediați verificările shardability căutării sharding de la DTensor Dijkstra și rezervări grațioase (<a href="https://github.com/pytorch/pytorch/pull/177167">#177167</a>)</li>
+<li>Remediați strategia de fragmentare DTensor <code>index_put</code> pentru indicii <code>None</code> (<a href="https://github.com/pytorch/pytorch/pull/179217">#179217</a>)</li>
+<li>Remediați pierderea de precizie a tensorului în manipularea tipului d înapoi <code>NestedRedistribute</code> (<a href="https://github.com/pytorch/pytorch/pull/179495">#179495</a>)</li>
+<li>Remediați DTensorul înapoi pentru reducerile de selectare a valorii (<code>topk</code>, <code>sort</code>, <code>min</code> etc.) (<a href="https://github.com/pytorch/pytorch/pull/178668">#178668</a>)</li>
+<li>Remediați protecția de tip DTensor <code>InputDim.__eq__</code> pentru a preveni erorile de comparație între int (<a href="https://github.com/pytorch/pytorch/pull/178599">#178599</a>)</li>
+<li>Remediați niciunul IValue == DTensorSpec, coliziunea cheii în cache și mutați op_strategy_context (<a href="https://github.com/pytorch/pytorch/pull/178442">#178442</a>)</li>
+<li>Remediați <code>DeviceMesh.__getitem__</code> dezactivând gestionarea tensorului proxy (<a href="https://github.com/pytorch/pytorch/pull/176007">#176007</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel (FSDP)</h2>
+<ul>
+<li>Remediați FSDP <code>_unshard()</code> care trecea un flux CUDA unde era așteptat un eveniment (<a href="https://github.com/pytorch/pytorch/pull/170525">#170525</a>)</li>
+<li>Remediați reutilizarea contextului simbolic pentru gradienți la crearea metatensorilor (<a href="https://github.com/pytorch/pytorch/pull/176864">#176864</a>)</li>
+<li>Remediați ordinea de difuzare a HSDP <code>sync_module_states</code> pentru bufferele cu inițializare meta-dispozitiv (<a href="https://github.com/pytorch/pytorch/pull/178569">#178569</a>)</li>
+<li>Remediați blocarea punctului de control de activare la trecerea <code>BlockMask</code> ca argument (<a href="https://github.com/pytorch/pytorch/pull/179215">#179215</a>)</li>
+<li>Reveniți o regresie de preluare prealabilă FSDP1 all-gather (<a href="https://github.com/pytorch/pytorch/pull/181667">#181667</a>)</li>
+<li>Reveniți la PR 178223 pentru a reveni la preluarea prealabilă completă (<a href="https://github.com/pytorch/pytorch/pull/181669">#181669</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel2 (FSDP2)</h2>
+<ul>
+<li>Remediați FSDP2 <code>split_with_sizes_copy()</code> lipsa argumentului <code>dim</code> (<a href="https://github.com/pytorch/pytorch/pull/169173">#169173</a>)</li>
+<li>Remediați erorile DTensorului mixte cu FSDP imbricat și puncte de control de activare (<a href="https://github.com/pytorch/pytorch/pull/171779">#171779</a>)</li>
+<li>Remediați greutățile legate cu fragmentare neuniformă în grupuri FSDP separate (<a href="https://github.com/pytorch/pytorch/pull/176225">#176225</a>)</li>
+<li>Reveniți adnotările FQN pentru comunicare FSDP2 din cauza problemelor de urmărire a profilerului <code>async_op=True</code> (<a href="https://github.com/pytorch/pytorch/pull/182100">#182100</a>)</li>
+<li>Reveniți „[FSDP2] adăugați fqn la operațiunile de comunicare” (<a href="https://github.com/pytorch/pytorch/pull/182157">#182157</a>)</li>
+</ul>
+<h2>Conductă distribuită</h2>
+<ul>
+<li>Remediați <code>stage_backward_weight</code> cu intermediar cu ieșiri multiple în paralelismul conductei (<a href="https://github.com/pytorch/pytorch/pull/175705">#175705</a>)</li>
+</ul>
+<h2>CPU aarch64</h2>
+<ul>
+<li>Adăugați specializarea vectorizată BF16 <code>transpose_mxn</code> pentru AArch64 SVE, oferind o implementare a transpunerii BF16 vectorizată deterministă independentă de lățimile vectorului fix (<a href="https://github.com/pytorch/pytorch/pull/174097">#174097</a>)</li>
+</ul>
+<h2>CUDA</h2>
+<ul>
+<li>Remediați eroarea de index cuda torch.topk pentru intrări de peste 32 de biți (<a href="https://github.com/pytorch/pytorch/pull/176095">#176095</a>)</li>
+<li>Remediați <code>test/inductor/test_fp8.py</code> suspendat pe sm89 (<a href="https://github.com/pytorch/pytorch/pull/177573">#177573</a>)</li>
+<li>Utilizați elementele intrinseci de conversie fp8 pe Hopper+ pentru a rezolva eroarea codegen ptxas (<a href="https://github.com/pytorch/pytorch/pull/177870">#177870</a>)</li>
+<li>[CUDA] Remediați manipularea greșită non-atomică în <code>AdaptiveMaxPooling2d.cu</code> (<a href="https://github.com/pytorch/pytorch/pull/179261">#179261</a>)</li>
+<li>[CUDA] Remediați <code>ComplexTransform</code> <code>const kTransformB</code> greșit în <code>fpA_intB_gemm.h</code> (<a href="https://github.com/pytorch/pytorch/pull/179271">#179271</a>)</li>
+<li>[CUDA] Remediați <code>LayoutB</code> greșit în <code>fpA_intB_gemm.h</code> (<a href="https://github.com/pytorch/pytorch/pull/179269">#179269</a>)</li>
+<li>Retrageți „[CUDA][cuBLASLt] setați cuBLASLt ca backend BLAS implicit când este disponibil (#174594)” (#177703) (<a href="https://github.com/pytorch/pytorch/pull/177703">#177703</a>)</li>
+<li>Remediați accesul ilegal la memorie CUTLASS prin izolarea subprocesului (<a href="https://github.com/pytorch/pytorch/pull/172123">#172123</a>)</li>
+</ul>
+<h2>cuDNN</h2>
+<ul>
+<li>[cuDNN][SDPA] Nu direcționați către cuDNN SDPA când probabilitatea de abandon nu este un multiplu de 1/16 (<a href="https://github.com/pytorch/pytorch/pull/174245">#174245</a>)</li>
+<li>Remediați cuDNN SDPA cu intrări Q/K/V fără pas (difuzare) (<a href="https://github.com/pytorch/pytorch/pull/175764">#175764</a>)</li>
+<li>[cuDNN][SDPA] Remediați constanta de conversie attn-mask (<a href="https://github.com/pytorch/pytorch/pull/177868">#177868</a>)</li>
+</ul>
+<h2>MPS</h2>
+<ul>
+<li>S-a rezolvat <code>AvgPool</code> pentru intrările channels_last + offset (<a href="https://github.com/pytorch/pytorch/pull/175235">#175235</a>)</li>
+<li>S-a remediat <code>linalg_solve</code> pentru a returna pivoții (<a href="https://github.com/pytorch/pytorch/pull/175284">#175284</a>)</li>
+<li>S-a remediat <code>lu_solve</code> pentru părtinirea difuzării (<a href="https://github.com/pytorch/pytorch/pull/175332">#175332</a>)</li>
+<li>S-a remediat <code>addmm</code>/<code>mm</code> pentru a returna matricea cu zero-umplere atunci când o intrare este goală (<a href="https://github.com/pytorch/pytorch/pull/175905">#175905</a>)</li>
+<li>S-a remediat nealinierea atomică <code>index_reduce</code> pentru tipurile sub-32 de biți (<a href="https://github.com/pytorch/pytorch/pull/176009">#176009</a>)</li>
+<li><code>masked_fill</code> fix pentru ieșiri necontigue (<a href="https://github.com/pytorch/pytorch/pull/176171">#176171</a>)</li>
+<li>S-a remediat <code>layer_norm</code> cu părtinire necontiguă (<a href="https://github.com/pytorch/pytorch/pull/176238">#176238</a>)</li>
+<li>S-au adăugat tipuri int nesemnate la operațiunile de turnare Metal (<a href="https://github.com/pytorch/pytorch/pull/176343">#176343</a>)</li>
+<li><code>solve_triangular</code> fix pentru intrări necontigue (<a href="https://github.com/pytorch/pytorch/pull/176335">#176335</a>)</li>
+<li>Fix <code>histogram</code>/<code>histogramdd</code> cu greutate necontiguă (<a href="https://github.com/pytorch/pytorch/pull/175906">#175906</a>)</li>
+<li>S-a remediat pierderea memoriei MPS în <code>getStridedMPSNDArray</code> (<a href="https://github.com/pytorch/pytorch/pull/176648">#176648</a>)</li>
+<li>S-a adăugat verificarea erorilor pentru <code>bmm</code> pe MPS (<a href="https://github.com/pytorch/pytorch/pull/176771">#176771</a>)</li>
+<li>S-au remediat nepotrivirile tipului de jumătate de precizie în codul Metal shader (<a href="https://github.com/pytorch/pytorch/pull/176436">#176436</a>)</li>
+<li>S-a remediat forma de ieșire SDPA atunci când dimizarea capului de valoare diferă (<a href="https://github.com/pytorch/pytorch/pull/176843">#176843</a>)</li>
+<li>S-a adăugat eroare la crearea tensorului <code>torch.cdouble</code> pe MPS (<a href="https://github.com/pytorch/pytorch/pull/176985">#176985</a>)</li>
+<li>S-a rezolvat logica <code>_copy_from_and_resize</code> (<a href="https://github.com/pytorch/pytorch/pull/177606">#177606</a>)</li>
+<li>S-a remediat blocarea liniară înapoi cu channels_last grad (<a href="https://github.com/pytorch/pytorch/pull/178278">#178278</a>)</li>
+<li>S-a rezolvat depășirea umpluturii mm și condiții incorecte de aliniere (<a href="https://github.com/pytorch/pytorch/pull/178203">#178203</a>)</li>
+<li>S-au remediat coliziunile imbricate de nume de variabilă <code>ops.masked</code> în Metal codegen (<a href="https://github.com/pytorch/pytorch/pull/178304">#178304</a>)</li>
+<li>S-au remediat erorile de rulare <code>self.add_(other, alpha)</code> la locul lor cu promovarea tipului (<a href="https://github.com/pytorch/pytorch/pull/178724">#178724</a>)</li>
+<li>S-a rezolvat <code>BatchNorm</code> cu tipuri mixte de intrare/greutate (<a href="https://github.com/pytorch/pytorch/pull/178775">#178775</a>)</li>
+<li>S-a remediat o greșeală de tip swap hi/lo în Metal Philox RNG (<a href="https://github.com/pytorch/pytorch/pull/179227">#179227</a>)</li>
+<li>Construcție <code>getMPSScalar</code> permisă pentru uint64 (<a href="https://github.com/pytorch/pytorch/pull/179230">#179230</a>)</li>
+<li>S-a rezolvat <code>mm</code> cu intrări stride-0 pe macOS &lt; 26.4 (<a href="https://github.com/pytorch/pytorch/pull/180236">#180236</a>)</li>
+<li>S-a remediat efectul secundar al <code>masked_scatter</code> și comportamentul aliniat cu procesorul (<a href="https://github.com/pytorch/pytorch/pull/175622">#175622</a>)</li>
+<li>S-a remediat comportamentul necontiguu <code>lgamma</code>/<code>digamma</code>/<code>polygamma</code> (<a href="https://github.com/pytorch/pytorch/pull/175603">#175603</a>)</li>
+<li>S-a remediat <code>masked_scatter</code> pentru a păstra forma tensorului scalar (<a href="https://github.com/pytorch/pytorch/pull/174381">#174381</a>)</li>
+<li>Remediați manipularea tensoarelor <code>channels_last</code> felii (<a href="https://github.com/pytorch/pytorch/pull/181107">#181107</a>)</li>
+<li>Remediați ieșirea SDPA greșită pentru q/k/v permutat cu <code>B &gt; 1</code> (<a href="https://github.com/pytorch/pytorch/pull/181886">#181886</a>)</li>
+<li>Remediați gestionarea măștii bool în nucleul de decodare SDPA cu o trecere (<a href="https://github.com/pytorch/pytorch/pull/182311">#182311</a>)</li>
+</ul>
+<h2>ROCm</h2>
+<ul>
+<li>Remediați eroarea de construire SDPA când USE_FLASH_ATTENTION=0 USE_MEM_EFF_ATTENTION=1 (<a href="https://github.com/pytorch/pytorch/pull/177552">#177552</a>)</li>
+<li>Remediați <code>_get_amdsmi_device_index</code> pentru a returna dispozitivele în ordinea corectă (<a href="https://github.com/pytorch/pytorch/pull/178398">#178398</a>)</li>
+<li>Remediați scaled_mm validând incorect swizzle neacceptat (<a href="https://github.com/pytorch/pytorch/pull/178688">#178688</a>)</li>
+<li>Mutați rocblas.h include din spațiul de nume anonim (<a href="https://github.com/pytorch/pytorch/pull/178767">#178767</a>)</li>
+<li>Nu vă blocați pentru MHA înapoi cu dimizarea capului &gt; 192, reveniți la țiglă CK (<a href="https://github.com/pytorch/pytorch/pull/178946">#178946</a>)</li>
+<li>Nu dați greș torch.cuda.device_count() dacă este instalat pynvml (<a href="https://github.com/pytorch/pytorch/pull/175077">#175077</a>)</li>
+<li>Remediați GEMM-urile hipblaslt care se execută simultan pe mai multe fluxuri HIP (<a href="https://github.com/pytorch/pytorch/pull/179053">#179053</a>)</li>
+<li>Windows
+<ul>
+<li>Remediați eșecul linkerului cauzat de lipsa directivelor de export DLL prin antetele native (<a href="https://github.com/pytorch/pytorch/pull/179138">#179138</a>)</li>
+</ul>
+</li>
+<li>Remediați eroarea de compilare int4mm std::memcpy (<a href="https://github.com/pytorch/pytorch/pull/175410">#175410</a>)
+<ul>
+<li>Remediați încălcarea accesului Windows în trimiterea pierderilor MIOpen CTC (<a href="https://github.com/pytorch/pytorch/pull/178284">#178284</a>)</li>
+<li>Remediați legătura Windows DLL pentru norma batch (<code>-Winconsistent-dllimport</code>) (<a href="https://github.com/pytorch/pytorch/pull/179706">#179706</a>)</li>
+</ul>
+</li>
+<li>Soluție pentru erorile de interogare a evenimentelor hipGraph în watchdog NCCL (<a href="https://github.com/pytorch/pytorch/pull/175377">#175377</a>)</li>
+<li>Remediați eroarea linkerului pentru aotriton când USE_MEM_EFF_ATTENTION=ON, dar USE_FLASH_ATTENTION=OFF (<a href="https://github.com/pytorch/pytorch/pull/175079">#175079</a>)</li>
+<li>Remediați eșecul build_amd.py (hipify) atunci când submodulul MSLK lipsește (<a href="https://github.com/pytorch/pytorch/pull/175180">#175180</a>)</li>
+<li>Hipify CUdeviceptr în codul de alocare lazy scratch (<a href="https://github.com/pytorch/pytorch/pull/179978">#179978</a>)</li>
+</ul>
+<h2>XPU</h2>
+<ul>
+<li>Remediați ruptura de grafic <code>torch.compile</code> în interiorul <code>torch.autocast('xpu')</code> care provoacă nepotrivire tip dtype (<a href="https://github.com/pytorch/pytorch/pull/180309">#180309</a>)</li>
+<li>Remediați rezultatele incorecte ale <code>conv2d</code> și erorile de aliniere pentru tensorii nealiniați pe 64 de octeți pe XPU (<a href="https://github.com/pytorch/pytorch/pull/177956">#177956</a>)</li>
+<li>Remediați erorile modulului <code>nn.Embedding</code> pe XPU (<a href="https://github.com/pytorch/pytorch/pull/178987">#178987</a>)</li>
+<li>Remediați scurgerea simbolului XPU OneDNN (<a href="https://github.com/pytorch/pytorch/pull/172437">#172437</a>)</li>
+<li>Remediați meta-nucleul pentru <code>_scaled_dot_product_fused_attention_overrideable</code> pentru a păstra aspectul interogării (<a href="https://github.com/pytorch/pytorch/pull/178986">#178986</a>)</li>
+<li>Remediați setările de scalare tensorală pe XPU (<a href="https://github.com/pytorch/pytorch/pull/177810">#177810</a>)</li>
+<li>Remediați <code>DeviceOpOverrides</code> înregistrat incorect pe XPU (<a href="https://github.com/pytorch/pytorch/pull/178959">#178959</a>)</li>
+<li>Remediați versiunea Windows <code>SyclExtension</code> pentru un API 2025.3+ modificare de rupere (<a href="https://github.com/pytorch/pytorch/pull/170701">#170701</a>)</li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>Corectitudine de gardă: adnotare sursă lipsă pe float guard după recompilare, garduri lipsă pentru accesul atributelor de clasă pentru literale/enumări, gardă pe funcția constantă <code>__defaults__</code>, garda tensor-metoda căderea împotriva metodelor necunoscute și closure-hash în <code>CodeId</code>, astfel încât funcțiile din fabrică să nu fie reutilizate (<a href="https://github.com/pytorch/pytorch/pull/177103">#177103</a>, <a href="https://github.com/pytorch/pytorch/pull/177191">#177191</a>, <a href="https://github.com/pytorch/pytorch/pull/178420">#178420</a>, <a href="https://github.com/pytorch/pytorch/pull/177737">#177737</a>, <a href="https://github.com/pytorch/pytorch/pull/173512">#173512</a>)</li>
+<li>Urmărire: setari <code>@property</code> ocoliți de <code>torch.compile</code>, <code>AttributeError</code> înghițiți de <code>try</code>/<code>except</code> pe atributele tensorului, căutări dict <code>torch.Size</code> cu taste susținute de tensor, întrerupere de grafic pe membrii enumerați cu valori de clasă ZZPH4736, ZZPH4736 compilate automat, ZZPH4736 în interiorul metadatelor funcții, păstrați excepția originală în <code>GuardOnDataDependentSymNode</code> și <code>einops</code> 0.6.1 patch-ul înapoi (<a href="https://github.com/pytorch/pytorch/pull/176624">#176624</a>, <a href="https://github.com/pytorch/pytorch/pull/175611">#175611</a>, <a href="https://github.com/pytorch/pytorch/pull/177313">#177313</a>, <a href="https://github.com/pytorch/pytorch/pull/176624">#176624</a>, <a href="https://github.com/pytorch/pytorch/pull/175611">#175611</a>, <a href="https://github.com/pytorch/pytorch/pull/177313">#177313</a>, [#]174ZZ), [#]174ZZ <a href="https://github.com/pytorch/pytorch/pull/177875">#177875</a>, <a href="https://github.com/pytorch/pytorch/pull/178524">#178524</a>, <a href="https://github.com/pytorch/pytorch/pull/176016">#176016</a>, <a href="https://github.com/pytorch/pytorch/pull/177165">#177165</a>)</li>
+<li>Spărturi de graf imbricate: eroare globală în închiderile imbricate, decoratori în regiunea compilată, ruptură de graf în <code>contextlib.contextmanager</code> init și corupție de stivă părinte în <code>step_graph_break</code> (<a href="https://github.com/pytorch/pytorch/pull/176906">#176906</a>, <a href="https://github.com/pytorch/pytorch/pull/177090">#177090</a>, [5#1167ZZ), [5#6]ZZ71 <a href="https://github.com/pytorch/pytorch/pull/177408">#177408</a>)</li>
+<li>Starea de compilare și integrare: <code>torch.compiler.is_exporting()</code> returnează <code>True</code> în timpul <code>torch.compile</code>, pierderea metadatelor punctului de control de activare prin <code>autograd.Function</code> personalizat, <code>bmm</code>/<code>matmul</code> de tip mixt, <code>vjp_fn</code> sub <code>torch.compile</code>, ZZPH45FX-ZZ crash on ZZPH45FX-ZZ Cache-ul <code>group_name</code>, <code>nested_compile_region</code> introdus pe <code>fn.__code__</code> și revenirea la deprecierea <code>allow_in_graph</code> warn-spam (<a href="https://github.com/pytorch/pytorch/pull/176499">#176499</a>, <a href="https://github.com/pytorch/pytorch/pull/177396">#177396</a>, <a href="ZZPH111172ZZ">#177696</a>, <a href="https://github.com/pytorch/pytorch/pull/173883">#173883</a>, <a href="https://github.com/pytorch/pytorch/pull/178108">#178108</a>, <a href="https://github.com/pytorch/pytorch/pull/179148">#179148</a>, <a href="https://github.com/pytorch/pytorch/pull/178340">#178340</a>)</li>
+<li>Remediați extragerea indicatorului <code>cuda_stream</code> pentru <code>torch.Stream</code> generic (<a href="https://github.com/pytorch/pytorch/pull/181019">#181019</a>)</li>
+<li>Avertizați în loc să faceți o eroare pe <code>fullgraph=True</code> alternativă la eager (<a href="https://github.com/pytorch/pytorch/pull/181940">#181940</a>)</li>
+</ul>
+<h2>AOTDispatcher</h2>
+<ul>
+<li>S-a remediat blocarea AOTAutograd pe vizualizările <code>no_grad</code> ale intermediarilor diferențiabili (<a href="https://github.com/pytorch/pytorch/pull/175673">#175673</a>)</li>
+<li>S-au remediat verificările inlocuite în funcțiile autograd înapoi în timpul funcționalizării (<a href="https://github.com/pytorch/pytorch/pull/177213">#177213</a>)</li>
+</ul>
+<h2>Inductor</h2>
+<ul>
+<li>Remediați scăderea inductorului <code>floordiv</code> pentru semnătura mixtă (soluție Triton) (<a href="https://github.com/pytorch/pytorch/pull/175168">#175168</a>)</li>
+<li>Utilizați <code>Sm100CollectiveEpilogue</code> pe SM100 (<a href="https://github.com/pytorch/pytorch/pull/175305">#175305</a>)</li>
+<li>Remediați <code>aten.resize</code> în vizualizările cu pas care se suprapun (<a href="https://github.com/pytorch/pytorch/pull/176651">#176651</a>)</li>
+<li>Remediați <code>ConstructorMoverPass</code> înlocuind substituentul CPU în ieșirea graficului și creând operațiuni punctuale cu dispozitive mixte (<a href="https://github.com/pytorch/pytorch/pull/176164">#176164</a>, <a href="https://github.com/pytorch/pytorch/pull/177646">#177646</a>)</li>
+<li>Utilizați <code>VecMask::from</code> pentru măștile scalare în codul CPU (<a href="https://github.com/pytorch/pytorch/pull/178148">#178148</a>)</li>
+<li>Remediați șablonul <code>triton_main_loop_scaled_mm</code> pentru a utiliza rețeta corectă la scară (<a href="https://github.com/pytorch/pytorch/pull/178005">#178005</a>)</li>
+<li>Remediați starea de compilare învechită a <code>cpp_wrapper</code> prin resetări <code>fresh_cache</code> (<a href="https://github.com/pytorch/pytorch/pull/178162">#178162</a>)</li>
+<li>Remediați indexarea int64 cu dimensiunea M/N &gt;65k (<a href="https://github.com/pytorch/pytorch/pull/172925">#172925</a>)</li>
+<li>Remediați depășirea șablonului BMM Triton <code>grid_y</code> pentru dim-uri mari în loturi și depășirea i32 în semnătura nucleului șablonului pentru offset-uri mari de stocare (<a href="https://github.com/pytorch/pytorch/pull/178617">#178617</a>, <a href="https://github.com/pytorch/pytorch/pull/179333">#179333</a>)</li>
+<li>Remediați <code>remove_no_ops</code> eliminând incorect operațiunile pe valorile mutante (<a href="https://github.com/pytorch/pytorch/pull/174938">#174938</a>)</li>
+<li>Remediați codul constant cu zero negativ pentru backend-ul Triton (<a href="https://github.com/pytorch/pytorch/pull/176035">#176035</a>)</li>
+<li>Remediați tunerul de coborâre de coordonate care reluează incorect pe memoria cache caldă (<a href="https://github.com/pytorch/pytorch/pull/173391">#173391</a>)</li>
+<li>Remediați comparația scalară BF16/FP16 pentru a se potrivi cu eager (<a href="https://github.com/pytorch/pytorch/pull/175807">#175807</a>)</li>
+<li>Verificați în mod defensiv că <code>name</code> este în <code>buffer_read_counts</code> înainte de acces (<a href="https://github.com/pytorch/pytorch/pull/171245">#171245</a>)</li>
+<li>Remediați cpp-wrapper-ul <code>SyntaxError</code> când nucleul Triton are documente (<a href="https://github.com/pytorch/pytorch/pull/176796">#176796</a>)</li>
+<li>Remediați nepotrivirea pasului de renunțare la <code>fallback_random</code> (<a href="https://github.com/pytorch/pytorch/pull/177077">#177077</a>)</li>
+<li>Remediați <code>AssertionError</code> în reordonarea buclei <code>ForeachKernelSchedulerNode</code> după fuziune (<a href="https://github.com/pytorch/pytorch/pull/176849">#176849</a>)</li>
+<li>Remediați rotunjirea incorectă a <code>floordiv</code> (<a href="https://github.com/pytorch/pytorch/pull/177926">#177926</a>)</li>
+<li>Remediați problema în selecția AMD <code>persistent_mm_template</code> (<a href="https://github.com/pytorch/pytorch/pull/178178">#178178</a>)</li>
+<li>Configurațiile punctual cu <code>max_autotune</code> trebuie să includă configurații punctual cu <code>max_autotune_pointwise</code> (<a href="https://github.com/pytorch/pytorch/pull/177995">#177995</a>)</li>
+<li>Remediați <code>num_warps</code> când max_autotune este activat pe HIP (<a href="https://github.com/pytorch/pytorch/pull/178023">#178023</a>)</li>
+<li>Remediați discrepanțele de precizie <code>nn.Dropout</code> între implementările Triton și torță (<a href="https://github.com/pytorch/pytorch/pull/178843">#178843</a>)</li>
+<li>Remediați nepotrivirea dornică/compilată pentru întregul <code>floor_divide</code> cu divizor zero (<a href="https://github.com/pytorch/pytorch/pull/178016">#178016</a>)</li>
+<li>Acceptați părtinirea 1D în euristica addmm ATen pe ROCm (<a href="https://github.com/pytorch/pytorch/pull/179087">#179087</a>)</li>
+<li>Remediați inconsecvența <code>randn_like</code> între eager și compilare cu <code>fallback_random=True</code> (<a href="https://github.com/pytorch/pytorch/pull/177994">#177994</a>)</li>
+<li>Remediați constructorul <code>MetalScheduling</code> în MPSInductor (<a href="https://github.com/pytorch/pytorch/pull/179646">#179646</a>)</li>
+<li>Preveniți reutilizarea în flux încrucișat și reutilizarea tamponului de planificare a memoriei pentru fluxurile de utilizator (<a href="https://github.com/pytorch/pytorch/pull/178548">#178548</a>, <a href="https://github.com/pytorch/pytorch/pull/178549">#178549</a>)</li>
+<li>Remediați <code>argmax</code>/<code>argmin</code> care returnează indici incorecți pentru tensorii booleeni pe CUDA (<a href="https://github.com/pytorch/pytorch/pull/174076">#174076</a>)</li>
+<li>Remediați avansarea indicatorului de bloc pentru tensorii difuzați (<a href="https://github.com/pytorch/pytorch/pull/175008">#175008</a>)</li>
+<li>Remediați vectorizarea mascata pentru backend-ul Inductor C++ (<a href="https://github.com/pytorch/pytorch/pull/174648">#174648</a>)</li>
+<li>Remediați manipularea NaN cu bucketize în codegen Triton și Pallas <code>sign</code> pentru a se potrivi cu semantica NaN PyTorch (<a href="https://github.com/pytorch/pytorch/pull/176579">#176579</a>, <a href="https://github.com/pytorch/pytorch/pull/176814">#176814</a>)</li>
+<li>Remediați <code>UnicodeDecodeError</code> în șablonul de conversie în profunzime Triton (<a href="https://github.com/pytorch/pytorch/pull/176484">#176484</a>)</li>
+<li>Gestionați dimensiunile cu dimensiunea 0 în codul Pallas (<a href="https://github.com/pytorch/pytorch/pull/176813">#176813</a>)</li>
+<li>Remediați propagarea divizibilității <code>torch._check</code> la Triton <code>tt.divisibility</code> (<a href="https://github.com/pytorch/pytorch/pull/175755">#175755</a>)</li>
+<li>Remediați SIGSEGV pe AMD RDNA (Wave32) de la măștile de reducere eliminate din nucleele persistente (<a href="https://github.com/pytorch/pytorch/pull/176269">#176269</a>)</li>
+<li>Pallas: remediați reducerile non-stride-1 și preveniți fuziunea de reducere incompatibilă (<a href="https://github.com/pytorch/pytorch/pull/176489">#176489</a>)</li>
+<li>Remediați tipul de stocare <code>block_ptr</code> pentru buffer-uri mutate in loc (<a href="https://github.com/pytorch/pytorch/pull/177860">#177860</a>)</li>
+<li>Remediați gestionarea constantelor pentru Triton <code>constexpr</code> (<a href="https://github.com/pytorch/pytorch/pull/172354">#172354</a>)</li>
+<li>Remediați inductorul înlocuiește umbrirea bool (<code>'bool' object not callable</code>) (<a href="https://github.com/pytorch/pytorch/pull/176090">#176090</a>)</li>
+<li>Remediați inductorul <code>_split_iteration_ranges</code> care scădea silențios dimensiunile (<a href="https://github.com/pytorch/pytorch/pull/177673">#177673</a>)</li>
+<li>Remediați coborârea <code>sym_sum</code> pentru a accepta varargs (<a href="https://github.com/pytorch/pytorch/pull/178661">#178661</a>)</li>
+<li>Remediați <code>bias_addmm</code> pentru AMD (<a href="https://github.com/pytorch/pytorch/pull/178929">#178929</a>)</li>
+<li>Definiți simbolul de dimensiune a secțiunii fără suport atunci când limitele devin demonstrabile după urmărire (<a href="https://github.com/pytorch/pytorch/pull/178897">#178897</a>)</li>
+<li>Adăugați <code>isinf()</code> la <code>Float8_e4m3fn</code> pentru a remedia blocarea <code>nan_asserts</code> cu intrări fp8 (<a href="https://github.com/pytorch/pytorch/pull/160641">#160641</a>)</li>
+<li>Remediați divizarea cu zero în lansatorul de nucleu Triton când <code>Grid2DWithYZOverflow</code> (<a href="https://github.com/pytorch/pytorch/pull/178878">#178878</a>)</li>
+<li>Preveniți fuziunea utilizator-kernel cu epiloguri non-unare (<a href="https://github.com/pytorch/pytorch/pull/179735">#179735</a>)</li>
+<li>Păstrați comanda <code>torch.cond</code> (<a href="https://github.com/pytorch/pytorch/pull/179457">#179457</a>)</li>
+<li>Remediați regresia performanței cauzată de fuziunea epilogului nucleului utilizatorului (<a href="https://github.com/pytorch/pytorch/pull/176772">#176772</a>)</li>
+<li>Remediați regresia performanței <code>torch.compile</code> pentru <code>cumprod</code> înapoi (<a href="https://github.com/pytorch/pytorch/pull/170388">#170388</a>)</li>
+<li>Includeți <code>lazy_triton_compile.h</code> în antetul XPU <code>cpp_wrapper</code> (<a href="https://github.com/pytorch/pytorch/pull/180815">#180815</a>)</li>
+<li>Remediați compatibilitatea cudagraphs cu fluxul curent (<a href="https://github.com/pytorch/pytorch/pull/180916">#180916</a>)</li>
+<li>Reveniți ștampirea nativă API pentru produsul exterior BMM (<a href="https://github.com/pytorch/pytorch/pull/181658">#181658</a>)</li>
+<li>Remediați problema plăcilor cu formă dinamică (<a href="https://github.com/pytorch/pytorch/pull/181795">#181795</a>)</li>
+<li>Evitați coliziunile de nume de flux brut în Inductor (<a href="https://github.com/pytorch/pytorch/pull/182178">#182178</a>)</li>
+</ul>
+<h2>Inductor înainte de timp (AOTI)</h2>
+<ul>
+<li>Remediați încărcările incorecte AOTI de la pointerii tensorului bool din nucleele Triton definite de utilizator (<a href="https://github.com/pytorch/pytorch/pull/176353">#176353</a>)</li>
+<li>Remediați coliziunile de stare a nucleului de compilare leneră între module făcându-l pe modul în loc de global (<a href="https://github.com/pytorch/pytorch/pull/178163">#178163</a>)</li>
+<li>Remediați limita de imbricare a expresiei în cpp-wrapper atunci când nucleul combo devine prea mare (<a href="https://github.com/pytorch/pytorch/pull/180217">#180217</a>)</li>
+<li>Remediați plierea constantă în <code>run_single_threaded</code> (<a href="https://github.com/pytorch/pytorch/pull/174998">#174998</a>)</li>
+<li>Remediați memorarea în cache AOTI Eager pentru a popula memoria cache în memorie după prima compilare, evitând călătoriile dus-întors pe disc la fiecare expediere (<a href="https://github.com/pytorch/pytorch/pull/176017">#176017</a>)</li>
+<li>Remediați SIGPE adăugând logici de verificare suplimentare în codegen (<a href="https://github.com/pytorch/pytorch/pull/170669">#170669</a>)</li>
+<li>Remediați dimensiunea zgârieturii pentru TMA în pachetul C++ (<a href="https://github.com/pytorch/pytorch/pull/175385">#175385</a>)</li>
+<li>Emiteți declarația de tip <code>int64_t</code> pentru variabilele numerice ale nucleului (<a href="https://github.com/pytorch/pytorch/pull/176922">#176922</a>)</li>
+<li>Remediați compilarea leneșă a wrapperului CPP pentru argumentele tensorului scalar (<a href="https://github.com/pytorch/pytorch/pull/178478">#178478</a>)</li>
+<li>Remediați fluxul de nucleu Triton pentru contextele fluxului de utilizator (<a href="https://github.com/pytorch/pytorch/pull/178547">#178547</a>)</li>
+</ul>
+<h2>torch.fx</h2>
+<ul>
+<li>Remediați carcasa de margine în <code>get_source_partitioner</code> (<a href="https://github.com/pytorch/pytorch/pull/175935">#175935</a>)</li>
+<li>Remediați gestionarea <code>make_fx</code> a tipurilor de valori pentru obiectele opace, astfel încât valorile să fie aliniate în grafic în conformitate cu comportamentul dinamului (<a href="https://github.com/pytorch/pytorch/pull/178036">#178036</a>)</li>
+<li>Remediați <code>meta[&quot;val&quot;]</code> nepopulat pentru nodurile opace reconstruite, rezolvând problemele de clasificare a partiționarului (<a href="https://github.com/pytorch/pytorch/pull/179660">#179660</a>)</li>
+<li>Remediați graficul fx <code>repeat_interleave</code> pentru a putea fi rulat (<a href="https://github.com/pytorch/pytorch/pull/177909">#177909</a>)</li>
+<li>Remediați blocarea fuse_by_partitions când partiția nu are ieșiri externe (<a href="https://github.com/pytorch/pytorch/pull/175203">#175203</a>)</li>
+<li>Remediați set_stack_trace (<a href="https://github.com/pytorch/pytorch/pull/177332">#177332</a>)</li>
+<li>Gestionați obiectele weakref în timpul serializării graficului în GraphPickler (<a href="https://github.com/pytorch/pytorch/pull/178190">#178190</a>)</li>
+<li>Remediați eroarea de fuziune orizontală și adăugați teste de partiție pentru inductorul regional (<a href="https://github.com/pytorch/pytorch/pull/178421">#178421</a>)</li>
+</ul>
+<h2>torță.export</h2>
+<ul>
+<li>Remediați serializarea exportului pentru a gestiona ieșirile <code>List[Tensor]</code> neutilizate (<a href="https://github.com/pytorch/pytorch/pull/176677">#176677</a>)</li>
+<li>Remediați meta-kernelul MPS SDPA pentru a evita ramificarea dependentă de date (<a href="https://github.com/pytorch/pytorch/pull/177620">#177620</a>)</li>
+<li>Remediați <code>torch.export.unflatten</code> <code>KeyError</code> atunci când modulele FQN conțin sufixe <code>@N</code> (<a href="https://github.com/pytorch/pytorch/pull/179278">#179278</a>)</li>
+<li>Remediați eșecul <code>run_decompositions()</code> pentru operațiuni personalizate cu argumente <code>List[List[Tensor]]</code> (<a href="https://github.com/pytorch/pytorch/pull/176355">#176355</a>)</li>
+<li>Remediați eroarea <code>torch.quantile</code> <code>DataDependentOutputException</code> (<a href="https://github.com/pytorch/pytorch/pull/174859">#174859</a>)</li>
+<li>Remediați descompunerea <code>isin</code> folosind forme simbolice (<a href="https://github.com/pytorch/pytorch/pull/178076">#178076</a>)</li>
+</ul>
+<h2>Cuantizare</h2>
+<ul>
+<li>Remediați cuantificarea activării creând substituenți inversați duplicați (<a href="https://github.com/pytorch/pytorch/pull/180287">#180287</a>)</li>
+</ul>
+<h2>JIT</h2>
+<ul>
+<li>Silențios CPython 3.13.8 <code>inspect.getsourcelines()</code> bug (<a href="https://github.com/pytorch/pytorch/pull/179066">#179066</a>)</li>
+<li>S-a rezolvat cursa de date în registrul de tip opac (<a href="https://github.com/pytorch/pytorch/pull/175694">#175694</a>)</li>
+<li>Construcție xplat fixă: utilizați direct <code>PyObjectType::get()</code> (<a href="https://github.com/pytorch/pytorch/pull/178786">#178786</a>)</li>
+</ul>
+<h2>Functorch</h2>
+<ul>
+<li>S-a remediat <code>grad</code>/<code>vjp</code>/<code>jvp</code> care returnează zerouri sub <code>inference_mode</code> (<a href="https://github.com/pytorch/pytorch/pull/177596">#177596</a>)</li>
+<li>S-au corectat regulile de lot <code>vmap</code> pentru operatorul înapoi <code>group_norm</code> (<a href="https://github.com/pytorch/pytorch/pull/176272">#176272</a>)</li>
+<li>[functorch] Remediați pop-ul dublu în popDynamicLayerStackToDepth (<a href="https://github.com/pytorch/pytorch/pull/177585">#177585</a>)</li>
+</ul>
+<h2>torță.funcție</h2>
+<ul>
+<li>S-au remediat mesajele de eroare de împrăștiere pentru operațiunile pe loc (<a href="https://github.com/pytorch/pytorch/pull/179420">#179420</a>)</li>
+</ul>
+<h2>Componabilitate</h2>
+<ul>
+<li>S-a rezolvat gestionarea pasului în meta-înregistrările FFT (<a href="https://github.com/pytorch/pytorch/pull/175731">#175731</a>)</li>
+<li>S-au remediat mesajele de excepție afișate ca tupluri în loc de șiruri formatate (<a href="https://github.com/pytorch/pytorch/pull/175957">#175957</a>)</li>
+<li>S-a remediat eroarea de rulare <code>one_hot</code> (<a href="https://github.com/pytorch/pytorch/pull/177160">#177160</a>)</li>
+<li>S-a remediat conversia bool-în-int greșită în urmărirea simbolică (<a href="https://github.com/pytorch/pytorch/pull/177178">#177178</a>)</li>
+<li>Semantică scalară <code>item()</code> păstrată pentru tensorii de dimensiunea 1 (<a href="https://github.com/pytorch/pytorch/pull/177270">#177270</a>)</li>
+<li>S-a remediat <code>_build_proxy_for_sym_expr</code> pentru n-ary <code>sympy.Add</code> prin maparea la <code>torch.sym_sum</code> (<a href="https://github.com/pytorch/pytorch/pull/175398">#175398</a>)</li>
+</ul>
+<h2>FX</h2>
+<ul>
+<li>Remediați eroarea <code>MetaProxy</code> cauzată de omiterea expedierii (<a href="https://github.com/pytorch/pytorch/pull/181170">#181170</a>)</li>
+<li>Păstrați <code>FakeScriptObject</code> pentru opace de tip valoare (<a href="https://github.com/pytorch/pytorch/pull/181454">#181454</a>)</li>
+</ul>
+<h1>Performanță</h1>
+<h2>Inginerie de lansare</h2>
+<ul>
+<li>Adăugați modul determinist pentru testele de performanță de referință (<a href="https://github.com/pytorch/pytorch/pull/178233">#178233</a>)</li>
+<li>Remediați blocarea benchmark-ului subprocesului pentru addmm cu input_reorder (<a href="https://github.com/pytorch/pytorch/pull/177930">#177930</a>)</li>
+<li>Adăugați testarea perfului fără suport la periodicul inductorului (<a href="https://github.com/pytorch/pytorch/pull/177034">#177034</a>)</li>
+</ul>
+<h2>Autograd</h2>
+<ul>
+<li>Copie utilizată fără blocare în cârligul pachetului <code>save_on_cpu</code> pentru o descărcare mai rapidă a activării (<a href="https://github.com/pytorch/pytorch/pull/175421">#175421</a>)</li>
+</ul>
+<h2>Algebră liniară</h2>
+<ul>
+<li>Performanță îmbunătățită a <code>torch.cholesky_solve</code> pentru intrări în loturi pe CUDA prin cuSolver (<a href="https://github.com/pytorch/pytorch/pull/175898">#175898</a>)</li>
+</ul>
+<h2>torță.nn</h2>
+<ul>
+<li>S-a adăugat implementarea NEON a <code>interpolate</code> pentru biliniar/bicubic cu antialias pe ChannelsUltimele imagini RGB pe ARM (<a href="https://github.com/pytorch/pytorch/pull/176217">#176217</a>)</li>
+<li><code>upsample_bicubic2d</code> paralelizat pe dimensiunile lotului/canalului — Accelerare de 4-43 ori pentru redimensionarea încorporarii poziției VLM (<a href="https://github.com/pytorch/pytorch/pull/174578">#174578</a>)</li>
+<li>S-au eliberat q, k, v la începutul <code>multi_head_attention_forward</code> pentru a reduce utilizarea maximă a memoriei (<a href="https://github.com/pytorch/pytorch/pull/178452">#178452</a>)</li>
+</ul>
+<h2>Foreach</h2>
+<ul>
+<li>Măriți dimensiunea argumentului nucleului cu 4KB -&gt; 32KB pentru CUDA 13+ (<a href="https://github.com/pytorch/pytorch/pull/178641">#178641</a>)</li>
+<li>Adăugați calea rapidă multi-tensor pentru norma p=0 (<a href="https://github.com/pytorch/pytorch/pull/179869">#179869</a>)</li>
+</ul>
+<h2>Rară</h2>
+<ul>
+<li>Reducerea supraîncărcării CPU în operațiuni rare pentru performanță îmbunătățită (<a href="https://github.com/pytorch/pytorch/pull/179193">#179193</a>)</li>
+<li>Îmbunătățiri minore de performanță pentru <code>torch.bmm(COO, Dense)</code> (<a href="https://github.com/pytorch/pytorch/pull/175347">#175347</a>)</li>
+</ul>
+<h2>Distribuit</h2>
+<ul>
+<li>Îmbunătățiți performanța <code>AsyncMM.cu</code> prin evitarea IO/compute redundante prin <code>ElementC</code> tip void (<a href="https://github.com/pytorch/pytorch/pull/178653">#178653</a>)</li>
+<li>Îmbunătățiți performanța de creare a indicilor de echilibrare a încărcăturii cap-coadă în context (accelerare de până la 1555x pentru lungimea secvenței de 1M) (<a href="https://github.com/pytorch/pytorch/pull/178199">#178199</a>)</li>
+<li>Îmbunătățiți căutarea de la tensor la alocare în memoria simetrică NCCL (<a href="https://github.com/pytorch/pytorch/pull/176744">#176744</a>)</li>
+<li>Evitați două sonde când introduceți mânerul în memoria cache SymmMem (<a href="https://github.com/pytorch/pytorch/pull/177463">#177463</a>)</li>
+</ul>
+<h2>Punct de control distribuit (DCP)</h2>
+<ul>
+<li>Optimizați I/O de consolidare DCP pentru monturi la distanță (de la ~2h la 35s) (<a href="https://github.com/pytorch/pytorch/pull/175762">#175762</a>)</li>
+</ul>
+<h2>Dtensor</h2>
+<ul>
+<li>Îmbunătățiți performanța DTensorului pentru <code>torch.cat</code> și operațiunile pytree (<a href="https://github.com/pytorch/pytorch/pull/174879">#174879</a>)</li>
+<li>Omiteți reducerea totală inutilă a <code>total_weight</code> în DTensorul <code>nll_loss_backward</code> pentru <code>reduction='sum'</code> (<a href="https://github.com/pytorch/pytorch/pull/177233">#177233</a>)</li>
+<li>Memorați cache <code>DecompStrategy</code> și plasă falsă în DTensor (<a href="https://github.com/pytorch/pytorch/pull/175205">#175205</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel (FSDP)</h2>
+<ul>
+<li>Utilizați SymmMem pentru reducerea dispersării în FSDP (<a href="https://github.com/pytorch/pytorch/pull/177111">#177111</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel2 (FSDP2)</h2>
+<ul>
+<li>Îmbunătățiți căutarea FQN a parametrului FSDP2 de la complexitatea pătratică la complexitatea liniară (<a href="https://github.com/pytorch/pytorch/pull/174675">#174675</a>)</li>
+<li>Suprapuneți FSDP2 reducerea dispersiei cu calcul pentru rețele per parametru (<a href="https://github.com/pytorch/pytorch/pull/177319">#177319</a>)</li>
+<li>Memorați cache FSDP2 <code>shard_mesh</code> pentru a evita crearea repetată a rețelelor secundare (<a href="https://github.com/pytorch/pytorch/pull/179655">#179655</a>)</li>
+</ul>
+<h2>CPU aarch64</h2>
+<ul>
+<li>Adăugați TLS <code>stack_bounds</code> pentru a evita citirile costisitoare (<a href="https://github.com/pytorch/pytorch/pull/181137">#181137</a>)</li>
+</ul>
+<h2>CUDA</h2>
+<ul>
+<li>Actualizați opt euristici CUDA (<a href="https://github.com/pytorch/pytorch/pull/175403">#175403</a>)</li>
+<li>[CUBLAS][Blackwell] Activați spații de lucru cuBLAS de 32 MiB pe Blackwell (<a href="https://github.com/pytorch/pytorch/pull/175344">#175344</a>)</li>
+<li>[CUDA] [PERFORMANȚĂ] Îmbunătățiți performanța pentru <code>RowwiseScaledMM.cu</code> prin evitarea IO/compute redundante prin indicarea faptului că tipul <code>ElementC</code> este nul (<a href="https://github.com/pytorch/pytorch/pull/178644">#178644</a>)</li>
+<li>[CUDA] [PERFORMANȚĂ] Îmbunătățiți performanța pentru <code>ScaledGroupMM.cu</code> prin evitarea IO/compute redundante prin indicarea faptului că tipul <code>ElementC</code> este nul (<a href="https://github.com/pytorch/pytorch/pull/178325">#178325</a>)</li>
+<li>[CUDA][TensorIterator] Îmbunătățiți nucleul elementwise vectorizat: cache de instrucțiuni (<a href="https://github.com/pytorch/pytorch/pull/175336">#175336</a>)</li>
+<li>[pt] Vectorizare Reland vec8 (<a href="https://github.com/pytorch/pytorch/pull/176352">#176352</a>)</li>
+<li>Folosiți aminmax în loc de nucleele min și max în histc (<a href="https://github.com/pytorch/pytorch/pull/178011">#178011</a>)</li>
+</ul>
+<h2>MPS</h2>
+<ul>
+<li><code>cross</code> reimplementat ca nucleu metal cu o singură etapă (<a href="https://github.com/pytorch/pytorch/pull/175498">#175498</a>)</li>
+<li>MPSGraph <code>nonzero</code> a fost înlocuit cu prefixul nativ Metal-sum + scatter (<a href="https://github.com/pytorch/pytorch/pull/178484">#178484</a>)</li>
+<li>Accelerat <code>RMSNorm</code> pe MPS (<a href="https://github.com/pytorch/pytorch/pull/180173">#180173</a>)</li>
+<li>S-a eliminat sincronizarea <code>.item()</code> în <code>_amp_non_finite_check_and_unscale_mps</code> (<a href="https://github.com/pytorch/pytorch/pull/180267">#180267</a>)</li>
+</ul>
+<h2>ROCm</h2>
+<ul>
+<li>Accesați direct scalari GPU dacă largeBar este activat, evitând copierea D2H (<a href="https://github.com/pytorch/pytorch/pull/177023">#177023</a>)</li>
+<li>Îmbunătățirea performanței operatorului TopK prin preluare RadixSelect (<a href="https://github.com/pytorch/pytorch/pull/174897">#174897</a>, <a href="https://github.com/pytorch/pytorch/pull/177149">#177149</a>, <a href="https://github.com/pytorch/pytorch/pull/178188">#178188</a>, <a href="https://github.com/pytorch/pytorch/pull/174837">#174837</a>)</li>
+<li>Desfășurare îmbunătățită a buclei nucleului prin folosirea compilatorului (<a href="https://github.com/pytorch/pytorch/pull/177697">#177697</a>)</li>
+<li>Eliminați necesitatea unui gard scump în nucleul de normalizare (<a href="https://github.com/pytorch/pytorch/pull/175286">#175286</a>)</li>
+<li>Evitați turnarea dublă în ReduceLogicKernel (<a href="https://github.com/pytorch/pytorch/pull/176132">#176132</a>)</li>
+<li>În group_gemm, utilizați un nucleu nou pentru toate K cazuri egale (<a href="https://github.com/pytorch/pytorch/pull/173502">#173502</a>)</li>
+<li>Utilizați modelarea de tip hardware nativ BFloat16 (<a href="https://github.com/pytorch/pytorch/pull/178814">#178814</a>)</li>
+<li>Folosiți nucleul optimizat în mosaic pentru LayerNorm gamma beta înapoi (<a href="https://github.com/pytorch/pytorch/pull/179019">#179019</a>)</li>
+<li>Ajustați ocuparea Flex-Attention pe gfx942 pentru head_dim 64/128/256 (<a href="https://github.com/pytorch/pytorch/pull/176261">#176261</a>)</li>
+</ul>
+<h2>XPU</h2>
+<ul>
+<li>Eliminați sincronizarea inutilă de la dispozitiv la gazdă în <code>torch.nn.functional.one_hot</code> pentru XPU, omitând verificările de validare a limitelor necesare numai pe CPU (<a href="https://github.com/pytorch/pytorch/pull/179831">#179831</a>)</li>
+<li>Adăugați configurații GEMM la euristica de reglare automată XPU (<a href="https://github.com/pytorch/pytorch/pull/177647">#177647</a>)</li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>Apărări mai rapide: tabel de expediere <code>GUARD_VALUE_DISPATCH</code>, cale rapidă <code>requires_grad</code>, <code>DICT_NOT_CONTAINS</code>/<code>SET_NOT_CONTAINS</code>, <code>PyType_GetDict</code> pe Python ≥3.12, urmărire a versiunii dict sigure pentru fir, fără recompilări la optimizarea obiectelor de trecere opace și opace (<a href="https://github.com/pytorch/pytorch/pull/176033">#176033</a>, <a href="https://github.com/pytorch/pytorch/pull/177158">#177158</a>, <a href="https://github.com/pytorch/pytorch/pull/176053">#176053</a>, <a href="https://github.com/pytorch/pytorch/pull/179170">#179170</a>, <a href="https://github.com/pytorch/pytorch/pull/178703">#178703</a>, <a href="https://github.com/pytorch/pytorch/pull/176053">#176053</a>, [#176032] <a href="https://github.com/pytorch/pytorch/pull/175006">#175006</a>)</li>
+<li>Urmărire mai rapidă: <code>tree_map_with_path</code>, trecere post-trasare cu pliere constantă <code>elementwise_dtypes</code>, <code>inline_invoke_subgraph</code>, emite intermediari de ieșire subgraf numai pentru efectele secundare observate, eliminați <code>realize_all</code> inutil în <code>speculate_subgraph</code>, omiteți copiile <code>SymInt</code> în <code>TENSOR_SUBCLASS_METADATA_MATCH</code> și evitați ciclul de închidere ZZPH574 (<a href="https://github.com/pytorch/pytorch/pull/174146">#174146</a>, <a href="https://github.com/pytorch/pytorch/pull/177743">#177743</a>, <a href="https://github.com/pytorch/pytorch/pull/176082">#176082</a>, <a href="https://github.com/pytorch/pytorch/pull/177368">#177368</a>, <a href="https://github.com/pytorch/pytorch/pull/176742">#176742</a>, [#1754ZZ), [#1754ZZ), [#1754ZZ), [#17540ZZ] <a href="https://github.com/pytorch/pytorch/pull/175660">#175660</a>)</li>
+</ul>
+<h2>AOTAutograd</h2>
+<ul>
+<li>S-a omis calculul scump <code>debug_lines</code> în memoria cache AOT autograd (<a href="https://github.com/pytorch/pytorch/pull/179733">#179733</a>)</li>
+<li>Am accelerat <code>ConfigModule._get_dict</code> evitând lucrările inutile (<a href="https://github.com/pytorch/pytorch/pull/179734">#179734</a>)</li>
+</ul>
+<h2>Inductor</h2>
+<ul>
+<li>Adăugați opțiunea <code>donate_graph_module</code> la <code>standalone_compile</code> pentru a evita copii suplimentare ale modulelor grafice (<a href="https://github.com/pytorch/pytorch/pull/179910">#179910</a>)</li>
+<li>Rescrieți <code>F.pad</code> multi-consumator ca <code>torch.cat</code> pentru zero copie (<a href="https://github.com/pytorch/pytorch/pull/177216">#177216</a>)</li>
+<li>ROCm: activați pipelining pentru FlexAttention (<a href="https://github.com/pytorch/pytorch/pull/176676">#176676</a>)</li>
+<li>CPU: puneți <code>remove_identity</code> la locul lor pentru ca inferența să se alinieze cu <code>pre_grad_passes</code> (<a href="https://github.com/pytorch/pytorch/pull/177805">#177805</a>)</li>
+<li>CPU: siguranța <code>round</code> și <code>to</code> în cantitate (<a href="https://github.com/pytorch/pytorch/pull/171699">#171699</a>)</li>
+<li>Remediați numărul de fire OMP codificate în <code>torch.compile</code> (<a href="https://github.com/pytorch/pytorch/pull/170585">#170585</a>)</li>
+</ul>
+<h2>Inductor înainte de timp (AOTI)</h2>
+<ul>
+<li>Conversie lot cubin-to-obj folosind ansamblul <code>.incbin</code>, reducând dramatic timpul de compilare AOTI pentru modelele cu multe nuclee Triton (de exemplu, accelerare de ~640x în faza de încorporare cubină pentru un MoE cu 4 straturi cu 661 cubine) (<a href="ZZ">#177864</a>PH135</li>
+<li>Paralelizați compilarea PTX-to-fatbin când <code>emit_multi_arch_kernel</code> este activat, economisind câteva minute la exportul AOTI pentru modele mari (<a href="https://github.com/pytorch/pytorch/pull/177904">#177904</a>)</li>
+</ul>
+<h2>torch.fx</h2>
+<ul>
+<li>Remediați generarea de nume pătratice în <code>_NamespaceBase.create_name</code>, îmbunătățind semnificativ performanța pentru graficele cu multe noduri (<a href="https://github.com/pytorch/pytorch/pull/176515">#176515</a>, <a href="https://github.com/pytorch/pytorch/pull/177217">#177217</a>)</li>
+<li>Propagați adnotări personalizate în afirmațiile de rulare (<a href="https://github.com/pytorch/pytorch/pull/170796">#170796</a>)</li>
+</ul>
+<h2>torță.export</h2>
+<ul>
+<li>Omiteți serializarea tensorului duplicat atunci când salvați mai multe programe exportate (<a href="https://github.com/pytorch/pytorch/pull/176880">#176880</a>)</li>
+</ul>
+<h2>ONNX</h2>
+<ul>
+<li><code>_jit_pass_onnx_deduplicate_initializers</code> optimizat de la O(N^2) la O(N) (<a href="https://github.com/pytorch/pytorch/pull/175888">#175888</a>)</li>
+</ul>
+<h2>JIT</h2>
+<ul>
+<li><code>can_compile_class</code> stocat în cache și inferență de tip scurtcircuitat pentru ProcessGroup (<a href="https://github.com/pytorch/pytorch/pull/179396">#179396</a>)</li>
+</ul>
+<h2>Functorch</h2>
+<ul>
+<li>[FUNCTORCH] Folosiți [] în loc de list() pentru o performanță îmbunătățită (<a href="https://github.com/pytorch/pytorch/pull/175491">#175491</a>)</li>
+</ul>
+<h2>Componabilitate</h2>
+<ul>
+<li><code>mm</code>/<code>addmm</code> descompus pentru a se înmulți punctual când K==1, obținând o accelerare de până la 1,55x pentru înmulțirile matricei asemănătoare produsului exterior (<a href="https://github.com/pytorch/pytorch/pull/175825">#175825</a>)</li>
+<li>Viteza de urmărire îmbunătățită prin indicatorul de configurare <code>aggressive_guard_free_semantics</code> (<a href="https://github.com/pytorch/pytorch/pull/174654">#174654</a>)</li>
+<li>Prag redus pentru apelarea <code>sympy.factor</code> la 50, evitând simplificarea simbolică costisitoare pentru expresiile mari (<a href="https://github.com/pytorch/pytorch/pull/177779">#177779</a>)</li>
+<li>S-a adăugat cache de expresii per-SymNode, reducând calculul simbolic redundant (<a href="https://github.com/pytorch/pytorch/pull/175353">#175353</a>)</li>
+</ul>
+<h1>Documentație</h1>
+<h2>Inginerie de lansare</h2>
+<ul>
+<li>Detectează automat redirecționările documente lipsă pentru fișierele mutate/șterse (<a href="https://github.com/pytorch/pytorch/pull/173805">#173805</a>)</li>
+<li>Adăugați crearea fișierului <code>.nojekyll</code> în scriptul CPP doc push (<a href="https://github.com/pytorch/pytorch/pull/179721">#179721</a>)</li>
+<li>Simplificați condiția pentru jobul Linux-docs (<a href="https://github.com/pytorch/pytorch/pull/180391">#180391</a>)</li>
+<li>Omiteți <code>llms-full.txt</code> în timpul creării Sphinx și generați-l în push nocturn (<a href="https://github.com/pytorch/pytorch/pull/181070">#181070</a>)</li>
+<li>Dezactivați <code>llms-full.txt</code> (<a href="https://github.com/pytorch/pytorch/pull/181141">#181141</a>)</li>
+<li>Remediați legătura către documentele stabile cu torță C++ (<a href="https://github.com/pytorch/pytorch/pull/181613">#181613</a>)</li>
+<li>Folosiți clona completă pentru compilarea documentelor pentru a remedia blocarea nocturnă (<a href="https://github.com/pytorch/pytorch/pull/181661">#181661</a>)</li>
+<li>Adăugați intrare în modul de finalizare la acțiunea de configurare-linux (<a href="https://github.com/pytorch/pytorch/pull/181702">#181702</a>)</li>
+<li>Faceți ca compilarea documentelor să se comporte la fel pentru <code>push=true</code> și <code>push=false</code> (<a href="https://github.com/pytorch/pytorch/pull/181921">#181921</a>)</li>
+<li>Reduceți dimensiunea de navigare a barei laterale pentru paginile API generate (<a href="https://github.com/pytorch/pytorch/pull/181943">#181943</a>)</li>
+</ul>
+<h2>Python Frontend</h2>
+<ul>
+<li><code>get_device_capability</code> documentat și clarificarea tipurilor de d acceptate (<a href="https://github.com/pytorch/pytorch/pull/178397">#178397</a>)</li>
+<li>S-a remediat o greșeală de tipar în documentul <code>index_copy</code> (<a href="https://github.com/pytorch/pytorch/pull/175843">#175843</a>)</li>
+<li>Document <code>amax</code> actualizat (<a href="https://github.com/pytorch/pytorch/pull/175863">#175863</a>)</li>
+<li>Document <code>take_along_dim</code> actualizat (<a href="https://github.com/pytorch/pytorch/pull/175844">#175844</a>)</li>
+</ul>
+<h2>torță.nn</h2>
+<ul>
+<li>S-a remediat șirul documentar de atenție varlen (<a href="https://github.com/pytorch/pytorch/pull/175261">#175261</a>)</li>
+<li>S-a remediat nepotrivirea dispozitivului în exemplul de docstring <code>scaled_dot_product_attention</code> (<a href="https://github.com/pytorch/pytorch/pull/178684">#178684</a>)</li>
+<li>S-a remediat forma incorectă <code>attn_mask</code> în documentele <code>scaled_dot_product_attention</code> (<a href="https://github.com/pytorch/pytorch/pull/177999">#177999</a>)</li>
+<li>S-a clarificat comportamentul implicit al parametrului <code>RMSNorm</code> <code>eps</code> (<a href="https://github.com/pytorch/pytorch/pull/173887">#173887</a>)</li>
+<li>Documente îmbunătățite <code>Conv2d</code>: variabilă matematică clarificată la maparea parametrilor și corelație încrucișată fixă (<a href="https://github.com/pytorch/pytorch/pull/178965">#178965</a>)</li>
+</ul>
+<h2>lanternă.optim</h2>
+<ul>
+<li>Adăugați un exemplu de utilizare minimă la șirul de documente al optimizatorului Muon (#177029) (<a href="https://github.com/pytorch/pytorch/pull/177262">#177262</a>)</li>
+</ul>
+<h2>C++ Frontend</h2>
+<ul>
+<li>Documente ABI stabile îmbunătățite pentru macrocomenzile de expediere numai pentru antet și <code>STD_TORCH_CHECK</code> (<a href="https://github.com/pytorch/pytorch/pull/177996">#177996</a>, <a href="https://github.com/pytorch/pytorch/pull/177997">#177997</a>)</li>
+<li>Documente C++ restructurate (<a href="https://github.com/pytorch/pytorch/pull/174096">#174096</a>)</li>
+</ul>
+<h2>Distribuit</h2>
+<ul>
+<li>Documentați semantica de grupare și planificare a comunicațiilor FSDP2 (<a href="https://github.com/pytorch/pytorch/pull/176318">#176318</a>)</li>
+</ul>
+<h2>CUDA</h2>
+<ul>
+<li>[Typo] sau -&gt; to (<a href="https://github.com/pytorch/pytorch/pull/179265">#179265</a>)</li>
+<li>[BE] Tesor -&gt; Tensor (<a href="https://github.com/pytorch/pytorch/pull/175061">#175061</a>)</li>
+<li>[Tyro] Silențios -&gt; Destul de (<a href="https://github.com/pytorch/pytorch/pull/179266">#179266</a>)</li>
+<li>Documentați API-urile publice folosind o abilitate Claude (<a href="https://github.com/pytorch/pytorch/pull/175578">#175578</a>)</li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>Îmbunătățiți documentația <code>nonstrict_trace</code> (<a href="https://github.com/pytorch/pytorch/pull/172395">#172395</a>)</li>
+</ul>
+<h2>AOTDispatcher</h2>
+<ul>
+<li>Tipuri d de intrare și ieșire acceptate documentate pentru operațiuni personalizate (<a href="https://github.com/pytorch/pytorch/pull/175452">#175452</a>)</li>
+</ul>
+<h2>Inductor</h2>
+<ul>
+<li>Remediați instrucțiunile de remediere incorecte din avertismentul cudagraph în așteptare-înapoi (<a href="https://github.com/pytorch/pytorch/pull/176865">#176865</a>)</li>
+</ul>
+<h2>torch.fx</h2>
+<ul>
+<li>Actualizați și corectați documentația pentru operatorul Cond (<a href="https://github.com/pytorch/pytorch/pull/175419">#175419</a>)</li>
+</ul>
+<h1>Dezvoltatori</h1>
+<h2>Inginerie de lansare</h2>
+<ul>
+<li>Actualizați CXX_STANDARD la C++20 pentru ținte de compilare (<a href="https://github.com/pytorch/pytorch/pull/178343">#178343</a>)</li>
+<li>Eliminați codul legacy_nvidia_driver (<a href="https://github.com/pytorch/pytorch/pull/175363">#175363</a>)</li>
+<li>Schimbați lista de arc CUDA implicită la sm_7.5 (<a href="https://github.com/pytorch/pytorch/pull/175574">#175574</a>)</li>
+<li>Mutați scripturile de compilare binare de la <code>.circleci/</code> la <code>.ci/pytorch/</code> și curățați copiile vechi (<a href="https://github.com/pytorch/pytorch/pull/175930">#175930</a>, <a href="https://github.com/pytorch/pytorch/pull/175915">#175915</a>, <a href="https://github.com/pytorch/pytorch/pull/175917">#175917</a>)</li>
+<li>Adăugați configurația de mapare a etichetelor de rulare ARC și suport pentru experiment la determinatorul de alergători (<a href="https://github.com/pytorch/pytorch/pull/177803">#177803</a>, <a href="https://github.com/pytorch/pytorch/pull/177804">#177804</a>)</li>
+<li>Folosiți sccache atunci când este disponibil pentru versiuni mai rapide (<a href="https://github.com/pytorch/pytorch/pull/175556">#175556</a>)</li>
+<li>Standardizați instalarea ninja la PyPI (<a href="https://github.com/pytorch/pytorch/pull/179508">#179508</a>)</li>
+<li>Eliminați versiunea veche OpenSSL 1.1.1k (<a href="https://github.com/pytorch/pytorch/pull/179513">#179513</a>)</li>
+<li>Eliminați referințele învechite CentOS-7 (<a href="https://github.com/pytorch/pytorch/pull/179507">#179507</a>)</li>
+<li>Eliminați UCC/UCX din versiunile Docker (<a href="https://github.com/pytorch/pytorch/pull/175607">#175607</a>)</li>
+</ul>
+<h2>Autograd</h2>
+<ul>
+<li><code>numel</code>, <code>dim</code>, <code>get_device</code>, <code>storage_offset</code>, <code>is_contiguous</code> înregistrat în <code>native_functions.yaml</code> (<a href="https://github.com/pytorch/pytorch/pull/177200">#177200</a>)</li>
+</ul>
+<h2>torță.nn</h2>
+<ul>
+<li>S-a adăugat înregistrarea flop la varlen attention (<a href="https://github.com/pytorch/pytorch/pull/179500">#179500</a>)</li>
+</ul>
+<h2>Rară</h2>
+<ul>
+<li><code>thrust/pair.h</code> inclus în fiecare unitate de traducere în care este utilizat <code>thrust::pair</code> (<a href="https://github.com/pytorch/pytorch/pull/169267">#169267</a>)</li>
+<li>S-a implementat căptușeală fără ramuri și fără gardă+operator mul pentru sparsity semi-structurat (<a href="https://github.com/pytorch/pytorch/pull/177699">#177699</a>)</li>
+</ul>
+<h2>Construiți front-end</h2>
+<ul>
+<li><code>CMAKE_CUDA_FLAGS</code> inclus în raportul de setări de construcție (<a href="https://github.com/pytorch/pytorch/pull/175236">#175236</a>)</li>
+<li>C++20 impus pentru compilarea dispozitivelor XPU SYCL (<a href="https://github.com/pytorch/pytorch/pull/179497">#179497</a>)</li>
+</ul>
+<h2>Distribuit</h2>
+<ul>
+<li>Adăugați un nume de profil la colectivele NCCL (<a href="https://github.com/pytorch/pytorch/pull/173837">#173837</a>)</li>
+<li>Adăugați numărul de secvență colectiv NCCL (<code>seq_num</code>) la urmele de profiler Kineto (<a href="https://github.com/pytorch/pytorch/pull/177148">#177148</a>)</li>
+<li>Adăugați <code>RECORD_PARAM_COMMS</code> la operațiunile CUDA de memorie simetrică pentru metadatele ProcessGroup în urmele de profiler (<a href="https://github.com/pytorch/pytorch/pull/178571">#178571</a>)</li>
+<li>Capturați steag asincron al colectivelor în urmărirea execuției PyTorch (<a href="https://github.com/pytorch/pytorch/pull/169416">#169416</a>)</li>
+<li>TorchComms: integrarea serverului de depanare Flight Recorder și suport pentru cârlig (<a href="https://github.com/pytorch/pytorch/pull/175270">#175270</a>, <a href="https://github.com/pytorch/pytorch/pull/175561">#175561</a>, <a href="https://github.com/pytorch/pytorch/pull/178359">#178359</a>)</li>
+<li>Refactorizare <code>NCCLDevCommManager</code> API design (<a href="https://github.com/pytorch/pytorch/pull/177380">#177380</a>)</li>
+<li>ROCm: utilizați <code>amdsmi</code> în loc de <code>rocmsmi</code> pentru comunicarea intra-nod (<a href="https://github.com/pytorch/pytorch/pull/176506">#176506</a>)</li>
+<li>SymmMem: Îmbunătățiți igiena CUDA (<a href="https://github.com/pytorch/pytorch/pull/175616">#175616</a>)</li>
+<li>SymmMem: utilizați gazda API pentru a obține pointerul peer NCCL (<a href="https://github.com/pytorch/pytorch/pull/176570">#176570</a>)</li>
+<li>Împărțiți importul <code>_BackendWrapper</code> în modulul <code>torchcomms._backend_wrapper</code> (<a href="https://github.com/pytorch/pytorch/pull/177157">#177157</a>, <a href="https://github.com/pytorch/pytorch/pull/178352">#178352</a>)</li>
+<li>ROCm: Activați testele unitare cpp/c10d (<a href="https://github.com/pytorch/pytorch/pull/169063">#169063</a>)</li>
+<li>Remediați scriptul FR pentru colectivul combinat neprogramat (<a href="https://github.com/pytorch/pytorch/pull/177076">#177076</a>)</li>
+</ul>
+<h2>Dtensor</h2>
+<ul>
+<li>Adăugați opțiunea personalizată <code>_dtensor::mesh_get_process_group</code> (<a href="https://github.com/pytorch/pytorch/pull/178116">#178116</a>)</li>
+<li>Adăugați opțiune personalizată pentru căutarea subrețea aplatizată în timpul urmăririi <code>compile_on_one_rank</code> (<a href="https://github.com/pytorch/pytorch/pull/178889">#178889</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel2 (FSDP2)</h2>
+<ul>
+<li>Remediați sugestiile de tip de argument <code>fully_shard</code> pentru o mai bună consistență a verificării tipului (<a href="https://github.com/pytorch/pytorch/pull/171574">#171574</a>)</li>
+</ul>
+<h2>MPS</h2>
+<ul>
+<li>Compilare standardizată a nucleului de metal în jurul <code>AsyncCompile</code> (<a href="https://github.com/pytorch/pytorch/pull/179838">#179838</a>)</li>
+<li>S-a eliminat verificarea pre-MacOS14 din <code>MpsDeviceInterface</code> (<a href="https://github.com/pytorch/pytorch/pull/175804">#175804</a>) <em>(din categoria greșită)</em></li>
+</ul>
+<h2>XPU</h2>
+<ul>
+<li>Aplicați C++20 pentru compilarea dispozitivului XPU SYCL (<a href="https://github.com/pytorch/pytorch/pull/179497">#179497</a>, <a href="https://github.com/pytorch/pytorch/pull/179613">#179613</a>)</li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>Reproducție/depanare: generator de repro <code>after_aot</code> în <code>fx_graph_runnable</code>, elimină codul octet al cadrului de reluare în <code>tlparse</code> și rulează trecerea pre-grad înainte de <code>prepare_aot_module_simplified</code> (<a href="https://github.com/pytorch/pytorch/pull/179657">#179657</a>, <a href="ZZPH1438">#166940</a>, <a href="https://github.com/pytorch/pytorch/pull/178394">#178394</a>)</li>
+<li>Exportați instalațiile sanitare: aruncați un steag inutil de la <code>dynamo_graph_capture_for_export</code> și acceptați <code>torch._ops.Overload</code> (<a href="https://github.com/pytorch/pytorch/pull/175646">#175646</a>, <a href="https://github.com/pytorch/pytorch/pull/175647">#175647</a>)</li>
+</ul>
+<h2>AOTDispatcher</h2>
+<ul>
+<li>Codegen <code>AOTDispatchSubclassWrapper</code> (<a href="https://github.com/pytorch/pytorch/pull/176741">#176741</a>)</li>
+<li>S-a adăugat suport pentru cheile cache bazate pe UUID pentru permisele personalizate pre-grad (<a href="https://github.com/pytorch/pytorch/pull/177403">#177403</a>) <em>(din categoria greșită)</em></li>
+</ul>
+<h2>Inductor</h2>
+<ul>
+<li>Refactorizați <code>autotune_select_algorithm</code> pentru a returna întotdeauna un tuplu <code>(node, choice)</code> (<a href="https://github.com/pytorch/pytorch/pull/177181">#177181</a>)</li>
+<li>Adăugați valorile distanței de intrare min/max la nodurile de planificare (<a href="https://github.com/pytorch/pytorch/pull/175730">#175730</a>)</li>
+<li>Refactorează <code>autoheuristic_use</code>/<code>collect</code> pentru a facilita configurarea/stabilirea implicită a AH pentru diferite operațiuni (<a href="https://github.com/pytorch/pytorch/pull/180276">#180276</a>)</li>
+</ul>
+<h2>torch.fx</h2>
+<ul>
+<li>Adăugați adnotări de tip la tipurile de bază torță/fx (<a href="https://github.com/pytorch/pytorch/pull/179590">#179590</a>)</li>
+<li>Adăugați adnotări de tip la torch/fx <code>operator_schemas</code> și <code>subgraph_rewriter</code> (<a href="https://github.com/pytorch/pytorch/pull/179761">#179761</a>)</li>
+<li>Adăugați adnotări de tip la <code>torch/fx/experimental/migrate_gradual_types</code> (<a href="https://github.com/pytorch/pytorch/pull/180070">#180070</a>)</li>
+<li>Adăugați adnotări de tip la proxy torță/fx, interpret, simbol (<a href="https://github.com/pytorch/pytorch/pull/179718">#179718</a>)</li>
+<li>Adăugați adnotări de tip la torch/fx/experimental proxy_tensor (<a href="https://github.com/pytorch/pytorch/pull/179864">#179864</a>)</li>
+<li>Îmbunătățiți coerența între numele variabilei și adnotarea de tastare (<a href="https://github.com/pytorch/pytorch/pull/176291">#176291</a>)</li>
+<li>Adăugați sincronizarea la metoda GraphPickler.loads (<a href="https://github.com/pytorch/pytorch/pull/175440">#175440</a>)</li>
+<li>Aplicați up007 și up045 la torță/fx (<a href="https://github.com/pytorch/pytorch/pull/176308">#176308</a>)</li>
+<li>Eliminați mai multe funcții nedocumentate (<a href="https://github.com/pytorch/pytorch/pull/175663">#175663</a>)</li>
+</ul>
+<h2>JIT</h2>
+<ul>
+<li><code>torch/csrc/utils/six.h</code> eliminat (<a href="https://github.com/pytorch/pytorch/pull/179110">#179110</a>)</li>
+<li>Runtime JIT/Inductor codegen actualizat la C++20 (<a href="https://github.com/pytorch/pytorch/pull/176502">#176502</a>) <em>(din categoria greșită)</em></li>
+</ul>
+<h2>Componabilitate</h2>
+<ul>
+<li>S-a șters <code>size_vars</code> / <code>size_hint</code> API (<a href="https://github.com/pytorch/pytorch/pull/175365">#175365</a>)</li>
+<li>S-au schimbat expresiile simbolice pentru a utiliza <code>FloorDiv</code> și <code>Mod</code> în loc de <code>//</code> și <code>%</code> pe exprs SymPy (<a href="https://github.com/pytorch/pytorch/pull/177051">#177051</a>)</li>
+<li>Noduri inversate etichetate prin <code>_patch_autograd_grad</code> și trecere remat actualizată (<a href="https://github.com/pytorch/pytorch/pull/179105">#179105</a>)</li>
+<li>S-a adăugat suport <code>fast_bind</code> în <code>normalize_function</code> pentru FakeTensor (<a href="https://github.com/pytorch/pytorch/pull/175740">#175740</a>)</li>
+</ul>
+<h2>Cafea2</h2>
+<ul>
+<li>Hipsparselt activat în versiunile caffe2 HIP pentru ROCm (<a href="https://github.com/pytorch/pytorch/pull/175810">#175810</a>)</li>
+<li>S-a remediat deducerea ambiguă a tipului de returnare pybind11 3.0.3 în caffe2 (<a href="https://github.com/pytorch/pytorch/pull/179277">#179277</a>)</li>
+</ul>
+<h2>Experiență de dezvoltator</h2>
+<ul>
+<li>S-a adăugat comanda <code>clean</code> la configurația de rotire (<a href="https://github.com/pytorch/pytorch/pull/167550">#167550</a>)</li>
+<li>S-a mutat gestionarea variabilelor de mediu de la <code>setup.py</code> la CMake (<a href="https://github.com/pytorch/pytorch/pull/177640">#177640</a>)</li>
+</ul>
+<h1>Securitate</h1>
+<h2>Inginerie de lansare</h2>
+<ul>
+<li>Fixați acțiunile GitHub terță parte în SHA și extrageți expresii nesigure (<a href="https://github.com/pytorch/pytorch/pull/178638">#178638</a>)</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Sursa</strong> <a href="https://github.com/pytorch/pytorch">pytorch/pytorch</a> · <code>v2.12.0</code> · 2026-05-13 · <a href="https://github.com/pytorch/pytorch/releases/tag/v2.12.0">lansare în amonte</a>
+<em>Oglindă textual pentru indexare. Toate drepturile aparțin proiectului din amonte.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.12.0" target="_blank" rel="noopener"> Schimbați lista · Original pe GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/pytorch/2.12.1"> <span class="k">← Ue</span> <span class="t">v2.12.1</span> </a> <a href="/releases/pytorch/2.11.0"> <span class="k">Anterior →</span> <span class="t">v2.11.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sursă</div> <ul class="rail-list"> <li> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.12.0" target="_blank" rel="noopener"> <span>Original pe GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener"> <span>pytorch/pytorch</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pe această pagină</summary> <nav> <a href="#" class>Construiți front-end</a><a href="#" class>Distribuit</a><a href="#" class>TorchElastic</a><a href="#" class>MPS</a><a href="#" class>Inductor</a><a href="#" class>Inginerie de lansare</a><a href="#" class>Algebră liniară</a><a href="#" class>FullyShardedDataParallel2 (FSDP2)</a><a href="#" class>Profiler</a><a href="#" class>Dinamo</a><a href="#" class>Inginerie de lansare</a><a href="#" class>Python Frontend</a><a href="#" class>Foreach</a><a href="#" class>Distribuit</a><a href="#" class>Dtensor</a><a href="#" class>FullyShardedDataParallel2 (FSDP2)</a><a href="#" class>TorchElastic</a><a href="#" class>CPU x86</a><a href="#" class>CUDA</a><a href="#" class>MPS</a><a href="#" class>ROCm</a><a href="#" class>XPU</a><a href="#" class>Profiler</a><a href="#" class>Dinamo</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Istoricul versiunilor</summary> <ul class="rail-list"> <li> <a href="/releases/pytorch/2.15.0"> <span class="v">v2.15.0</span> <span class="d">26-10-28</span> </a> </li><li> <a href="/releases/pytorch/2.14.1"> <span class="v">v2.14.1</span> <span class="d">26-09-30</span> </a> </li><li> <a href="/releases/pytorch/2.14.0"> <span class="v">v2.14.0</span> <span class="d">26-09-02</span> </a> </li><li> <a href="/releases/pytorch/2.13.0"> <span class="v">v2.13.0</span> <span class="d">26-07-08</span> </a> </li><li> <a href="/releases/pytorch/2.12.1"> <span class="v">v2.12.1</span> <span class="d">26-06-18</span> </a> </li><li> <a href="/releases/pytorch/2.12.0" aria-current="true"> <span class="v">v2.12.0</span> <span class="d">26-05-13</span> </a> </li><li> <a href="/releases/pytorch/2.11.0"> <span class="v">v2.11.0</span> <span class="d">26-03-23</span> </a> </li><li> <a href="/releases/pytorch/2.10.0"> <span class="v">v2.10.0</span> <span class="d">26-01-21</span> </a> </li> </ul> <a href="/ro/releases/pytorch" class="mono rail-all"> Vezi toate 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ro/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Informații despre lansări open-source, publicate zilnic.</p> </div> <div class="footer-col"> <h3>Urmări</h3> <ul> <li><a href="/ro/releases">Lansări</a></li> <li><a href="/ro/projects">Proiecte</a></li> <li><a href="/ro/releases.xml">Flux RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arhivă</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arhiva chineză</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Note tehnice</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Me</h3> <ul> <li><a href="/privacy">Politica de confidențialitate</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note-urile aparțin proiectelor lor din amonte.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Căutați versiuni"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Căutați versiuni, proiecte, versiuni..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

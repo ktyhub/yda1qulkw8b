@@ -1,0 +1,426 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>orca v1.4.257 Performance — STAGS NextStack</title><meta name="description" content="Previous release: 1.4.256 — Easier on-device dictation setup and earlier long-chat performance improvements."><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/orca/1.4.257/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="orca v1.4.257 Performance — STAGS NextStack"><meta property="og:description" content="Previous release: 1.4.256 — Easier on-device dictation setup and earlier long-chat performance improvements."><meta property="og:url" content="https://www.stags.cn/hu/releases/orca/1.4.257/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/orca/1.4.257/#article","headline":"orca v1.4.257 Performance","datePublished":"2026-11-12","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/stablyai/orca"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/orca/1.4.257/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/orca/orca_1.4.257" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/orca/1.4.257/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/orca/1.4.257/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/orca/1.4.257/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/orca/1.4.257/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/orca/1.4.257/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/orca/1.4.257/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/orca/1.4.257/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/orca/1.4.257/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/orca/1.4.257/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/orca/1.4.257/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/orca/1.4.257/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/orca/1.4.257/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/orca/1.4.257/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/orca/1.4.257/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/orca/1.4.257/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/orca/1.4.257/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/orca/1.4.257/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/orca/1.4.257/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/orca/1.4.257/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/orca/1.4.257/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/orca/1.4.257/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/orca/1.4.257/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/orca/1.4.257/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/orca/1.4.257/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/orca/1.4.257/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/orca/1.4.257/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/orca/1.4.257/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/orca/1.4.257/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/orca/1.4.257/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/orca/1.4.257/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/orca/1.4.257/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/orca/1.4.257/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/orca/1.4.257/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/orca">orca</a> </nav> <h1 class="detail-title"> <span class="p">orca</span> v1.4.257 </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Szerkesztőségi</span>  <span class="sep" aria-hidden="true"></span> <span>3155 szavak · 15 min olvasni</span>  <span class="by-mode mode-analysis">STAGS elemzés</span> </div> <div class="detail-meta"> <span class="chip chip--patch">tapasz</span> <span><span class="k">Közzétett</span>Nov 12, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/orca/1.4.257/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS ELEMZÉS</p> <div class="verdict-hd"> <h2 id="verdict-h">Frissítési döntés</h2> <span class="verdict-level level-upgrade">Ajánlott frissítés</span> </div>    <div class="verdict-row verdict-evidence"> <span class="verdict-k">Bizonyíték</span> <span class="verdict-links"> <a href="https://github.com/stablyai/orca/pull/40551" target="_blank" rel="noopener">Bizonyíték 1 ↗</a> </span> </div> <p class="verdict-neutral">1 bizonyíték</p> </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Változtassa meg az architektúrát</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：orca v1.4.257" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">orca v1.4.257 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Visible Chat</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Voice Dic</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No Stop After </text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Settings → Voi</text>
+<rect x="368.8" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--live)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Browser T</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unsent page no</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Unsent notes p</text>
+<rect x="555.6" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--live)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Split Pan</text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No keyboard wa</text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Press '/' in a</text>
+<rect x="742.4" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="70" r="5" fill="var(--live)"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat UI M</text>
+<text x="756.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Selection snap</text>
+<text x="901.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Keeps the late</text>
+<text x="901.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40906</text>
+<rect x="929.2" y="54" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLI Help </text>
+<text x="943.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Long Chat</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Main process f</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Reduced work a</text>
+<text x="340.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40874</text>
+<rect x="368.8" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--live)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Folder Wo</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Configured set</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Setup scripts </text>
+<rect x="555.6" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--live)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Terminal </text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Pastes dropped</text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Pastes wait fo</text>
+<rect x="742.4" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="202" r="5" fill="var(--live)"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat Stre</text>
+<text x="756.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Chat streams t</text>
+<text x="901.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Stalled stream</text>
+<text x="901.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40691</text>
+<rect x="929.2" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent Ses</text>
+<text x="943.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Engines, aut</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Cloud Aut</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Transient auth</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Users stay sig</text>
+<text x="340.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40837</text>
+<rect x="368.8" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--live)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Codex Sta</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Native chat ra</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Native chat no</text>
+<text x="527.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40904</text>
+<rect x="555.6" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--live)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent Sta</text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">OpenCode 2 hoo</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Agent status a</text>
+<text x="714.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40759</text>
+<rect x="742.4" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--live)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model Dis</text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Model discover</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Model discover</text>
+<text x="901.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40545</text>
+<rect x="929.2" y="318" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SSH Trans</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Stored state</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Codex Gen</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Generated imag</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Images remain </text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40893</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Codex Mod</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Codex model li</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Codex model li</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40897</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Claude Pr</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">groveChoiceSee</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Each account k</text>
+<text x="854.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#40381</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Local Con</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Safe polish release: adds dictation controls, split-pane search and workspace scripts while fixing long-chat freezes, terminal paste loss and auth dropouts — no breaking changes, worth upgrading.</text>
+</svg></div> <figcaption>A STAGS Research készítette</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>orca v1.4.257</h1>
+<p><strong>Korábbi kiadás: <a href="https://github.com/stablyai/orca/releases/tag/v1.4.256">1.4.256</a></strong> – Egyszerűbb diktálási beállítás az eszközön és korábbi, hosszú csevegési teljesítménybeli fejlesztések.</p>
+<h2>Simább hosszú beszélgetések, mentett visszajelzések és jobb diktálás ✨</h2>
+<p>Az Orca 1.4.257 csökkenti a lefagyást, ha több hosszú Chat UI beszélgetés streamel egyszerre. Ha több ügynököt folytat a nagy előzményekkel rendelkező beszélgetésekben, akkor ez a frissítés lecsökkenti az Orca által a válaszok érkezésekor végzett munkát.</p>
+<ul>
+<li>🌐 <strong>Tartsa meg a böngésző visszajelzését az újraindításkor:</strong> Az Orca böngészőjének oldalain lévő el nem küldött szöveges megjegyzések újratöltés vagy újraindítás után visszatérnek. Az el nem küldött jegyzeteket tartalmazó lap bezárásakor a rendszer rákérdez, mielőtt eldobná őket, így visszajelzést küldhet, és később visszatérhet hozzá. Az asztalon futó ügynökök el tudják olvasni ezeket a jegyzeteket a <code>orca tab annotations</code> segítségével, mielőtt megnyomná a Küldés gombot.</li>
+<li>🎙️ <strong>Hagyjon időt a gondolkodásra diktálás közben:</strong> A <strong>Beállítások → Hang → Bemenet → Leállítás a csend után</strong> menüpontban válassza ki a 30 másodperc, egy perc, két perc vagy a Ki lehetőséget. A diktálás hosszabb szünetet is várhat, amíg Ön üzenetet vagy terminálparancsot ír. Ugyanez a beállítási oldal hozzáad egy <strong>Teszt</strong> gombot a mikrofon rögzítéséhez és lejátszásához, átirattal, amikor a beszédmodell készen áll.</li>
+<li>⌨️ <strong>Beillesztés, miközben a terminál csatlakozik:</strong> Az indító vagy újracsatlakozó terminálba beillesztett parancs most a shelljére vár, ahelyett, hogy eldobná. Ez magában foglalja a helyi, SSH és távoli terminálokat akár 64 KB-ig; a nagyobb pasztákhoz még csatlakoztatott terminálra van szükség.</li>
+<li>🗂️ <strong>Mappa-munkaterület-rutinok automatizálása:</strong> A konfigurált beállítási szkriptek mostantól mappa-munkaterület létrehozásakor futnak, beleértve a CLI-t is. Az archív szkriptek az eltávolítás előtt futnak. Használja őket a projekt előkészítéséhez és a tisztítási rutin futtatásához; ezek a szkriptek a megosztott projekt mappában működnek.</li>
+</ul>
+<h2>Fénypontok</h2>
+<ul>
+<li><strong>Keresse meg, mi tartozik egy osztott ablaktáblába:</strong> Nyomja meg a <code>/</code> gombot egy üres osztott ablaktáblában ügynök vagy fájl kereséséhez. A nyílbillentyűkkel és az Enter billentyűvel nyissa meg a kijelölést anélkül, hogy elhagyná a billentyűzetet.</li>
+<li><strong>Tartsa meg a választott Claude-modellt:</strong> A Chat UI választója megtartja a legfrissebb választást, amikor egy korábbi körből érkeznek válaszok, ahelyett, hogy visszatérne a modellhez.</li>
+<li><strong>Nézze meg a Codexet felkért képeket:</strong> A generált képek láthatóak maradnak egy forduló után anélkül, hogy kibővítenék a szerszám részleteit. Távoli csevegés esetén frissítse a gazdagépet és a client is, hogy elérje ezt a viselkedést.</li>
+</ul>
+<hr />
+<h2>Mi változott</h2>
+<h3>Natív csevegés és ügynökök</h3>
+<ul>
+<li>Tartsa mozgásban a hosszú beszélgetéseket, őrizze meg a modellválasztást, és tegye könnyebbé a csevegési eredmények megtalálását.*</li>
+<li>fix(native-chat): Folytatás a Chat UI-ban egy el nem küldött Claude fork-on visszahozza azt a csevegést, amelyből @AmoabaKelvin jött a https://github.com/stablyai/orca/pull/40551-ben</li>
+<li>fix(claude): tartsa meg a kiválasztott modellt a fordulás közepén @Jinwoo-H későbbi válaszai a https://github.com/stablyai/orca/pull/40546-ben</li>
+<li>fix(native-chat): a csevegőtáblák méretezhetők az @innocarpe által beállított szövegmérettel a https://github.com/stablyai/orca/pull/40396-ben</li>
+<li>Tartsa a csevegőnavigációt a @gentslava emberi üzeneteire összpontosítva a https://github.com/stablyai/orca/pull/33403-ben</li>
+<li>fix(native-chat): jelölje ki azt a perjel elemet, amelynek neve a legjobban egyezik a @innocarpe által beírt lekérdezéssel a https://github.com/stablyai/orca/pull/40487-ben</li>
+<li>fix(native-chat): tartsa meg a hézagot a válaszlépések alatt, ha egy bal oldali elemet @AmethystLiang követ a https://github.com/stablyai/orca/pull/40639-ben</li>
+<li>fix(chat): műveletek megjelenítése @AmethystLiang legutóbbi válaszában a https://github.com/stablyai/orca/pull/40668-ben</li>
+<li>fix(native-chat): előnézeti problémahivatkozások, amelyek @AmethystLiang lehívási kérelmei a https://github.com/stablyai/orca/pull/40674-ben</li>
+<li>fix(native-chat): a csevegési adatfolyamok leállítása, ahelyett, hogy elhallgatnák őket, @nwparker a https://github.com/stablyai/orca/pull/40691-ben</li>
+<li>A Claude csevegési identitását csak natív módon kell megőrizni, és érvényesíteni kell az indítási határt @brennanb2025 a https://github.com/stablyai/orca/pull/40548-ben</li>
+<li>fix(chat): olvasható Cloud Code Assist hibaüzenetek megjelenítése @mancunianeztől a https://github.com/stablyai/orca/pull/40765-ben</li>
+<li>fix(native-chat): állítsa le a fő lefagyást, ha egyszerre több nagy csevegés folyik @AmoabaKelvin által a https://github.com/stablyai/orca/pull/40874-ben</li>
+<li>fix(native-chat): a Codex által generált képek láthatóak maradnak, miután @AmoabaKelvin befejezte a kört a https://github.com/stablyai/orca/pull/40893-ben</li>
+<li>fix(native-chat): a Codex modelllistájának megjelenítése, amikor a Codex parancs egy fájlra mutat @AmoabaKelvin projektben a https://github.com/stablyai/orca/pull/40897-ben</li>
+<li>fix(codex): az Orca Codex állapothorogjait futtató natív csevegés leállítása, amely Windows rendszeren meghiúsul a Store PowerShell segítségével, @AmoabaKelvin, https://github.com/stablyai/orca/pull/40904</li>
+<li>fix(chat): ablakanyag alkalmazása a Chat UI háttereire @brennanb2025 in https://github.com/stablyai/orca/pull/40535</li>
+<li>fix(native-chat): a böngésző futtatásának Megjelenítés gombja a saját csevegési oldalát nyitja meg, nem pedig egy másik ügynökét @AmoabaKelvintől a https://github.com/stablyai/orca/pull/40910-ben</li>
+<li>A Chat UI-modelljei nem térhetnek vissza @brennanb2025 régebbi válaszaihoz a https://github.com/stablyai/orca/pull/40906-ben</li>
+</ul>
+<h3>Ügynökök és fiókok</h3>
+<p><em>Javítja a modellfelderítést, a fiókfrissítést, az indítási készenlétet és az ügynök állapotát.</em></p>
+<ul>
+<li>fix(agent-picker): a modellfelderítés megőrzése a sorban álló várakozásokon keresztül @AmethystLiang által a https://github.com/stablyai/orca/pull/40545-ben</li>
+<li>Javítsa ki a hamis Codex-munkás készenlétét az indítás után @brennanb2025 által a https://github.com/stablyai/orca/pull/40246-ben</li>
+<li>fix(claude): az egyes fiókok legújabb groveChoiceSeenAt megőrzése a profilállapot szinkronizálása során @innocarpe által a https://github.com/stablyai/orca/pull/40381-ben</li>
+<li>Fiókhasználat visszaállításának kijavítása @AmethystLiang által a https://github.com/stablyai/orca/pull/40613-ben</li>
+<li>fix(agent-status): fogadja el az OpenCode 2 hook-okat, miután az OSC az @innocarpe nyílt kódját jelenti a https://github.com/stablyai/orca/pull/40759-ben</li>
+<li>fix(agent-status): tartsa készen a Codex-kört, miközben a háttérterminálját @AmoabaKelvin futtatja a https://github.com/stablyai/orca/pull/40839-ben</li>
+<li>Javítás (felhőhitelesítés): a felhasználók bejelentkezve maradnak a @Jinwoo-H átmeneti hitelesítési hibái miatt a https://github.com/stablyai/orca/pull/40837-ben</li>
+<li>javítás(felhő): küldje el a frissítési tokent bizonyítékként, amikor @Jinwoo-H linkelt felhőprofilt hoz létre a https://github.com/stablyai/orca/pull/40713-ben</li>
+<li>fix(codex): átadások átadása, ha a Codex állapotsora semmit sem fest @AmoabaKelvin a https://github.com/stablyai/orca/pull/40888-ben</li>
+<li>fix(acp): próbálja újra az OpenCode modelllistáját, ha a munkamenet/új meghiúsul, miközben a szolgáltatók @AmoabaKelvin által nyitnak a https://github.com/stablyai/orca/pull/40894-ben</li>
+<li>fix(claude): az egyes fiókok futásidejű állapotának megőrzése a @brennanb2025 által végzett frissítés során a https://github.com/stablyai/orca/pull/40558-ben</li>
+<li>fix(claude): csak akkor kínál téma szinkronizálást, ha a Claude Code CLI az @nwparker termináljában fut a https://github.com/stablyai/orca/pull/40916-ben</li>
+<li>fix(omp): a kiválasztott modell saját gondolkodási szintjének megjelenítése @AmoabaKelvin első chat üzenete előtt a https://github.com/stablyai/orca/pull/40933-ben</li>
+<li>Távolítsa el a trust per-repo ügynökmappát az @nwparkertől a https://github.com/stablyai/orca/pull/40934-ben</li>
+<li>fix(droid): a küldetés munkamenetének megtartása a lap folytatási célpontjaként, amikor az aldroidok @AmoabaKelvin jelentést készítenek a https://github.com/stablyai/orca/pull/40947-ben</li>
+<li>fix(settings): listázza ki a gazdagép modelljeit az ügynök beállításaiban @qq2144 által a https://github.com/stablyai/orca/pull/38764-ben</li>
+</ul>
+<h3>Diktálás és hang</h3>
+<p><em>Tesztelje meg a mikrofonbemenetet, válassza ki a némítási időt, és rendszerezze a hangbeállításokat.</em></p>
+<ul>
+<li>Feat(beállítások): tesztelje a mikrofont a Voice beállításokban, és nézze meg, mit hallott a modell @AmoabaKelvin a https://github.com/stablyai/orca/pull/40493-ben</li>
+<li>feat(diktálás): válassza ki, mennyi ideig tartson a csend a diktálás leállítása előtt @AmoabaKelvin a https://github.com/stablyai/orca/pull/40530-ben</li>
+<li>feat(settings): a többi panelhez hasonlóan csoportosítsa a hangbeállításokat, a beállítási állapotokat saját soraikban @AmoabaKelvin készítette a https://github.com/stablyai/orca/pull/40652-ben</li>
+<li>feat(diktálás): a beszédmodell frissítésének felajánlása a diktálási tablettában, amelyet @AmethystLiang készített a https://github.com/stablyai/orca/pull/40686-ben</li>
+</ul>
+<h3>Telefon és párosított eszközök</h3>
+<p><em>Javítsa a telefonos munkaterület előzményeit, a letöltéseket, az előnézeteket és a párosított munkaterület-frissítéseket. A telefonos alkalmazás módosításához a megfelelő telefonfrissítés szükséges.</em></p>
+<ul>
+<li>Hozzon létre egy munkafát adattáronként a telefonon lévő üres mappa munkaterületről @brennanb2025 által a https://github.com/stablyai/orca/pull/40139-ben</li>
+<li>Csak gyors sebességet jeleníthet meg a gyors mód kapcsolójaként a mobilon, @brennanb2025 a https://github.com/stablyai/orca/pull/40523-ben</li>
+<li>feat(mobil): jelenítse meg a működő ügynököket a Feed-en egy Active szekcióban @AmoabaKelvintől a https://github.com/stablyai/orca/pull/40587-ben</li>
+<li>fix(mobil): a vezetéket keresztező bájtok megjelenítése a letöltési képernyőn @AmoabaKelvin által a https://github.com/stablyai/orca/pull/40594-ben</li>
+<li>perf(mobile): az újabb telefonok lekérhetik nyelvi katalógusukat az asztalról ahelyett, hogy az összeset letöltenék @AmoabaKelvin in https://github.com/stablyai/orca/pull/40519</li>
+<li>Javítás (mobilon): csak az ablakfókusz/elmosás AppState eseményeire iratkozzon fel Androidon @nwparker in https://github.com/stablyai/orca/pull/40615</li>
+<li>A telefonbeállítások előnézeteinek megjelenítése bélyegképként a @brennanb2025 által készített teljes magasságú megjelenítővel a https://github.com/stablyai/orca/pull/40569-ben</li>
+<li>Frissítse a párosított munkaterület-pillanatképeket a nem kapcsolódó rekordok másolása nélkül @brennanb2025 által a https://github.com/stablyai/orca/pull/40553-ben</li>
+<li>fix(mobile): a szerver munkaterület saját munkamenet-előzményeinek megjelenítése és folytatása @AmoabaKelvin által a https://github.com/stablyai/orca/pull/40829-ben</li>
+<li>fix(mobile): a telefon oldalának kiszolgálása, miután egy Linux-csomag frissítése lecseréli a futó Orcát @AmoabaKelvintől a https://github.com/stablyai/orca/pull/40863-ben</li>
+<li>fix(mobil): mentse el a letöltött asztali oldalt Android 7 rendszeren @AmoabaKelvin által a https://github.com/stablyai/orca/pull/40878-ben</li>
+<li>fix(mobil): mondja meg, hogy melyik WebView-t kell telepíteni, ha az Android túl régi ahhoz, hogy munkaterületet nyisson meg @AmoabaKelvin a https://github.com/stablyai/orca/pull/40907-ben</li>
+</ul>
+<h3>Terminálok és teljesítmény</h3>
+<p><em>Tartsa meg az indítási beillesztéseket, javítsa a terminálok tulajdonjogát, és csökkentse az ismétlődő munkát az ügynök- és munkaterület-frissítések során.</em></p>
+<ul>
+<li>perf(activity): használja újra a lapindexeket az ügynökállapot-frissítések között, amelyeket @brennanb2025 készített a https://github.com/stablyai/orca/pull/40536-ben</li>
+<li>Perf: kerülje el a fel nem használt munkaterület-referenciamunkát az áruházi frissítésekkel kapcsolatban @brennanb2025, https://github.com/stablyai/orca/pull/40554</li>
+<li>perf(démon): leállítja az elindított ügynökök kimenetének vizsgálatát a @Jinwoo-H által befejezett parancshoz a https://github.com/stablyai/orca/pull/40599-ben</li>
+<li>Javítás(terminál): hatókör parkoló és kimeneti lefedettség minden munkaterületre @brennanb2025 által a https://github.com/stablyai/orca/pull/40331-ben</li>
+<li>fix(démon): kapujelentésFocusLost a démon protokoll által, és az @nwparker v56-ra ugrás a https://github.com/stablyai/orca/pull/39821-ben</li>
+<li>javítás(terminál): a távoli megtekintő clipboard env parancs nélküli létrehozása a @nwparker által a https://github.com/stablyai/orca/pull/40550-ben</li>
+<li>Hagyja abba a nem használt irányítópult-indítási lehetőségek újjáépítését @brennanb2025 in https://github.com/stablyai/orca/pull/40666</li>
+<li>A terminál figyelmeztetésének és a szerkesztő elvetési előzményeinek felszabadítása, amikor a tulajdonosok @brennanb2025-ig visszavonulnak a https://github.com/stablyai/orca/pull/40725-ben</li>
+<li>Kerülje el, hogy @brennanb2025 ismételt keresést végezzen a terminálértesítésekre a https://github.com/stablyai/orca/pull/40598-ben</li>
+<li>fix(terminál): a beillesztés megtartása, amíg a terminál elindul, ahelyett, hogy @AmoabaKelvin törölné a https://github.com/stablyai/orca/pull/40840-ben</li>
+<li>fix(pty): a Linux terminál előtér sorainak hatóköre a horgony munkamenethez @Pr1p által a https://github.com/stablyai/orca/pull/39557-ben</li>
+</ul>
+<h3>SSH, távoli szerverek és továbbítás</h3>
+<p><em>Helyreállíthatja a távoli eseményfolyamokat, frissítheti a relékapcsolatokat az ébresztés után és rögzítheti a kapcsolatdiagnosztikát.</em></p>
+<ul>
+<li>fix(session-tabs): a tükrözött ablaktábla megszüntetése, miután a gazdagép bezárta a lapját @nwparker a https://github.com/stablyai/orca/pull/40692-ben</li>
+<li>fix(web): kapcsolja ki a lebegő munkaterületet a client böngészőben, és mondja meg, miért: @nwparker a https://github.com/stablyai/orca/pull/40699-ben</li>
+<li>fix(serve): időbélyegző fej nélküli diagnosztika és client kapcsolatok naplózása és újraindítás oka @nwparker a https://github.com/stablyai/orca/pull/40694-ben</li>
+<li>Relé él: a címke hitelesítési lejárata bezárul az életben maradó használat és a gazdagép elnémítása mellett @nwparker a https://github.com/stablyai/orca/pull/40882-ben</li>
+<li>relé: újítsa meg a relé tokent közvetlenül az ébresztés után, amikor az alvás közben esedékes volt @nwparker által a https://github.com/stablyai/orca/pull/40885-ben</li>
+<li>Relé: az élkiürítési sweep a régió hatókörét az @nwparker által a https://github.com/stablyai/orca/pull/40898-ben lévő hozzárendelési útvonalra hagyja</li>
+<li>relé él: a csendes gazdagép az engedélyezés lejártakor bezár 4408; halott vezérlés diagnosztikája @nwparker, https://github.com/stablyai/orca/pull/40929</li>
+<li>relé: egy élkerítés elutasítva, mivel egy korszakbeli konfliktus ismét egy korszakkal feljebb megy, @nwparker a https://github.com/stablyai/orca/pull/40946-ben</li>
+<li>javítás (távoli futásidejű): nyissa meg újra a client-eseményfolyamokat, miután a kapcsolatot @brennanb2025 helyettesítette a https://github.com/stablyai/orca/pull/40881-ben</li>
+</ul>
+<h3>Böngésző, műtermékek, bővítmények és CLI</h3>
+<p><em>Mentse el az el nem küldött böngészőjegyzeteket, tegye őket asztali ügynökök elé, és javítsa a beépülő modulok és műtermékek viselkedését.</em></p>
+<ul>
+<li>javítás(termékek): a megosztás felbukkanó Frissítés gomb címkéjét csavarja be hosszú nyelvi tartományba @ssthormess által a https://github.com/stablyai/orca/pull/40297-ben</li>
+<li>fix(bővítmények): munkaterületet bocsát ki. megváltozik, amikor a fókusz az azonos megjelenésű munkaterületek között mozog @innocarpe a https://github.com/stablyai/orca/pull/40505-ben</li>
+<li>Beépülő modulok: add hozzá az editor.readTypography és az editor.typography.changed által @nwparker által a https://github.com/stablyai/orca/pull/40736-ben</li>
+<li>Javítás(böngésző): állítsa le az elakadt laprögzítést, amivel órákig ébren tartja a Mac kijelzőjét @AmoabaKelvin, https://github.com/stablyai/orca/pull/40847</li>
+<li>javítás(böngésző): az el nem küldött oldaljegyzeteket az újraindításkor tartsa meg, és kérdezze meg, mielőtt bezár egy lapot, amelyen @AmoabaKelvin szerepel a https://github.com/stablyai/orca/pull/40851-ben</li>
+<li>feat(cli): az orca lap megjegyzései beolvasják a felhasználó által a böngésző lapján hagyott megjegyzéseket @AmoabaKelvintől a https://github.com/stablyai/orca/pull/40873-ben</li>
+<li>feat(artifacts): alapértelmezés szerint engedélyezi a műtermékek közzétételét @AmethystLiang új profiljainál a https://github.com/stablyai/orca/pull/40948-ben</li>
+<li>A műtermék közzétételi engedélyének megőrzése az offline profilban @AmethystLiang írása a https://github.com/stablyai/orca/pull/40982-ben</li>
+</ul>
+<h3>Forrásvezérlés, szerkesztő és kapcsolódó feladatok</h3>
+<p><em>Javítani kell a lerakatérzékelést, a hivatkozások áttekintését, a mappaforrás-vezérlést, a szerkesztők megjelenítését és a feladatok integrációját.</em></p>
+<ul>
+<li>fix(source-control): állítsa le az Alapref. módosítása párbeszédpanelt a cli-ből. A keresőmező fókuszgyűrűjének beírása @brennanb2025 által a https://github.com/stablyai/orca/pull/40521-ben</li>
+<li>javítás(gitlab): soha ne oldja fel a github.com vagy a bitbucket.org távirányítókat @Bensonluo GitLab projektjeként a https://github.com/stablyai/orca/pull/40410-ben</li>
+<li>Őrizze meg az áttekintési linkeket @AmethystLiang rebase alatt a https://github.com/stablyai/orca/pull/40583-ben</li>
+<li>fix(lineáris): elutasítja azokat a kapcsolatokat, amelyek kihagyják az oldalszámozási bizonyítékokat @innocarpe a https://github.com/stablyai/orca/pull/40784-ben</li>
+<li>fix(editor): Rögzített szélességű SVG-k megjelenítése a @AmoabaKelvin gazdag leértékelés szerkesztőjében a https://github.com/stablyai/orca/pull/40825-ben</li>
+<li>fix(lineáris): megtagadja az írást, ha a duplikált ellenőrzés nem látja @AmoabaKelvin minden oldalát a https://github.com/stablyai/orca/pull/40832-ben</li>
+<li>Javítás (szerkesztő): a Mermaid diagram címkéi olvashatók maradjanak sötét témákban a @AmoabaKelvin pasztell színekkel a https://github.com/stablyai/orca/pull/40843-ben</li>
+<li>Tisztítsa meg a Forrásvezérlő kártyák mappáját, és adja hozzá az Eltávolítás a szülő közül @brennanb2025 hozzáadásával a https://github.com/stablyai/orca/pull/40850-ben</li>
+<li>javítás: a tárhelyek regisztrálása az opcionális tárolt metaadatok előtt @brennanb2025 által a https://github.com/stablyai/orca/pull/40050-ben</li>
+<li>Folytassa a Git Graph commitok betöltését, amíg egy magas ablaktábla el nem tud görgetni a @brennanb2025 értékkel a https://github.com/stablyai/orca/pull/40884-ben</li>
+<li>Tartsa a lerakatokat ismert nyilvános kovácshelyükön @brennanb2025 által a https://github.com/stablyai/orca/pull/40542-ben</li>
+<li>Mentse el a szám címét a GitHub problémahivatkozásokon, amelyeket @brennanb2025 készített anélkül, hogy https://github.com/stablyai/orca/pull/40853</li>
+<li>Forrásvezérlés menü: soronként egy sor rövid állapottal @AmethystLiangtól a https://github.com/stablyai/orca/pull/40919-ben</li>
+<li>Hagyja abba az összes linkelt GitHub probléma újraolvasását, amikor az ablak @brennanb2025 által visszatér a https://github.com/stablyai/orca/pull/40534-ben</li>
+<li>fix(github): a műveleti feladatok megjelenítése ellenőrzésként, amikor egy token nem tudja olvasni a @pawel-kotowski által végrehajtott ellenőrzést a https://github.com/stablyai/orca/pull/39843-ben</li>
+</ul>
+<h3>Munkaterületek, oldalsáv és lapok</h3>
+<p><em>Keressen üres osztott ablaktáblákat, futtasson mappaprojekt-szkripteket, és javítsa a munkaterület-vezérlőket.</em></p>
+<ul>
+<li>fix(ui): a modális elmosódás megszüntetése, amikor a fedvény @brennanb2025 által bezárulni kezd a https://github.com/stablyai/orca/pull/40552-ben</li>
+<li>Csendes összekapcsolt feladatok és áttekintések számítanak a @brennanb2025 munkaterület-kártyáin a https://github.com/stablyai/orca/pull/40482-ben</li>
+<li>fix(renderer): tartsa meg a jobb oldalsáv kapcsolóját a munkaterület létrehozásakor; olvassa el a legfrissebb véleményszolgáltatót a Forrásvezérlésben, @Jinwoo-H, https://github.com/stablyai/orca/pull/40478</li>
+<li>feat(lap-csoport): keresés hozzáadása az osztott ablaktáblához, amelyet @AmoabaKelvin a https://github.com/stablyai/orca/pull/40635-ben</li>
+<li>javítás: a lejárt kész pénztárak visszaigénylése a kapacitás túllépése nélkül @brennanb2025 által a https://github.com/stablyai/orca/pull/40486-ben</li>
+<li>Telepítési és archiválási szkriptek futtatása a @brennanb2025 mappaprojektekhez a https://github.com/stablyai/orca/pull/40034-ben</li>
+<li>fix(agent-launch): váltson át a csevegés fülre az ügynök indításakor --fókusz és munkafa létrehozása --aktiválja @AmoabaKelvin a https://github.com/stablyai/orca/pull/40828-ben</li>
+<li>Javítsa ki a munkaterület törlési parancsikon célzását @brennanb2025 által a https://github.com/stablyai/orca/pull/40913-ben</li>
+<li>Adjon a menüknek tágasabb sorokat, világosabb ikonokat és szilárd háttereket az @OrcaWin a https://github.com/stablyai/orca/pull/40000-ben</li>
+</ul>
+<h3>Ügynöki munkafolyamatok és automatizálások</h3>
+<ul>
+<li>Alkalmazza a munkaterület beállítási beállításait, finomítsa a figyelem és értesítési viselkedést, és elkerülje az automatizálás elindítását sötét ébredés közben. A páros koordinátori munka inert marad ebben a kiadásban.*</li>
+<li>fix (hangszerelés): a dolgozói munkafák követik a projekt @Jinwoo-H beállítását a https://github.com/stablyai/orca/pull/40547-ben</li>
+<li>feat(attention): rögzítse, hogy egy kész ügynök miért fordult ki a munkaterületéről, olvassa el @nwparker a https://github.com/stablyai/orca/pull/40703-ben</li>
+<li>javítás(értesítések): ne ismételje meg a csengő értesítéseket, amíg egy ügynök várakozik @nwparker által a https://github.com/stablyai/orca/pull/40718-ben</li>
+<li>Használja újra a hangszerelési tényeket, és olvassa el közvetlenül a panel kontextusát @brennanb2025 által a https://github.com/stablyai/orca/pull/40564-ben</li>
+<li>feat(hangszerelés): egy páros Orca a Run koordinátoraként azon a szerveren, amelyen munkát végzett (inert) @Jinwoo-H a https://github.com/stablyai/orca/pull/40717-ben</li>
+<li>javítás(automatizálás): ne kezdjen felzárkózási futást sötét ébredés közben; ne számítsa be az alvást az ügynök indításakor @AmethystLiang, https://github.com/stablyai/orca/pull/40943</li>
+</ul>
+<h3>Beállítások és fordítások</h3>
+<p><em>Igazítsa az ügynökvezérlőket a Beállításokban, és frissítse a lefordított felület szövegét.</em></p>
+<ul>
+<li>chore(i18n): az indítás őrzése és a munkafa másolata @AmethystLiangtól a https://github.com/stablyai/orca/pull/40449-ben</li>
+<li>fix(i18n): frissítési engedély és mobilfeladat fordítások @AmethystLiang által a https://github.com/stablyai/orca/pull/36143-ben</li>
+<li>fix(i18n): @AmethystLiang legutóbbi fordítási eltolódásának javítása a https://github.com/stablyai/orca/pull/40520-ben</li>
+<li>Javítás(beállítások): Illessze be a Chat/Terminál csempéket és parancsikoncímkéket a szűkebb Beállítások oszlopba @brennanb2025 által a https://github.com/stablyai/orca/pull/40869-ben</li>
+</ul>
+<h3>Tesztek, CI és karbantartás</h3>
+<p><em>Tesztek frissítése, összeállítási ellenőrzések, függőségi és dokumentációs rekordok, valamint belső modulszervezés.</em></p>
+<ul>
+<li>fix(ci): az egyszeri otthoni realpath engedélyezése a fő sync-fs alapvonalban @brennanb2025 által a https://github.com/stablyai/orca/pull/40543-ben</li>
+<li>teszt: távolítsa el az alacsony értékű terminál bemeneti és életciklus-teszteket az @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40538-ben</li>
+<li>teszt: távolítsa el az alacsony értékű IPC és SSH helyreállítási eseteket az @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40559-ben</li>
+<li>refactor (renderer): csoport clipboard, billentyűzet és szövegbeviteli tulajdonosok @nwparkertől a https://github.com/stablyai/orca/pull/40337-ben</li>
+<li>Frissítse a README letöltési jelvényt @buf0-bot[bot] által a https://github.com/stablyai/orca/pull/40561-ben</li>
+<li>teszt: távolítsa el az alacsony értékű pillanatfelvételeket és helyreállítási eseteket az @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40563-ben</li>
+<li>refactor(renderer): a munkaelemek és a forrásvezérlő tulajdonosok csoportosítása @nwparker által a https://github.com/stablyai/orca/pull/40562-ben</li>
+<li>teszt: távolítsa el az alacsony értékű leárazást, ügynököt és árazási eseteket @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40566-ben</li>
+<li>teszt: távolítsa el az alacsony értékű mobilgenerálási és gyorsítótár-eseteket az @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40571-ben</li>
+<li>házimunka (deps): bump tsrs a 0.22.0-ts7.1.0-beta-re @nwparker in https://github.com/stablyai/orca/pull/40572</li>
+<li>refactor (renderer): csoportos natív csevegés helyreállítása és csapattulajdonosok @nwparker által a https://github.com/stablyai/orca/pull/40570-ben</li>
+<li>build: sikertelen a React Compiler racsni az elavult lefordítatlan lista elérési útjain @brennanb2025, https://github.com/stablyai/orca/pull/40198</li>
+<li>teszt: távolítsa el az alacsony értékű beállításokat és a környezeti eseteket az @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40578-ben</li>
+<li>teszt(ssh): a felhasználói leválasztás állapotának visszaállítása a kapcsolati fixture-ekben @AmethystLiang által a https://github.com/stablyai/orca/pull/40525-ben</li>
+<li>teszt: izoláljon minden vitest fájlt a Windows rendszeren, hogy megállítsa a natív halom-korrupciós összeomlásokat @brennanb2025 a https://github.com/stablyai/orca/pull/40200-ben</li>
+<li>teszt: távolítsa el az alacsony értékű Codex életciklus- és fordítópéldákat @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40588-ben</li>
+<li>Refaktor(készségek): csoportkatalógus, telepítés, megosztás és frissességtulajdonosok @nwparkertől a https://github.com/stablyai/orca/pull/40581-ben</li>
+<li>teszt: távolítsa el az alacsony értékű natív csevegés-helyreállító csomagokat @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40601-ben</li>
+<li>Refaktor(automatizálás): csoportosítsa a funkciómodulokat az @nwparker által a https://github.com/stablyai/orca/pull/40605-ben megadott tulajdonosok alá.</li>
+<li>teszt: távolítsa el az alacsony értékű indítási állapotot és a legénységi horogcsomagokat @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40608-ben</li>
+<li>teszt: állítsa vissza a szolgáltatói munkamenet-generációt tesztüzletenként a @Jinwoo-H által a https://github.com/stablyai/orca/pull/40586-ben</li>
+<li>teszt (értesítések): futtassa az elbocsátási-újraindítási csomagokat a Node-on (@Jinwoo-H in https://github.com/stablyai/orca/pull/40614)</li>
+<li>refactor (hangszerelés): partit nyit a feladási cím alapján @Jinwoo-H egyik segítőjén keresztül a https://github.com/stablyai/orca/pull/40555-ben</li>
+<li>Távolítsa el az alacsony értékű hang-, beszéd- és közvetítésteszteket az @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40617-ben</li>
+<li>Frissítse a WeChat közösségi QR-kódot @AmethystLiang által a https://github.com/stablyai/orca/pull/40618-ben</li>
+<li>refactor(mobil): natív csevegés szervezése az @nwparker funkciótulajdonosok alapján a https://github.com/stablyai/orca/pull/40619-ben</li>
+<li>teszt: távolítsa el az alacsony értékű beviteli, szerzői és válogatócsomagokat @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40622-ben</li>
+<li>teszt: távolítsa el az alacsony értékű automatizálási gazdagépet és listázási csomagokat @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40631-ben</li>
+<li>refactor(renderer): konkrét indítási és tevékenységtulajdonosok használata @nwparkertől a https://github.com/stablyai/orca/pull/40630-ben</li>
+<li>házimunka: figyelmen kívül hagyja a Claude Code helyi beállításait @nwparker a https://github.com/stablyai/orca/pull/40633-ben</li>
+<li>feat(cmd-j): adjon hozzá egy extra találati varrást a nem munkaterületi palettaforrásokhoz @Jinwoo-H által a https://github.com/stablyai/orca/pull/40606-ben</li>
+<li>teszt: távolítsa el az alacsony értékű készség- és munkaelem-lekérdezési csomagokat @OrcaWin által a https://github.com/stablyai/orca/pull/40637-ben</li>
+<li>Refaktor (hangszerelés): izolálja a régi távoli dolgozó kódját két mappában @Jinwoo-H által a https://github.com/stablyai/orca/pull/40624-ben</li>
+<li>teszt: távolítsa el az értesítési sémát és a fel nem használt palettaforráscsomagokat @OrcaWin által a https://github.com/stablyai/orca/pull/40647-ben</li>
+<li>teszt: távolítsa el a szűk zeneszerző- és munkaterület-csomagokat @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40654-ben</li>
+<li>Refaktor (mobil): fejezze be a betontulajdonos és a próbaelhelyezés tisztítását @nwparker a https://github.com/stablyai/orca/pull/40643-ben</li>
+<li>teszt: javítsa ki a fixture verzió élettartamát és az SQLite újraindítási futási idejét a @nwparker által a https://github.com/stablyai/orca/pull/40665-ben</li>
+<li>teszt: távolítsa el az alacsony értékű szerelvényeket és a duplikált eseteket az @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40667-ben</li>
+<li>refactor(links): jelentse, hogy hova ment egy megnyitott http hivatkozás @Jinwoo-H által a https://github.com/stablyai/orca/pull/40645-ben</li>
+<li>Refaktor (hangszerelés): egy hozzáférési nyilatkozat és minden metódus ellenőrzése @Jinwoo-H által a https://github.com/stablyai/orca/pull/40646-ben</li>
+<li>refactor(renderer): csoportos munkaterület létrehozása és elindítása tulajdonosok @nwparker által a https://github.com/stablyai/orca/pull/40688-ben</li>
+<li>Refaktor (mobil): fejezze be a natív csevegés tulajdonosát, és tesztelje az életciklus-tisztítást @nwparker által a https://github.com/stablyai/orca/pull/40710-ben</li>
+<li>teszt: futtassa az állandó profilú WAL-szerelvényt a Node-on, @AmethystLiang, https://github.com/stablyai/orca/pull/40715</li>
+<li>refactor(renderer): csoportmegjelenés és termináltulajdonosok @nwparkertől a https://github.com/stablyai/orca/pull/40719-ben</li>
+<li>refactor(mobil): csoportgazda-katalógus hitelesítő adatok és leírók, @nwparker in https://github.com/stablyai/orca/pull/40739</li>
+<li>teszt(ssh): törölje az SSH-munkamenet megőrzését az @nwparker kapcsolati tesztfájljai között a https://github.com/stablyai/orca/pull/40673-ben</li>
+<li>refactor(renderer): csoportosítsa a fájl- és dokumentumtulajdonosokat @nwparker a https://github.com/stablyai/orca/pull/40745-ben</li>
+<li>Frissítse a README letöltési jelvényt @buf0-bot[bot] által a https://github.com/stablyai/orca/pull/40763-ben</li>
+<li>Refaktor: fejezze be a terminál futási idejét és a tipográfia tulajdonosának importálását @nwparker a https://github.com/stablyai/orca/pull/40761-ben</li>
+<li>refactor(renderer): csoportos indítóplatform és futásidejű tulajdonosok, @nwparker in https://github.com/stablyai/orca/pull/40777</li>
+<li>Frissítse a README letöltési jelvényt @buf0-bot[bot] által a https://github.com/stablyai/orca/pull/40817-ben</li>
+<li>Távolítsa el az alacsony értékű tesztpéldákat és két csomagot @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40883-ben</li>
+<li>refactor (mobil): csoportos használat és shell generációs tulajdonosok @nwparkertől a https://github.com/stablyai/orca/pull/40783-ben</li>
+<li>teszt: távolítsa el az alacsony értékű terminált, és tárolja a példákat @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40892-ben</li>
+<li>refactor(renderer): a munkaterületek és a szolgáltatásmodul-tulajdonosok csoportosítása a @nwparker által a https://github.com/stablyai/orca/pull/40895-ben</li>
+<li>teszt: állítsa le az alacsony értékű létrehozásról, címről és tárolásról szóló eseteket @OrcaWintől a https://github.com/stablyai/orca/pull/40903-ben</li>
+<li>teszt: állítsa le az alacsony értékű renderelő teszteket és az @OrcaWin kiszivárgó HTTP-beállításait a https://github.com/stablyai/orca/pull/40915-ben</li>
+<li>teszt: távolítson el hat alacsony értékű csomagot és redundáns esetet az @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40922-ben</li>
+<li>Refaktor: csoportosítsa a renderelő ügynök munkameneteit és futásidejű moduljait a tulajdonos szerint, @nwparker in https://github.com/stablyai/orca/pull/40911</li>
+<li>teszt: távolítson el négy kis értékű renderelőcsomagot és redundáns esetet az @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40928-ben</li>
+<li>Frissítse a README letöltési jelvényt @buf0-bot[bot] által a https://github.com/stablyai/orca/pull/40940-ben</li>
+<li>teszt: távolítson el nyolc alacsony értékű csomagot és rutin renderelő esetet @OrcaWin segítségével a https://github.com/stablyai/orca/pull/40941-ben</li>
+<li>javítás (állapotsor): ablak láthatósági intervallumának importálása a @AmoabaKelvin által áthelyezett útvonalból a https://github.com/stablyai/orca/pull/40951-ben</li>
+<li>refactor(renderer): csoportosítsa a böngésző tulajdonjogát és gépelési diagnosztikáját @nwparker a https://github.com/stablyai/orca/pull/40936-ben</li>
+<li>teszt: távolítson el 93 alacsony értékű tesztet és tizenegy csomagot az @OrcaWin által a https://github.com/stablyai/orca/pull/40957-ben</li>
+</ul>
+<h3>Változások visszavonva</h3>
+<p><em>A telefon lap újratervezését a közzététel előtt visszaállították; a görgető fülsáv megmarad. A CLI csevegési lista/olvasás/küldés/várás parancsok is vissza lettek állítva. A korábbi, osztott ablaktáblás céllistát a keresési nyomon követés előtt visszaállították.</em></p>
+<ul>
+<li>revert(lap-csoport): visszaállítja az osztott ablaktáblák céllistáját @AmoabaKelvin a https://github.com/stablyai/orca/pull/40580-ben</li>
+<li>feat(mobile): csak a megnyitott lapot jelenítse meg, a lapok számával és minden lap lapjával, @AmoabaKelvintől a https://github.com/stablyai/orca/pull/40592-ben</li>
+<li>visszaállítás (mobil): a görgető munkamenet lapsáv visszaállítása @AmoabaKelvin által a https://github.com/stablyai/orca/pull/40938-ben</li>
+<li>Visszaállította a csevegési lista/olvasás/küldés/várakozás parancsokat (#40836) és lekérdezésük javítását (#41129) a kiadás előtt.</li>
+</ul>
+<h2>Közreműködők</h2>
+<p>Köszönet: @brennanb2025, @OrcaWin, @AmoabaKelvin, @nwparker, @buf0-bot[bot], @AmethystLiang, @Jinwoo-H, @innocarpe, @ssthormess, @gentslava, @Bensonluo, @mancunianez, @Pr1-4, @, @Pr1-4.</p>
+<h2>Új közreműködők</h2></section>  <p class="upstream-link"> <a href="https://github.com/stablyai/orca/releases/tag/v1.4.257" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/orca/1.4.258"> <span class="k">← Következő</span> <span class="t">v1.4.258</span> </a> <a href="/releases/orca/1.4.256"> <span class="k">Előző →</span> <span class="t">v1.4.256</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/stablyai/orca/releases/tag/v1.4.257" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/stablyai/orca" target="_blank" rel="noopener"> <span>stablyai/orca</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class>Simább hosszú beszélgetések, mentett visszajelzések és jobb diktálás ✨</a><a href="#" class>Fénypontok</a><a href="#" class>Mi változott</a><a href="#" class="lv3">Natív csevegés és ügynökök</a><a href="#" class="lv3">Ügynökök és fiókok</a><a href="#" class="lv3">Diktálás és hang</a><a href="#" class="lv3">Telefon és párosított eszközök</a><a href="#" class="lv3">Terminálok és teljesítmény</a><a href="#" class="lv3">SSH, távoli szerverek és továbbítás</a><a href="#" class="lv3">Böngésző, műtermékek, bővítmények és CLI</a><a href="#" class="lv3">Forrásvezérlés, szerkesztő és kapcsolódó feladatok</a><a href="#" class="lv3">Munkaterületek, oldalsáv és lapok</a><a href="#" class="lv3">Ügynöki munkafolyamatok és automatizálások</a><a href="#" class="lv3">Beállítások és fordítások</a><a href="#" class="lv3">Tesztek, CI és karbantartás</a><a href="#" class="lv3">Változások visszavonva</a><a href="#" class>Közreműködők</a><a href="#" class>Új közreműködők</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/orca/1.4.271"> <span class="v">v1.4.271</span> <span class="d">26-11-22</span> </a> </li><li> <a href="/releases/orca/1.4.269"> <span class="v">v1.4.269</span> <span class="d">26-11-21</span> </a> </li><li> <a href="/releases/orca/1.4.268"> <span class="v">v1.4.268</span> <span class="d">26-11-21</span> </a> </li><li> <a href="/releases/orca/1.4.267"> <span class="v">v1.4.267</span> <span class="d">26-11-20</span> </a> </li><li> <a href="/releases/orca/1.4.266"> <span class="v">v1.4.266</span> <span class="d">26-11-20</span> </a> </li><li> <a href="/releases/orca/1.4.265"> <span class="v">v1.4.265</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/orca/1.4.264"> <span class="v">v1.4.264</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/orca/1.4.263"> <span class="v">v1.4.263</span> <span class="d">26-11-18</span> </a> </li> </ul> <a href="/hu/releases/orca" class="mono rail-all"> Az összes megtekintése 39 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

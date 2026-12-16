@@ -1,0 +1,576 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>duckdb v1.5.0 Release review — STAGS NextStack</title><meta name="description" content="This release of DuckDB is named 'Variegata' after the paradise shelduck Tadorna Variegata, also known as the paradise duck, a species of Shelduck (a group"><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/duckdb/1.5.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="duckdb v1.5.0 Release review — STAGS NextStack"><meta property="og:description" content="This release of DuckDB is named 'Variegata' after the paradise shelduck Tadorna Variegata, also known as the paradise duck, a species of Shelduck (a group"><meta property="og:url" content="https://www.stags.cn/hu/releases/duckdb/1.5.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/duckdb/1.5.0/#article","headline":"duckdb v1.5.0 Release review","datePublished":"2026-03-09","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/duckdb/duckdb"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/duckdb/1.5.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/duckdb/duckdb_v1.5.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/duckdb/1.5.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/duckdb/1.5.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/duckdb/1.5.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/duckdb/1.5.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/duckdb/1.5.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/duckdb/1.5.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/duckdb/1.5.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/duckdb/1.5.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/duckdb/1.5.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/duckdb/1.5.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/duckdb/1.5.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/duckdb/1.5.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/duckdb/1.5.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/duckdb/1.5.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/duckdb/1.5.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/duckdb/1.5.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/duckdb/1.5.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/duckdb/1.5.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/duckdb/1.5.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/duckdb/1.5.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/duckdb/1.5.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/duckdb/1.5.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/duckdb/1.5.0/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/duckdb/1.5.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/duckdb/1.5.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/duckdb/1.5.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/duckdb/1.5.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/duckdb/1.5.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/duckdb/1.5.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/duckdb/1.5.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/duckdb/1.5.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/duckdb/1.5.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/duckdb/1.5.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/duckdb">duckdb</a> </nav> <h1 class="detail-title"> <span class="p">duckdb</span> v1.5.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> A tartalom a kiadási jegyzetekből származik, szerkesztés nélkül. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/duckdb/duckdb" target="_blank" rel="noopener">duckdb/duckdb ↗</a>  <span class="sep" aria-hidden="true"></span> <span>5751 szavak · 27 min olvasni</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">kiskorú</span> <span><span class="k">Közzétett</span>Mar 9, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/duckdb/1.5.0/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>      <section data-strength="strong" class="prose analysis-body"><h1>duckdb v1.5.0</h1>
+<p>A DuckDB ezen kiadása a &quot;Variegata&quot; nevet kapta a paradicsomi kacsa Tadorna Variegata, más néven paradicsomi kacsa után, amely Új-Zélandon honos Shelduck faj (a libaszerű kacsák egy csoportja).
+Kérjük, olvassa el a bejelentést tartalmazó blogbejegyzést is: https://duckdb.org/2026/03/09/announcing-duckdb-150.html</p>
+<h2>Mi változott</h2>
+<ul>
+<li>Optimalizálja az UTOLSÓ aggregátumot, hogy a @xe-nvdk kötegeken belül visszafelé iteráljon</li>
+<li>Engedélyezze a @Dtenwolde által meghatározott tömbhatárokat a https://github.com/duckdb/duckdb/pull/18342-ben a sémával rendelkező felhasználótípushoz</li>
+<li>@Dtenwolde távolítsa el a kis- és nagybetűket nem érző karaktereket a nyelvtani fájlokból a https://github.com/duckdb/duckdb/pull/18948-ben</li>
+<li>Javítsa ki a query() függvény hibaüzenetét a @shivampr kifejezett IN záradék nélküli PIVOT utasításaihoz a https://github.com/duckdb/duckdb/pull/18900-ben</li>
+<li>v1.4-andium egyesítése a fő elemmel @c-herrewijn által a https://github.com/duckdb/duckdb/pull/18952-ben</li>
+<li>[Fejlesztő] Néhány fénykód-tisztítás a <code>RemoveUnusedColumns::VisitOperator</code>-ben @Tishj által a https://github.com/duckdb/duckdb/pull/18964-ben</li>
+<li>Adatbázis átnevezésének támogatása - ALTER DATABASE &lt;&gt; RENAME TO &lt;&gt; by @abramk in https://github.com/duckdb/duckdb/pull/18970</li>
+<li>V1.4 andium, @Mytherin, https://github.com/duckdb/duckdb/pull/18982</li>
+<li>Javítsa ki a mezőazonosító egyediségét az adatbázis módosításához @abramk által a https://github.com/duckdb/duckdb/pull/18988-ben</li>
+<li>Javítsa ki a nem használt változó figyelmeztetéseket @mlafeldt a https://github.com/duckdb/duckdb/pull/18913-ben</li>
+<li>Kerülje az egyetlen sorból álló TupleDataChunkPart hozzáadását. írta: @lance5401 itt: https://github.com/duckdb/duckdb/pull/18904</li>
+<li>Apró javítás a ColumnDataAllocator::ColumnDataAllocatorhoz, @baolinhuang, https://github.com/duckdb/duckdb/pull/18990</li>
+<li>Javítások az ALTER DATABASE-hoz – használjon szerializációs keretrendszert, és javítsa ki az azonosítók @Mytherin általi felsorolását a https://github.com/duckdb/duckdb/pull/18994-ben</li>
+<li>Várt hibák: 2053, @hmeriann a https://github.com/duckdb/duckdb/pull/18960-ben</li>
+<li>Javítsa ki az unió szemantikáját a rekurzív CTE-kben @cryoEncryp segítségével a https://github.com/duckdb/duckdb/pull/19017-ben</li>
+<li>Több fájl <code>parquet_metadata</code> és barátok párhuzamossága @J-Meyerstől a https://github.com/duckdb/duckdb/pull/18854-ben</li>
+<li>[Optimalizálás] használja a StorageLock-ot a @baolinhuang CompressionFunction-hoz a https://github.com/duckdb/duckdb/pull/19028-ben</li>
+<li>@Dtenwolde PEG nyelvtani frissítései a https://github.com/duckdb/duckdb/pull/19031-ben</li>
+<li>A tömörítési funkció regisztrációjának átdolgozása, hogy elkerülje a @Mytherin általi zárak megragadását a https://github.com/duckdb/duckdb/pull/19045-ben</li>
+<li>v1.4 egyesítése a fő elemmel @Mytherintől a https://github.com/duckdb/duckdb/pull/19048-ben</li>
+<li>A [C-API] alapértelmezés szerint túlterhelést ad konfliktus esetén, amikor a @Maxxen függvényeket regisztrál a https://github.com/duckdb/duckdb/pull/19036-ben</li>
+<li>Sorcsoportok párhuzamos megsemmisítése @Mytherin segítségével a https://github.com/duckdb/duckdb/pull/19053-ben</li>
+<li>Az alapkiterjesztés feltöltésének átváltása dedikált hitelesítő adatokra @hannes in https://github.com/duckdb/duckdb/pull/19060</li>
+<li>CI: Az elavult bot időtúllépésének növelése 1 évre @szarnyasg által a https://github.com/duckdb/duckdb/pull/19000-ben</li>
+<li>@c-herrewijn visszaállítja a &quot;MAIN_BRANCH_VERSIONING alapértelmezett értékét false értékre&quot; a https://github.com/duckdb/duckdb/pull/19057-ben</li>
+<li>Javítsa ki a bővítményterhelést a @dentiny által a https://github.com/duckdb/duckdb/pull/19079-ben</li>
+<li>Módosítsa az alapvető bővítmények csoportnevét @hannes által a https://github.com/duckdb/duckdb/pull/19082-ben</li>
+<li>v1.4 egyesítése a fő elemmel @Mytherintől a https://github.com/duckdb/duckdb/pull/19098-ben</li>
+<li>Könyvtár-felülírás engedélyezése a @Mytherin által készített bővítményhez a https://github.com/duckdb/duckdb/pull/19110-ben</li>
+<li>A row_start sorosításának kihagyása a DataPointerben, ha a @Mytherin legújabb tárhelyét célozza meg a https://github.com/duckdb/duckdb/pull/19111-ben</li>
+<li>[C-API] Kezdeti támogatás a @Maxxen fájlrendszer eléréséhez a https://github.com/duckdb/duckdb/pull/19086-ben</li>
+<li>Módosítsa át a <code>UNION (ALL)</code> operátorokat (<code>SetOperationNode</code>/<code>LogicalSetOperation</code>/<code>PhysicalUnion</code>), hogy több gyermeke legyen @Mytherintől a https://github.com/duckdb/duckdb/pull/19109-ben</li>
+<li>lenyomható szűrő, amikor kereszt- vagy oldalsó illesztést végez a @DinosL unnest-tel a https://github.com/duckdb/duckdb/pull/19085-ben</li>
+<li>Javítsa ki a szentségtelen interakciót a <code>CREATE VIEW</code> és a <code>CTE</code> definíciói között @kryonix által a https://github.com/duckdb/duckdb/pull/19116-ben</li>
+<li>Támogatás hozzáadása a <code>read_duckdb</code>-hez - egy olyan funkcióhoz, amely lehetővé teszi DuckDB adatbázis-fájlok olvasását/globbálását a @Mytherin által a https://github.com/duckdb/duckdb/pull/19108-ben</li>
+<li>Javítsa ki @szarnyasg elírását a https://github.com/duckdb/duckdb/pull/19130-ben</li>
+<li>Javítás: ellenőrizze a fa mélységét, és simítsa ki a mélycsatlakozást az egyéni kezelői bővítéshez @Wal8800 segítségével a https://github.com/duckdb/duckdb/pull/19094-ben</li>
+<li>Optimista írás közben gyűjtsön össze N sorcsoportot, és egyszerre írja be őket oszloponként @Mytherin által a https://github.com/duckdb/duckdb/pull/19118-ben</li>
+<li>Távolítsa el a nem használt kódot @szarnyasg által a https://github.com/duckdb/duckdb/pull/19134-ben</li>
+<li>Támogatás hozzáadása a késői materializáláshoz és a szűrő lenyomásához a read_duckdb-hez @Mytherintől a https://github.com/duckdb/duckdb/pull/19145-ben</li>
+<li>A tárolóblokk előzetes letöltését helyezze át egy opcióra a tesztelés helyett az ALTERNATIVE_VERIFY során + adjon hozzá tesztkonfigurációt ehhez a beállításhoz @Mytherin in https://github.com/duckdb/duckdb/pull/19146</li>
+<li>@Dtenwolde <code>parser_override_function_t</code> bemutatása a https://github.com/duckdb/duckdb/pull/19126-ben</li>
+<li>Hajtsa végre a deduplikációt a join_keys alapján, amikor a ht-t @tianjq16 készíti a https://github.com/duckdb/duckdb/pull/19097-ben</li>
+<li>Súgó nyomtatása a stdouthoz @staticlibs in https://github.com/duckdb/duckdb/pull/19170</li>
+<li>Érvényesítse a fájlrendszer regisztrációját @dentiny által a https://github.com/duckdb/duckdb/pull/19168-ben</li>
+<li>Javítsa ki a hiányzó helyettesítő szkennelési kódot a CTE-khez a @kryonix által a https://github.com/duckdb/duckdb/pull/19159-ben</li>
+<li>Helyesen beállított sorkezdet a WAL-visszajátszásban @Mytherin által a https://github.com/duckdb/duckdb/pull/19192-ben</li>
+<li>Használjon oszloponként <code>PartialBlockManager</code>-t ahelyett, hogy egyet megosztana a teljes sorcsoporton @Mytherin által a https://github.com/duckdb/duckdb/pull/19194-ben</li>
+<li>Belső #5380: AsOf Join Pipeline, @hawkfish, https://github.com/duckdb/duckdb/pull/19169</li>
+<li>Kereszt- és oldalsó csatlakozási lenyomás az unnest vagy json segítségével – @DinosL frissítés a https://github.com/duckdb/duckdb/pull/19152-ben</li>
+<li>Hiányzó hibaüzenetek @hmeriann teszteseteiben a https://github.com/duckdb/duckdb/pull/19129-ben</li>
+<li>[Profilozás] Helyezze át a <code>EXTRA_INFO</code>-t @maiadegraaf metrikatérképére a https://github.com/duckdb/duckdb/pull/19124-ben</li>
+<li>Közös alterv megszüntetése @lnkuiper által a https://github.com/duckdb/duckdb/pull/19080-ben</li>
+<li><code>GEOMETRY</code> Átdolgozás: 1. rész – Logikai típus, @Maxxen, https://github.com/duckdb/duckdb/pull/19136</li>
+<li>[Parketta] Megvalósítja (aprítatlan) <code>VARIANT</code> támogatás a <code>COPY TO</code> parkettához @Tishj által a https://github.com/duckdb/duckdb/pull/19125-ben</li>
+<li>További hiányzó hibaüzenetek hozzáadása a tesztesetekhez @hmeriann a https://github.com/duckdb/duckdb/pull/19210-ben</li>
+<li>[CI] – Javítsa ki a hibás <code>Extension updating test</code> NightlyTests feladatot úgy, hogy helyet szabadít fel a futón @hmeriann, https://github.com/duckdb/duckdb/pull/19214</li>
+<li>A @Dtenwolde következetlen pontosvessző-kezelése a https://github.com/duckdb/duckdb/pull/19199-ben</li>
+<li>Belső #5383: Tartomány csatlakozási rendezés @hawkfish szerint a https://github.com/duckdb/duckdb/pull/19174-ben</li>
+<li>[Profilozás] A QueryContext hozzáadása további funkciókhoz @maiadegraaf olvasásához a https://github.com/duckdb/duckdb/pull/18726-ben</li>
+<li>v1.4-andium egyesítése a fő elemmel @Maxxen által a https://github.com/duckdb/duckdb/pull/19225-ben</li>
+<li>[shell] Javítsa ki @dentiny .once utasításának tilde-elemzését a https://github.com/duckdb/duckdb/pull/19254-ben</li>
+<li>Részlegesen távolítsa el a BoundQueryNode-ot – a Bind közvetlenül adjon ki egy BoundStatement-et @Mytherintől a https://github.com/duckdb/duckdb/pull/19289-ben</li>
+<li>A kötőanyag tisztítása @Mytherin által a https://github.com/duckdb/duckdb/pull/19293-ben</li>
+<li>teszt: teszt hozzáadása a CREATE TABLE-hez a <code>my_schema.my_enum[]</code>-vel, @NickCrews a https://github.com/duckdb/duckdb/pull/19296-ben</li>
+<li>Javítsa ki az el nem fogott kivételt a test_empty_profiling_settings.test fájlban, @maiadegraaf, https://github.com/duckdb/duckdb/pull/19286</li>
+<li><code>GEOMETRY</code> Átdolgozás: 2. rész – @Maxxen statisztikái a https://github.com/duckdb/duckdb/pull/19203-ben</li>
+<li>Belső #5380: Rendezési konverzió, @hawkfish, https://github.com/duckdb/duckdb/pull/19278</li>
+<li>Adjon hozzá lehetőséget a @Dtenwolde elemző felülbírálásához a https://github.com/duckdb/duckdb/pull/19181-ben</li>
+<li>Távolítsa el a BoundTableRef-et, és tegye a TableRef összerendelését közvetlenül a @Mytherin BoundStatete visszaadására a https://github.com/duckdb/duckdb/pull/19294-ben</li>
+<li>Csoportosított Top-N ablakfüggvények átírása aggregációkba @d-justen által a https://github.com/duckdb/duckdb/pull/19280-ben</li>
+<li>Optimista olvasmányok végrehajtása a CachingFileSystem hiányosságainak kitöltése közben, @carlopi, https://github.com/duckdb/duckdb/pull/19122</li>
+<li>
+<ol start="19027">
+<li>számú probléma: AsOf Join Predicates by @hawkfish, https://github.com/duckdb/duckdb/pull/19316</li>
+</ol>
+</li>
+<li>Alapértelmezés szerint engedélyezze a kísérleti metaadatok újrafelhasználását a @Mytherin által a https://github.com/duckdb/duckdb/pull/19317-ben</li>
+<li>Binder: BoundQueryNode tisztítás @Mytherin által a https://github.com/duckdb/duckdb/pull/19322-ben</li>
+<li>Távolítsa el a régi rendezési kódot @lnkuiper által a https://github.com/duckdb/duckdb/pull/19321-ben</li>
+<li>[Parketta] Végezzen aprított <code>VARIANT</code> támogatást a COPY TO parkettához @Tishj által a https://github.com/duckdb/duckdb/pull/19219-ben</li>
+<li>@Tishj egyesítse az andiumot a main-ba a https://github.com/duckdb/duckdb/pull/19325-ben</li>
+<li>[C API] Az oszlopok számának és típusának megjelenítése a @taniabogatsch által írt táblázat leírásához a https://github.com/duckdb/duckdb/pull/19334-ben</li>
+<li>Helyezze át a python sqllogic kódot a dedikált lerakatba @Tishj által a https://github.com/duckdb/duckdb/pull/19340-ben</li>
+<li>Binder: Módosítsa újra a beállított műveletek működését, hogy a @Mytherin szabványos kötési folyamatát használhassuk a https://github.com/duckdb/duckdb/pull/19342-ben</li>
+<li>A CTE-kötés átdolgozása: távolítsa el a CTENode-ot, és helyette közvetlenül a @Mytherin segítségével kösse össze a CommonTableExpressionMap-et a https://github.com/duckdb/duckdb/pull/19351-ben</li>
+<li>Kerülje el a ClientContext megosztott ptr-t a QueryContextben @Mytherintől a https://github.com/duckdb/duckdb/pull/19353-ben</li>
+<li>Belső #6190: AsOf Threading, @hawkfish, https://github.com/duckdb/duckdb/pull/19328</li>
+<li>[Indexek] Puffer által kezelt indexek 4. rész: Szegmensfogantyúk az alaplevélhez, @artjomPlaunov, https://github.com/duckdb/duckdb/pull/19303</li>
+<li>Adjon meg erőérvényesítési makrókat a @dentiny által a https://github.com/duckdb/duckdb/pull/19212-ben</li>
+<li>A PEG transzformátor elemzési eredménye @Dtenwolde által a https://github.com/duckdb/duckdb/pull/19229-ben</li>
+<li>Engedélyezés * NEM HASONLÍTÓ A @Dtenwolde által készített „mintához” a https://github.com/duckdb/duckdb/pull/19232-ben</li>
+<li>[C API] A listavektorok dokumentációjának javítása @taniabogatsch által a https://github.com/duckdb/duckdb/pull/19349-ben</li>
+<li>Tegye lustává a Binding CTE-ket és más CTE-kötő refaktorokat @Mytherintől a https://github.com/duckdb/duckdb/pull/19372-ben</li>
+<li>Belső #6210: IEJoin Threading, @hawkfish, https://github.com/duckdb/duckdb/pull/19361</li>
+<li>[CI] Két teszteset áthelyezése a duckdb-httpfs repóból, @hmeriann, https://github.com/duckdb/duckdb/pull/19368</li>
+<li>[C API] Frissítse @taniabogatsch félrevezető „használja helyette” szót a https://github.com/duckdb/duckdb/pull/19371-ben</li>
+<li>Engedélyezze a -Wtype-limits figyelmeztetést és javítsa ki @hannes figyelmeztetéseit a https://github.com/duckdb/duckdb/pull/19382-ben</li>
+<li>[Profilozás] Mérőszámok hozzáadása az ATTACH / CHECKPOINT / WAL újrajátszásához @taniabogatsch in https://github.com/duckdb/duckdb/pull/19367</li>
+<li>Frissítse a problémasablont @szarnyasg által a https://github.com/duckdb/duckdb/pull/19384-ben</li>
+<li>@hannes nem építi folyamatosan az imdb-t a https://github.com/duckdb/duckdb/pull/19388-ben</li>
+<li>CSV-olvasó: a vonal-rekonstrukcióval foglalkozzon a buffer_pos == buffer_size paraméterrel, @Mytherin a https://github.com/duckdb/duckdb/pull/19390-ben</li>
+<li>[Dev] <code>variant_extract</code> BindData másolás javítása @Tishj által a https://github.com/duckdb/duckdb/pull/19394-ben</li>
+<li>[Fejlesztő] <code>VARIANT</code> látogatói osztály hozzáadása @Tishj által a https://github.com/duckdb/duckdb/pull/19387-ben</li>
+<li>Állítsa át a RowVersionManager alkalmazást a @Mytherin által készített FixedSizeAllocator használatára a https://github.com/duckdb/duckdb/pull/19392-ben</li>
+<li>[Profilozás][CAPI] Függelékprofilozási teszt hozzáadása @maiadegraaf által a https://github.com/duckdb/duckdb/pull/19383-ben</li>
+<li>Használja a @Dtenwolde PEG Parser transzformátorra vonatkozó utasítását a https://github.com/duckdb/duckdb/pull/19302-ben</li>
+<li>A <code>old_transactions</code> már nincs szüksége @Captain32-nek a https://github.com/duckdb/duckdb/pull/19381-ben</li>
+<li>Null támogatás hozzáadása a TopNWindowElimination szabályhoz @d-justentől a https://github.com/duckdb/duckdb/pull/19370-ben</li>
+<li>Használjon const hivatkozásokat a kivételes varargs-ban @maiadegraaf, https://github.com/duckdb/duckdb/pull/18723</li>
+<li>v1.4-andium egyesítése a fő elemmel @Mytherintől a https://github.com/duckdb/duckdb/pull/19402-ben</li>
+<li>[Változat] Valósítsa meg az összehasonlító műveleti logikát a Változat oszlopaihoz @Tishj által a https://github.com/duckdb/duckdb/pull/19337-ben</li>
+<li>Valósítsa meg a <code>std::allocator</code>-t, amely a <code>ArenaAllocator</code>-t használja @lnkuiper által a https://github.com/duckdb/duckdb/pull/19412-ben</li>
+<li>[CI] Helyes fájlútvonal tesztesetben, @hmeriann, https://github.com/duckdb/duckdb/pull/19429</li>
+<li>[C API] Patch C API lekérdezés folyamatdokumentációja, @taniabogatsch in https://github.com/duckdb/duckdb/pull/19430</li>
+<li>Javítja a <code>.dump</code> parancs meghibásodását a <code>ROLLBACK</code>-vel, amikor a táblákat nem alapértelmezett sémákba írja ki. írta: @shivampr itt: https://github.com/duckdb/duckdb/pull/19363</li>
+<li>[C API] A dokumentáció kiterjesztése a fejlécgenerálás körül @taniabogatsch által a https://github.com/duckdb/duckdb/pull/19433-ben</li>
+<li>Belső #6270: Javítsa ki az arg_min/max_nulls_last kis bináris tartalékértékeit @d-justen a https://github.com/duckdb/duckdb/pull/19434-ben</li>
+<li>v1.4 egyesítése a fő elemmel @Mytherintől a https://github.com/duckdb/duckdb/pull/19438-ben</li>
+<li>SET utasítás a PEG Transformerhez, @Dtenwolde, https://github.com/duckdb/duckdb/pull/19320</li>
+<li>DuckDB::String hozzáadása a @maiadegraaf operátorokhoz a https://github.com/duckdb/duckdb/pull/19423-ben</li>
+<li>Tegye a gyorsítótárazott hash-eket szálbiztonságossá, és szótárvektorokat bocsát ki a Perfect Hash Join-ból, @lnkuiper in https://github.com/duckdb/duckdb/pull/19332</li>
+<li>javítás: tegye biztonságossá a <code>GetCachedHashes</code> szálat a @0ax1 segítségével a https://github.com/duckdb/duckdb/pull/19274-ben</li>
+<li>[Profilozás] Alapértelmezés szerint engedélyezze a CSATLAKOZÁS / ELLENŐRZŐPONT / WAL-visszajátszási mutatókat @maiadegraaf által a https://github.com/duckdb/duckdb/pull/19436-ben</li>
+<li>A problémasablon frissítése/egyszerűsítése @szarnyasg által a https://github.com/duckdb/duckdb/pull/19442-ben</li>
+<li>@carlopi mozgassa a FORCE_ASYNC_SINK_SOURCE-t Nightly-ból Main-ba a https://github.com/duckdb/duckdb/pull/19452-ben</li>
+<li>@niykko WITH ORDINALITY virtuális oszlopok javítása a https://github.com/duckdb/duckdb/pull/19315-ben</li>
+<li>Belső #6196: AsOf előtag-összehasonlítások, @hawkfish, https://github.com/duckdb/duckdb/pull/19456</li>
+<li>Biztonságos várólista hozzáadása és visszavonása a @dentiny által a https://github.com/duckdb/duckdb/pull/19273-ben</li>
+<li>:gift_heart: A <code>duckdb</code> most megvan a <code>endoflife.date</code> oldala :hourglass_flowing_sand: írta @adriens itt: https://github.com/duckdb/duckdb/pull/19450</li>
+<li>Javítsa ki a README szövegezését @lnkuiper, https://github.com/duckdb/duckdb/pull/19462</li>
+<li>[C-API] Támogatás hozzáadása a konfigurációs opciók (beállítások) @Maxxen által történő meghatározásához a https://github.com/duckdb/duckdb/pull/19473-ben</li>
+<li>Belső #6196: AsOf előtag-összehasonlítások, @hawkfish, https://github.com/duckdb/duckdb/pull/19466</li>
+<li>Belső #6196: AsOf előtag-összehasonlítások, @hawkfish, https://github.com/duckdb/duckdb/pull/19484</li>
+<li>[TPCH] javítsa ki a <code>load.sql</code> elemet, hogy @hmeriann érvényes tesztadatokat állítson elő a https://github.com/duckdb/duckdb/pull/19441-ben</li>
+<li>[kisebb] Katalógustípus hozzáadása a kivételhez @dentiny által a https://github.com/duckdb/duckdb/pull/19488-ben</li>
+<li><code>GEOMETRY</code> átdolgozása: 3. rész – @Maxxen által lenyomott szűrő a https://github.com/duckdb/duckdb/pull/19439-ben</li>
+<li>[kisebb] Figyelmeztetések a címteszt összeállításához @dentiny in https://github.com/duckdb/duckdb/pull/19492</li>
+<li>
+<ol start="17941">
+<li>számú probléma javítása: Kriptikus hibaüzenet egy egyedi megszorítás oszloprészének eldobásakor.  írta: @arjanssuri itt: https://github.com/duckdb/duckdb/pull/19465</li>
+</ol>
+</li>
+<li>[Optimizer] Támogatja az állandó sorrendnormalizálást @doublefish5106 által a https://github.com/duckdb/duckdb/pull/19494-ben</li>
+<li>Késői materializáció használata a TopNWindowElimination Optimizerben, @d-justen, https://github.com/duckdb/duckdb/pull/19463</li>
+<li>Belső #6326: AsOf Join Copying by @hawkfish in https://github.com/duckdb/duckdb/pull/19505</li>
+<li>[swift] a mikroszekundumok másodpercekké alakítását @kokluch javította a https://github.com/duckdb/duckdb/pull/19486-ben</li>
+<li>A @ CurtHagenlocher által a https://github.com/duckdb/duckdb/pull/19444-ben található oszlopnevek std::vector inicializálási hibájának javítása az ADBC API-ben</li>
+<li>@lnkuiper távolítsa el az üres sorokat a kódblokkok elején a https://github.com/duckdb/duckdb/pull/19519-ben</li>
+<li>v1.4 egyesítése a fő elemmel @Mytherintől a https://github.com/duckdb/duckdb/pull/19528-ben</li>
+<li>Javítsa ki a hibás python csereletapogatást a @evertlammerts által a https://github.com/duckdb/duckdb/pull/19509-ben</li>
+<li>Hozzáadja a <code>parquet_full_metadata</code> funkciót @J-Meyerstől a https://github.com/duckdb/duckdb/pull/19148-ben</li>
+<li>[Profilozás] WAL_REPLAY_ENTRY_COUNT és COMMIT_WRITE_WAL_LATENCY mérőszám hozzáadása @maiadegraaf által a https://github.com/duckdb/duckdb/pull/19524-ben</li>
+<li>Konvertálja a CLI-t C++ API használatára, és távolítsa el az sqlite API burkolóanyagokat @Mytherin segítségével a https://github.com/duckdb/duckdb/pull/19536-ben</li>
+<li>@hannes hozzáadta a 1.5 kiadás nevét a https://github.com/duckdb/duckdb/pull/19540-ben</li>
+<li>CLI: &quot;.help&quot; menü létrehozása a parancsok listájából, és szintaktikai kiemelés hozzáadása a .help fájlhoz @Mytherintől a https://github.com/duckdb/duckdb/pull/19542-ben</li>
+<li>CLI: Refaktorálja a parancssori paramétereket a MetadataCommandshoz hasonló struktúrába, és adjon hozzá jobb hibákat + szintaxiskiemelés @Mytherin által a https://github.com/duckdb/duckdb/pull/19544-ben</li>
+<li>A PEG Transformer utasításainak és kifejezési asszociativitásának törlése, @Dtenwolde a https://github.com/duckdb/duckdb/pull/19507-ben</li>
+<li>Csatolja a @Dtenwolde PEG transzformátorra vonatkozó nyilatkozatát a https://github.com/duckdb/duckdb/pull/19460-ben</li>
+<li>A API <code>function</code> tábla bővítése a <code>AsyncResult</code> objektumban tárolt kontextuson keresztül @carlopi által a https://github.com/duckdb/duckdb/pull/19422-ben</li>
+<li>COLUMNS() bővítési támogatás hozzáadása a DISTINCT ON-hoz @shivampr által a https://github.com/duckdb/duckdb/pull/19550-ben</li>
+<li>A rekurzív unnest oszlopnevek megtartása @DinosL által a https://github.com/duckdb/duckdb/pull/19310-ben</li>
+<li>struct változatot ad hozzá a <code>regexp_extract_all</code>-hez @J-Meyers a https://github.com/duckdb/duckdb/pull/19078-ben</li>
+<li>CLI: Az utolsó lekérdezés eredményének lekérdezhetővé tétele a @Mytherin <code>_</code> tokenjével a https://github.com/duckdb/duckdb/pull/19553-ben</li>
+<li>CLI: .import átdolgozás a @Mytherin beépített olvasóinak használatához a https://github.com/duckdb/duckdb/pull/19563-ben</li>
+<li>Számolja a zárolásra való blokkolt várakozási időt is BLOCKED_THREADS_TIME-ban @carlopi, https://github.com/duckdb/duckdb/pull/19547</li>
+<li>Módosítsa a <code>format_version</code>-t <code>2</code>-re, ha @koron adja meg a <code>V2</code> <code>PARQUET_VERSION</code>-t a https://github.com/duckdb/duckdb/pull/18855-ben.</li>
+<li>Javítás: a list_concat(NULL) NULL értéket ad vissza @maiadegraaf által a https://github.com/duckdb/duckdb/pull/19565-ben</li>
+<li>CLI: Több shellkód átalakítás, globális változók eltávolítása és a parancsok külön fájlokra osztása @Mytherin által a https://github.com/duckdb/duckdb/pull/19568-ben</li>
+<li>Consdier eltolás a topn optimalizálóban a @ZENOTME által a https://github.com/duckdb/duckdb/pull/19561-ben</li>
+<li>Javítsa ki a #19487-es számú hibát: az üres listán szereplő array_to_string értéke NULL értéket ad vissza üres karakterlánc helyett @arjanssuri a https://github.com/duckdb/duckdb/pull/19548-ben</li>
+<li>CLI: Támogatás hozzáadása a @Mytherin dinamikus promptjaihoz a https://github.com/duckdb/duckdb/pull/19579-ben</li>
+<li>Egyedi sorcsoportos szkennelési sorrend a @d-justen által a https://github.com/duckdb/duckdb/pull/19537-ben</li>
+<li>@hannes hozzáadta a hiányzó visszatérési kód ellenőrzéseket az ADBC tesztesetekhez a https://github.com/duckdb/duckdb/pull/19576-ben</li>
+<li>CLI: Tegye konfigurálhatóvá az indítószöveg megjelenítését a @Mytherin .startup_text fájljával a https://github.com/duckdb/duckdb/pull/19584-ben</li>
+<li>CLI: Egyesítse az összes kiemelő színkódot, adja hozzá a kiterjesztett (8 bites) színek támogatását, és adja hozzá a @Mytherin <code>.display_colors</code> parancsát a https://github.com/duckdb/duckdb/pull/19587-ben</li>
+<li>Cserélje le az elavult <ctgmath> fejlécet @krlmlr-re a https://github.com/duckdb/duckdb/pull/19602-ben</li>
+<li>const-safe: Const-kezelés hozzáadása a list_entry_t-hez @krlmlr által a https://github.com/duckdb/duckdb/pull/19603-ben</li>
+<li>Javítsa ki az inicializálatlan fizikai_típust a mozgatás konstruktorban a @krlmlr által a https://github.com/duckdb/duckdb/pull/19604-ben</li>
+<li>Javítsa ki az inicializálatlan változót a többfájlos folyamatkövetésben a @krlmlr által a https://github.com/duckdb/duckdb/pull/19597 fájlban</li>
+<li>Az inicializálatlan tagok javítása a CachedFile konstruktorban @krlmlr által a https://github.com/duckdb/duckdb/pull/19598 fájlban</li>
+<li>Javítsa ki az inicializálatlan tagokat a HashJoinGlobalSourceState rendszerben @krlmlr által a https://github.com/duckdb/duckdb/pull/19599-ben</li>
+<li>[C API] Leírás, elavult és use_instead generálása funkciócsoportokhoz @taniabogatsch in https://github.com/duckdb/duckdb/pull/19586</li>
+<li>Egyesítse a <code>v1.4-andium</code>-t a main-be @carlopi a https://github.com/duckdb/duckdb/pull/19589-ben</li>
+<li>CLI: <code>.display_colors</code> rendezése csoport / színárnyalat / fényesség szerint @Mytherin szerint a https://github.com/duckdb/duckdb/pull/19610-ben</li>
+<li>Az std::remove_cv használata a fizikai típusazonosító lekéréséhez @dentiny által a https://github.com/duckdb/duckdb/pull/19614-ben</li>
+<li>[C-API] Kezdeti támogatás a <code>COPY</code> függvények @Maxxen által történő meghatározásához a https://github.com/duckdb/duckdb/pull/19186-ben</li>
+<li>Alkalmazza az alábbi táblázatban található <code>RemoveUnusedColumns</code>-t a @geoffxy által kiadott függvényekbe a https://github.com/duckdb/duckdb/pull/19474-ben</li>
+<li>Javítsa ki az inicializálatlan sorted_tuples tagot @krlmlr által a https://github.com/duckdb/duckdb/pull/19593-ben</li>
+<li>Tömb-összehasonlítás optimalizálása @EslamAhmed171 által a https://github.com/duckdb/duckdb/pull/19591-ben</li>
+<li>Python SQLLogicTest – az eredményeket konzisztens sorrendben mutatja @DinosL a https://github.com/duckdb/duckdb/pull/19562-ben</li>
+<li>Adja hozzá a hiányzó leírást @lnkuiper CAPI másolásához a https://github.com/duckdb/duckdb/pull/19617-ben</li>
+<li>Gyorsítsa fel a szótár és a DICT_FSST tömörítést az std::unordered_map helyére a @yan-alex által a https://github.com/duckdb/duckdb/pull/19577-ben írt PrimitiveDictionary kifejezéssel</li>
+<li>CLI: Automatikus kiegészítési javaslatok megjelenítése, amikor @Mytherin lapozgat rajtuk a https://github.com/duckdb/duckdb/pull/19626-ben</li>
+<li>Engedélyezi a <code>function</code> táblát, hogy a [0, output.size()] x [HAVE_MORE_OUTPUT, FINISHED] tetszőleges kombinációit adja vissza @carlopi által a https://github.com/duckdb/duckdb/pull/19566-ben</li>
+<li>Adjon hozzá egy Mermaid folyamatábra transzformátort a @tobilg EXPLAIN kimenetéhez a https://github.com/duckdb/duckdb/pull/19581-ben</li>
+<li>Adja hozzá a helyreállítási módot a <code>ATTACH</code> opciókhoz, és engedélyezze a <code>NO_WAL</code> módot @taniabogatsch segítségével a https://github.com/duckdb/duckdb/pull/19612-ben</li>
+<li>Feat: --sql opció hozzáadása a <code>.open</code>-hez a cli client-ben, a @hello-world-bfree a https://github.com/duckdb/duckdb/pull/19445-ben</li>
+<li>[ART] Pretty Printer + Verify by @artjomPlaunov in https://github.com/duckdb/duckdb/pull/19558</li>
+<li>Belső #6341: AsOf Parallelism, @hawkfish, https://github.com/duckdb/duckdb/pull/19605</li>
+<li>Adjon hozzá ablakfüggvényeket a <code>duckdb_functions</code>-hez @Tishj által a https://github.com/duckdb/duckdb/pull/19532-ben</li>
+<li>CLI: Javítsa ki a kurzor megjelenítését többsoros szerkesztési módban @Mytherin által a https://github.com/duckdb/duckdb/pull/19649-ben</li>
+<li>CLI: Szívesen nyissa meg az adatbázist akkor is, ha az nem létezik @Mytherin által a https://github.com/duckdb/duckdb/pull/19627-ben</li>
+<li>CLI: Tegye konfigurálhatóvá a folyamatjelző sávot a @Mytherin segítségével a https://github.com/duckdb/duckdb/pull/19650-ben</li>
+<li><code>BaseScalarFunction</code> tulajdonságok beágyazása a @Maxxen által a https://github.com/duckdb/duckdb/pull/19632-be</li>
+<li>Puffer által kezelt lekérdezési eredmények @lnkuipertől a https://github.com/duckdb/duckdb/pull/19437-ben</li>
+<li>[ART] Iteratív iterátor, @artjomPlaunov, https://github.com/duckdb/duckdb/pull/19521</li>
+<li>CI Fuzzer futásidejű hiba, @DinosL a https://github.com/duckdb/duckdb/pull/19630-ben</li>
+<li>A bignum védőnyomtatása a @krlmlr által a https://github.com/duckdb/duckdb/pull/19600-ben</li>
+<li>Ne csonkolja le a tesztneveket 80 karakterre @JelteF a https://github.com/duckdb/duckdb/pull/19642-ben</li>
+<li>[Parketta] <code>VARIANT</code> kibocsátása a Parquet VARIANT oszlopokból, a JSON helyett, @Tishj a https://github.com/duckdb/duckdb/pull/18996-ben</li>
+<li>CLI: A Linenoise működése Windowson a @Mytherin által a https://github.com/duckdb/duckdb/pull/19659-ben</li>
+<li>
+<ol start="19499">
+<li>számú probléma: HashedSort rendezési memória, @hawkfish, https://github.com/duckdb/duckdb/pull/19664</li>
+</ol>
+</li>
+<li>Javítsa ki a @tianjq16 hiányzó vektor_típusa miatti helytelen partíciószámítást a https://github.com/duckdb/duckdb/pull/19638-ben</li>
+<li>CLI – tárolja a műveletet csak jelként, hogy elkerülje @Mytherin fertőtlenítőszerrel kapcsolatos panaszait a https://github.com/duckdb/duckdb/pull/19679-ben</li>
+<li>v1.4 egyesítése a fő elemmel @Mytherintől a https://github.com/duckdb/duckdb/pull/19670-ben</li>
+<li>További <code>arena_stl_allocator</code> integráció @lnkuiper által a https://github.com/duckdb/duckdb/pull/19677-ben</li>
+<li>A z/OS-specifikus problémák javítása @DNikolaevAtRocket által a https://github.com/duckdb/duckdb/pull/19641-ben</li>
+<li>CLI – Lapozási támogatás hozzáadása a @Mytherin kimenetéhez a https://github.com/duckdb/duckdb/pull/19676-ben</li>
+<li><code>GEOMETRY</code> átdolgozás: 4. rész – Parketta hosszabbítás javítása + Nyíl támogatás hozzáadása a @Maxxentől a https://github.com/duckdb/duckdb/pull/19476-ben</li>
+<li>SegmentTree: helyezze át a <code>next</code>-t és a <code>index</code>-t a SegmentBase-ből a SegmentNode-ba @Mytherin által a https://github.com/duckdb/duckdb/pull/19686-ben</li>
+<li>Adja hozzá a <code>Clear</code> metódust a <code>BaseAppender</code>-hez @EtgarDev által a https://github.com/duckdb/duckdb/pull/19623-ben</li>
+<li>Kezelje az éles kis- és nagybetűket a date_trunc optimalizálásához @rcurtin által a https://github.com/duckdb/duckdb/pull/19628-ben</li>
+<li>Javítsa ki az ellenőrzőpontokat azokon a fájlokon, amelyek nem léteznek @dioptre által a https://github.com/duckdb/duckdb/pull/19344-ben</li>
+<li>Javítás: Javítsa ki a @feichai0017 megjegyzéseiben és hibaüzeneteiben lévő elírásokat a https://github.com/duckdb/duckdb/pull/19257-ben</li>
+<li>Javítsa ki a fordítói figyelmeztetéseket a <code>main</code>-n @lnkuiper a https://github.com/duckdb/duckdb/pull/19690-ben</li>
+<li>
+<ol start="19499">
+<li>számú probléma: HashedSort rendezési memória, @hawkfish, https://github.com/duckdb/duckdb/pull/19687</li>
+</ol>
+</li>
+<li>Belső #6519: HashedSort Memory Footprint by @hawkfish, https://github.com/duckdb/duckdb/pull/19702</li>
+<li>Javítsa ki a LENGTH(NULL) paramétert a GROUP BY NULL kötési problémával, amelyet @shivampr a https://github.com/duckdb/duckdb/pull/19269-ben</li>
+<li>Új EXTENSION_RELATION típus a @krlmlr által a https://github.com/duckdb/duckdb/pull/19596-ben</li>
+<li>a tömböt a @krleonid metszi a https://github.com/duckdb/duckdb/pull/19667-ben</li>
+<li>Belső #6341: AsOf Deadlock, @hawkfish, https://github.com/duckdb/duckdb/pull/19705</li>
+<li>Adjon meg lehetőségeket arra vonatkozóan, hogyan kezelje az érvénytelen utf-8-at a <code>decode()</code>-ben @casperhart a https://github.com/duckdb/duckdb/pull/18168-ben</li>
+<li>@lnkuiper <code>CommonSubplan</code> fejlesztései a https://github.com/duckdb/duckdb/pull/19710-ben</li>
+<li>Javítás #18653: távolítsa el a szükségtelen delim_join elemet @flashmouse segítségével a https://github.com/duckdb/duckdb/pull/19235-ben</li>
+<li>Belső #6523: AsOf kivételkezelés @hawkfish által a https://github.com/duckdb/duckdb/pull/19703-ben</li>
+<li>CLI: Refactor BoxRenderer, a nagy értékek burkolásának támogatásával, valamint szép nyomtatási/kiemelési lehetőséggel a beágyazott típusokhoz (JSON és @Mytherin változata a https://github.com/duckdb/duckdb/pull/19721-ben)</li>
+<li>A @feichai0017 által a https://github.com/duckdb/duckdb/pull/19701-ben lévő ANTI csatlakozások üres eredménylehúzásának javítása</li>
+<li>Activer kötőelemek keresése a táblázat függvény kötőjében a kötési oszlop során… @Damon07 által a https://github.com/duckdb/duckdb/pull/14486-ben</li>
+<li>A tesztek és benchmarkok formázási logikájának áthelyezése egy önálló szkriptbe @adsharma által a https://github.com/duckdb/duckdb/pull/17350-ben</li>
+<li>Sorcsoportok kizárása az N legnépszerűbb lekérdezésekből @d-justen in https://github.com/duckdb/duckdb/pull/19655</li>
+<li>Javítsa ki @OrangieLou gener_grammar szkriptjének hibáját a https://github.com/duckdb/duckdb/pull/19751-ben</li>
+<li>Belső #4490: DENSE_RANK @hawkfish előadása a https://github.com/duckdb/duckdb/pull/19757-ben</li>
+<li>Belső #6521: HashedSort Scan Lock, @hawkfish, https://github.com/duckdb/duckdb/pull/19758</li>
+<li>
+<ol start="19647">
+<li>számú probléma: Állandó ablakelosztók, @hawkfish, https://github.com/duckdb/duckdb/pull/19752</li>
+</ol>
+</li>
+<li>BoxRenderer: Az üres eredmények @Mytherin általi megjelenítésének javítása a https://github.com/duckdb/duckdb/pull/19746-ben</li>
+<li>Bump Duklake main @J-Meyers https://github.com/duckdb/duckdb/pull/19756-ben</li>
+<li>Javítsa ki az inicializálást, ha minden érték <code>NULL</code> a <code>SMALLER_BINARY</code> aggregációban @DinosL által a https://github.com/duckdb/duckdb/pull/19755-ben</li>
+<li>Tisztítsa meg a nem használt fejléceket a <code>parser/</code>-ben és az almappákat @Schwarf a https://github.com/duckdb/duckdb/pull/18422-ben</li>
+<li>Javítás #17251: Szüntesse meg a duplikációkat egy set művelet után a set sema használatával… @tianjq16 in https://github.com/duckdb/duckdb/pull/17267</li>
+<li>Végezze el a külső csatlakozás megszüntetését a @flashmouse segítségével a https://github.com/duckdb/duckdb/pull/18043-ben</li>
+<li>[C-API] Támogatás hozzáadása a @Maxxen katalógusbejegyzés-kereséséhez a https://github.com/duckdb/duckdb/pull/19684-ben</li>
+<li>Adja hozzá a <code>Stats</code> API API fájlrendszer interfészeihez @dentiny segítségével a https://github.com/duckdb/duckdb/pull/19743 fájlban</li>
+<li>Az alvási skalár függvény hozzáadása @krleonid segítségével a https://github.com/duckdb/duckdb/pull/19736-ben</li>
+<li>Adjon hozzá öblítési memória küszöbértéket az appenderhez, hogy megakadályozza az OOM by @p1p1bear által a https://github.com/duckdb/duckdb/pull/19007-ben</li>
+<li>@samansmink utasítás debug és debug_skip hozzáadása a https://github.com/duckdb/duckdb/pull/18472-ben</li>
+<li>Tárolás: Távolítsa el a <code>start</code>-t a RowGroup, ColumnData és ColumnSegment elemekből, és dolgozza át a <code>start</code> definícióját a <code>ColumnSegmentTree</code>-ben @Mytherin a https://github.com/duckdb/duckdb/pull/19761-ben.</li>
+<li>Adja hozzá a Seek()-et a TupleDataCollection-hez az IEJoin optimalizálásához @EslamAhmed171 által a https://github.com/duckdb/duckdb/pull/19753-ben</li>
+<li>A @d-justen által készített TopN metszésteszt javítása a https://github.com/duckdb/duckdb/pull/19768-ben</li>
+<li>Támogatja az olvasócsöveket a <code>read_text</code> segítségével, @lnkuiper a https://github.com/duckdb/duckdb/pull/19765-ben</li>
+<li>Támogatja a TopN dinamikus szűrőt a NULLS FIRST-hez @feichai0017, https://github.com/duckdb/duckdb/pull/19744</li>
+<li>fix(#18481): Kerülje a titkos_könyvtár konfigurációjának felülírását az alapértelmezett értékkel a @quentingodeau által a https://github.com/duckdb/duckdb/pull/19448-ben</li>
+<li>A debug_physical_table_scan_execution_strategy alapértelmezett stratégiájának visszaállítása @carlopi által a https://github.com/duckdb/duckdb/pull/19778-ben</li>
+<li>Javítsa ki a komolyabb problémákat @DNikolaevAtRocket a https://github.com/duckdb/duckdb/pull/19748-ben</li>
+<li>Tiltsa le a <code>sleep()</code> funkciót, ha a DuckDB-t nem @lnkuiper szálakkal fordította le a https://github.com/duckdb/duckdb/pull/19783-ben</li>
+<li>Távolítsa el a nem használt paramétert a nyílból @pdet segítségével a https://github.com/duckdb/duckdb/pull/19784-ben</li>
+<li>@lnkuiper blokkolja az allokátort a https://github.com/duckdb/duckdb/pull/19678-ben</li>
+<li>v1.4-andium egyesítése a fő elemmel @Mytherintől a https://github.com/duckdb/duckdb/pull/19771-ben</li>
+<li>CLI: Adja hozzá a táblázat metaadat-megjelenítését, és használja ezt a megjelenítést a @Mytherin <code>.tables</code> és <code>DESCRIBE</code> lekérdezéseihez a https://github.com/duckdb/duckdb/pull/19792-ben</li>
+<li>CLI: Javítsa a tömb megjelenítését azáltal, hogy többé nem ad hozzá újsorokat minden tömbbejegyzés után, hacsak nincsenek összetett objektumok a @Mytherin tömbben a https://github.com/duckdb/duckdb/pull/19795-ben</li>
+<li>CLI: <code>.tables</code> esetén - csoportosítsa a táblákat adatbázis/séma szerint, és a táblák adatbázisnevét és sémáját jelenítse meg fejlécként a táblák felett @Mytherin által a https://github.com/duckdb/duckdb/pull/19798-ben.</li>
+<li>Hagyja ki a block_allocator_memory.test tesztet 32 bites platformokon @carlopi, https://github.com/duckdb/duckdb/pull/19794</li>
+<li>[ADBC] A StatementGetParameterSchema hibájának javítása, amikor az @amoeba nem állított be paramétereket a https://github.com/duckdb/duckdb/pull/19790-ben</li>
+<li>Adja meg a megosztott törlési beállítást az ablakokon @dentiny által a https://github.com/duckdb/duckdb/pull/19782-ben</li>
+<li>@krleonid pelyhes alvásteszt javítása a https://github.com/duckdb/duckdb/pull/19803-ben</li>
+<li>Belső #6541: @hawkfish Window ArenaAllocator használata a https://github.com/duckdb/duckdb/pull/19770-ben</li>
+<li>CLI: Az automatikus kiegészítés számos fejlesztése, amelyek az automatikus kiegészítést a <code>zsh</code>-hez hasonlóvá teszik, készítette @Mytherin a https://github.com/duckdb/duckdb/pull/19805-ben</li>
+<li>[Profilozás] COMMIT_WRITE_WAL_LATENCY felosztása COMMIT_LOCAL_STORAGE_LATENCY és WRITE_TO_WAL_LATENCY részekre @maiadegraaf által a https://github.com/duckdb/duckdb/pull/19808-ben</li>
+<li>Helyezze át a GetData-t GetDataInternal-ként, és a GetData-t használja @carlopi csomagolóként a https://github.com/duckdb/duckdb/pull/19791-ben</li>
+<li>[swift] javítsa ki a fordítói figyelmeztetéseket elavult @_implementationOnly by @kokluch in https://github.com/duckdb/duckdb/pull/19800</li>
+<li>CLI: Az automatikus kiegészítési hibák elnémítása a @Mytherin általi kilépés helyett a https://github.com/duckdb/duckdb/pull/19813-ben</li>
+<li>Véletlenszerű kis nits @taniabogatsch, https://github.com/duckdb/duckdb/pull/19828</li>
+<li>@Maxxen teszt hozzáadása a kizárási listához a https://github.com/duckdb/duckdb/pull/19827-ben</li>
+<li>Hozzon létre utasítást a PEG Transformerhez @Dtenwolde által a https://github.com/duckdb/duckdb/pull/19807-ben</li>
+<li>Adja hozzá a <code>struct_keys</code> metódust a StructVectorhoz @EtgarDev által a https://github.com/duckdb/duckdb/pull/19673-ben</li>
+<li>[Dev] A https://github.com/duckdb/duckdb/pull/16285-ben @Tishj által gyermek TRY kifejezésben használt összesítések letiltása</li>
+<li>CI Cleanup by @Mytherin in https://github.com/duckdb/duckdb/pull/19840</li>
+<li>Javítsa ki a pozicionális vizsgálatot és a feladatvégrehajtó visszaállítását @carlopi által a https://github.com/duckdb/duckdb/pull/19825-ben</li>
+<li>[CLI] az escaping sorrend javítása a ctrl/alt nyíl billentyűparancsokhoz @tobwentől a https://github.com/duckdb/duckdb/pull/19261-ben</li>
+<li>Engedélyezze a makrókat a DuckLake-ben a @pdet segítségével a https://github.com/duckdb/duckdb/pull/19836-ben</li>
+<li>Állítsa be a RowGroup::Checkpoint és ColumnData::Checkpoint új sorcsoport/oszlopadat létrehozását – ahelyett, hogy @Mytherin ellenőrizné őket a https://github.com/duckdb/duckdb/pull/19843-ben</li>
+<li>Javítsa ki a hibás eredményeket a NOT EXISTS és IS DISTINCT FROM (#19680) operátorral, @henry8128, https://github.com/duckdb/duckdb/pull/19811</li>
+<li>#6429 Roaring Booleans, @yan-alex, https://github.com/duckdb/duckdb/pull/19785</li>
+<li><code>GEOMETRY</code> Átdolgozás: 4. rész – 2. lépés – Állítsa be a WKB-konverziós funkciókat @Maxxen segítségével a https://github.com/duckdb/duckdb/pull/19848-ben</li>
+<li>Belső #6607: IEJoin Task Locking, @hawkfish, https://github.com/duckdb/duckdb/pull/19852</li>
+<li>TOTAL_MEMORY_ALLOCATED profilalkotási mutató hozzáadása @krleonidtól a https://github.com/duckdb/duckdb/pull/19834-ben</li>
+<li>Törölje a nem használt blokkfejléc méretét @ccfelius által a https://github.com/duckdb/duckdb/pull/19855-ben</li>
+<li>[CAPI] Az alapvető egyéni naplótárolók megjelenítése a CAPI számára @maiadegraaf által a https://github.com/duckdb/duckdb/pull/19810-ben</li>
+<li>Engedélyezze az olvasás egyidejű futtatását, miközben egy másik kapcsolat ellenőrzi a @Mytherin által a https://github.com/duckdb/duckdb/pull/19867-ben</li>
+<li>CLI: Engedélyezze a clicks egér támogatását a Linenoise-ban – a Ctrl+Q megnyomásával egyetlen egér-click felhasználásával a @Mytherin módosíthatja a kurzor pozícióját a https://github.com/duckdb/duckdb/pull/19869-ben.</li>
+<li>Adjon hozzá alias referencia támogatást (<code>alias.&lt;name&gt;</code>) @EtgarDev a https://github.com/duckdb/duckdb/pull/19747-ben</li>
+<li>[Tömörítés] Egy meglévő és egy új hiba javítása a Roaring tömörítésben @Tishj által a https://github.com/duckdb/duckdb/pull/19878-ben</li>
+<li>@Dtenwolde PEG Transformer sablonszkriptje a https://github.com/duckdb/duckdb/pull/19812-ben</li>
+<li>[Tesztelés][Fejlesztő] A <code>storage_compatibility</code> tesztkonfiguráció által lefedett tesztek kiterjesztése a @Tishj által a https://github.com/duckdb/duckdb/pull/19860-ben</li>
+<li>[swift] logikai primitív típus dekódolása @kokluch által a https://github.com/duckdb/duckdb/pull/19890-ben</li>
+<li>[Parketta] Valósítsa meg az automatikus aprítást a <code>VARIANT</code> oszlopokhoz a COPY TO parkettában @Tishj által a https://github.com/duckdb/duckdb/pull/19336-ben</li>
+<li>Eltolásos metszés lapozási lekérdezésekhez @d-justen a https://github.com/duckdb/duckdb/pull/19806-ben</li>
+<li>Belső #6568: SortStrategy Refaktoring by @hawkfish, https://github.com/duckdb/duckdb/pull/19814</li>
+<li>@feichai0017 Refaktor hash csatlakozási segédlet a szűrővizsgálathoz, https://github.com/duckdb/duckdb/pull/19802</li>
+<li>[Optimalizáló] Javítsa ki a számszerűségi becslések elvesztését a @Tishj https://github.com/duckdb/duckdb/pull/19829 <code>struct_extract</code> kifejezései miatt</li>
+<li>[Fejlesztő] Az állítási hiba javítása a <code>AlterType</code>-ben @Tishj által a https://github.com/duckdb/duckdb/pull/19850-ben</li>
+<li>Belső #6653: @hawkfish WindowExpression szerkesztése a https://github.com/duckdb/duckdb/pull/19885-ben</li>
+<li>Javítsa ki a beágyazott sleep_ms hívásokat, és adjon hozzá teszteket @krleonid a https://github.com/duckdb/duckdb/pull/19837-ben</li>
+<li>javítás: row_start egy optional_idx létrehozása a <code>PartitionStatistics</code>-ben a @rustyconover által a https://github.com/duckdb/duckdb/pull/19903-ben</li>
+<li>CLI: Refaktorálja a shell renderelő kódot, helyezzen át mindent a <code>ShellRenderer</code>-be, és hajtson végre különféle javításokat @Mytherintől a https://github.com/duckdb/duckdb/pull/19897-ben</li>
+<li>[Tárolás] Tárolás megvalósítása VARIANT oszlopokhoz @Tishj által a https://github.com/duckdb/duckdb/pull/19674-ben</li>
+<li>@Maxxen skalár/összesített függvény visszahívásainak beágyazása a https://github.com/duckdb/duckdb/pull/19707-ben</li>
+<li>Egyesítés V1.4 -&gt; Main by @pdet a https://github.com/duckdb/duckdb/pull/19876-ben</li>
+<li>Ellenőrzőpont: megakadályozza, hogy blokkokat adjon a <code>free_list</code>-hez, amelyeket a @Mytherin egyidejű olvasói még mindig használnak a https://github.com/duckdb/duckdb/pull/19928-ben</li>
+<li>Egyesítés V1.4 -&gt; Main by @pdet a https://github.com/duckdb/duckdb/pull/19935-ben</li>
+<li>Kerülje az ellenőrzőpont zárolásának buzgó megragadását beszúrás közben, ehelyett vegye meg a @Mytherin által megosztott asztalzárat a https://github.com/duckdb/duckdb/pull/19937-ben</li>
+<li>[Checkpoint] Teljesen átírja a Checkpoint statisztikáit @Tishj, https://github.com/duckdb/duckdb/pull/19932</li>
+<li>Javítás: frissítse az összesített dokumentumokat a kombájnnal kapcsolatban, adjon hozzá védelmet a kombájn visszahívásához. írta: @rustyconover in https://github.com/duckdb/duckdb/pull/19938</li>
+<li>[Wal]ReplayDelete kötegekben sorok helyett @artjomPlaunov által a https://github.com/duckdb/duckdb/pull/19904-ben</li>
+<li>CheckZonemapSegments: iteráljon szűrőkön, majd ugorjon tovább @carlopi segítségével a https://github.com/duckdb/duckdb/pull/19865-ben</li>
+<li>Tweak Relation::Query() @krlmlr által a https://github.com/duckdb/duckdb/pull/19594-ben</li>
+<li>További TASK_EXECUTOR-feliratkozás @carlopitól a https://github.com/duckdb/duckdb/pull/19940-ben</li>
+<li>[Statisztika] A <code>has_no_null</code>-t már nem inicializálta true-ra a <code>BaseStatistics::CreateEmpty</code>-ben @Tishj a https://github.com/duckdb/duckdb/pull/19948-ben</li>
+<li>[Statisztika] Javítsa a <code>VariantStats</code> osztályt, hogy támogassa az összevonást és a @Tishj jobb megjelenítését a https://github.com/duckdb/duckdb/pull/19950-ben</li>
+<li>Kezelje az üres tábla nevét a CREATE-nél @yan-alex a https://github.com/duckdb/duckdb/pull/19955-ben</li>
+<li>A ColumnAliasBinder javítása @d-justen által a https://github.com/duckdb/duckdb/pull/19956-ben</li>
+<li>CLI: Támogatás hozzáadása a sötét/világos módhoz, amelyet a @Mytherin automatikusan észlel a https://github.com/duckdb/duckdb/pull/19985-ben</li>
+<li>CLI: Módosítsa a visszatérési értéket <code>-1</code> értékről <code>false</code> értékre <code>TryGetBackgroundColor</code>-ben @c8ef-vel a https://github.com/duckdb/duckdb/pull/19992-ben</li>
+<li>CLI: Teljesen egységesítse az eredmények megjelenítését, és javítsa ki az automatikus pager módot @Mytherin segítségével a https://github.com/duckdb/duckdb/pull/19988-ben</li>
+<li>@tomas-karnagel bővítmény-alias keresés hozzáadása a GetDatabaseType-ban a https://github.com/duckdb/duckdb/pull/19980-ben</li>
+<li>CLI: A @Mytherin különféle automatikus kiegészítései a https://github.com/duckdb/duckdb/pull/19995-ben</li>
+<li>ALP tömörítetlen mód @yan-alex által a https://github.com/duckdb/duckdb/pull/19902-ben</li>
+<li>Tiltsa le a blokkkiosztó tesztet nem 64 biten @lnkuiper által a https://github.com/duckdb/duckdb/pull/19999-ben</li>
+<li>Megjegyzések hozzáadása a számosságbecslő kódjához @Tmonster a https://github.com/duckdb/duckdb/pull/19973-ben</li>
+<li>[javítás] ClientBufferManager::Pin a kontextus terjesztéséhez, ha @carlopi elérhető a https://github.com/duckdb/duckdb/pull/19986-ben</li>
+<li>Oldalirányú információk átadása a Bloom szűrőkkel történő csatlakozásokhoz, @gropaul, https://github.com/duckdb/duckdb/pull/19502</li>
+<li>Nincs szükség icu-ra, kivéve, ha a kiterjesztést a @dg0yt engedélyezi a https://github.com/duckdb/duckdb/pull/19963-ben</li>
+<li>Adja hozzá a z/OS támogatást a blokkkiosztóhoz a @DNikolaevAtRocket által a https://github.com/duckdb/duckdb/pull/19977-ben</li>
+<li>Adjon hozzá egy másodlagos kiterjesztési könyvtárat a csomagkezelők számára @xhochy által a https://github.com/duckdb/duckdb/pull/17499-ben</li>
+<li>#15867 - Lehetővé teszi a lekérdezés elrejtését a profilalkotási kimenetben, ha a <code>query_name</code> metrikát false értékre állítja.  írta: @ormandi itt: https://github.com/duckdb/duckdb/pull/15870</li>
+<li>Belső #6607: IEJoin Task Locking by @hawkfish a https://github.com/duckdb/duckdb/pull/20028-ben</li>
+<li>Javítás #19984: ne használjon külső táblázat különböző információkat a @flashmouse csatlakozás megszüntetésére a https://github.com/duckdb/duckdb/pull/20023-ben</li>
+<li>Javítás: engedélyezze a táblázat be-/kimeneti függvényeinek, hogy jelezzék, támogatják-e a párhuzamosságot a @rustyconover által a https://github.com/duckdb/duckdb/pull/19951-ben</li>
+<li>
+<ol start="20029">
+<li>számú javítás: fogadja el az &quot;\e\&quot; karakterláncot befejező szekvenciaként, és adjon hozzá időtúllépést a TryGetBackgroundColor programhoz @Mytherintől a https://github.com/duckdb/duckdb/pull/20042-ben</li>
+</ol>
+</li>
+<li>Javítás #20034: helyesen mozgassa a korrelált oszlopokat a lusta CTE-khez @Mytherin által a https://github.com/duckdb/duckdb/pull/20038-ben</li>
+<li>Bloom szűrő sorcsoport kihagyása @lnkuiper által a https://github.com/duckdb/duckdb/pull/20035-ben</li>
+<li>CLI: Az eredménymegjelenítési kód optimalizálása és tisztítása a @Mytherin által a https://github.com/duckdb/duckdb/pull/20021-ben</li>
+<li>@diwu-sf által a https://github.com/duckdb/duckdb/pull/20011 fájlban lévő ideiglenes tábla ideiglenes jelzőjének javítása / megváltoztatása</li>
+<li>A hiányzó sémák katalógus-hibaüzenetének javítása @krleonid által a https://github.com/duckdb/duckdb/pull/19922-ben</li>
+<li>feat(adbc): az ADBC 1.1.0 részleges támogatása @eitsupi által a https://github.com/duckdb/duckdb/pull/19833-ben</li>
+<li>[Profilozás] Hozzon létre több metrikakódot és adjon hozzá metrikus alcsoportokat @maiadegraaf által a https://github.com/duckdb/duckdb/pull/19483-ben</li>
+<li>Fájlrendszer-kompatibilis burkoló a <code>CachingFileSystem</code>-hez, @dentiny in https://github.com/duckdb/duckdb/pull/19972</li>
+<li>#Fix 18158: A gyermekoszlop adatainak átadása a @flashmouse által a https://github.com/duckdb/duckdb/pull/18327-ben</li>
+<li>Egyidejű végrehajtások engedélyezése, miközben egy ellenőrzőpont fut @Mytherin által a https://github.com/duckdb/duckdb/pull/20052-ben</li>
+<li>CLI: Javítsa a széles értékek megjelenítését, és javítsa az automatikus kiegészítést a @Mytherin segítségével a https://github.com/duckdb/duckdb/pull/20074-ben</li>
+<li>Ellenőrzőpont: Lehetővé teszi az indexekkel rendelkező táblázatok sorainak kiürítését, ha a vákuum nem változtatja meg a sorokat a @Mytherin segítségével a https://github.com/duckdb/duckdb/pull/20073-ben</li>
+<li>Buzgón hajtsa végre a Min/Max összesítéseket a statisztikán @d-justen in https://github.com/duckdb/duckdb/pull/19906</li>
+<li>Késői bővítmény linkelése @hannes által a https://github.com/duckdb/duckdb/pull/19369-ben</li>
+<li>ADBC: Adathozzáfűzési hiba beállítása az Ingest()-ben @kou által a https://github.com/duckdb/duckdb/pull/19991-ben</li>
+<li>Ne dobjon engedélyi hibát a binder alatt, ha a LocalFileSystem letiltja a @JelteF a https://github.com/duckdb/duckdb/pull/20077-ben</li>
+<li>Adja hozzá a <code>struct_values</code> függvényt a STRUCT mező értékeinek visszaadásához @EtgarDev a https://github.com/duckdb/duckdb/pull/19968-ben</li>
+<li><code>TupleDataCollection</code> + <code>MemoryTag</code> javítás, @lnkuiper a https://github.com/duckdb/duckdb/pull/20089-ben</li>
+<li>Engedélyezze a Parquet olvasó támogatását az Arrow C++ API által írt, egységesen titkosított Parquet fájlokhoz @ccfelius, https://github.com/duckdb/duckdb/pull/20046</li>
+<li>Javítsa ki a forrás- és tárkönyvtárakat a duckdb gyökérkönyvtárában @evertlammerts által a https://github.com/duckdb/duckdb/pull/20088-ben</li>
+<li>Lehetővé teszi a CTE-k számára, hogy NULL típusokat adjanak ki a @Mytherin által a https://github.com/duckdb/duckdb/pull/20097-ben</li>
+<li>Módosítsa a CLI kiemelési színeket és a hibaüzenet-megjelenítést @Mytherin által a https://github.com/duckdb/duckdb/pull/20099-ben</li>
+<li>Üvöltő logikai FetchRow javítás @yan-alextől a https://github.com/duckdb/duckdb/pull/20101-ben</li>
+<li>Javítsa ki a versenyfeltételeket a részenkénti egyesítésben, csatlakozzon @lnkuiper a https://github.com/duckdb/duckdb/pull/20059-ben</li>
+<li>A csatlakozási szűrő lenyomásának javítása az ON záradék feltételeihez @EslamAhmed171 által a https://github.com/duckdb/duckdb/pull/19888-ben</li>
+<li>V1.4-es verzió egyesítése -&gt; Main by @pdet a https://github.com/duckdb/duckdb/pull/20111-ben</li>
+<li>Javítsa ki a dollárban idézett karakterláncok elemzését különböző helyeken @JelteF által a https://github.com/duckdb/duckdb/pull/20121-ben</li>
+<li>Ne töltse ki automatikusan a dollárban idézett karakterláncokat a @JelteF által a https://github.com/duckdb/duckdb/pull/20122-ben</li>
+<li>Javítsa ki a @Mytherin párhuzamos teszthibáját a https://github.com/duckdb/duckdb/pull/20129-ben</li>
+<li>Javítsa ki a túlbuzgó kényszerellenőrzést elsődleges kulcsok/egyedi kényszerek jelenlétében @Mytherin által a https://github.com/duckdb/duckdb/pull/20119-ben</li>
+<li>Ha oszlopokat rövidít a BoxRendererben, kerülje a minimális oszlopszélesség kétszeri @Mytherin alkalmazását a https://github.com/duckdb/duckdb/pull/20126-ben.</li>
+<li>Egységesíti a CTE-k oszlopátnevezési viselkedését a rendszer más helyeivel a @kryonix által a https://github.com/duckdb/duckdb/pull/20116-ben</li>
+<li>@lnkuiper CI vektorméretek javítása a https://github.com/duckdb/duckdb/pull/20130-ben</li>
+<li>[Naplózás] Állítások hozzáadása a LogType típushoz @maiadegraaf által a https://github.com/duckdb/duckdb/pull/20064-ben</li>
+<li>[Profilozás] Ellenőrizze, hogy a <code>profiling_output</code> által beállított fájltípus megegyezik-e a @maiadegraaf kimeneti típusával a https://github.com/duckdb/duckdb/pull/19946 fájlban</li>
+<li>Adjon hozzá jelzőt a @hannes által előre elkészített statikus könyvtár használatához a https://github.com/duckdb/duckdb/pull/20092-ben</li>
+<li>Héjjelnapló-tároló létrehozása a figyelmeztetések nyomtatásához a CLI-ben @maiadegraaf által a https://github.com/duckdb/duckdb/pull/19974-ben</li>
+<li>[Dokumentum] Adja hozzá a gyorsítótárat a közreműködő doc build szakaszhoz @dentiny által a https://github.com/duckdb/duckdb/pull/20139-ben</li>
+<li>A DISTINCT ON oszlop élettartamának javítása a @feichai0017 által a https://github.com/duckdb/duckdb/pull/19786-ben</li>
+<li>Dokumentáció a bővítmény javítási munkafolyamatához, amelyet @artjomPlaunov készített a https://github.com/duckdb/duckdb/pull/19905-ben</li>
+<li>ArtjomPlaunov ArtjomPlaunov művészeti beállításai a https://github.com/duckdb/duckdb/pull/20079-ben</li>
+<li>Feat: adja hozzá a <code>OperatorOrder()</code>-t a táblázatfunkciókhoz, hogy jelezze a rendelési igényeket. írta @rustyconover in https://github.com/duckdb/duckdb/pull/19954</li>
+<li>Belső #6777: IEJoin Unified L1/2 by @hawkfish in https://github.com/duckdb/duckdb/pull/20083</li>
+<li>Javítás: linkhiba linuxon a LogicalType::VARCHAR többszörös definíciójával a <code>shell_renderer.cpp</code>-ben, készítette: @rustyconover a https://github.com/duckdb/duckdb/pull/20096-ben</li>
+<li>Távolítsa el az indirekt mutatót az ExtensionAccesben a @staticlibs által a https://github.com/duckdb/duckdb/pull/19529-ben</li>
+<li>[Fejlesztő] Javítsa ki a hibát a <code>extension_entries.hpp</code> főoldalon, @Tishj a https://github.com/duckdb/duckdb/pull/20138-ben</li>
+<li>[Fejlesztő] Javítsa ki a párhuzamos teszthibát (követés) @Tishj a https://github.com/duckdb/duckdb/pull/20140-ben</li>
+<li>HashCSVStateMachineConfig @carlopi hash_t visszaadásához a https://github.com/duckdb/duckdb/pull/20137-ben</li>
+<li>Adja meg a gyorsítótár-ellenőrzés letiltását a @dentiny által a https://github.com/duckdb/duckdb/pull/19886-ben</li>
+<li>Párhuzamos <code>TupleDataCollection</code> destruktor, @lnkuiper a https://github.com/duckdb/duckdb/pull/20159-ben</li>
+<li>Belső #6778: IEJoin Parallel L1/L2, @hawkfish, https://github.com/duckdb/duckdb/pull/20152</li>
+<li>Egyidejű beszúrások engedélyezése indexekkel rendelkező táblázatokba, miközben @Mytherin ellenőrzi a https://github.com/duckdb/duckdb/pull/20160-ben</li>
+<li>Visszaállítja a linux eszközlánc visszaminősítését @hannes által a https://github.com/duckdb/duckdb/pull/20170-ben</li>
+<li>Ne lépjen ki a shellből a Ctrl+C billentyűkombinációval a @staticlibs billentyűkombinációval a https://github.com/duckdb/duckdb/pull/20155-ben</li>
+<li>CLI: A @Mytherin számos renderelési javítása/fejlesztése a https://github.com/duckdb/duckdb/pull/20175-ben</li>
+<li>javítás: távolítsa el a felesleges helyet a GetName() fájlból a PhysicalTableScan számára a profiler kimenetében a @rustyconover által a https://github.com/duckdb/duckdb/pull/20179-ben</li>
+<li>Belső #6779: 64 bites tartomány csatlakozik @hawkfish a https://github.com/duckdb/duckdb/pull/20176-ben</li>
+<li>További <code>CommonSubplanOptimizer</code> fejlesztések @lnkuiper által a https://github.com/duckdb/duckdb/pull/20168-ben</li>
+<li>Profilalkotás: A @d-justen által beolvasott rows_scanned javítása a https://github.com/duckdb/duckdb/pull/20161-ben</li>
+<li>[Optimalizáló] Tisztítsa meg a keresztezési pontot a <code>ColumnIndex</code> -&gt; <code>StorageIndex</code> helyről @Tishj által a https://github.com/duckdb/duckdb/pull/20087-ben</li>
+<li>
+<ol start="19629">
+<li>számú probléma: DATE_TRUNC Visszatérés típusa @hawkfish, https://github.com/duckdb/duckdb/pull/20120</li>
+</ol>
+</li>
+<li>Ugrás a macos-legújabbra az újabb fordítóhoz, amelyet @hannes in https://github.com/duckdb/duckdb/pull/20169</li>
+<li>[kisebb] Kerülje a 0-val való osztást a @dentiny által készített json előrehaladási jelentése esetén a https://github.com/duckdb/duckdb/pull/20196-ben</li>
+<li>Késői materializálás engedélyezése parketta számára a TopNWindowEliminationben @d-justen által a https://github.com/duckdb/duckdb/pull/20066-ben</li>
+<li>MSVC futásidejű könyvtár statikus összekapcsolása a @staticlibs segítségével a https://github.com/duckdb/duckdb/pull/19415 fájlban</li>
+<li>javítsa ki a ci futást – „nincs hely az eszközön”, @c-herrewijn itt: https://github.com/duckdb/duckdb/pull/20203</li>
+<li>javítás: egyszerűsítse a logikát az üres else ág eltávolításával a @darion-yaphet által a https://github.com/duckdb/duckdb/pull/20184-ben</li>
+<li>javítás: egyszerűsítse a platform észlelését a CMakeLists.txt fájlban @darion-yaphet által a https://github.com/duckdb/duckdb/pull/20183 fájlban</li>
+<li>Adjon hozzá days_in_month belső makrót az egy hónapban lévő napok számának lekéréséhez @ArNine által a https://github.com/duckdb/duckdb/pull/20180-ben</li>
+<li>Javítsd ki az inkompatibilis struktúratípusokhoz tartozó variáns próbálkozását a @wmTJc9IK0Q által a https://github.com/duckdb/duckdb/pull/20211-ben</li>
+<li>javítás: séma és katalógus hozzáadása a táblázatvizsgálathoz, magyarázza el a @rustyconover kimenetét a https://github.com/duckdb/duckdb/pull/20181-ben</li>
+<li>Feat: adjon hozzá fájlneveket a MultiFileDynamicToString fájlhoz a @rustyconover által a https://github.com/duckdb/duckdb/pull/20182-ben</li>
+<li>[C-API] A skaláris függvény helyi állapotainak támogatása @Maxxentől a https://github.com/duckdb/duckdb/pull/20109-ben</li>
+<li>CLI: Adja hozzá a <code>.last</code> elemet az utolsó lekérdezés eredményének újbóli megjelenítéséhez, és végezzen több (teljesítmény) javítást a <code>.mode duckbox</code>-n a @Mytherin által a https://github.com/duckdb/duckdb/pull/20223-ben.</li>
+<li>Ha a https://github.com/duckdb/duckdb/pull/20225-ben @artjomPlaunov ARTKey nem egyezik, dobjon kivételt</li>
+<li>Windows shell bevitel javítása: a változó pufferelés és a karakterek sorrendjének javítása @EslamAhmed171 által a https://github.com/duckdb/duckdb/pull/20217-ben</li>
+<li>[kisebb] Cím-összeállítási figyelmeztetések @dentinytől a https://github.com/duckdb/duckdb/pull/20213-ben</li>
+<li>Refaktorálja a PhysicalCreateIndexet, és vezesse be az indexépítési absztrakciót @ccfelius által a https://github.com/duckdb/duckdb/pull/20158-ben</li>
+<li>Refaktorálja a <code>PhysicalCreateIndex</code>-t, és vezesse be a @Maxxen indexépítési absztrakcióját a https://github.com/duckdb/duckdb/pull/19461-ben</li>
+<li>Belső #6837: @hawkfish IGNORE NULLS streamelése a https://github.com/duckdb/duckdb/pull/20226-ben</li>
+<li>[Optimizer] Nyomja le a <code>struct_extract</code> kifejezést a tárolóra. írta @Tishj itt: https://github.com/duckdb/duckdb/pull/20063</li>
+<li>@Dtenwolde barátságos SWITCH-tok, https://github.com/duckdb/duckdb/pull/20001</li>
+<li>@lnkuiper párhuzamos <code>SortedRunMerger</code> destruktor a https://github.com/duckdb/duckdb/pull/20200-ben</li>
+<li>Belső #6462: @hawkfish AGO makró megvalósítása a https://github.com/duckdb/duckdb/pull/20228-ben</li>
+<li>Ne hívja az UnregisterBlock-ot a destruktorból @staticlibs által a https://github.com/duckdb/duckdb/pull/20242-ben</li>
+<li>[kisebb] A @dentiny további fordítási figyelmeztetései a https://github.com/duckdb/duckdb/pull/20232-ben</li>
+<li>Engedélyezze újra az aws-teszteket a @Tmonster által a https://github.com/duckdb/duckdb/pull/20249-ben</li>
+<li>Javítsa ki a hibás hibaüzenetet, amikor elsődleges kulcsot ad hozzá egy nézethez (#20239) @ArNine in https://github.com/duckdb/duckdb/pull/20253</li>
+<li>Javítsa ki az utolsó párhuzamos destruktor versenyfeltételt (remélhetőleg) @lnkuiper a https://github.com/duckdb/duckdb/pull/20251-ben</li>
+<li>[Optimizer] CAST kifejezés lenyomása a struct_extract tetejére @Tishj által a https://github.com/duckdb/duckdb/pull/20250-ben</li>
+<li>[ART] @artjomPlaunov előtag kezeli a https://github.com/duckdb/duckdb/pull/19658-ben</li>
+<li>Javítás: ELLENŐRIZZE a kényszer belső hibáját az UPDATE-nél hiányzó oszlopokkal (#20199) @AestheticAkhmad, https://github.com/duckdb/duckdb/pull/20243</li>
+<li>Belső #6462: AGO makró megvalósítása @hawkfish által a https://github.com/duckdb/duckdb/pull/20257-ben</li>
+<li>Feat: őrizze meg az ATTACH opciókat, és térjen vissza a duckdb_databases() segítségével, @rustyconover in https://github.com/duckdb/duckdb/pull/20186</li>
+<li>támogatja az üres csoportokkal rendelkező parkettafájlok olvasását @achille-roussel által a https://github.com/duckdb/duckdb/pull/20135-ben</li>
+<li>Az ellenőrzőpont áthelyezése a csatolt adatbázis-destruktoron kívülre @taniabogatsch által a https://github.com/duckdb/duckdb/pull/19930-ben</li>
+<li>
+<ol start="20076">
+<li>számú probléma: A CountWindowElimination Logic megvalósítása @hawkfish által a https://github.com/duckdb/duckdb/pull/20273-ben</li>
+</ol>
+</li>
+<li>Kisebb python javítások @c-herrewijn által a https://github.com/duckdb/duckdb/pull/20269-ben</li>
+<li>Javítsa ki a @d-justen concat(null) hibát a https://github.com/duckdb/duckdb/pull/20266-ben</li>
+<li>Big-endian javítások (FSST, arrow, típusok, md5) @DNikolaevAtRockettől a https://github.com/duckdb/duckdb/pull/20237-ben</li>
+<li>A <code>v1.4-andium</code> egyesítése a <code>main</code>-vel @carlopi által a https://github.com/duckdb/duckdb/pull/20231-ben</li>
+<li>Egyidejű törlések engedélyezése a @Mytherin ellenőrzése közben a https://github.com/duckdb/duckdb/pull/20286-ben</li>
+<li>Helyesen kezelje az alapértelmezett kifejezéseket a WAL-ban, amikor @yan-alex <code>ALTER TABLE ... ADD COLUMN ... DEFAULT ... </code>-t csinál a https://github.com/duckdb/duckdb/pull/20224-ben</li>
+<li>[Javítás] Használja az aktuális sémát és katalógust a TPCH és a TPCDS adatok létrehozása során @taniabogatsch, https://github.com/duckdb/duckdb/pull/20290</li>
+<li>Peg nyelvtan: a kezdő szabályt a @jraymakers írta a https://github.com/duckdb/duckdb/pull/20275-ben</li>
+<li>return_stats logikai és numerikus értékekhez (128 bit) @aykut-bozkurt másolása közben a https://github.com/duckdb/duckdb/pull/20222-ben</li>
+<li>@carlopi cppcheck által felvetett javítások a https://github.com/duckdb/duckdb/pull/20323-ben</li>
+<li>Fixup QueryProfiler::GetBytesRead and Written by @carlopi in https://github.com/duckdb/duckdb/pull/20318</li>
+<li>Belső #6974: @hawkfish ablakos öncsatlakozási fájlok a https://github.com/duckdb/duckdb/pull/20317-ben</li>
+<li>Belső #6999: @hawkfish, Window TopN összehasonlítások a https://github.com/duckdb/duckdb/pull/20316-ben</li>
+<li>Belső #6943: IEJoin Code Cleanup, @hawkfish, https://github.com/duckdb/duckdb/pull/20315</li>
+<li>Használjon buzgó min/max összesítést a parkettastatisztikákhoz @d-justen in https://github.com/duckdb/duckdb/pull/20301</li>
+<li>c-api: out_file hozzáadása a NULL ellenőrzéshez a @ProjectMutilation által a https://github.com/duckdb/duckdb/pull/20303-ben</li>
+<li>Alkalmazza az LRU gyorsítótárat a parketta metaadataihoz @dentiny in https://github.com/duckdb/duckdb/pull/20157</li>
+<li>[Profiling] Duckdb_profiling_settings() makró hozzáadása @maiadegraaftól a https://github.com/duckdb/duckdb/pull/20234-ben</li>
+<li>Javítson ki néhány fordítói figyelmeztetést az apple clang 17-nél @hannes in https://github.com/duckdb/duckdb/pull/20337</li>
+<li>feat(adbc): támogatja az ADBC 1.1.0 uri opcióját @eitsupi által a https://github.com/duckdb/duckdb/pull/20312-ben</li>
+<li>feat(adbc): a <code>ADBC_INFO_DRIVER_ADBC_VERSION</code> támogatása (új az ADBC 1.1.0-ben) @eitsupi által a https://github.com/duckdb/duckdb/pull/20344-ben</li>
+<li><code>GEOMETRY</code> Átdolgozás: 5. rész – Koordináta-referenciarendszer támogatása a @Maxxen által a https://github.com/duckdb/duckdb/pull/20143-ben</li>
+<li>Távolítsa el a két szükségtelen tesztkizárást @yan-alex által a https://github.com/duckdb/duckdb/pull/20347-ben</li>
+<li>A nagybetűs karakterek megőrzése a DB fájlnévben Windows rendszeren a @staticlibs segítségével a https://github.com/duckdb/duckdb/pull/20298 fájlban</li>
+<li>A @flashmouse lelkes összesített támogatási szűrője a https://github.com/duckdb/duckdb/pull/20198-ben</li>
+<li>[Profiling] Add hozzá az enable_profiling() táblafüggvényt @maiadegraaf által a https://github.com/duckdb/duckdb/pull/20151-ben</li>
+<li>Javítás: lehetséges váratlan eredmény @AestheticAkhmad #20006 számú TRY kifejezésének használatakor a https://github.com/duckdb/duckdb/pull/20238-ben</li>
+<li>20308-as számú javítás: @gemy26 a https://github.com/duckdb/duckdb/pull/20349-ben hozzáadta a rendezési kötést az összekapcsolási feltételekhez</li>
+<li>Vedd fel az elavult PR 19271-et @lnkuiper in https://github.com/duckdb/duckdb/pull/20359</li>
+<li>Támogatja a <code>FIXED_LEN_BYTE_ARRAY</code> mezők olvasását @arouel <code>DELTA_BYTE_ARRAY</code> kódolásával a https://github.com/duckdb/duckdb/pull/20270-ben</li>
+<li>Parketta: Töltse ki a column_orders mezőt, és tegye ki a parquet_file_metadata mezőbe @lasanaka-jumptrading a https://github.com/duckdb/duckdb/pull/20241-ben</li>
+<li>Adja hozzá a RemoveFiles-t a FileSystemhez @utay által a https://github.com/duckdb/duckdb/pull/20333-ben</li>
+<li>Végezzen tisztítást, ha a <code>COPY</code> függvény @yan-alex hibát jelez a https://github.com/duckdb/duckdb/pull/20345-ben</li>
+<li>Vedd fel az elavult PR 19268-at @lnkuiper in https://github.com/duckdb/duckdb/pull/20358</li>
+<li>CachingOperator: kezelje szintén MEGRENDELVE, és vegye fontolóra, hogy @carlopi darabokat cserél a https://github.com/duckdb/duckdb/pull/20259-ben</li>
+<li>Fix binder: a hibák kezelése a @Pranav2612000 over in where inside lekérdezésével a https://github.com/duckdb/duckdb/pull/20310-ben</li>
+<li>Adjon hozzá megszakítási ellenőrzést az optimalizáló végrehajtásához @EtgarDev által a https://github.com/duckdb/duckdb/pull/20377-ben</li>
+<li>Az alapvető teszteken kívül @lnkuiper a https://github.com/duckdb/duckdb/pull/20383-ben</li>
+<li>Használja az előre kompatibilis std::shuffle fájlt a @philippmd-től a https://github.com/duckdb/duckdb/pull/20395-ben</li>
+<li>a fordítás javítása a FORCE_QUERY_LOG=1 paraméterrel, @zhanglei1949, https://github.com/duckdb/duckdb/pull/20387</li>
+<li>[kisebb] Javítsa ki a @dentiny néhány összeállítási figyelmeztetését a https://github.com/duckdb/duckdb/pull/20385-ben</li>
+<li>Adja hozzá a <code>parse_formatted_bytes</code> függvényt az ember által olvasható bájtméret elemzéséhez az @EtgarDev segítségével a https://github.com/duckdb/duckdb/pull/20107-ben</li>
+<li>
+<ol start="20187">
+<li>számú probléma javítása: Javítsa ki a @gemy26 által a https://github.com/duckdb/duckdb/pull/20272-ben lévő &gt;=21 tartományok PIVOT összesített eltérését</li>
+</ol>
+</li>
+<li>Javítsa meg a @dentiny gyorsítótárazású <code>CanSeek</code> fájlrendszerét a https://github.com/duckdb/duckdb/pull/20330-ben</li>
+<li>Javítsa a formátum szkriptek kompatibilitását Windows rendszeren a @xuboying segítségével a https://github.com/duckdb/duckdb/pull/20398-ben</li>
+<li>Adjon hozzá módot a verzióellenőrzések kihagyására a scripts/format.py fájlban (@carlopi, https://github.com/duckdb/duckdb/pull/20388)</li>
+<li>Javítsa ki a funkcióláncot a minősítésben (#20233) @ArNine in https://github.com/duckdb/duckdb/pull/20262</li>
+<li>Javítsa ki a <code>concat(null) is null</code> return false értéket, igaznak kell lennie (kiadás: #20306) @ArNine in https://github.com/duckdb/duckdb/pull/20320</li>
+<li>@lnkuiper NightlyTests javítások a https://github.com/duckdb/duckdb/pull/20408-ben</li>
+<li>Tárhelytisztítás: távolítsa el a nem használt fejléceket, és javítsa ki az átmeneti elemeket @Schwarf a https://github.com/duckdb/duckdb/pull/20407-ben</li>
+<li>Kerülje el a gyakori ellenőrzőpontokat, amelyeket @Captain32 optimista beillesztései váltanak ki a https://github.com/duckdb/duckdb/pull/20336-ben</li>
+<li>Nem található katalógus. @ccfelius éjszakai tesztjavítás a https://github.com/duckdb/duckdb/pull/20409-ben</li>
+<li>TIME_NS támogatás + nyíl @pdettől a https://github.com/duckdb/duckdb/pull/20361-ben</li>
+<li>feat(adbc): támogatja a kísérleti <code>adbc.ingest.target_catalog</code> opciót, és javítja a feldolgozás névfelbontását @eitsupi által a https://github.com/duckdb/duckdb/pull/20369-ben</li>
+<li>Javítsa ki a @dentiny fájlnyitó terjesztését a https://github.com/duckdb/duckdb/pull/20414-ben</li>
+<li>Tisztítsa meg a RowGroup beolvasási kódját, és tegye a BoundIndex::Delete hibát, ha a sorok nem szerepelnek a @Mytherin indexében a https://github.com/duckdb/duckdb/pull/20430-ben</li>
+<li>[Optimizer] A @doublefish5106 általi megszüntetés NEM támogatása a https://github.com/duckdb/duckdb/pull/20394-ben</li>
+<li>JSON Reader: lépjen ki a vizsgálati hurokból, ha olyan hibát találtunk, amelyet még nem tudunk @Mytherin dobni a https://github.com/duckdb/duckdb/pull/20434-ben</li>
+<li>V1.4-es verzió egyesítése -&gt; Main by @pdet a https://github.com/duckdb/duckdb/pull/20350-ben</li>
+<li>Belső #6975: Ablak belső öncsatlakozása @hawkfish által a https://github.com/duckdb/duckdb/pull/20459-ben</li>
+<li>
+<ol start="20413">
+<li>szám: ASOF önkényes predikátumok, @hawkfish, https://github.com/duckdb/duckdb/pull/20456</li>
+</ol>
+</li>
+<li>[C API] A biztonságos karakterlánc-hozzárendelési funkció megjelenítése @taniabogatsch által a https://github.com/duckdb/duckdb/pull/20467-ben</li>
+<li>Belső #6976: Ablak öncsatlakozási predikátuma, @hawkfish, https://github.com/duckdb/duckdb/pull/20473</li>
+<li>CMake: exportálja a duckdb_generated_extension_loader-t is @carlopi által a https://github.com/duckdb/duckdb/pull/20449-ben</li>
+<li>Munkája: egyesítse vissza a fő elemet a v1.5-variegata-be @carlopi a https://github.com/duckdb/duckdb/pull/20469-ben</li>
+<li>add_third_party(skiplist) a legfelső szintű CMake-be, készítette @carlopi in https://github.com/duckdb/duckdb/pull/20494</li>
+<li>Adja hozzá @c-herrewijn SHOW sémáit a https://github.com/duckdb/duckdb/pull/20492-ben</li>
+<li>[SQLLogicTest] Adja hozzá a @Tishj <code>CONTINUE</code> utasítását a https://github.com/duckdb/duckdb/pull/20489-ben</li>
+<li>Távolítsa el az fs korlátozást: @carlopi a https://github.com/duckdb/duckdb/pull/20487-ben nem támogatja az OVERWRITE funkciót távoli fájlrendszereken</li>
+<li>[Titkosítás] Véletlen IV és címke hozzáadása a kanári titkosításhoz @ccfelius által a https://github.com/duckdb/duckdb/pull/20208-ben</li>
+<li>[Optimizer] Nyomja le a <code>variant_extract</code>-t + öntsön be a tárolórétegbe @Tishj által a https://github.com/duckdb/duckdb/pull/20268-ben</li></section>  <p class="upstream-link"> <a href="https://github.com/duckdb/duckdb/releases/tag/v1.5.0" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/duckdb/1.5.1"> <span class="k">← Következő</span> <span class="t">v1.5.1</span> </a> <a href="/releases/duckdb/1.4.4"> <span class="k">Előző →</span> <span class="t">v1.4.4</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/duckdb/duckdb/releases/tag/v1.5.0" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/duckdb/duckdb" target="_blank" rel="noopener"> <span>duckdb/duckdb</span> <span class="d">↗</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/duckdb/2.0.1"> <span class="v">v2.0.1</span> <span class="d">26-11-20</span> </a> </li><li> <a href="/releases/duckdb/2.0.0"> <span class="v">v2.0.0</span> <span class="d">26-10-21</span> </a> </li><li> <a href="/releases/duckdb/1.5.6"> <span class="v">v1.5.6</span> <span class="d">26-09-28</span> </a> </li><li> <a href="/releases/duckdb/1.5.5"> <span class="v">v1.5.5</span> <span class="d">26-07-22</span> </a> </li><li> <a href="/releases/duckdb/1.5.4"> <span class="v">v1.5.4</span> <span class="d">26-06-17</span> </a> </li><li> <a href="/releases/duckdb/1.4.5"> <span class="v">v1.4.5</span> <span class="d">26-06-17</span> </a> </li><li> <a href="/releases/duckdb/1.5.3"> <span class="v">v1.5.3</span> <span class="d">26-05-20</span> </a> </li><li> <a href="/releases/duckdb/1.5.2"> <span class="v">v1.5.2</span> <span class="d">26-04-13</span> </a> </li> </ul> <a href="/hu/releases/duckdb" class="mono rail-all"> Az összes megtekintése 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

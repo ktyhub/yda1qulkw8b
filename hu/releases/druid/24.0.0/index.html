@@ -1,0 +1,457 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 24.0.0 Performance — STAGS NextStack</title><meta name="description" content="Apache Druid 24.0.0 contains over 300 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 67 c"><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/druid/24.0.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 24.0.0 Performance — STAGS NextStack"><meta property="og:description" content="Apache Druid 24.0.0 contains over 300 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 67 c"><meta property="og:url" content="https://www.stags.cn/hu/releases/druid/24.0.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/druid/24.0.0/#article","headline":"druid 24.0.0 Performance","datePublished":"2022-09-16","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/druid/24.0.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-24.0.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/druid/24.0.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/druid/24.0.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/druid/24.0.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/druid/24.0.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/druid/24.0.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/druid/24.0.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/druid/24.0.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/druid/24.0.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/druid/24.0.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/druid/24.0.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/druid/24.0.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/druid/24.0.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/druid/24.0.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/druid/24.0.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/druid/24.0.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/druid/24.0.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/druid/24.0.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/druid/24.0.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/druid/24.0.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/druid/24.0.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/druid/24.0.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/druid/24.0.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/druid/24.0.0/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/druid/24.0.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/druid/24.0.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/druid/24.0.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/druid/24.0.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/druid/24.0.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/druid/24.0.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/druid/24.0.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/druid/24.0.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/druid/24.0.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/druid/24.0.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/druid">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 24.0.0 </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Szerkesztőségi</span>  <span class="sep" aria-hidden="true"></span> <span>4116 szavak · 19 min olvasni</span>  <span class="by-mode mode-analysis">STAGS elemzés</span> </div> <div class="detail-meta"> <span class="chip chip--major">őrnagy</span> <span><span class="k">Közzétett</span>Sep 16, 2022</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/druid/24.0.0/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS ELEMZÉS</p> <div class="verdict-hd"> <h2 id="verdict-h">Frissítési döntés</h2> <span class="verdict-level level-upgrade">Ajánlott frissítés</span> </div>      </section>    <section data-strength="strong" class="prose analysis-body"><h1>druida druida-24.0.0</h1>
+<h2>Fénypontok</h2>
+<ul>
+<li><strong>Verziózás – egy ütközés, nem szemantikai törés</strong> – A Druid a <code>0.23.0</code>-ről a <code>24.0.0</code>-re ugrik a kezdő nulla eldobásával és a számjegyek eltolásával, de a release note-k kifejezetten azt mondják, hogy ez „nem különbözik lényegesen” az olyan korábbi kiadásoktól, mint a <code>0.23.0</code>/<code>0.22.0</code>, ugyanazokkal a változásokkal, amelyekre különös figyelmet kell fordítani. Ne olvassa a <code>24.0.0</code>-t nagyobb verziótörésként; továbbra is tekintse át a „Frissítés a 24.0.0-re” részt, mint bármely frissítésnél.</li>
+<li><strong>Az SQL-alapú feldolgozás mostantól az ajánlott kötegelt elérési út</strong> — A többlépcsős lekérdezési feladatmotor (MSQ) hozzáadja az SQL <code>INSERT</code>/<code>REPLACE</code> feldolgozást és külső adatok lekérdezését a JSON feldolgozási specifikációk alternatívájaként, és az ebben a kiadásban kezdődő kötegelt feldolgozáshoz ajánlott; a natív köteg és a Hadoop feldolgozás továbbra is támogatott. Áttelepítési lépés: adja hozzá a <code>druid-multi-stage-query</code> bővítményt a <code>druid.extensions.loadlist</code>-hez a <code>common.runtime.properties</code>-ben (frissítésekhez és Docker telepítésekhez szükséges). A sima <code>SELECT</code> (szemben a <code>INSERT ... SELECT</code>/<code>REPLACE ... SELECT</code>-vel) kísérleti jellegű, és a dokumentumok azt tanácsolják, hogy először állítsa be – érdemes frissíteni és tesztelni, ha kötegelt folyamatokat futtat; A csak SQL-szelektáló felhasználók várhatnak.</li>
+<li><strong>A beágyazott adatok első osztályú típussá válnak</strong> – Az új <code>COMPLEX&lt;json&gt;</code> oszlopok strukturált JSON-t tárolnak, valamint speciális belső oszlopokat/indexeket a beágyazott <code>STRING</code>, <code>LONG</code> és <code>DOUBLE</code> literálokhoz, amelyek egy virtuális oszlopon keresztül közel natív sebességgel olvashatók és szűrhetők. Az új SQL és a natív JSON függvények lehetővé teszik az értékek kinyerését/átalakítását a lekérdezés időpontjában, és SQL-alapú feldolgozásban vagy natív <code>transformSpec</code>-ben történő felhasználását, alternatívát adva a <code>flattenSpec</code> helyett. A jelenleg a beágyazott adatokat egységesítő csapatoknak konkrét oka van a frissítésre és az adatfeldolgozás egyszerűsítésére.</li>
+<li><strong>Viselkedésmódosítások, amelyek csendben megváltoztathatják az eredményeket</strong> — Frissítés előtt tekintse át a lekérdezéseket/konfigurációt: az első/utolsó karakterlánc-összesítők mostantól csak az értékek alapján hasonlítanak össze, nem a <code>__time</code>-re (a régi viselkedés visszaállításához használja a <code>ORDER BY MAX(timeCol)</code>-t); a <code>&quot;in&quot;</code> szűrő most megegyezik a <code>null</code>-vel, ha a <code>values</code> tömbje a <code>null</code>-t tartalmazza, ellentétben az SQL <code>IN</code>-vel; A <code>DruidSchema</code> és <code>SegmentMetadataQuery</code> mostantól megőrzi a feldolgozási oszlopok sorrendjét az ábécé szerinti rendezés helyett; az Avro kiterjesztés már nem szivárogtatja ki az elemző objektumokat, ezért egy korábban létrehozott karakterlánc oszlop a <code>Map.toString()</code>-t adja vissza a <code>GenericRecord.toString()</code> helyett (maradjon a régebbi Avro kiterjesztésnél, ha erre támaszkodott); és a <code>GroupByQueryToolChest</code> alapértelmezés szerint letiltja a térképalapú sorok visszafelé kompatibilitását, egy konfigurációs opcióval az újraengedélyezéshez. A JDBC illesztőprogram is követi a szabványt a különálló <code>Statement</code> és <code>PreparedStatement</code> típusokkal.</li>
+<li><strong>Teljesítmény- és működőképesség-növekedés – bővítés a méretarányhoz</strong> – A figyelemre méltó fejlesztések közé tartozik a vektorizált numerikus <code>latest</code> és a string-last aggregátorok, a közvetlen UTF-8 hozzáférés a <code>IN</code> szűrőkhöz, a <code>SerializerProvider</code> újrafelhasználása a <code>JacksonUtils</code>-n keresztül, az automatikus GroupBy szótár méretezése, a ZJOIN3-egyenletezés, a ZJOINZZZ-írás még több JDBC kapcsolatelosztás a brókerek között, valamint a <code>setNumProcessorsPerTask</code>, hogy megakadályozzák az automatikus méretű szálkészletek aktiválását a <code>OutOfMemoryError</code>-t nagy gépeken. Szintén újdonság: <code>TIME_IN_INTERVAL</code> (előnyben részesítik a <code>BETWEEN</code> helyett az időszűrőket), <code>EIGHT_HOUR</code> granularitás, S3 egyéni végpontok/aláíró régiók, Kinesis bevitel üres szilánkokkal, mintavevő API korlátozza a <code>maxBytesInMemory</code>/<code>maxClientResponseBytes</code> <code>maxBytesInMemory</code>/<code>maxClientResponseBytes</code>-t) teljes mértékben támogatja a Java 11-et. A teljesítményérzékeny vagy nagy léptékű telepítéseknél frissíteni kell; Azok a felhasználók, akiknek nincs szükségük SQL-feldolgozásra, beágyazott oszlopokra vagy ezekre a javításokra – és nincs kitéve a fenti viselkedési változásoknak – ésszerűen kihagyhatják.
+Az Apache Druid 24.0.0 több mint 300 új funkciót, hibajavítást, teljesítményjavítást, dokumentációjavítást és további tesztlefedettséget tartalmaz 67 közreműködőtől. [További részletekért lásd a változtatások teljes készletét] (https://github.com/apache/druid/milestone/46).</li>
+</ul>
+<h1><a name="24.0.0-new-features" href="#24.0.0-major-version">#</a> A fő verzió bump</h1>
+<p>Ettől a kiadástól kezdve a vezető <code>0</code>-t kihagytuk a kiadási verzióból, és az összes többi számjegyet egy hellyel balra emeltük. A Druid most a 24-es főverziónál tart, ami egy ugrás az előző 0.23.0 kiadáshoz képest. Ami a visszamenőleges kompatibilitást vagy a törésszerű változtatásokat illeti, ez a kiadás nem különbözik lényegesen a többi korábbi jelentős kiadástól, mint például a 0.23.0 vagy a 0.22.0. Továbbra is ugyanazt az irányelvet alkalmazzuk, mint a korábbi kiadásoknál: minimalizáljuk a frissítés során különös figyelmet igénylő változtatások számát, és a release note-ben előforduló változtatásokat hívjuk elő. Ennél a kiadásnál tekintse meg a [Frissítés a 24.0.0-re] (#24.0.0-upgrading-to-24.0) részt a kiadás visszafelé nem kompatibilis módosításainak listájáért.</p>
+<h1><a name="24.0.0-new-features" href="#24.0.0-new-features">#</a> Új funkciók</h1>
+<h2><a name="24.0.0-new-features-multi-stage-query-task-engine" href="#24.0.0-new-features-multi-stage-query-task-engine">#</a> Többlépcsős lekérdező feladatmotor</h2>
+<p>Az [SQL-alapú feldolgozás] (https://druid.apache.org/docs/latest/multi-stage-query/index.html) az Apache Druidhoz egy elosztott többlépcsős lekérdezési architektúrát használ, amely egy többlépcsős lekérdezési feladatmotornak (MSQ feladatmotor) nevezett lekérdezőmotort tartalmaz. Az MSQ feladatmotor kiterjeszti a Druid lekérdezési képességeit, így külső adatokra hivatkozó lekérdezéseket írhat, valamint az SQL INSERT és REPLACE parancsokkal történő feldolgozást is végrehajthatja. Lényegében SQL-alapú feldolgozást hajthat végre a JSON feldolgozási specifikációk használata helyett, amelyeket a Druid natív feldolgozása használ. A könnyen használható szintaxis mellett az SQL felület lehetővé teszi olyan átalakítások végrehajtását, amelyek több adatkeveréssel járnak.
+Az SQL-alapú feldolgozás a többlépcsős lekérdezési feladatmotor használatával ajánlott a Druid 24.0.0-ben kezdődő kötegelt feldolgozáshoz. A natív kötegelt és a Hadoop-alapú feldolgozás továbbra is támogatott. Javasoljuk, hogy tekintse át az [ismert problémákat] (https://druid.apache.org/docs/latest/multi-stage-query/known-issues.html), és tesztelje a funkciót átmeneti környezetben, mielőtt éles forgalomba hozná. A többlépcsős lekérdezési feladatmotor használata egyszerű <code>SELECT</code> utasításokkal (nem <code>INSERT ... SELECT</code> vagy <code>REPLACE ... SELECT</code>) kísérleti jellegű.
+Ha a Druid egy korábbi verziójáról frissít, vagy a Docker-t használja, hozzá kell adnia a <code>druid-multi-stage-query</code> kiterjesztést a <code>druid.extensions.loadlist</code> fájlhoz a <code>common.runtime.properties</code> fájlban.
+További információkért tekintse meg az <a href="https://druid.apache.org/docs/latest/multi-stage-query/index.html">Áttekintés</a> dokumentációt az SQL-alapú feldolgozáshoz.
+#12524
+#12386
+#12523
+#12589</p>
+<h2><a name="24.0.0-new-features-nested-columns-" href="#24.0.0-new-features-nested-columns-">#</a> Beágyazott oszlopok</h2>
+<p>A Druid mostantól támogatja a beágyazott adatstruktúrák közvetlen tárolását egy újonnan hozzáadott <code>COMPLEX&lt;json&gt;</code> oszloptípusban. A <code>COMPLEX&lt;json&gt;</code> oszlopok a strukturált adatok másolatát tárolják JSON formátumban, valamint speciális belső oszlopokat és indexeket a beágyazott literálértékekhez – <code>STRING</code>, <code>LONG</code> és <code>DOUBLE</code> típusok. Az optimalizált virtuális oszlop lehetővé teszi a Druid számára, hogy a szabványos Druid <code>LONG</code>, <code>DOUBLE</code> és <code>STRING</code> oszlopokkal megegyező sebességgel olvassa és szűrje ezeket az értékeket.
+Az újonnan hozzáadott Druid SQL, a natív JSON függvények és a virtuális oszlop lehetővé teszi a <code>COMPLEX&lt;json&gt;</code> értékek kibontását, átalakítását és létrehozását a lekérdezés idején. Használhatja a JSON függvényeket a <code>INSERT</code> és <code>REPLACE</code> utasításokban az SQL-alapú feldolgozásban, vagy a <code>transformSpec</code>-ben natív feldolgozásban a <code>flattenSpec</code> objektum alternatívájaként a beágyazott adatok &quot;kiegyenlítésére&quot; a feldolgozáshoz.
+Lásd: <a href="docs/querying/sql-json-functions.md">SQL JSON-függvények</a>, <a href="docs/misc/math-expr.md#json-functions">natív JSON-funkciók</a>, <a href="docs.md-querying">Beágyazott oszlopok</a>, <a href="docs/querying/virtual-columns.md#nested-field-virtual-column">virtual. oszlopok</a>, valamint a <a href="https://github.com/apache/druid/issues/12695">funkció-összefoglaló</a> további részletekért.
+#12753
+#12714
+#12753
+#12920</p>
+<h2><a name="24.0.0-new-features-updated-java-support" href="#24.0.0-new-features-updated-java-support">#</a> Frissített Java-támogatás</h2>
+<p>A Java 11 teljes támogatása már nem kísérleti jellegű. A Java 17 támogatása továbbfejlesztett.
+#12839</p>
+<h1><a name="24.0.0-query-engine-updates" href="#24.0.0-query-engine-updates">#</a> Lekérdezési motor frissítései</h1>
+<h3><a name="24.0.0-query-engine-updates-updated-column-indexes-and-query-processing-of-filters" href="#24.0.0-query-engine-updates-updated-column-indexes-and-query-processing-of-filters">#</a> Frissített oszlopindexek és szűrők lekérdezésfeldolgozása</h3>
+<p>Az oszlopindexeket rendkívül rugalmassá alakítottuk át, ami végül lehetővé teszi az indextípusok széles skálájának modellezését. Hozzáadott gépek a frissített indexeket használó szűrők felépítéséhez, ugyanakkor más oszlopmegvalósítások is lehetővé teszik a beépített indextípusok megvalósítását, hogy adaptereket biztosítsanak az indexelés használatához a Druid által biztosított aktuális szűrőkészletben.
+#12388</p>
+<h3><a name="24.0.0-query-engine-updates-time-filter-operator" href="#24.0.0-query-engine-updates-time-filter-operator">#</a> Időszűrő operátor</h3>
+<p>Mostantól használhatja a TIME_IN_INTERVAL Druid SQL operátort a lekérdezések eredményeinek idő alapján történő szűrésére. Az időben történő szűréshez előnyben részesítse a TIME_IN_INTERVAL értéket az SQL BETWEEN operátorral szemben. További információért lásd a [Dátum és idő függvények] (docs/querying/sql-scalar.md#date-and-time-functions) című részt.
+#12662</p>
+<h3><a name="24.0.0-query-engine-updates-null-values-and-the-%22in%22-filter" href="#24.0.0-query-engine-updates-null-values-and-the-%22in%22-filter">#</a> Null értékek és az &quot;in&quot; szűrő</h3>
+<p>Ha egy <code>values</code> tömb tartalmazza a <code>null</code> tömböt, akkor az &quot;in&quot; szűrő null értékkel egyezik. Ez eltér az SQL IN szűrőtől, amely nem egyezik a null értékekkel.
+További információkért lásd: <a href="/docs/querying/filters.md">Lekérdezési szűrők</a> és <a href="/docs/querying/sql-data-types.md">SQL-adattípusok</a>.
+#12863</p>
+<h3><a name="24.0.0-query-engine-updates-virtual-columns-in-search-queries" href="#24.0.0-query-engine-updates-virtual-columns-in-search-queries">#</a> Virtuális oszlopok a keresési lekérdezésekben</h3>
+<p>Korábban a <a href="/docs/querying/searchquery.md">keresési lekérdezés</a> csak az adatforrásban létező dimenziókban tudott keresni. A keresési lekérdezések mostantól támogatják a [virtuális oszlopokat] (/docs/querying/virtual-columns.md) paraméterként a lekérdezésben.
+#12720</p>
+<h3><a name="24.0.0-query-engine-updates-optimize-simple-min-%2F-max-sql-queries-on-__time" href="#24.0.0-query-engine-updates-optimize-simple-min-%2F-max-sql-queries-on-__time">#</a> Egyszerű MIN/MAX SQL lekérdezések optimalizálása __time</h3>
+<p>Az olyan egyszerű lekérdezések, mint a <code>select max(__time) from ds</code>, mostantól <code>timeBoundary</code> lekérdezésekként futnak, hogy kihasználják a szegmens idődimenziós rendezési lehetőségeit. A funkció engedélyezéséhez beállíthat egy funkciójelzőt.
+#12472
+#12491</p>
+<h3><a name="24.0.0-query-engine-updates-string-aggregation-results" href="#24.0.0-query-engine-updates-string-aggregation-results">#</a> Karakterlánc-összesítési eredmények</h3>
+<p>Az első/utolsó karakterlánc-összesítő mostantól csak értékek alapján hasonlít össze. Korábban az első/utolsó karakterlánc-aggregátor értékeit először a <code>_time</code> oszlop, majd az értékek alapján hasonlították össze.
+Ha már vannak lekérdezései, és továbbra is használni szeretné a <code>_time</code> oszlopot és az értékeket, frissítse lekérdezéseit az ORDER BY MAX(timeCol) használatára.
+#12773</p>
+<h3><a name="24.0.0-query-engine-updates-reduced-allocations-due-to-jackson-serialization" href="#24.0.0-query-engine-updates-reduced-allocations-due-to-jackson-serialization">#</a> Csökkentett kiosztás a Jackson sorozatosítás miatt</h3>
+<p>Új segédfunkciók bevezetése és bevezetése a <code>JacksonUtils</code>-ben az újrafelhasználás lehetővé tétele érdekében
+<code>SerializerProvider</code> objektumok.
+Ezenkívül alapértelmezés szerint letiltotta a visszafelé kompatibilitást a <code>GroupByQueryToolChest</code> térkép alapú soraihoz, így nincs szükség a nehézsúlyú <code>ObjectMapper</code> másolására. Bevezetett egy konfigurációs lehetőséget, amely lehetővé teszi a rendszergazdák számára, hogy kifejezetten engedélyezzék a visszamenőleges kompatibilitást.
+#12468</p>
+<h3><a name="24.0.0-query-engine-updates-updated-ipaddress-java-library-" href="#24.0.0-query-engine-updates-updated-ipaddress-java-library-">#</a> Frissített IP-cím Java könyvtár</h3>
+<p>Új <a href="https://github.com/seancfoley/IPAddress">IPAddress</a> Java-könyvtár-függőség hozzáadva az IP-címek kezelésére. A könyvtár IPv6 támogatást tartalmaz. Ezenkívül az új könyvtár használatához áttelepítettük az IPv4-függvényeket.
+#11634</p>
+<h3><a name="24.0.0-query-engine-updates-query-performance-improvements" href="#24.0.0-query-engine-updates-query-performance-improvements">#</a> A lekérdezés teljesítményének javítása</h3>
+<p>Optimalizált SQL műveletek és funkciók a következők szerint:</p>
+<ul>
+<li>Vektorizált numerikus legújabb aggregátorok (#12439)</li>
+<li>Optimalizált <code>isEmpty()</code> és <code>equals()</code> a RangeSeteken (#12477)</li>
+<li>A Yielder objektumok optimalizált újrafelhasználása (#12475)</li>
+<li>Az indexekkel ellátott numerikus oszlopokon végzett műveletek gyorsabbak (#12830)</li>
+<li>Optimalizált GroupBy a kiosztások csökkentésével. Csökkentett kiosztás a bejegyzés és a kulcstartók újrafelhasználásával (#12474)</li>
+<li>A karakterlánc utolsó összesítőjének vektorizált változata hozzáadva (#12493)</li>
+<li>Közvetlen UTF-8 hozzáférés hozzáadva az IN szűrőkhöz (#12517)</li>
+<li>Engedélyezett virtuális oszlopok kimeneteik gyorsítótárazására arra az esetre, ha a Druid többször is meghívná őket ugyanabban a mögöttes sorban (#12577)</li>
+<li>A Druid mostantól szűrőként írja át a csatlakozást, ha lehetséges az IN csatlakozásoknál (#12225)</li>
+<li>Automatikus méretezés hozzáadva a GroupBy szótárak számára (#12763)</li>
+<li>A Druid mostantól egyenletesebben osztja el a JDBC kapcsolatokat a brókerek között (#12817)</li>
+</ul>
+<h2><a name="24.0.0-streaming-ingestion" href="#24.0.0-streaming-ingestion">#</a> Streaming feldolgozás</h2>
+<h3><a name="24.0.0-streaming-ingestion-kafka-consumers" href="#24.0.0-streaming-ingestion-kafka-consumers">#</a> Kafka fogyasztók</h3>
+<p>Korábban a regisztrált és lenyelésre használt fogyasztók mindaddig megmaradtak, amíg Kafka nem törölte őket. Csak arra használták őket, hogy megbizonyosodjanak arról, hogy egy egész témát elfogyasztottak. Már nincsenek olyan fogyasztói csoportok, amelyek elidőznek.
+#12842</p>
+<h3><a name="24.0.0-streaming-ingestion-kinesis-ingestion" href="#24.0.0-streaming-ingestion-kinesis-ingestion">#</a> Kinézis lenyelés</h3>
+<p>Mostantól akkor is végrehajthatja a Kinesis lenyelést, ha vannak üres szilánkok. Korábban minden szilánknak rendelkeznie kellett legalább egy rekorddal.
+#12792</p>
+<h2><a name="24.0.0-batch-ingestion" href="#24.0.0-batch-ingestion">#</a> Kötegelt feldolgozás</h2>
+<h3><a name="24.0.0-batch-ingestion-batch-ingestion-from-s3" href="#24.0.0-batch-ingestion-batch-ingestion-from-s3">#</a> Kötegelt feldolgozás az S3-ból</h3>
+<p>Mostantól az alapértelmezett S3-végponttól és az aláírási régiótól eltérő végpontokról is feldolgozhat adatokat.
+További információért lásd: <a href="../development/extensions-core/s3.md#connecting-to-s3-configuration">S3 config</a>.
+#11798</p>
+<h2><a name="24.0.0-improvements-to-ingestion-in-general" href="#24.0.0-improvements-to-ingestion-in-general">#</a> A feldolgozás általános fejlesztései</h2>
+<p>Ez a kiadás a következő fejlesztéseket tartalmazza általánosságban az adatbevitelre vonatkozóan.</p>
+<h3><a name="24.0.0-improvements-to-ingestion-in-general-increased-robustness-for-task-management" href="#24.0.0-improvements-to-ingestion-in-general-increased-robustness-for-task-management">#</a> Megnövelt robusztusság a feladatkezeléshez</h3>
+<p>A <code>setNumProcessorsPerTask</code> hozzáadva megakadályozza, hogy a különféle automatikusan méretű szálkészletek indokolatlanul nagyra nőjenek. Nem ideális minden egyes feladathoz úgy méretezni a készleteit, mintha ez lenne az egyetlen folyamat az egész gépen. Nagy gépeken ez megoldja a <code>OutOfMemoryError</code> gyakori okát, amely a &quot;natív szál létrehozásának lehetetlensége miatt&quot; fordul elő.
+#12592</p>
+<h3><a name="24.0.0-improvements-to-ingestion-in-general-avatica-jdbc-driver" href="#24.0.0-improvements-to-ingestion-in-general-avatica-jdbc-driver">#</a> Avatica JDBC illesztőprogram</h3>
+<p>A JDBC illesztőprogram mostantól a JDBC szabványt követi, és kétféle utasítást használ, a Statementet és a PreparedStatementet.
+#12709</p>
+<h3><a name="24.0.0-improvements-to-ingestion-in-general-eight-hour-granularity" href="#24.0.0-improvements-to-ingestion-in-general-eight-hour-granularity">#</a> Nyolc órás részletesség</h3>
+<p>A Druid mostantól elfogadja a <code>EIGHT_HOUR</code> részletességét. A bejövő adatokat <code>EIGHT_HOUR</code> csoportokba szegmentálhatja, valamint csoportosíthatja a lekérdezések eredményeit nyolc órás részletességgel.
+#12717</p>
+<h2><a name="24.0.0-ingestion-general" href="#24.0.0-ingestion-general">#</a> Lenyelés általános</h2>
+<h3><a name="24.0.0-ingestion-general-updated-avro-extension" href="#24.0.0-ingestion-general-updated-avro-extension">#</a> Frissített Avro bővítmény</h3>
+<p>Az előző Avro bővítmény objektumokat szivárgott ki az elemzőből. Ha ezek az objektumok beszivárogtak a feldolgozásba, akkor az objektumokat karakterlánc oszlopként tárolta a .toString() értékkel. Ez a karakterlánc oszlop a frissítés után is megmarad, de a <code>Map.toString()</code> értéket adja vissza a <code>GenericRecord.toString</code> helyett. Ha az előző viselkedésre hagyatkozott, használhatja egy korábbi kiadás Avro bővítményét.
+#12828</p>
+<h3><a name="24.0.0-ingestion-general-sampler-api" href="#24.0.0-ingestion-general-sampler-api">#</a> Mintavevő API</h3>
+<p>A API mintavevő további korlátokkal rendelkezik: <code>maxBytesInMemory</code> és <code>maxClientResponseBytes</code>. Ezek az opciók kiegészítik a meglévő <code>numRows</code> és <code>timeoutMs</code> opciókat.  A <code>maxBytesInMemory</code> használható az Overlord memóriahasználatának szabályozására mintavételezés közben.  A <code>maxClientResponseBytes</code> paramétert a clients használhatja a kezelni kívánt válasz maximális méretének megadására.
+#12947</p>
+<h2><a name="24.0.0-sql" href="#24.0.0-sql">#</a> SQL</h2>
+<h3><a name="24.0.0-sql-column-order" href="#24.0.0-sql-column-order">#</a> Oszlopsorrend</h3>
+<p>A <code>DruidSchema</code> és <code>SegmentMetadataQuery</code> tulajdonságok mostantól megőrzik az oszlopok sorrendjét az oszlopok ábécé szerinti rendezése helyett. Ez azt jelenti, hogy a lekérdezési sorrend jobban megfelel a feldolgozási sorrendnek.
+#12754</p>
+<h3><a name="24.0.0-sql-converting-joins-to-filter" href="#24.0.0-sql-converting-joins-to-filter">#</a> JOIN konvertálása szűrővé</h3>
+<p>Javíthatja a teljesítményt, ha a JOIN fájlokat részben vagy teljesen az alaptáblába tolja futás közben szűrőként, ha a <code>enableRewriteJoinToFilter</code> kontextusparamétert <code>true</code> értékre állítja egy lekérdezéshez.
+A Druid most lenyomja a csatlakozási szűrőket arra az esetre, ha a lekérdezés számítási összekapcsolása a jobb oldali oszlopokra hivatkozna.
+#12749
+#12868</p>
+<h3><a name="24.0.0-sql-add-is_active-to-sys.segments" href="#24.0.0-sql-add-is_active-to-sys.segments">#</a> Az is_active hozzáadása a sys.segmentshez</h3>
+<p>A <code>is_active</code> hozzáadva a <code>(is_published = 1 AND is_overshadowed = 0) OR is_realtime = 1)</code> rövidítéseként. Ez &quot;minden szegmenset jelöl, amelynek lekérdezhetőnek kell lennie, függetlenül attól, hogy azok jelenleg vannak-e vagy sem&quot;.
+#11550</p>
+<h3><a name="24.0.0-sql-%60usenativequeryexplain%60-now-defaults-to-true" href="#24.0.0-sql-%60usenativequeryexplain%60-now-defaults-to-true">#</a> A <code>useNativeQueryExplain</code> alapértelmezés szerint true</h3>
+<p>A <code>useNativeQueryExplain</code> tulajdonság alapértelmezett értéke <code>true</code>. Ez azt jelenti, hogy az EXPLAIN PLAN FOR alapértelmezés szerint a magyarázó tervet az egyenértékű natív lekérdezés(ek) JSON reprezentációjaként adja vissza. További információkért lásd a <a href="/docs/configuration/index.md">Broker által generált lekérdezés konfigurációs kiegészítése</a>.
+#12936</p>
+<h3><a name="24.0.0-inline-query-engine" href="#24.0.0-inline-query-engine">#</a> Lekérdezések futtatása soron belüli adatokkal druida lekérdezőmotor segítségével</h3>
+<p>Egyes lekérdezések, amelyek nem hivatkoznak semmilyen táblára, mint például a <code>select 1</code>, végrehajtás előtt mindig lefordításra kerülnek egy natív druid lekérdezéssé a <code>InlineDataSource</code>-vel. Ha a fordítás nem lehetséges olyan lekérdezéseknél, mint például a <code>SELECT (1, 2)</code>, akkor hiba történik. A korábbi verziókban ez a lekérdezés továbbra is futott.
+#12897</p>
+<h2><a name="24.0.0-coordinator%2Foverlord" href="#24.0.0-coordinator%2Foverlord">#</a> Koordinátor/Overlord</h2>
+<h3>&lt;a name=&quot;24.0.0-coordinator%2Foverlord-you-can-configure-the-coordinator-to-kill-segments-in-the-future&quot; href=&quot;#24.0.0-coordinator%2Foverlord-you-can-configure-the-coordinator-to-kill-segments&quot; megölni a szegmenseket a jövőben</h3>
+<p>Most beállíthatja a <code>druid.coordinator.kill.durationToRetain</code>-t negatív időszakra, hogy beállítsa a Druid-fürtöt, hogy megölje azokat a szegmenseket, amelyeknek a <code>interval_end</code> dátuma a jövőben. Például a PT-24H lehetővé teszi a szegmensek megsemmisítését, ha az intervall_end dátumuk 24 órával vagy rövidebbre esik a jövőbe abban az időpontban, amikor a leállítási feladatot a rendszer generálja.
+A fürt kezelője teljesen figyelmen kívül hagyhatja a <code>druid.coordinator.kill.durationToRetain</code>-t egy új konfiguráció, a <code>druid.coordinator.kill.ignoreDurationToRetain=true</code> beállításával. Ez figyelmen kívül hagyja a <code>interval_end</code> dátumot, amikor leölni kívánt szegmenseket keres, és ehelyett minden használaton kívüli szegmenst megölhet. Ez az új konfiguráció alapértelmezés szerint ki van kapcsolva, és a fürt üzemeltetőjének teljes mértékben meg kell értenie és el kell fogadnia a kockázatokat, mielőtt engedélyezné.</p>
+<h3><a name="24.0.0-coordinator%2Foverlord-improved-overlord-stability" href="#24.0.0-coordinator%2Foverlord-improved-overlord-stability">#</a> Továbbfejlesztett Overlord-stabilitás</h3>
+<p>Csökkentett vita a felügyeleti szál és a fürt állapotfrissítéseinek fogadása között. Ez javítja az Overlord és a fürt összes feladatának stabilitását, ha nagy (1000+) feladatszám van.
+#12099</p>
+<h3><a name="24.0.0-coordinator%2Foverlord-improved-coordinator-segment-logging" href="#24.0.0-coordinator%2Foverlord-improved-coordinator-segment-logging">#</a> Továbbfejlesztett koordinátori szegmensnaplózás</h3>
+<p>Frissítettük a Koordinátor terhelési szabályainak naplózását az aktuális replikációs szintekkel. Néhány naplóüzenetből hiányzó szegmensazonosító és szintinformáció hozzáadva.
+#12511</p>
+<h3><a name="24.0.0-coordinator%2Foverlord-optimized-overlord-get-tasks-memory-usage" href="#24.0.0-coordinator%2Foverlord-optimized-overlord-get-tasks-memory-usage">#</a> Optimalizált overlord GET feladatok memóriahasználat</h3>
+<p>Kijavította a jelentős memóriaterhelést, amelyet a webkonzol okozott, hogy közvetve meghívta az Overlord GET feladatait API. Ez válaszadás hiányát vagy az Overlord meghibásodását okozhatja, ha a feldolgozási lapot többször megnyitják.
+#12404</p>
+<h3><a name="24.0.0-coordinator%2Foverlord-reduced-time-to-create-intervals" href="#24.0.0-coordinator%2Foverlord-reduced-time-to-create-intervals">#</a> Csökkentett idő az intervallumok létrehozásához</h3>
+<p>Annak érdekében, hogy optimalizálja a szegmensköltség számítási idejét az intervallum létrehozásához szükséges idő csökkentésével, tárolja a szegmensintervallumot ahelyett, hogy minden alkalommal primitívekből hozná létre, és csökkentse az intervallumok tárolásával kapcsolatos memóriatöbbletet azok internálásával. A szegmensekhez tartozó intervallumok száma alacsony.
+#12670</p>
+<h2><a name="24.0.0--brokers%2Foverlord" href="#24.0.0--brokers%2Foverlord">#</a> Brókerek/Overlord</h2>
+<p>A brókerek alapértelmezés szerint lekérdezésenként maximum 25 MB sorban állnak. Korábban nem volt alapértelmezett korlát. A használati esettől függően előfordulhat, hogy növelnie kell az értéket, különösen akkor, ha nagy eredményhalmazokkal vagy nagy mennyiségű köztes adattal rendelkezik. A rendelkezésre álló maximális memória beállításához használja a <code>druid.broker.http.maxQueuedBytes</code> tulajdonságot.
+További információkért lásd: [Konfigurációs hivatkozás] (docs/configuration/index.md).</p>
+<h2><a name="24.0.0--brokers%2Foverlord-web-console" href="#24.0.0--brokers%2Foverlord-web-console">#</a> Webkonzol</h2>
+<blockquote>
+<p>Készüljön fel arra, hogy a Web Console élmény még magasabb legyen! - @vogievetsky</p>
+</blockquote>
+<h3><a name="24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support" href="#24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support">#</a> Új lekérdezési nézet (WorkbenchView) lapokkal és régóta futó lekérdezés támogatással</h3>
+<p><img src="https://user-images.githubusercontent.com/177816/185309077-8840ff85-19a9-4fc0-8398-4f2446ff29b3.png" alt="" />
+Az új lekérdezési nézet segítségével többlépcsős, feladat alapú lekérdezéseket hajthat végre a /druid/v2/sql/task és /druid/indexer/v1/task/* API-kkel, valamint natív és natív lekérdezéseket, akárcsak a régi Lekérdezés nézetet. Az sql-msq-feladat alapú lekérdezések kulcsfontosságú pontja, hogy hosszú ideig futhatnak. Ez sok UX-módosítást inspirált / tett szükségessé, beleértve, de nem kizárólagosan a következőket:</p>
+<h4><a name="24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-tabs" href="#24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-tabs">#</a> Lapok</h4>
+<p>Mostantól sok lekérdezést tárolhat és futhat egyszerre, jelentősen javítva a lekérdezési nézet UX-t.
+<img src="https://user-images.githubusercontent.com/177816/185309114-fe82cccd-a917-415c-a394-a3485403226d.png" alt="" />
+Megnyithat több lapot, megkettőzhet, és szövegként másolhatja be őket bármely konzolba, és ott újra megnyithatja.</p>
+<h4><a name="24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-progress-reports-%28counter-reports%29" href="#24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-progress-reports-%28counter-reports%29">#</a> Előrehaladási jelentések (számlálójelentések)</h4>
+<p>A többlépcsős lekérdezési feladatmotorral futtatott lekérdezések részletes előrehaladási jelentéseket tartalmaznak az összefoglaló folyamatjelző sávban, valamint a részletes végrehajtási táblázatban, amely minden lépéshez összefoglalja a számlálókat.
+<img src="https://user-images.githubusercontent.com/177816/185309244-cba3d640-c48a-49bd-8c72-ed3e842b0cb2.png" alt="" /></p>
+<h4><a name="24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-error-and-warning-reports" href="#24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-error-and-warning-reports">#</a> Hiba- és figyelmeztető jelentések</h4>
+<p>A többlépcsős lekérdezési feladatmotorral futtatott lekérdezések felhasználóbarát figyelmeztetéseket és hibákat jelenítenek meg, ha bármi baj lenne.
+Az új lekérdezési nézet olyan összetevőket tartalmaz, amelyek ezeket teljes részletükkel megjelenítik, beleértve a veremkövetést is.
+<img src="https://user-images.githubusercontent.com/177816/185309488-421e7410-251d-4590-88f1-92fb23f4be13.png" alt="" /></p>
+<h4><a name="24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-recent-query-tasks-panel" href="#24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-recent-query-tasks-panel">#</a> Legutóbbi lekérdezési feladatok panel</h4>
+<p>A többlépcsős lekérdezési feladatmotorral futtatott lekérdezések feladatok. Ez lehetővé teszi a jelenleg és a közelmúltban végrehajtott lekérdezések megjelenítését.
+<img src="https://user-images.githubusercontent.com/177816/185309579-e2ce021c-6bf6-4576-bdee-ff552e1c4c3b.png" alt="" />
+Bármely lekérdezéshez a Legutóbbi lekérdezési feladatok panelen megtekintheti a végrehajtás részleteit, és új lapként is csatolhatja, és folytathatja a lekérdezés iterációját. Lehetőség van a „lekérdezésrészlet-archívum” letöltésére is, egy JSON fájlra, amely az adott lekérdezéshez szükséges összes fontos részletet tartalmazza, és hibaelhárításhoz használható.</p>
+<h4><a name="24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-connect-external-data-flow" href="#24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-connect-external-data-flow">#</a> Külső adatfolyam csatlakoztatása</h4>
+<p>A Külső adatfolyam csatlakoztatása lehetővé teszi, hogy a mintavevővel mintát vegyen a forrásadatokból, meghatározza a sémáját, és létrehozzon egy teljesen kialakított SQL-lekérdezést, amelyet a feldolgozási feladat elindítása előtt szerkeszthet, hogy illeszkedjen a használati esetéhez. Ez a pont és click folyamat sok gépelést takarít meg.
+<img src="https://user-images.githubusercontent.com/177816/185309631-5ceed7d0-2bb2-43b9-83ed-fdcad4a152be.png" alt="" /></p>
+<h4><a name="24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-preview-button" href="#24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-preview-button">#</a> Előnézet gomb</h4>
+<p>Az Előnézet gomb akkor jelenik meg, ha beír egy INSERT vagy REPLACE SQL lekérdezést. CliCck a gombbal távolítsa el az INSERT vagy REPLACE záradékot, és hajtsa végre a lekérdezést &quot;inline&quot; lekérdezésként korláttal). Így képet kaphat az adatok alakjáról, miután a Druid alkalmazza az összes átalakítást az SQL-lekérdezésből.</p>
+<h4><a name="24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-results-table" href="#24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-results-table">#</a> Eredménytáblázat</h4>
+<p>A lekérdezés eredménytáblázatának stílusa és funkciója javult. Most megmutatja, hogy beírhatja az oszloptípusokhoz tartozó ikonokat, és támogatja a beágyazott oszlopok egyszerű kezelését.</p>
+<h4><a name="24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-helper-queries" href="#24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-helper-queries">#</a> Segítő lekérdezések</h4>
+<p>A webkonzol mostantól rendelkezik néhány felhasználói felülettel a notebook- és CTE-felhasználók számára. Hivatkozhat segédlekérdezésekre, lekérdezést tartalmazó összecsukható elemekre a fő lekérdezésből, ahogyan azokat a WITH utasítással határozták meg. Bonyolult lekérdezés összeállításakor hasznos, ha azt több lekérdezésre bontja, hogy külön-külön megtekinthesse a részek előnézetét.</p>
+<h4><a name="24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-additional-web-console-tools" href="#24.0.0--brokers%2Foverlord-web-console-new-query-view-%28workbenchview%29-with-tabs-and-long-running-query-support-additional-web-console-tools">#</a> További webkonzol-eszközök</h4>
+<p>További eszközök a ... menüből érhetők el:</p>
+<ul>
+<li>Magyarázza le a lekérdezést - az sql-natív és többlépcsős lekérdezési feladatmotor lekérdezések lekérdezési tervének megjelenítése.</li>
+<li>A feldolgozási specifikációk konvertálása SQL-be ​​- Segít áttelepíteni a natív kötegelt és Hadoop-alapú specifikációkat SQL-alapú formátumba.</li>
+<li>Lekérdezésrészletek archívumának megnyitása – lehetővé teszi a korábban letöltött lekérdezésrészlet-archívum megnyitását.</li>
+<li>Demólekérdezések betöltése – lehetővé teszi előre elkészített lekérdezések készletének betöltését, hogy kijátszhassa a többlépcsős lekérdezési feladatmotor funkcióit.</li>
+</ul>
+<h3>&lt;a name=&quot;24.0.0--brokers%2Foverlord-web-console-new-sql-based-data-loader&quot; href=&quot;#24.0.0--brokers%2Foverlord-web-console-new-sql-based-data-loader&quot;-</a> Új SQL-alapú adatbetöltő</h3>
+<p>Az adatbetöltő grafikus felhasználói felület varázslóként létezik, hogy segítse a felhasználókat a JSON feldolgozási specifikáció elkészítésében a pont és a click, valamint a gyors előnézetek segítségével. Az SQL adatbetöltő ennek az SQL-alapú feldolgozási analógja.
+A natív alapú adatbetöltőhöz hasonlóan az SQL-alapú adatbetöltő az összes állapotot magában az SQL-lekérdezésben tárolja. Bármely szakaszban kiválaszthatja, hogy közvetlenül módosítsa a lekérdezést. Lásd (#12919) további információkért arról, hogy miben különbözik az adatbetöltő a <strong>Külső adatok csatlakoztatása</strong> munkafolyamattól.</p>
+<h3><a name="24.0.0--brokers%2Foverlord-web-console-other-changes-and-improvements" href="#24.0.0--brokers%2Foverlord-web-console-other-changes-and-improvements">#</a> Egyéb változtatások és fejlesztések</h3>
+<ul>
+<li>A lekérdezési nézet annyi új funkcióval rendelkezik, hogy a fejlécben elérhető első nézetként bal szélre került.</li>
+<li>Most már elvégezheti a click funkciót egy adatforráson vagy szegmensen, hogy megtekinthesse az adatok előnézetét.</li>
+<li>A feladattáblázat most kifejezetten megmutatja, ha egy feladat törölve lett, más színnel, mint egy sikertelen feladat.</li>
+<li>Javult a felhasználói élmény, amikor a JSON rakományt a Druid konzolon tekinti meg. Most már szintaxiskiemelés és keresés is elérhető.</li>
+<li>A Druid konzol mostantól használhatja a vizsgálati lekérdezés által visszaadott oszlopsorrendet az adatok újraindexeléséhez szükséges oszlopsorrend meghatározásához.</li>
+<li>Javult a hibák megjelenítési módja a Druid konzolon. A hibák többé nem jelennek meg egyetlen hosszú sorként.
+További részletekért és egyéb fejlesztésekért lásd: (#12919).</li>
+</ul>
+<h2><a name="24.0.0--brokers%2Foverlord-metrics" href="#24.0.0--brokers%2Foverlord-metrics">#</a> Mutatók</h2>
+<h3>&lt;a name=&quot;24.0.0--brokers%2Foverlord-metrics-sysmonitor-stats-for-peons&quot; href=&quot;#24.0.0--brokers%2Foverlord-metrics-sysmonitor-stats-for-peons&quot;s&gt;#</a> Sysmonitor statisztika</h3>
+<p>A Sysmonitor statisztikái, például a memória vagy a csere, már nem jelennek meg, mivel a Peons mindig ugyanazon a gazdagépen fut, mint a MiddleManagerse. Ez azt jelenti, hogy a duplikált statisztikák többé nem lesznek jelentve.
+#12802</p>
+<h3><a name="24.0.0--brokers%2Foverlord-metrics-prometheus-" href="#24.0.0--brokers%2Foverlord-metrics-prometheus-">#</a> Prometheus</h3>
+<p>Most már felveheti a gazdagépet és a szolgáltatást a Prometheus címkéjeként, ha a következő tulajdonságokat igazra állítja:</p>
+<ul>
+<li><code>druid.emitter.prometheus.addHostAsLabel</code></li>
+<li><code>druid.emitter.prometheus.addServiceAsLabel</code>
+#12769</li>
+</ul>
+<h3><a name="24.0.0--brokers%2Foverlord-metrics-rows-per-segment" href="#24.0.0--brokers%2Foverlord-metrics-rows-per-segment">#</a> Sorok szegmensenként</h3>
+<p>(Kísérleti) Most megtekintheti a szegmensben lévő sorok átlagos számát és a szegmensek eloszlását előre meghatározott gyűjtőcsoportokban a következő mutatók segítségével: <code>segment/rowCount/avg</code> és <code>segment/rowCount/range/count</code>.
+Engedélyezze a metrikákat a következő tulajdonsággal: <code>org.apache.druid.server.metrics.SegmentStatsMonitor</code>
+#12730</p>
+<h3>&lt;a name=&quot;24.0.0--brokers%2Foverlord-metrics-new-%60sqlquery%2Fplanningtimems%60-metric&quot; href=&quot;#24.0.0--brokers%2Foverlord-metrics-new-%60sqlquery%2Fplanningtimems&quot;Z%6#1Fplanningtimems&quot;Z%6#1Fplanningtimems metrikus</h3>
+<p>Létezik egy új <code>sqlQuery/planningTimeMs</code> mérőszám az SQL-lekérdezésekhez, amely kiszámítja, hogy mennyi időbe telik egy natív lekérdezés SQL-lekérdezésből történő felépítéséhez.
+#12923</p>
+<h3><a name="24.0.0--brokers%2Foverlord-metrics-statsd-metrics-reporter" href="#24.0.0--brokers%2Foverlord-metrics-statsd-metrics-reporter">#</a> StatsD mérőriporter</h3>
+<p>A StatsD mérőszámok jelentéskészítő bővítménye mostantól a következő mutatókat tartalmazza:</p>
+<ul>
+<li>koordinátor/idő</li>
+<li>koordinátor/globális/idő</li>
+<li>szint/szükséges/kapacitás</li>
+<li>szint/teljes/kapacitás</li>
+<li>réteg/replikáció/tényező</li>
+<li>szint/történelmi/szám</li>
+<li>kompakt / feladat / szám</li>
+<li>compactTask/maxSlot/count</li>
+<li>compactTask/availableSlot/count</li>
+<li>szegmens/waitCompact/byte</li>
+<li>segment/waitCompact/count</li>
+<li>intervallum/waitCompact/count</li>
+<li>szegmens/kihagyásCompact/byte</li>
+<li>szegmens/kihagyásCompact/count</li>
+<li>intervallum/skipCompact/count</li>
+<li>szegmens/tömörített/byte</li>
+<li>szegmens/tömörített/számlálás</li>
+<li>intervallum/tömörítés/számlálás
+#12762</li>
+</ul>
+<h3><a name="24.0.0--brokers%2Foverlord-metrics-new-worker-level-task-metrics" href="#24.0.0--brokers%2Foverlord-metrics-new-worker-level-task-metrics">#</a> Új dolgozói szintű feladatmérők</h3>
+<p>Hozzáadott egy új monitort, a <code>WorkerTaskCountStatsMonitor</code>-t, amely lehetővé teszi, hogy minden középső vezető munkatárs jelentést készítsen a sikeres/sikertelen feladatokról és a feladathely-használatról.
+#12446</p>
+<h3>&lt;a name=&quot;24.0.0--brokers%2Foverlord-metrics-improvements-to-the-jvmmonitor&quot; href=&quot;#24.0.0--brokers%2Foverlord-metrics-improvements-to-the-jvm--brokers%2Foverlord-metrics-improvements-to-the-jvmmonitor&quot;</h3>
+<p>A JvmMonitor mostantól több generációs és gyűjtői forgatókönyvet is képes kezelni. A monitor robusztusabb, és megfelelően működik a ZGC-hez Java 11-en és 15-ön egyaránt.
+#12469</p>
+<h3><a name="24.0.0--brokers%2Foverlord-metrics-garbage-collection" href="#24.0.0--brokers%2Foverlord-metrics-garbage-collection">#</a> Szemétgyűjtés</h3>
+<p>A szemétgyűjtési mutatók mostantól MXBeans-t használnak.
+#12481</p>
+<h3>&lt;a name=&quot;24.0.0--brokers%2Foverlord-metrics-metric-for-task-duration-in-the-pending-queue&quot; href=&quot;#24.0.0--brokers%2Foverlord-metrics-metric-for-task-duration-in-the-brokers%2Foverlord-metrics-metric-for-task-duration-in-the-pending-queue&quot;</h3>
+<p>Bevezette a <code>task/pending/time</code> metrikát, amellyel mérhető, mennyi ideig marad egy feladat a függőben lévő sorban.
+#12492</p>
+<h3><a name="24.0.0--brokers%2Foverlord-metrics-emit-metrics-object-for-scan%2C-timeseries%2C-and-groupby-queries-during-cursor-creation" href="#24.0.0--brokers%2Foverlord-metrics-emit-metrics-object-for-scan%2C-timeseries%2C-and-groupby-queries-during-cursor-creation">#</a> Metric objektum kibocsátása a Scan, Timeseries és GroupBy lekérdezésekhez a kurzor létrehozása során</h3>
+<p>Vektoros metrikát ad hozzá a vizsgálathoz, az idősorokhoz és a csoportos lekérdezésekhez.
+#12484</p>
+<h3>&lt;a name=&quot;24.0.0--brokers%2Foverlord-metrics-emit-state-of-replace-and-append-for-native-batch-tasks&quot; href=&quot;#24.0.0--brokers%2Foverlord-metrics-emit-state-of-appendbatch-for-mit-state&quot;appendbatch-for-mit-state&quot; csere és hozzáfűzés natív kötegelt feladatokhoz</h3>
+<p>A Druid mostantól mérőszámokat bocsát ki, így Ön figyelemmel kísérheti és értékelheti a különböző típusú kötegelt beadásokat, különösen a csere és a sírkő létrehozását.
+#12488
+#12840</p>
+<h3>&lt;a name=&quot;24.0.0--brokers%2Foverlord-metrics-kafkaemitter-emits-%60querytype%60&quot; href=&quot;#24.0.0--brokers%2Foverlord-metrics-kafkaemitter-emits-%60querytype-Emits</h3>
+<p>A KafkaEmitter most megfelelően kiadja a <code>queryType</code> tulajdonságot a natív lekérdezésekhez.
+#12915</p>
+<h2><a name="24.0.0--brokers%2Foverlord-security" href="#24.0.0--brokers%2Foverlord-security">#</a> Biztonság</h2>
+<p>Mostantól elrejtheti a <code>/status/properties</code> API válaszában érzékeny tulajdonságokat, például az S3 hozzáférési kulcsokat. Használja a <code>druid.server.hiddenProperties</code> tulajdonságot a <code>common.runtime.properties</code>-ben az elrejteni kívánt tulajdonságok (a kis- és nagybetűk megkülönböztetése nélkül).
+#12950</p>
+<h2><a name="24.0.0--brokers%2Foverlord-other-changes" href="#24.0.0--brokers%2Foverlord-other-changes">#</a> Egyéb változtatások</h2>
+<ul>
+<li>Most beállíthatja a lemezen tárolt kérésnaplók megőrzési idejét a <code>druid.request.logging.durationToRetain</code> tulajdonsággal. Állítsa be a megőrzési időszakot hosszabbra, mint a <code>P1D</code> (#12559)</li>
+<li>Mostantól megadhatja az élőképességet és a készenléti szonda késleltetését a StatefulSet történetéhez a értékek.yaml fájljában. Az alapértelmezett 60 másodperc (#12805)</li>
+<li>Továbbfejlesztett kivételüzenet a natív bináris operátorokhoz (#12335)</li>
+<li>Továbbfejlesztett hibaüzenetek, amikor az URI nem létező fájlra mutat (#12490)</li>
+<li>A modulok jobb összeépítési teljesítménye (#12486)</li>
+<li>Továbbfejlesztett keresések a druid-kafka-extraction-namespace kiterjesztéssel a kafka témából törölt rekordok kezelésére (#12819)</li>
+<li>Frissítve a Apache Kafka központi függőségei a 3.2.0-re (#12538)</li>
+<li>Az ORC frissítve 1.7.5-re (#12667)</li>
+<li>Móló frissítve a 9.4.41.v20210516-re (#12629)</li>
+<li><code>Zstandard</code> tömörítési könyvtár hozzáadva a <code>CompressionStrategy</code>-hez (#12408)</li>
+<li>Frissítettük az alapértelmezett gzip pufferméretet 8 KB-ra a jobb teljesítmény érdekében (#12579)</li>
+<li>Frissítettük az alapértelmezett <code>inputSegmentSizeBytes</code> tömörítési konfigurációt 100 000 000 000 000-ra (~100 TB)</li>
+</ul>
+<h1><a name="24.0.0-bug-fixes" href="#24.0.0-bug-fixes">#</a> Hibajavítások</h1>
+<p>A Druid 24.0 több mint 68 hibajavítást tartalmaz. A teljes listát [itt] találja (https://github.com/apache/druid/issues?q=is%3Aclosed+label%3ABug+milestone%3A24.0.0+)</p>
+<h1><a name="24.0.0-upgrading-to-24.0" href="#24.0.0-upgrading-to-24.0">#</a> Frissítés a 24.0 verzióra</h1>
+<h2><a name="24.0.0-upgrading-to-24.0-permissions-for-multi-stage-query-engine" href="#24.0.0-upgrading-to-24.0-permissions-for-multi-stage-query-engine">#</a> Engedélyek többlépcsős lekérdező motorhoz</h2>
+<p>A többlépcsős lekérdezési feladatmotor használatával külső adatok olvasásához OLVASÁSI jogosultsággal kell rendelkeznie a [KÜLSŐ erőforrástípus] (/docs/operations/security-user-auth.md) számára. A megfelelő jogosultsággal nem rendelkező felhasználók 403-as hibába ütköznek, amikor EXTERN-t tartalmazó SQL-lekérdezéseket próbálnak futtatni.
+Az engedély hozzárendelésének módja a jogosulttól függ. Például a [basic security]((/docs/development/extensions-core/druid-basic-security.md) a Druidban, adja hozzá a <code>EXTERNAL READ</code> engedélyt úgy, hogy elküld egy <code>POST</code> kérelmet a [roles API](/docs/development-#drusseperidmissions.m-basiccore/cursidmissions.
+A példa engedélyeket ad hozzá a <code>admin</code> szerepkörrel rendelkező felhasználókhoz a <code>MyBasicMetadataAuthorizer</code> nevű alapvető jogosultsággal. A következő engedélyek vannak megadva:</p>
+<ul>
+<li>ADATFORRÁS OLVASÁSA</li>
+<li>ADATFORRÁS ÍRÁSA</li>
+<li>CONFIG READ</li>
+<li>CONFIG WRITE</li>
+<li>ÁLLAPOT OLVASD</li>
+<li>ÁLLAMI ÍRÁS</li>
+<li>KÜLSŐ OLVASÁS</li>
+</ul>
+<pre><code>curl --location --request POST 'http://localhost:8081/druid-ext/basic-security/authorization/db/MyBasicMetadataAuthorizer/roles/admin/permissions' \
+--header 'Content-Type: application/json' \
+--data-raw '[
+{
+  &quot;resource&quot;: {
+    &quot;name&quot;: &quot;.*&quot;,
+    &quot;type&quot;: &quot;DATASOURCE&quot;
+  },
+  &quot;action&quot;: &quot;READ&quot;
+},
+{
+  &quot;resource&quot;: {
+    &quot;name&quot;: &quot;.*&quot;,
+    &quot;type&quot;: &quot;DATASOURCE&quot;
+  },
+  &quot;action&quot;: &quot;WRITE&quot;
+},
+{
+  &quot;resource&quot;: {
+    &quot;name&quot;: &quot;.*&quot;,
+    &quot;type&quot;: &quot;CONFIG&quot;
+  },
+  &quot;action&quot;: &quot;READ&quot;
+},
+{
+  &quot;resource&quot;: {
+    &quot;name&quot;: &quot;.*&quot;,
+    &quot;type&quot;: &quot;CONFIG&quot;
+  },
+  &quot;action&quot;: &quot;WRITE&quot;
+},
+{
+  &quot;resource&quot;: {
+    &quot;name&quot;: &quot;.*&quot;,
+    &quot;type&quot;: &quot;STATE&quot;
+  },
+  &quot;action&quot;: &quot;READ&quot;
+},
+{
+  &quot;resource&quot;: {
+    &quot;name&quot;: &quot;.*&quot;,
+    &quot;type&quot;: &quot;STATE&quot;
+  },
+  &quot;action&quot;: &quot;WRITE&quot;
+},
+{
+  &quot;resource&quot;: {
+    &quot;name&quot;: &quot;EXTERNAL&quot;,
+    &quot;type&quot;: &quot;EXTERNAL&quot;
+  },
+  &quot;action&quot;: &quot;READ&quot;
+}
+]'
+</code></pre>
+<h2><a name="24.0.0-upgrading-to-24.0-behavior-for-unused-segments" href="#24.0.0-upgrading-to-24.0-behavior-for-unused-segments">#</a> Viselkedés a nem használt szegmensekre</h2>
+<p>A Druid automatikusan megtartja a nem használt szegmenseket. Korábban a Druid véglegesen törölte a fel nem használt szegmenseket a metaadattárból és a mélytárból, miután a megőrzési időtartam lejárt. Ez a viselkedés visszaállt a <code>0.23.0</code>-ből.
+#12693</p>
+<h2><a name="24.0.0-upgrading-to-24.0-default-for-%60druid.processing.fifo%60" href="#24.0.0-upgrading-to-24.0-default-for-%60druid.processing.fifo%60">#</a> A <code>druid.processing.fifo</code> alapértelmezett értéke</h2>
+<p>A <code>druid.processing.fifo</code> alapértelmezett értéke most igaz. Ez azt jelenti, hogy az egyenlő prioritású feladatokat FIFO-ként kezelik. A legtöbb használati esetben ez a változtatás javíthatja a teljesítményt az erősen terhelt fürtökön.
+#12571</p>
+<h2><a name="24.0.0-upgrading-to-24.0-update-to-jdbc-statement-closure" href="#24.0.0-upgrading-to-24.0-update-to-jdbc-statement-closure">#</a> Frissítés a JDBC nyilatkozat lezárásához</h2>
+<p>A korábbi kiadásokban a Druid automatikusan bezárta a JDBC utasítást a ResultSet bezárásakor. Druid lezárta a ResultSetet az EOF-on. Druid lezárta a nyilatkozatot minden kivételről. Ez a viselkedés azonban nem szabványos.
+Ebben a kiadásban a Druid JDBC illesztőprogramja jobban követi a JDBC szabványokat:
+A ResultSet automatikusan bezárul az EOF-on, de nem zárja be a nyilatkozatot vagy a PreparedStatementet. A kódnak be kell zárnia ezeket az utasításokat, esetleg egy try-with-resources blokk használatával.
+A PreparedStatement mostantól többször is használható különböző paraméterekkel. (Korábban ez nem volt igaz, mivel a ResultSet bezárása bezárta a PreparedStatementet.)
+Ha egy utasítás vagy a PreparedStatement bármely hívása hibát jelez, a client kódnak továbbra is kifejezetten be kell zárnia az utasítást. A JDBC szabványok szerint az utasítások nem záródnak be automatikusan a hibák esetén. Ez lehetővé teszi, hogy a bezárás előtt információkat szerezzen a sikertelen utasításokról.
+Ha olyan kódja van, amely a régi viselkedéstől függ, előfordulhat, hogy módosítania kell a kódot a szükséges close utasítás hozzáadásához.
+#12709</p>
+<h2><a name="24.0.0-upgrading-to-24.0-known-issues" href="#24.0.0-upgrading-to-24.0-known-issues">#</a> Ismert problémák</h2>
+<h2><a name="24.0.0-upgrading-to-24.0-credit" href="#24.0.0-upgrading-to-24.0-credit">#</a> Jóváírás</h2>
+<h2>@2bethere
+@317brian
+@a2l007
+@abhagraw
+@abhishekagarwal87
+@abhishekrb19
+@adarshsanjeev
+@aggarwalakshay
+@AmatyaAvadhanula
+@BartMiki
+@capistrant
+@chenrui333
+@churromorales
+@clintropolis
+@clovnt
+@CodingParsley
+@cryptoe
+@dampcake
+@dependabot[bot]
+@dherg
+@didip
+@dongjoon-hyun
+@ektravel
+@EsoragotoSpirit
+@exherb
+@FrankChen021
+@gianm
+@hellmarbecker
+@hwball
+@iandr413
+@imply-cheddar
+@jarnoux
+@jasonk000
+@jihoonson
+@jon-wei
+@kfaraz
+@LakshSingla
+@liujianhuanzz
+@liuxiaohui1221
+@lmsurpre
+@loquisgon
+@machine424
+@maytasm
+@MC-JY
+@Mihaylov93
+@nishantmonu51
+@paul-rogers
+@petermarshallio
+@pjfanning
+@rockc2020
+@rohangarg
+@somu-imply
+@suneet-s
+@superivaj
+@techdocsmith
+@tejaswini – utal
+@TSFenwick
+@vimil-saju
+@vogievetsky
+@vtlim
+@williamhyun
+@wiquan
+@író-jill
+@xvrl
+@yuanlihan
+@zachjsh
+@zemin-piao</h2>
+<blockquote>
+<p><strong>Forrás</strong> [apache/druid] (https://github.com/apache/druid) · <code>druid-24.0.0</code> · 2022. 09. 16. · [Kiadás upstream] (https://github.com/apache/druid/releases/tag/druid-24.0.0)
+<em>Szó szerint tükrözve az indexeléshez. Minden jog az upstream projektet illeti.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/24.0.0" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/24.0.1"> <span class="k">← Következő</span> <span class="t">24.0.1</span> </a> <a href="/releases/druid/0.23.0"> <span class="k">Előző →</span> <span class="t">0.23.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/24.0.0" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d">↗</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d">↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class>Fénypontok</a><a href="#" class>&lt;a name=&quot;24.0.0-new-features-multi-stage-query-task-engine&quot; href=&quot;#24.0.0-new-features-multi-stage-query-task-engine&quot;&gt;#&lt;/a&gt; Többlépcsős lekérdező feladatmotor</a><a href="#" class>&lt;a name=&quot;24.0.0-new-features-nested-columns-&quot; href=&quot;#24.0.0-new-features-nested-columns-&quot;&gt;#&lt;/a&gt; Beágyazott oszlopok</a><a href="#" class>&lt;a name=&quot;24.0.0-new-features-updated-java-support&quot; href=&quot;#24.0.0-new-features-updated-java-support&quot;&gt;#&lt;/a&gt; Frissített Java-támogatás</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-query-engine-updates-updated-column-indexes-and-query-processing-of-filters&quot; href=&quot;#24.0.0-query-engine-updates-updated-column-indexes-and-query-processing-of-filters&quot;&gt;#&lt;/a&gt; Frissített oszlopindexek és szűrők lekérdezésfeldolgozása</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-query-engine-updates-time-filter-operator&quot; href=&quot;#24.0.0-query-engine-updates-time-filter-operator&quot;&gt;#&lt;/a&gt; Időszűrő operátor</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-query-engine-updates-null-values-and-the-%22in%22-filter&quot; href=&quot;#24.0.0-query-engine-updates-null-values-and-the-%22in%22-filter&quot;&gt;#&lt;/a&gt; Null értékek és az &quot;in&quot; szűrő</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-query-engine-updates-virtual-columns-in-search-queries&quot; href=&quot;#24.0.0-query-engine-updates-virtual-columns-in-search-queries&quot;&gt;#&lt;/a&gt; Virtuális oszlopok a keresési lekérdezésekben</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-query-engine-updates-optimize-simple-min-%2F-max-sql-queries-on-time&quot; href=&quot;#24.0.0-query-engine-updates-optimize-simple-min-%2F-max-sql-queries-on-time&quot;&gt;#&lt;/a&gt; Egyszerű MIN/MAX SQL lekérdezések optimalizálása time</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-query-engine-updates-string-aggregation-results&quot; href=&quot;#24.0.0-query-engine-updates-string-aggregation-results&quot;&gt;#&lt;/a&gt; Karakterlánc-összesítési eredmények</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-query-engine-updates-reduced-allocations-due-to-jackson-serialization&quot; href=&quot;#24.0.0-query-engine-updates-reduced-allocations-due-to-jackson-serialization&quot;&gt;#&lt;/a&gt; Csökkentett kiosztás a Jackson sorozatosítás miatt</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-query-engine-updates-updated-ipaddress-java-library-&quot; href=&quot;#24.0.0-query-engine-updates-updated-ipaddress-java-library-&quot;&gt;#&lt;/a&gt; Frissített IP-cím Java könyvtár</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-query-engine-updates-query-performance-improvements&quot; href=&quot;#24.0.0-query-engine-updates-query-performance-improvements&quot;&gt;#&lt;/a&gt; A lekérdezés teljesítményének javítása</a><a href="#" class>&lt;a name=&quot;24.0.0-streaming-ingestion&quot; href=&quot;#24.0.0-streaming-ingestion&quot;&gt;#&lt;/a&gt; Streaming feldolgozás</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-streaming-ingestion-kafka-consumers&quot; href=&quot;#24.0.0-streaming-ingestion-kafka-consumers&quot;&gt;#&lt;/a&gt; Kafka fogyasztók</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-streaming-ingestion-kinesis-ingestion&quot; href=&quot;#24.0.0-streaming-ingestion-kinesis-ingestion&quot;&gt;#&lt;/a&gt; Kinézis lenyelés</a><a href="#" class>&lt;a name=&quot;24.0.0-batch-ingestion&quot; href=&quot;#24.0.0-batch-ingestion&quot;&gt;#&lt;/a&gt; Kötegelt feldolgozás</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-batch-ingestion-batch-ingestion-from-s3&quot; href=&quot;#24.0.0-batch-ingestion-batch-ingestion-from-s3&quot;&gt;#&lt;/a&gt; Kötegelt feldolgozás az S3-ból</a><a href="#" class>&lt;a name=&quot;24.0.0-improvements-to-ingestion-in-general&quot; href=&quot;#24.0.0-improvements-to-ingestion-in-general&quot;&gt;#&lt;/a&gt; A feldolgozás általános fejlesztései</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-improvements-to-ingestion-in-general-increased-robustness-for-task-management&quot; href=&quot;#24.0.0-improvements-to-ingestion-in-general-increased-robustness-for-task-management&quot;&gt;#&lt;/a&gt; Megnövelt robusztusság a feladatkezeléshez</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-improvements-to-ingestion-in-general-avatica-jdbc-driver&quot; href=&quot;#24.0.0-improvements-to-ingestion-in-general-avatica-jdbc-driver&quot;&gt;#&lt;/a&gt; Avatica JDBC illesztőprogram</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-improvements-to-ingestion-in-general-eight-hour-granularity&quot; href=&quot;#24.0.0-improvements-to-ingestion-in-general-eight-hour-granularity&quot;&gt;#&lt;/a&gt; Nyolc órás részletesség</a><a href="#" class>&lt;a name=&quot;24.0.0-ingestion-general&quot; href=&quot;#24.0.0-ingestion-general&quot;&gt;#&lt;/a&gt; Lenyelés általános</a><a href="#" class="lv3">&lt;a name=&quot;24.0.0-ingestion-general-updated-avro-extension&quot; href=&quot;#24.0.0-ingestion-general-updated-avro-extension&quot;&gt;#&lt;/a&gt; Frissített Avro bővítmény</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/hu/releases/druid" class="mono rail-all"> Az összes megtekintése 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

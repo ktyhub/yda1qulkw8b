@@ -1,0 +1,1324 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>pytorch v2.12.0 Release review — STAGS NextStack</title><meta name="description" content="结论先行：pytorch v2.12.0 是行为变更，升级前要逐项核对说明。[事实] 从可见条目看：不再支持通过不带图形中断的 FSDP2 挂钩进行编译；DCP：修复验证失败期间的保存计划缓存错误；修复scaled_mm 错误地验证不受支持的 swizzle。"><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/pytorch/2.12.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="pytorch v2.12.0 Release review — STAGS NextStack"><meta property="og:description" content="结论先行：pytorch v2.12.0 是行为变更，升级前要逐项核对说明。[事实] 从可见条目看：不再支持通过不带图形中断的 FSDP2 挂钩进行编译；DCP：修复验证失败期间的保存计划缓存错误；修复scaled_mm 错误地验证不受支持的 swizzle。"><meta property="og:url" content="https://www.stags.cn/hu/releases/pytorch/2.12.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/pytorch/2.12.0/#article","headline":"pytorch v2.12.0 Release review","datePublished":"2026-05-13","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/pytorch/pytorch"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/pytorch/2.12.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/pytorch/pytorch_v2.12.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/pytorch/2.12.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/pytorch/2.12.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/pytorch/2.12.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/pytorch/2.12.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/pytorch/2.12.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/pytorch/2.12.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/pytorch/2.12.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/pytorch/2.12.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/pytorch/2.12.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/pytorch/2.12.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/pytorch/2.12.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/pytorch/2.12.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/pytorch/2.12.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/pytorch/2.12.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/pytorch/2.12.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/pytorch/2.12.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/pytorch/2.12.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/pytorch/2.12.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/pytorch/2.12.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/pytorch/2.12.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/pytorch/2.12.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/pytorch/2.12.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/pytorch/2.12.0/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/pytorch/2.12.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/pytorch/2.12.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/pytorch/2.12.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/pytorch/2.12.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/pytorch/2.12.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/pytorch/2.12.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/pytorch/2.12.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/pytorch/2.12.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/pytorch/2.12.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/pytorch/2.12.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/pytorch">pytorch</a> </nav> <h1 class="detail-title"> <span class="p">pytorch</span> v2.12.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> A tartalom a kiadási jegyzetekből származik, szerkesztés nélkül. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener">pytorch/pytorch ↗</a>  <span class="sep" aria-hidden="true"></span> <span>9864 szavak · 45 min olvasni</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">kiskorú</span> <span><span class="k">Közzétett</span>May 13, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/pytorch/2.12.0/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Változtassa meg az architektúrát</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：pytorch v2.12.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">pytorch v2.12.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI behavior</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torchrun CLI</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Single-node to</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Single-node to</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#175699</text>
+<rect x="493.3" y="54" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.accele</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Graph capture </text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">A unified torc</text>
+<rect x="804.7" y="54" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Source build</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Builds accepte</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Builds require</text>
+<text x="1088.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#178925</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Compiler orc</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distributed </text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">torch.distribu</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">These ops rais</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#177342</text>
+<rect x="493.3" y="186" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Inductor max</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">max_autotune d</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Immediate layo</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#175330</text>
+<rect x="804.7" y="186" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CUDA Graphs </text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">torch.cond con</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">torch.cond bra</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core kernels</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Batched lina</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Batched eigenv</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Updated cuSolv</text>
+<rect x="493.3" y="318" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Adagrad fuse</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Adagrad had no</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Adagrad suppor</text>
+<rect x="804.7" y="318" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ROCm acceler</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ROCm lacked ex</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">ROCm adds all </text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Memory alloc</text>
+<rect x="182.0" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MPS tensor m</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MPS tensors co</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">All MPS tensor</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#175818</text>
+<rect x="493.3" y="450" width="299.3" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--amber)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CUDA binary </text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CUDA 12.8 bina</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">CUDA 12.8 bina</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#179072</text>
+<rect x="804.7" y="450" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--live)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.export</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">torch.export.s</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">torch.export.s</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Upgrade after updating build toolchains and migrating distributed collectives; major gains land in CUDA linalg, graph capture, optimizers, and ROCm.</text>
+</svg></div> <figcaption>A STAGS Research készítette</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>pytorch v2.12.0</h1>
+<h1>PyTorch 2.12.0 Release Notes</h1>
+<ul>
+<li><a href="#highlights">Highlights</a></li>
+<li><a href="#backwards-incompatibilis-changes">Visszafelé nem kompatibilis módosítások</a></li>
+<li><a href="#deprecations">Elavulás</a></li>
+<li>[Új funkciók](#új funkciók)</li>
+<li><a href="#fejleszt%C3%A9sek">Fejlesztések</a></li>
+<li><a href="#hibajav%C3%ADt%C3%A1sok">Hibajavítások</a></li>
+<li><a href="#performance">Teljesítmény</a></li>
+<li><a href="#dokument%C3%A1ci%C3%B3">Dokumentáció</a></li>
+<li><a href="#fejleszt%C5%91k">Fejlesztők</a></li>
+<li><a href="#security">Biztonság</a></li>
+</ul>
+<h1>Kiemelések</h1>
+<p>&lt;tábla&gt;
+A <tr><td><strong>A kötegelt linalg.eigh a CUDA-n</strong> akár 100-szor gyorsabb a frissített cuSolver háttérprogramnak köszönhetően.</td></tr></p>
+  <tr><td>Az új <strong>torch.accelerator.Graph</strong> API egyesíti a grafikonok rögzítését és visszajátszását CUDA, XPU és fán kívüli háttérrendszereken keresztül.</td></tr>
+  A <tr><td><strong>torch.export.save</strong> mostantól támogatja a Microscaling (MX) kvantálási formátumokat, lehetővé téve az agresszíven tömörített modellek teljes exportálását.</td></tr>
+  Az <tr><td><strong>Adagrad</strong> mostantól támogatja a <code>fused=True</code> kódot, amely Adam, AdamW és SGD mellé csatlakozik egy kernel optimalizáló megvalósítással.</td></tr>
+  A <tr><td><strong>torch.cond</strong> vezérlőfolyam immár rögzíthető és visszajátszható a CUDA Graphokon belül.</td></tr>
+  A <tr><td><strong>ROCm</strong> felhasználók bővíthető memóriaszegmenseket, rocSHMEM szimmetrikus memóriacsoportokat és FlexAttention-folyamatokat kapnak.</td></tr>
+</table>
+A kiemelt funkciókkal kapcsolatos további részletekért tekintse meg a kiadási blogbejegyzést. Alább láthatók a teljes release note-k ehhez a kiadáshoz.
+# Visszafelé nem kompatibilis változtatások
+## Készítsen előfelületet
+- Megerősített SVE fordítási ellenőrzések a `FindARM.cmake`-ben, amelyek elutasíthatják a korábban elfogadott, de helytelen SVE-konfigurációkat ([#176646](https://github.com/pytorch/pytorch/pull/176646))
+  Az SVE-t engedélyező forrásfelépítések mostantól szigorúbban érvényesítik a fordítókonfigurációt. Ha egy build korábban hiányos vagy nem egyező SVE-beállítással ment át, akkor most a CMake konfigurációja során, nem pedig a későbbi fordítás során, meghiúsulhat. Frissítse a fordító/eszközlánc jelzőket, hogy azok pontosan leírják a cél SVE-támogatást, vagy tiltsa le az SVE-t az adott összeállításhoz.
+- Frissítettük a PyTorch forrásból történő felépítéséhez szükséges minimális CUDA-verziót a CUDA 12.6-re ([#178925](https://github.com/pytorch/pytorch/pull/178925))
+  A PyTorch forrásból való építése a 12.6-nél régebbi CUDA-verziókkal már nem támogatott. Az egyéni bináris fájlokat létrehozó felhasználóknak telepíteniük kell a CUDA 12.6 vagy újabb verziót, és meg kell győződniük arról, hogy a `CUDA_HOME` erre a telepítésre mutat.
+  2.11 verzió:
+  ```bash
+  CUDA_HOME=/usr/local/cuda-12.4 python setup.py develop
+  ```
+  2.12 verzió:
+  ```bash
+  CUDA_HOME=/usr/local/cuda-12.6 python setup.py develop
+  ```
+- A C++20 minimum kötelezővé tétele a CMake build fájljaiban ([#178662](https://github.com/pytorch/pytorch/pull/178662))
+  A forrásösszeállításokhoz most olyan fordító és build konfiguráció szükséges, amely támogatja a C++20-at. Ha olyan egyéni összeállítási szkripteket vagy downstream bővítményeket tart fenn, amelyek a PyTorch-ot forrásból építik fel, frissítse a fordítót, és távolítsa el azokat a feltételezéseket, amelyek szerint a PyTorch C++17-ként is összeállítható.
+## Elosztott
+- A `torch.distributed.nn.functional` műveletek most `RuntimeError`-t emelnek a `torch.compile` alatt ([#177342](https://github.com/pytorch/pytorch/pull/177342))
+  A `torch.distributed.nn.functional` összes művelete (pl. `broadcast`, `all_reduce`, `all_gather`, `reduce_scatter`, `all_to_all_single`) most `RuntimeError`-t emel, amikor megadják a `torch.compile`-n belül. A felhasználóknak át kell térniük a `torch.distributed._functional_collectives` API funkcionális csoportjaira.
+  2.11 verzió:
+  ```python
+  @torch.compile
+  def my_func(x):
+      return torch.distributed.nn.functional.all_reduce(x, op=ReduceOp.SUM)
+  ```
+  2.12 verzió:
+  ```python
+  @torch.compile
+  def my_func(x):
+      return torch.distributed._functional_collectives.all_reduce(x, reduceOp="sum", group=group)
+  ```
+## FáklyaElasztikus
+- A `torchrun` alapértelmezés szerint egy operációs rendszer által hozzárendelt szabad portot használ az egycsomópontos betanításhoz a 29500-as port helyett ([#175699](https://github.com/pytorch/pytorch/pull/175699))
+Ha a `torchrun --nproc-per-node=N script.py`-t a `--master-port` vagy a `--standalone` megadása nélkül futtatja, az alapértelmezett viselkedés mostantól automatikusan egy operációs rendszer által hozzárendelt szabad portot használ a `c10d` rendezvous háttérprogramon keresztül. Ez kiküszöböli a „Cím már használatban” hibákat, ha több oktatási feladatot futtat egyszerre. A több csomópontos betanítás, az explicit `--master-port`, `PET_MASTER_PORT` env var és `--standalone` változatlanok.
+  2.11 verzió:
+  ```bash
+  # Used static rendezvous on port 29500 by default
+  torchrun --nproc-per-node=4 train.py
+  ```
+  2.12 verzió:
+  ```bash
+  # Uses OS-assigned free port by default
+  torchrun --nproc-per-node=4 train.py
+<h1>To explicitly use a fixed port:</h1>
+<p>torchrun --nproc-per-node=4 --master-port=29500 train.py</p>
+<pre><code>## MPS
+- Az összes MPS tenzor az egyesített memóriában van lefoglalva ([#175818](https://github.com/pytorch/pytorch/pull/175818))
+Korábban az MPS tenzorokat csak az eszközön vagy az egyesített memóriában lehetett lefoglalni. Most már minden MPS tenzor feltétel nélkül egységes memóriát használ. Ez leegyszerűsíti a memóriakezelést, és lehetővé teszi a CPU-hoz való hozzáférést az MPS tenzoradatokhoz explicit másolatok nélkül. Az a kód, amely csak az eszköz memóriahelyére támaszkodott, eltérő teljesítményjellemzőket figyelhet meg.
+## Induktor
+- A 2.11-ben bevezetett `max_autotune` elrendezési megszorítások halasztása már engedélyezett ([#175330](https://github.com/pytorch/pytorch/pull/175330))
+A 2.11-ben az induktor elhalasztotta a `max_autotune` sablonok elrendezésének lefagyását, hogy több fúziós lehetőség nyíljon meg. Ez regionális induktorhiba módot okozott, így a 2.12 alapértelmezett beállítása visszaáll az elrendezés azonnali lefagyására. Azoknak a felhasználóknak, akik a fúziós lehetőségek elhalasztott viselkedésére támaszkodtak, kifejezetten a `torch._inductor.config.max_autotune_defer_layout_freezing` vagy `TORCHINDUCTOR_MAX_AUTOTUNE_DEFER_LAYOUT_FREEZING=1` segítségével kell feliratkozniuk.
+2.11 verzió:
+```python
+# Deferred layout freezing was the default
+torch.compile(model, mode=&quot;max-autotune&quot;)
+</code></pre>
+<p>2.12 verzió:</p>
+<pre><code class="language-python">import torch._inductor.config as cfg
+cfg.max_autotune_defer_layout_freezing = True
+# or set TORCHINDUCTOR_MAX_AUTOTUNE_DEFER_LAYOUT_FREEZING=1
+torch.compile(model, mode=&quot;max-autotune&quot;)
+</code></pre>
+<h1>Elévülések</h1>
+<h2>Mérnöki kiadás</h2>
+<ul>
+<li>A CUDA 12.8 buildek megszüntetése a CUDA 13.0 javára (<a href="https://github.com/pytorch/pytorch/pull/179072">#179072</a>)
+A CUDA 12.8 bináris fájlokat eltávolítottuk a PyTorch bináris összeállítási mátrixból. A CUDA 13.0 mostantól stabil alapértelmezett, és a CUDA 12.6 továbbra is elérhető marad a régebbi illesztőprogramokat használó felhasználók számára. A <code>cu128</code> index URL-jét kifejezetten rögzítő felhasználóknak át kell váltaniuk a <code>cu130</code> (ajánlott) vagy a <code>cu126</code> kódra.
+2.11 verzió:
+<pre><code class="language-bash">pip install torch --index-url https://download.pytorch.org/whl/cu128
+</code></pre>2.12 verzió:
+<pre><code class="language-bash"># Use CUDA 13.0 (default on PyPI):pip install torch# Or explicitly:pip install torch --index-url https://download.pytorch.org/whl/cu130# Older driver fallback:pip install torch --index-url https://download.pytorch.org/whl/cu126
+</code></pre></li>
+<li>A CMake &lt; 3.10 kompatibilitás egy jövőbeli kiadásban megszűnik (<a href="https://github.com/pytorch/pytorch/pull/166259">#166259</a>)
+A 3.10-nél régebbi CMake-verziók elleni forrásfelépítések mostantól elavulási figyelmeztetést bocsátanak ki. Egy jövőbeli kiadáshoz CMake 3.10 vagy újabb szükséges; kérjük, addig frissítse a CMake-et.</li>
+</ul>
+<h2>Lineáris algebra</h2>
+<ul>
+<li>Számos CUDA lineáris algebrai operátor már nem használja a MAGMA háttérrendszert, és feltétel nélkül továbbítja a cuSolver vagy a cuBLAS számára:
+<ul>
+<li>A <code>torch.linalg.eigh</code>-t most kiküldik a cuSolvernek (<a href="https://github.com/pytorch/pytorch/pull/174619">#174619</a>)</li>
+<li>A <code>torch.linalg.lu_solve</code>-t most a cuSolver/cuBLAS számára szállítják (<a href="https://github.com/pytorch/pytorch/pull/174248">#174248</a>)</li>
+<li>A <code>torch.linalg.cholesky_inverse</code>-t most kiküldik a cuSolvernek (<a href="https://github.com/pytorch/pytorch/pull/174681">#174681</a>)</li>
+<li>A <code>torch.linalg.cholesky_solve</code>-t most kiküldik a cuSolvernek (<a href="https://github.com/pytorch/pytorch/pull/174769">#174769</a>)
+Ezeket a API-ket hívó felhasználói kódot nem kell módosítani. A gyakorlati hatás azokra a felhasználókra vonatkozik, akik a MAGMA-specifikus numerikus viselkedéstől, teljesítményjellemzőktől vagy hibakereséstől függtek. Ezek a hívások most a cuSolver/cuBLAS implementációkat használják a CUDA-n.</li>
+</ul>
+</li>
+</ul>
+<h2>FullyShardedDataParallel2 (FSDP2)</h2>
+<ul>
+<li>Az FSDP2 hookon keresztül történő fordítás grafikontörések nélkül már nem támogatott (<a href="https://github.com/pytorch/pytorch/pull/174863">#174863</a>, <a href="https://github.com/pytorch/pytorch/pull/174906">#174906</a>). Ha lefordított autograd-ot használ az FSDP2-vel, frissítse a kódot, hogy engedélyezze a grafikontöréseket az FSDP2 hook körül, vagy tiltsa le a lefordított autogradet az FSDP2 betanítási lépéshez.
+2.11 verzió:
+<pre><code class="language-python">with torch._dynamo.config.patch(compiled_autograd=True):    compiled_model = torch.compile(fsdp_model, fullgraph=True)    loss = compiled_model(input).sum()    loss.backward()
+</code></pre>2.12 verzió:
+<pre><code class="language-python"># Either run FSDP2 backward without fullgraph.compiled_model = torch.compile(fsdp_model, fullgraph=False)loss = compiled_model(input).sum()loss.backward()# Or apply compile before applying FSDP.compiled_model_pre_fsdp = torch.compile(model, fullgraph=True)compiled_model = fully_shard(compiled_model_pre_fsdp, ...)loss = compiled_model(input).sum()loss.backward()
+</code></pre></li>
+</ul>
+<h2>Profilkészítő</h2>
+<ul>
+<li>A Profiler <code>metadata_json</code> mezője elavult; használja helyette a <code>event_metadata</code>-t (<a href="https://github.com/pytorch/pytorch/pull/179417">#179417</a>)
+2.11 verzió:
+<pre><code class="language-python">metadata = event.metadata_json
+</code></pre>2.12 verzió:
+<pre><code class="language-python">metadata = event.event_metadata
+</code></pre></li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>A <code>torch.compile(fullgraph=True)</code> most figyelmeztet, ha egy hívás nem futtat lefordított kódot; hiba lesz a 2.13-ben (<a href="https://github.com/pytorch/pytorch/pull/181940">#181940</a>)
+Korábban a <code>fullgraph=True</code> csak akkor érvényesült, ha a Dynamo ténylegesen lefordította és futtatta a funkciót. Ha a dinamót a hívás idején kihagyták (például egy felhasználó által meghatározott <code>TorchDispatchMode</code> esetén), a megjegyzésnek nem volt hatása. A 2.12 figyelmeztetést ad ki; <strong>A 2.13 emelni fog.</strong> A <code>fullgraph</code> erősebb garanciái nélküli grafikontörési hibák esetén használja a <code>torch._dynamo.error_on_graph_break</code>-t.
+2.12 verzió:
+<pre><code class="language-python">from torch.utils._python_dispatch import TorchDispatchModeclass LoggingMode(TorchDispatchMode):    def __torch_dispatch__(self, func, types, args=(), kwargs=None):        return func(*args, **(kwargs or {}))@torch.compile(fullgraph=True)def model(x):    return x.sin() + 1# A user-defined TorchDispatchMode is active, so Dynamo skips the frame# and no compiled code runs — emits a warning in 2.12, will raise in 2.13.with LoggingMode(): # Remove this to fix warning    model(torch.randn(3, 4))
+</code></pre></li>
+<li>A <code>inline_inbuilt_nn_modules</code> Dynamo konfiguráció elavult (<a href="https://github.com/pytorch/pytorch/pull/177489">#177489</a>, <a href="https://github.com/pytorch/pytorch/pull/178205">#178205</a>)
+A beépített <code>nn.Module</code> példányok beágyazása mostantól az alapértelmezett; a jelző beállítása elavultsági figyelmeztetést bocsát ki, és egy későbbi kiadásban eltávolítjuk.
+2.11 verzió:
+<pre><code class="language-python">import torch._dynamo.config as cfgcfg.inline_inbuilt_nn_modules = True  # was a tunable knob
+</code></pre>2.12 verzió:
+<pre><code class="language-python"># No action needed — inlining is on by default.# Remove any explicit references to torch._dynamo.config.inline_inbuilt_nn_modules.
+</code></pre></li>
+<li>Elavulási keretrendszer hozzáadva a <code>torch.compile</code> konfigurációs modulhoz, így az egyes opciókat elavultként lehet megjelölni (<a href="https://github.com/pytorch/pytorch/pull/169837">#169837</a>)</li>
+</ul>
+<h1>Új funkciók</h1>
+<h2>Mérnöki kiadás</h2>
+<ul>
+<li>Adja hozzá a Claude által vezérelt autorrevert AI tanácsadó munkafolyamatot (<a href="https://github.com/pytorch/pytorch/pull/177404">#177404</a>, <a href="https://github.com/pytorch/pytorch/pull/178810">#178810</a>)</li>
+<li>Torchtitan tesztek hozzáadása a PyTorch CI-hez (<a href="https://github.com/pytorch/pytorch/pull/175901">#175901</a>, <a href="https://github.com/pytorch/pytorch/pull/176774">#176774</a>, <a href="https://github.com/pytorch/pytorch/pull/179749">#179749</a>, <a href="https://github.com/pytorch/pytorch/pull/177572">#177572</a>)</li>
+<li>Pallas TPU CI konfiguráció hozzáadása (<a href="https://github.com/pytorch/pytorch/pull/173870">#173870</a>, <a href="https://github.com/pytorch/pytorch/pull/174532">#174532</a>, <a href="https://github.com/pytorch/pytorch/pull/175650">#175650</a>, <a href="https://github.com/pytorch/pytorch/pull/175590">#175590</a>)</li>
+<li>Letölthető profilkészítő nyomkövetések és TLParse kimenet hozzáadása a CI-futásokból (<a href="https://github.com/pytorch/pytorch/pull/178488">#178488</a>)</li>
+<li>Engedélyezze a teljes AArch64 egységtesztet a lehívási kérelmek számára, a fővonalon fenntartott időszakos m7g-lefedettséggel (<a href="https://github.com/pytorch/pytorch/pull/178270">#178270</a>)</li>
+</ul>
+<h2>Python Frontend</h2>
+<ul>
+<li>Bemutattuk a <code>torch.accelerator.Graph</code>-t, mint egységes frontend Graph interfészt (<a href="https://github.com/pytorch/pytorch/pull/171285">#171285</a>)</li>
+</ul>
+<h2>Foreach</h2>
+<ul>
+<li>Adjon hozzá <code>_foreach_clone</code> operátort a CUDA gyors elérési útjával a <code>_foreach_copy_</code> használatával (<a href="https://github.com/pytorch/pytorch/pull/177421">#177421</a>)</li>
+</ul>
+<h2>Elosztott</h2>
+<ul>
+<li>Adja hozzá a <code>Store::barrier</code> API és a TCPStore client <code>BARRIER</code> támogatást, csökkentve a szinkronizálási oda-vissza utak számát a meglévő <code>ADD</code>+<code>WAIT</code> mintához képest (<a href="https://github.com/pytorch/pytorch/pull/174920">#174920</a>)</li>
+<li>Adja hozzá a <code>suspend()</code>, <code>resume()</code> és <code>memory_stats()</code> API NCCL kommunikátorokat a kommunikátor memória életciklusának kezeléséhez (<a href="https://github.com/pytorch/pytorch/pull/176300">#176300</a>)</li>
+<li><code>all_to_all</code> támogatás hozzáadása a Gloo háttérrendszerhez (<a href="https://github.com/pytorch/pytorch/pull/165435">#165435</a>)</li>
+<li>Adja hozzá a <code>reduce_scatter_offset</code>-t a szimmetrikus memóriához, támogassa a változó méretű blokkok csökkentését NVLink multicast vagy LSA tartalék funkcióval (<a href="https://github.com/pytorch/pytorch/pull/177791">#177791</a>)</li>
+<li>Engedélyezze a <code>batch_isend_irecv</code> működését a <code>torch.compile</code> alatt (<a href="https://github.com/pytorch/pytorch/pull/161213">#161213</a>)</li>
+<li>Adja hozzá a <code>torch.distributed.symmetric_memory.is_symm_mem_tensor()</code> API elemet annak ellenőrzéséhez, hogy egy tenzor szimmetrikus memóriatenzor-e (<a href="https://github.com/pytorch/pytorch/pull/178947">#178947</a>)</li>
+<li>A <code>NanCheck</code> átalakítása önálló műveletté (<code>torch.ops.c10d.check_for_nan</code>), amely a <code>ProcessGroupNCCL</code>-n kívül használható (<a href="https://github.com/pytorch/pytorch/pull/174990">#174990</a>)</li>
+</ul>
+<h2>DTensor</h2>
+<ul>
+<li>Támogatás hozzáadása a kétszer differenciálható DTensor redistributionhoz (<a href="https://github.com/pytorch/pytorch/pull/160509">#160509</a>)</li>
+<li>A DeviceMesh mostantól nyomon követhető a torch.compile segítségével. Tedd átlátszatlanná a DeviceMesh-t (<a href="https://github.com/pytorch/pytorch/pull/176661">#176661</a>), az elhelyezéseket tegye átlátszatlanná (<a href="https://github.com/pytorch/pytorch/pull/171482">#171482</a>).</li>
+<li>Adja hozzá a <code>grad_placements</code> paramétert a <code>DTensor.from_local()</code>-hez, lehetővé téve a gradiens-elhelyezések kifejezett szabályozását a hátramenetben (<a href="https://github.com/pytorch/pytorch/pull/175867">#175867</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel2 (FSDP2)</h2>
+<ul>
+<li>Támogatja a paraméterenkénti hálókat az FSDP2-ben, lehetővé téve, hogy a különböző paramétercsoportok a különböző hálókon keresztül szilánkokra oszlanak (<a href="https://github.com/pytorch/pytorch/pull/173509">#173509</a>)</li>
+<li>A <code>fully_shard</code> támogatása DTensorokkal teljes SPMD hálón a <code>DataParallelMeshDims</code>-n keresztül (<a href="https://github.com/pytorch/pytorch/pull/176334">#176334</a>)</li>
+<li>Adja hozzá az FSDP2-támogatást a nem lebegőpontos paraméterekhez úgy, hogy kizárja a nem lebegő paramétereket a szóráscsökkentésből, miközben továbbra is feldarabolja és szükség szerint összegyűjti őket (<a href="https://github.com/pytorch/pytorch/pull/177948">#177948</a>)</li>
+</ul>
+<h2>FáklyaElasztikus</h2>
+<ul>
+<li>Adja hozzá a konfigurálható <code>--shutdown-timeout</code>-t a <code>torchrun</code>-hez a SIGTERM-SIGKILL időkorlát vezérléséhez a dolgozók leállítása során (<a href="https://github.com/pytorch/pytorch/pull/172596">#172596</a>)</li>
+</ul>
+<h2>CPU x86</h2>
+<ul>
+<li>Egy <code>CPUBlas</code> brgemm API exponálása fp8 (e4m3 és e5m2) GEMM-hez, a oneDNN támogatásával (<a href="https://github.com/pytorch/pytorch/pull/172548">#172548</a>)</li>
+</ul>
+<h2>CUDA</h2>
+<ul>
+<li>Hozzáadott támogatás a <code>torch.cond</code>-hez CUDA-gráfokkal, feltételes gráfcsomópontok (CUDA 12.4+) használatával, így az adatfüggő vezérlőfolyamat teljes egészében egyetlen CUDA-gráfon belül rögzíthető. Működik a <code>eager</code> és <code>cudagraphs</code> <code>torch.compile</code> háttérrendszerekkel (még nincs induktor támogatás). (<a href="https://github.com/pytorch/pytorch/pull/168912">#168912</a>)</li>
+</ul>
+<h2>MPS</h2>
+<ul>
+<li>Implementált <code>linalg_qr</code> MPS-hez (<a href="https://github.com/pytorch/pytorch/pull/172536">#172536</a>)</li>
+<li><code>cholesky_solve</code> támogatás hozzáadva az MPS-hez (<a href="https://github.com/pytorch/pytorch/pull/176703">#176703</a>)</li>
+<li><code>index_reduce</code> hozzáadva az MPS-hez (<a href="https://github.com/pytorch/pytorch/pull/174936">#174936</a>)</li>
+<li>Implementált <code>torch.distributions.Gamma</code> (előre + hátra) MPS-en (<a href="https://github.com/pytorch/pytorch/pull/179228">#179228</a>)</li>
+<li><code>mvlgamma</code> engedélyezve MPS-en (<a href="https://github.com/pytorch/pytorch/pull/178914">#178914</a>)</li>
+<li><code>nonzero_static</code> implementáció hozzáadva MPS-en (<a href="https://github.com/pytorch/pytorch/pull/179589">#179589</a>) <em>(hibás kategorizálásból)</em></li>
+</ul>
+<h2>ROCm</h2>
+<ul>
+<li>Kibontható szegmensek engedélyezése (<a href="https://github.com/pytorch/pytorch/pull/173330">#173330</a>, <a href="https://github.com/pytorch/pytorch/pull/177974">#177974</a>, <a href="https://github.com/pytorch/pytorch/pull/179930">#179930</a>, <a href="https://github.com/pytorch/pytorch/pull/179781">#179781</a>)</li>
+<li>hipSPARSELt
+<ul>
+<li>ROCm engedélyezése &gt;= 7.12 (<a href="https://github.com/pytorch/pytorch/pull/170852">#170852</a>, <a href="https://github.com/pytorch/pytorch/pull/178285">#178285</a>)</li>
+<li>FP8 félig strukturált ritkaság engedélyezése (<a href="https://github.com/pytorch/pytorch/pull/179310">#179310</a>)</li>
+</ul>
+</li>
+<li>Az amdgcnspirv már támogatott tehermentesítési cél, alapértelmezés szerint nincs engedélyezve (<a href="https://github.com/pytorch/pytorch/pull/172559">#172559</a>)</li>
+</ul>
+<h2>XPU</h2>
+<ul>
+<li>A <code>torch.accelerator.Graph</code> támogatása XPU-n (<a href="https://github.com/pytorch/pytorch/pull/176421">#176421</a>)</li>
+<li><code>memory_clock_rate</code> és <code>memory_bus_width</code> hozzáadva az XPU-eszköz tulajdonságaihoz (<a href="https://github.com/pytorch/pytorch/pull/171967">#171967</a>)</li>
+<li><code>split_group</code> API engedélyezése, ha a TorchComms a TorchTitan háttérrendszere XPU-n (<a href="https://github.com/pytorch/pytorch/pull/178236">#178236</a>)</li>
+</ul>
+<h2>Profilkészítő</h2>
+<ul>
+<li>A Profiler's Activity Selection lehetővé teszi a finom szemcsés tevékenységtípus kiválasztását. (<a href="https://github.com/pytorch/pytorch/pull/176351">#176351</a>)</li>
+<li>A Memóriavizualizálás új lapot kapott a privát medence memórianézetének megjelenítéséhez (<a href="https://github.com/pytorch/pytorch/pull/177289">#177289</a>)</li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>Nyilvánossá tették a <code>torch._dynamo.aot_compile</code>-t, <code>aot_eager</code> és <code>inductor</code> háttértámogatással és dokumentumokkal (<a href="https://github.com/pytorch/pytorch/pull/179917">#179917</a>, <a href="https://github.com/pytorch/pytorch/pull/180008">#180008</a>)</li>
+<li>Hozzáadtunk egy <code>recompile_limit</code> kulcsszó argumentumot a <code>torch.compile</code>-hez, hogy felülírja a függvényenkénti újrafordítási korlátot a globális konfiguráció érintése nélkül (<a href="https://github.com/pytorch/pytorch/pull/177936">#177936</a>)</li>
+<li>Minimális/max. határértékek hozzáadva a <code>torch._dynamo.mark_unbacked</code> értékhez az értéktartományok szimbolikus alakzatrendszerrel való kommunikálásához (<a href="https://github.com/pytorch/pytorch/pull/176313">#176313</a>)</li>
+<li>Hozzáadtuk a <code>bdb</code>-t, egy <code>pdb</code>-stílusú hibakeresőt a beágyazott kereteken való átlépéshez a Dynamo nyomkövetés során (<code>n</code>, <code>u</code>, <code>d</code>, <code>r</code>, <code>bt</code>), valamint egy felhasználó által hívható ZZZ, amely automatikusan elindul PH1112 (<a href="https://github.com/pytorch/pytorch/pull/174626">#174626</a>, <a href="https://github.com/pytorch/pytorch/pull/174746">#174746</a>, <a href="https://github.com/pytorch/pytorch/pull/175200">#175200</a>)</li>
+</ul>
+<h2>Induktor</h2>
+<ul>
+<li>Felhasználó által definiált adatfolyam-támogatás hozzáadva a <code>torch.compile</code>-hez. Az Inductor mostantól kódolja az adatfolyam-környezetkezelőket (belépés/kilépés) és a <code>record_stream</code>-hívásokat a burkolóban, lehetővé téve a felhasználói adatfolyamok lefordított régiókon való áthaladását megfelelő szinkronizálással, ütemező-integrációval és keresztfolyam-függőség-követéssel (<a href="https://github.com/pytorch/pytorch/pull/165390">#165390</a>, <a href="https://github.com/pytorch/pytorch/pull/165390">#4</a>,PH91]0ZZ3), <a href="https://github.com/pytorch/pytorch/pull/165504">#165504</a>, <a href="https://github.com/pytorch/pytorch/pull/165505">#165505</a>, <a href="https://github.com/pytorch/pytorch/pull/174223">#174223</a>, <a href="https://github.com/pytorch/pytorch/pull/176700">#176700</a>, <a href="https://github.com/pytorch/pytorch/pull/177694">#177694</a>)</li>
+<li>Hozzáadott <code>ao::offload</code>, <code>ao::reload</code> és <code>ao::wait</code> műveletek az aszinkron aktiválási tehermentesítéshez. Ezek a műveletek az aszinkron CPU tehermentesítő adatfolyam-kezelést ugyanazt az aszinkron 2-op mintát követve foglalják magukba, mint a c10d funkcionális csoportok, így az IR mérete 7 csomópontról (offload) és 5 csomópontról (újratöltés) 2 csomópontra csökken (<a href="https://github.com/pytorch/pytorch/pull/177621">#177621</a>)</li>
+<li>Felhasználó által definiált Triton kernel unary epilogue fúzió hozzáadva. Az Inductor mostantól képes egyesíteni a felhasználói Triton kerneleket a downstream pontirányú epilógusokkal (pl. <code>relu()</code>), elemzi a felhasználói kernelforrást AST-n keresztül, és beilleszti az epilógust a <code>tl.store</code> kifejezésbe (<a href="https://github.com/pytorch/pytorch/pull/173662">#173662</a>)</li>
+<li>Hozzáadott out-variáns felfedezés és csökkentése az egyéni műveletekhez. Amikor egy egyéni művelet mind a funkcionális, mind a <code>.out</code> túlterhelést regisztrálja, az Inductor automatikusan csökkenti az egy- és többkimenetű funkcionális műveleteket a <code>.out</code> változatukra <code>ExternKernelOut</code> néven, lehetővé téve a memóriatervező pufferének újrafelhasználását (<a href="https://github.com/pytorch/pytorch/pull/175116">#175116</a>, <a href="https://github.com/pytorch/pytorch/pull/175116">#9</a>, <a href="https://github.com/pytorch/pytorch/pull/175116">#9</a>, <a href="ZZZZ">#9</a>17</li>
+<li>A <code>max_autotune</code> mostantól a kombinált kernelekre is kiterjed. Az automatikus hangolási folyamat alkernel blokkméretenkénti fáziskonfigurációkat generál és összehasonlít, láncolt szekvenciális automatikus hangolással és alkernelenkénti csökkentési tippekkel (<a href="https://github.com/pytorch/pytorch/pull/177715">#177715</a>, <a href="https://github.com/pytorch/pytorch/pull/178936">#178936</a>, <a href="https://github.com/pytorch/pytorch/pull/178936">#179ZZ)17</a>, [#179ZZ)17]</li>
+<li>Nem TMA perzisztens Triton sablonok hozzáadva a <code>mm</code> és <code>addmm</code> for max-autotune számára, lehetővé téve a tartós kerneleket TMA nélküli hardveren (<a href="https://github.com/pytorch/pytorch/pull/177781">#177781</a>, <a href="https://github.com/pytorch/pytorch/pull/179095">#179095</a>)</li>
+<li>CUTLASS háttértámogatás hozzáadva a <code>torch.float8_e5m2</code> dtype számára, beleértve az FP8 GEMM automatikus hangolás regisztrációját (<a href="https://github.com/pytorch/pytorch/pull/171176">#171176</a>)</li>
+<li>XPU CUTLASS GEMM kernel kódgene és kódgyorsítótár hozzáadva a <code>max-autotune-gemm</code>-hez, lehetővé téve a CUTLASS-stílusú GEMM sablonok Intel GPU-k célzását (<a href="https://github.com/pytorch/pytorch/pull/161938">#161938</a>, <a href="https://github.com/pytorch/pytorch/pull/161939">#161939</a>)</li>
+<li>MTIA Triton kódolás hozzáadva a <code>sort</code>, <code>median</code> és <code>mode</code> műveletekhez (<a href="https://github.com/pytorch/pytorch/pull/178525">#178525</a>)</li>
+<li>Triton sablon hozzáadva a mélységi <code>conv1d</code>-hez (<a href="https://github.com/pytorch/pytorch/pull/175280">#175280</a>)</li>
+<li>AVX10.2 fp32↔fp8 intrinsics hozzáadva a <code>at::vec::convert</code>-ben az Inductor C++ x86 háttérrendszerhez (<a href="https://github.com/pytorch/pytorch/pull/172309">#172309</a>)</li>
+<li>Pallas háttérrendszer: hozzáadva a skaláris előzetes letöltést és a közvetett hozzáférést (<a href="https://github.com/pytorch/pytorch/pull/177212">#177212</a>)</li>
+<li>Hozzáadott egy <code>disable_welford_reduction</code> konfigurációs jelzőt, amellyel leiratkozhat a Welford kódolás csökkentéséről (<a href="https://github.com/pytorch/pytorch/pull/175778">#175778</a>)</li>
+</ul>
+<h2>Idő előtti induktor (AOTI)</h2>
+<ul>
+<li>Adja hozzá az MXFP4 dtype támogatást (<code>float8_e8m0fnu</code> és <code>float4_e2m1fn_x2</code>) az AOTInductor C alátétréteghez, lehetővé téve az MXFP4 kvantálást (pl. AMD MI350 esetén) (<a href="https://github.com/pytorch/pytorch/pull/176496">#176496</a>)</li>
+<li>Fordítási háttér-nyilvántartás hozzáadása és egyéni eszköztámogatás az AOTI Eagerhez, lehetővé téve, hogy a fán kívüli eszközök háttérrendszerei csatlakozzanak az AOTI lelkes fordítási/betöltési folyamához anélkül, hogy módosítaná az upstream kódot (<a href="https://github.com/pytorch/pytorch/pull/175605">#175605</a>)</li>
+</ul>
+<h2>torch.fx</h2>
+<ul>
+<li>Adja hozzá a <code>tuple_return</code> opciót a <code>split_module</code>-hez, amely az almodul kimeneteit sorba csomagolja (<a href="https://github.com/pytorch/pytorch/pull/179007">#179007</a>)</li>
+<li>Adja hozzá a <code>ignore_raw_node</code> opciót a <code>GraphPickler</code>-hez (<a href="https://github.com/pytorch/pytorch/pull/176939">#176939</a>)</li>
+<li>Adja hozzá a <code>_merge_overlapping_fusions()</code> metódust a <code>FxNetSplitter</code>-hez, amely észleli és egyesíti az átfedő fúziós csoportokat (<a href="https://github.com/pytorch/pytorch/pull/177099">#177099</a>)</li>
+</ul>
+<h2>torch.export</h2>
+<ul>
+<li>Sorozatosítási támogatás hozzáadása a <code>float8_e8m0fnu</code> dtype számára (<a href="https://github.com/pytorch/pytorch/pull/176270">#176270</a>)</li>
+<li>Sorozatosítási támogatás hozzáadása a <code>torch.uint32</code> és <code>torch.uint64</code> dtypes számára (<a href="https://github.com/pytorch/pytorch/pull/179434">#179434</a>)</li>
+<li>Sorozatosítási támogatás hozzáadása a beágyazott lebegő listákhoz (<code>List[List[float]]</code>) (<a href="https://github.com/pytorch/pytorch/pull/178081">#178081</a>)</li>
+</ul>
+<h2>JIT</h2>
+<ul>
+<li>Bemenettől független grafikonoptimalizálás hozzáadva API (<a href="https://github.com/pytorch/pytorch/pull/179393">#179393</a>)</li>
+</ul>
+<h1>Fejlesztések</h1>
+<h2>Mérnöki kiadás</h2>
+<ul>
+<li>A CUDA 13.2 támogatása CI/CD-ben, beleértve a bináris buildeket, a magma buildeket és a Windows CD munkafolyamatokat; bináris fájlok frissítése a következőre: CUDA 13.2.1 (<a href="https://github.com/pytorch/pytorch/pull/177083">#177083</a>, <a href="https://github.com/pytorch/pytorch/pull/177197">#177197</a>, <a href="https://github.com/pytorch/pytorch/pull/177918">#177918</a>, <a href="https://github.com/pytorch/pytorch/pull/178660Z">#178660</a>, PH8 <a href="https://github.com/pytorch/pytorch/pull/177975">#177975</a>, <a href="https://github.com/pytorch/pytorch/pull/177567">#177567</a>, <a href="https://github.com/pytorch/pytorch/pull/180293">#180293</a>)</li>
+<li>Frissítse a Tritont 3.7-re (<a href="https://github.com/pytorch/pytorch/pull/174896">#174896</a>, <a href="https://github.com/pytorch/pytorch/pull/178821">#178821</a>, <a href="https://github.com/pytorch/pytorch/pull/179586">#179586</a>, <a href="https://github.com/pytorch/pytorch/pull/179971">#179971</a>, <a href="https://github.com/pytorch/pytorch/pull/179971">4</a>, <a href="https://github.com/pytorch/pytorch/pull/179971">4</a>, [4] <a href="https://github.com/pytorch/pytorch/pull/177723">#177723</a>)</li>
+<li>Az NCCL frissítése 2.29.7-re (<a href="https://github.com/pytorch/pytorch/pull/176299">#176299</a>)</li>
+<li>A cusparseLt frissítése 0.8.1-re a CUDA 12.9 / 13.0 buildekhez (<a href="https://github.com/pytorch/pytorch/pull/177456">#177456</a>)</li>
+<li>A clang15 CI-feladatok migrálása clang18-ba, és konszolidálja az ASAN/ONNX képeket (<a href="https://github.com/pytorch/pytorch/pull/178801">#178801</a>, <a href="https://github.com/pytorch/pytorch/pull/178803">#178803</a>, <a href="https://github.com/pytorch/pytorch/pull/178928">#178928</a>)</li>
+<li>MACOSX_DEPLOYMENT_TARGET ütközés a 14.0-hez (<a href="https://github.com/pytorch/pytorch/pull/179083">#179083</a>)</li>
+<li>Duck dumpy pin 2.3.4 Python 3.14 buildekhez (<a href="https://github.com/pytorch/pytorch/pull/179720">#179720</a>)</li>
+<li>MacOS kerék platformcímke hozzáadása a dylib minos érvényesítéshez (<a href="https://github.com/pytorch/pytorch/pull/177609">#177609</a>, <a href="https://github.com/pytorch/pytorch/pull/177993">#177993</a>)</li>
+<li>Engedélyezze a Metal-4 shader offline összeállítását (<a href="https://github.com/pytorch/pytorch/pull/179378">#179378</a>)</li>
+<li>Szösz és egyéb munkafolyamatok migrálása EC2-ről k8s ARC futókra (OSDC) (<a href="https://github.com/pytorch/pytorch/pull/177431">#177431</a>, <a href="https://github.com/pytorch/pytorch/pull/177899">#177899</a>, <a href="https://github.com/pytorch/pytorch/pull/177950">#177950</a>, <a href="ZZ">#177431</a>,PH79] <a href="https://github.com/pytorch/pytorch/pull/177954">#177954</a>, <a href="https://github.com/pytorch/pytorch/pull/178585">#178585</a>, <a href="https://github.com/pytorch/pytorch/pull/178973">#178973</a>, <a href="https://github.com/pytorch/pytorch/pull/179058">#179058</a>)</li>
+<li>Adjon hozzá XPU client docker képet és CI-teszteket (<a href="https://github.com/pytorch/pytorch/pull/174188">#174188</a>, <a href="https://github.com/pytorch/pytorch/pull/177831">#177831</a>, <a href="https://github.com/pytorch/pytorch/pull/178380">#178380</a>, <a href="ZZZ">#178383</a>,PH83] <a href="https://github.com/pytorch/pytorch/pull/178143">#178143</a>, <a href="https://github.com/pytorch/pytorch/pull/179786">#179786</a>)</li>
+<li>A libtorch beépítések többségének egyesítése a kerekes CD-kbe (<a href="https://github.com/pytorch/pytorch/pull/174753">#174753</a>, <a href="https://github.com/pytorch/pytorch/pull/177802">#177802</a>)</li>
+<li>Az R2/S3 kettős feltöltés engedélyezése zseblámpa éjszakai csomagjainál (<a href="https://github.com/pytorch/pytorch/pull/175352">#175352</a>, <a href="https://github.com/pytorch/pytorch/pull/175570">#175570</a>)</li>
+<li>A CUDA 13.0 kereszt-összeállítási munkája (<a href="https://github.com/pytorch/pytorch/pull/181287">#181287</a>)</li>
+</ul>
+<h2>Python Frontend</h2>
+<ul>
+<li>Fordítócsomagolót használtak C++ bővítmények készítésekor (<a href="https://github.com/pytorch/pytorch/pull/175696">#175696</a>)</li>
+<li>Frissített <code>uniform</code> és <code>normal</code> mintavételezés a CPU-n az fp16/bf16 eredmények javítása érdekében (<a href="https://github.com/pytorch/pytorch/pull/175988">#175988</a>)</li>
+<li><code>requires_grad</code> <code>Optional[bool]</code>-re cserélve a <code>torch.asarray</code>-ben (<a href="https://github.com/pytorch/pytorch/pull/170897">#170897</a>)</li>
+</ul>
+<h2>Autograd</h2>
+<ul>
+<li>Implementált <code>narrow_copy</code> származék (<a href="https://github.com/pytorch/pytorch/pull/175609">#175609</a>)</li>
+<li>Megvalósított magasabb rendű származékok a <code>grid_sample</code> számára (<a href="https://github.com/pytorch/pytorch/pull/177487">#177487</a>)</li>
+<li>Megvalósított vissza- és előre AD a <code>torch.aminmax</code> számára (<a href="https://github.com/pytorch/pytorch/pull/175215">#175215</a>)</li>
+<li>Látható <code>num_splits</code> a varlen figyelemben, hogy lehetővé tegye a split_kv letiltását (<a href="https://github.com/pytorch/pytorch/pull/176905">#176905</a>)</li>
+<li>Hozzáadott felhasználói <code>AutoNamingMode</code> támogatás a szelektív aktiválás ellenőrzőpontjában (<a href="https://github.com/pytorch/pytorch/pull/175348">#175348</a>)</li>
+<li>Újragyártott <code>torch.utils.checkpoint</code>, hogy többé ne használja a <code>autograd.Function</code>-t a bemenetek mentésére (<a href="https://github.com/pytorch/pytorch/pull/174327">#174327</a>)</li>
+</ul>
+<h2>Adatbetöltő</h2>
+<ul>
+<li>Hozzáadott egy szálbiztos RNG segédfunkciót (<a href="https://github.com/pytorch/pytorch/pull/175375">#175375</a>)</li>
+</ul>
+<h2>Lineáris algebra</h2>
+<ul>
+<li>Hozzáadott <code>_int_mm</code> unsigned int8 × signed int8 (u8s8) támogatása a CPU-n (<a href="https://github.com/pytorch/pytorch/pull/168226">#168226</a>)</li>
+<li>FP64-támogatás hozzáadva a TunableOp-hoz ROCm-en a hipBLASLt-n keresztül (<a href="https://github.com/pytorch/pytorch/pull/178195">#178195</a>)</li>
+</ul>
+<h2>Beágyazott tenzor (NJT)</h2>
+<ul>
+<li>Beágyazott tenzor deszerializálás támogatása hozzáadva (<a href="https://github.com/pytorch/pytorch/pull/174843">#174843</a>)</li>
+</ul>
+<h2>fáklya.nn</h2>
+<ul>
+<li><code>bias</code> argumentum hozzáadva a <code>nn</code> normalizálási módszerekhez (<code>LayerNorm</code>, <code>GroupNorm</code>, <code>RMSNorm</code> stb.) (<a href="https://github.com/pytorch/pytorch/pull/176573">#176573</a>)</li>
+<li>Továbbfejlesztett <code>MultiMarginLoss</code> hibaüzenet az inkonzisztens célmérethez (<a href="https://github.com/pytorch/pytorch/pull/174072">#174072</a>)</li>
+<li><code>enable_gqa</code> jelző hozzáadva a <code>varlen_attn</code>-hez (<a href="https://github.com/pytorch/pytorch/pull/179468">#179468</a>)</li>
+<li>Engedélyezett <code>eps=0</code> a <code>batch_norm</code>-ben értékelési módban (<a href="https://github.com/pytorch/pytorch/pull/175508">#175508</a>)</li>
+<li>Hozzáadott metaeszköz támogatás a <code>trunc_normal_</code> inicializáláshoz (<a href="https://github.com/pytorch/pytorch/pull/176240">#176240</a>)</li>
+<li>Osztott egyidejű ellenőrzések a CPU-hoz és a gyorsítókhoz (<a href="https://github.com/pytorch/pytorch/pull/181211">#181211</a>)</li>
+</ul>
+<h2>Ritka</h2>
+<ul>
+<li>Megvalósított <code>clone</code> operátor félig strukturált ritka tenzorokhoz (<a href="https://github.com/pytorch/pytorch/pull/174991">#174991</a>)</li>
+<li>Megengedett félig strukturált ritka tenzorok példányosítása a <code>alg_id</code> segítségével (<a href="https://github.com/pytorch/pytorch/pull/178659">#178659</a>)</li>
+<li>Engedélyezett FP8 félig strukturált ritkaság a ROCm-en a hipSPARSELt segítségével (<a href="https://github.com/pytorch/pytorch/pull/179310">#179310</a>)</li>
+</ul>
+<h2>Készítsen előfelületet</h2>
+<ul>
+<li>Egyszerűsített SVE256 észlelés (<a href="https://github.com/pytorch/pytorch/pull/176247">#176247</a>)</li>
+<li>ARMv7 ellenőrzések eltávolítva (<a href="https://github.com/pytorch/pytorch/pull/176645">#176645</a>)</li>
+</ul>
+<h2>C++ Frontend</h2>
+<ul>
+<li>A <code>cpp_extension</code> és a <code>cpp_builder</code> frissítve C++20-ra (<a href="https://github.com/pytorch/pytorch/pull/176659">#176659</a>)</li>
+<li>Reland <code>at::Tag</code> csak fejléc módosul, és <code>library.def</code> felülírást ad hozzá a címkékhez (<a href="https://github.com/pytorch/pytorch/pull/181608">#181608</a>)</li>
+</ul>
+<h2>Elosztott</h2>
+<ul>
+<li>Konfigurálható dolgozói időtúllépés és részleges adattámogatás hozzáadása az elosztott hibakereső szerverhez (<a href="https://github.com/pytorch/pytorch/pull/176058">#176058</a>)</li>
+<li><code>timeout</code> paraméter hozzáadása a <code>torch.distributed.barrier()</code> paraméterhez (<a href="https://github.com/pytorch/pytorch/pull/174974">#174974</a>)</li>
+<li><code>reduce_scatter_tensor_coalesced</code> támogatás hozzáadása a <code>ProcessGroupWrapper</code>-hez (<a href="https://github.com/pytorch/pytorch/pull/168961">#168961</a>)</li>
+<li>A API funkcionális csoportok mostantól automatikusan kezelik a nem összefüggő bemeneteket az állítás helyett (<a href="https://github.com/pytorch/pytorch/pull/177965">#177965</a>)</li>
+<li>DDP: Adja hozzá a <code>batched_grad_copy</code> opciót, hogy a paraméterenkénti kernelindítások számát 2 kernelre csökkentse gyűjtőnként (<a href="https://github.com/pytorch/pytorch/pull/176638">#176638</a>)</li>
+<li>DDP: Refaktor tárolókapacitás konfigurálása <code>BucketCapacityConfig</code> adatosztályba (<a href="https://github.com/pytorch/pytorch/pull/175217">#175217</a>)</li>
+<li>Adja hozzá a jel nevét a <code>ChildFailedError</code> kilépési kód kimenetéhez a jobb hibakeresés érdekében (<a href="https://github.com/pytorch/pytorch/pull/175254">#175254</a>)</li>
+<li>CUDA-tudatos észlelés hozzáadása a Cray MPICH-hoz (<a href="https://github.com/pytorch/pytorch/pull/178323">#178323</a>)</li>
+<li>A <code>dist.broadcast</code> támogatása az FP8 tenzorokhoz SM90-nél régebbi GPU-kon (<a href="https://github.com/pytorch/pytorch/pull/175884">#175884</a>)</li>
+<li>Adjon hozzá <code>__torch_function__</code> kezelőket az elosztott funkciókhoz (<a href="https://github.com/pytorch/pytorch/pull/176376">#176376</a>)</li>
+<li><code>split_group</code> API engedélyezése a TorchComms számára XPU-n (<a href="https://github.com/pytorch/pytorch/pull/178236">#178236</a>)</li>
+<li>A py-spy dumpok alapértelmezés szerint nem blokkolóak (<a href="https://github.com/pytorch/pytorch/pull/178312">#178312</a>)</li>
+<li><code>ncclx</code> és <code>gloo</code> hozzáadása a FlightRecorder nyomelemző háttérprogramjának engedélyezési listájához (<a href="https://github.com/pytorch/pytorch/pull/180268">#180268</a>)</li>
+<li>A szimmetrikus memóriakezelő cseréjének hibaüzenetének javítása (<a href="https://github.com/pytorch/pytorch/pull/178989">#178989</a>)</li>
+<li>SymmMem: Szálbiztonság hozzáadása az NCCL és NVSHMEM háttérprogramokhoz (<a href="https://github.com/pytorch/pytorch/pull/176551">#176551</a>)</li>
+<li>Ellenőrizze gyakrabban az NCCL-lezáró jelet, amikor kilép a szívverés monitorból (<a href="https://github.com/pytorch/pytorch/pull/170000">#170000</a>)</li>
+<li><code>Implement missing methods in ProcessGroupWrapper</code> (<a href="https://github.com/pytorch/pytorch/pull/178779">#178779</a>)</li>
+<li>Adja hozzá a compute_estimator beállítást az átfedés ütemezéséhez (<a href="https://github.com/pytorch/pytorch/pull/175204">#175204</a>)</li>
+<li>[local_tensor] Önálló rank_map/tensor_map függvények hozzáadása (<a href="https://github.com/pytorch/pytorch/pull/174795">#174795</a>)</li>
+</ul>
+<h2>Elosztott ellenőrzőpont (DCP)</h2>
+<ul>
+<li>DCP: A mentési terv érvényesítési hibaüzeneteinek javítása (<a href="https://github.com/pytorch/pytorch/pull/176728">#176728</a>)</li>
+<li>DCP: Az eredeti kivétel megőrzése a metaadat-olvasási hiba esetén a jobb hibakeresés érdekében (<a href="https://github.com/pytorch/pytorch/pull/177739">#177739</a>)</li>
+</ul>
+<h2>DTensor</h2>
+<ul>
+<li>Támogatja a DTensor nézeti műveleteket (lapítás/lelapítás) a <code>_StridedSharding</code>-vel a teljes <code>nn.Linear(DTensor)</code> kompatibilitás érdekében (<a href="https://github.com/pytorch/pytorch/pull/166483">#166483</a>)</li>
+<li>Adja hozzá a Dijkstra-alapú, egy fényerejű stratégiai keresést a DTensor sharing terjesztéséhez, elkerülve a stratégiakombinációk exponenciális felsorolását (<a href="https://github.com/pytorch/pytorch/pull/169438">#169438</a>)</li>
+<li>DTensor: <code>is_pinned()</code> támogatás hozzáadása (<a href="https://github.com/pytorch/pytorch/pull/177235">#177235</a>)</li>
+<li>DTensor: <code>print()</code> HOP támogatás hozzáadása (<a href="https://github.com/pytorch/pytorch/pull/175222">#175222</a>)</li>
+<li>DTensor: zéró párnázást bocsát ki az egyenetlen szilánkokért, hogy lehetővé tegye az SPMD-fordítást (<a href="https://github.com/pytorch/pytorch/pull/177758">#177758</a>)</li>
+<li>DTensor: Tegye a <code>run_dtensor_rng_op</code>-t kompatibilissé a <code>compile_on_one_rank</code>-vel (<a href="https://github.com/pytorch/pytorch/pull/177447">#177447</a>)</li>
+<li>DTensor: A redis nézet kíméletes kezelése a bomlási áramlásban (<a href="https://github.com/pytorch/pytorch/pull/175194">#175194</a>)</li>
+<li>DTenzor: RedisTribútum a <code>_StridedShard</code>-től/<code>Replicate</code>-ig (<a href="https://github.com/pytorch/pytorch/pull/179059">#179059</a>)</li>
+<li>DTensor: Tisztább hiba emelése a nem támogatott <code>Split(Flatten)</code> felosztási terjedéshez (<a href="https://github.com/pytorch/pytorch/pull/179632">#179632</a>)</li>
+<li>DTensor: Háttér nélküli biztonságos <code>view_groups</code> (<a href="https://github.com/pytorch/pytorch/pull/174629">#174629</a>)</li>
+<li>DTensor: Kibővített felosztási stratégia lefedettség a <code>index_select</code>, <code>index</code>, <code>index_fill</code>, <code>index_reduce</code>, <code>roll</code>, <code>fft</code>, <code>constant_pad_nd</code>, <code>squeeze.dims</code>, ZZZ, ZZPH2072,8 <code>LayerNorm</code>/<code>RMSNorm</code> FW/BW, <code>foreach</code>/<code>fused</code> műveletek és einsum linearitás (<a href="https://github.com/pytorch/pytorch/pull/176037">#176037</a>, <a href="https://github.com/pytorch/pytorch/pull/176038">#176038</a>, <a href="https://github.com/pytorch/pytorch/pull/176038">#1784</a>, [#1784]PH6](ZZ5), <a href="https://github.com/pytorch/pytorch/pull/175463">#175463</a>, <a href="https://github.com/pytorch/pytorch/pull/175656">#175656</a>, <a href="https://github.com/pytorch/pytorch/pull/173563">#173563</a>, <a href="https://github.com/pytorch/pytorch/pull/176991">#176991</a>, <a href="https://github.com/pytorch/pytorch/pull/176955">#176955</a>, [PH8]Z7Z9Z, [#8]Z7 <a href="https://github.com/pytorch/pytorch/pull/177186">#177186</a>, <a href="https://github.com/pytorch/pytorch/pull/177187">#177187</a>, <a href="https://github.com/pytorch/pytorch/pull/176150">#176150</a>, <a href="https://github.com/pytorch/pytorch/pull/174830">#174830</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel (FSDP)</h2>
+<ul>
+<li>Távolítsa el a vegyes dtype elutasítást az FSDP <code>clip_grad_norm</code>-ből, hogy megfeleljen a dokumentált viselkedésnek (<a href="https://github.com/pytorch/pytorch/pull/173641">#173641</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel2 (FSDP2)</h2>
+<ul>
+<li>A <code>ModuleList</code>/<code>ModuleDict</code> alosztályok engedélyezése, amelyek megvalósítják a <code>forward()</code>-t (<a href="https://github.com/pytorch/pytorch/pull/175033">#175033</a>)</li>
+<li>FSDP2: Támogassa az adatosztályú args/kwargs kimenetet memóriaszivárgás nélkül (<a href="https://github.com/pytorch/pytorch/pull/174692">#174692</a>)</li>
+<li>Több megvalósítási kód megosztása a replikált és az FSDP2 <code>fully_shard</code> között (<a href="https://github.com/pytorch/pytorch/pull/173580">#173580</a>)</li>
+<li>Az FSDP2 <code>shard_mesh</code> és <code>shard_mesh_from_root</code> kezelésének egyesítése (<a href="https://github.com/pytorch/pytorch/pull/174107">#174107</a>)</li>
+</ul>
+<h2>Elosztott csővezeték</h2>
+<ul>
+<li>DTensor metaadat-alapozás a Pipeline Parallelism-hez DTensor-tudatos szakasz és ütemezés újrafaktorálásával (<a href="https://github.com/pytorch/pytorch/pull/177727">#177727</a>, <a href="https://github.com/pytorch/pytorch/pull/177728">#177728</a>)</li>
+<li>Csővezeték párhuzamos: A homogén P2P műveleteket külön-külön küldje el, hogy elkerülje az adatfolyam sorozatosítását (<a href="https://github.com/pytorch/pytorch/pull/175712">#175712</a>)</li>
+</ul>
+<h2>FáklyaElasztikus</h2>
+<ul>
+<li>[rugalmas] Windows támogatás hozzáadása az stdout/stderr átirányításokhoz (<a href="https://github.com/pytorch/pytorch/pull/176789">#176789</a>)</li>
+<li>Fáklyás: tartsa életben az állapotfelmérést a kilépési sorompó során (<a href="https://github.com/pytorch/pytorch/pull/178197">#178197</a>)</li>
+</ul>
+<h2>CUDA</h2>
+<ul>
+<li>[CUDA] Javítsa a <code>offset_t</code> operátorokat <code>__host__</code> <code>__device__</code>-re a <code>SortStable.cu</code>-ben (<a href="https://github.com/pytorch/pytorch/pull/175997">#175997</a>)</li>
+<li>[CUDA] [Zöld környezet] Munkasor-korlát támogatás hozzáadása (<a href="https://github.com/pytorch/pytorch/pull/177242">#177242</a>)</li>
+<li>Távolítsa el az elhalt <code>avg_pool3d</code> visszafelé alakellenőrző változókat a CUDA-ban (<a href="https://github.com/pytorch/pytorch/pull/178893">#178893</a>)</li>
+<li>[BE] hiányzó állítás hozzáadása a Cuda-eszköz szinkronizálásához az ATen tesztekben (<a href="https://github.com/pytorch/pytorch/pull/174966">#174966</a>)</li>
+<li>[reland 2][pytorch] Megelőző OOM-elutasítás a <code>per_process_memory_fraction</code> + <code>throw_on_cudamalloc_oom</code> (#179473) használatával (<a href="https://github.com/pytorch/pytorch/pull/179473">#179473</a>)</li>
+<li>[cuda grafikonok] <code>enable_annotations kwarg to </code>torch.cuda.graph` hozzáadása (<a href="https://github.com/pytorch/pytorch/pull/179867">#179867</a>)</li>
+<li>[CUDA/ROCm] kerülje a kettős öntést a <code>ReduceLogicKernel</code>-ben (<a href="https://github.com/pytorch/pytorch/pull/176132">#176132</a>)</li>
+<li>Nit-javítás: Állítsa be a max. state_step tenzort a max. tenzorparaméterhez (<a href="https://github.com/pytorch/pytorch/pull/178913">#178913</a>)</li>
+</ul>
+<h2>cuDNN</h2>
+<ul>
+<li>Frissítse a 12.8, 13.0 (és 12.9) kerekeket cuDNN 9.20.0.48-re (<a href="https://github.com/pytorch/pytorch/pull/177321">#177321</a>)</li>
+</ul>
+<h2>MPS</h2>
+<ul>
+<li>Javítva a <code>abs</code> komplex túlcsordulás/alulcsordulás az MPS-en (<a href="https://github.com/pytorch/pytorch/pull/174346">#174346</a>)</li>
+<li>A <code>index_fill_</code> áttelepítése natív fémre (<a href="https://github.com/pytorch/pytorch/pull/175822">#175822</a>)</li>
+<li>Kibővített <code>histogram</code> float/bfloat típusokra MPS-en (<a href="https://github.com/pytorch/pytorch/pull/176913">#176913</a>)</li>
+<li>Kibővített <code>unfold_backward</code> <code>torch.complex64</code>-re MPS-en (<a href="https://github.com/pytorch/pytorch/pull/177274">#177274</a>)</li>
+<li>Komplex bemeneti támogatás hozzáadva a <code>scatter</code>, <code>gather</code>, <code>repeat</code>, <code>cumsum</code>, <code>logcumsumexp</code>, <code>cumprod</code> és <code>nn.functional.linear</code> számára MPS-en (<a href="https://github.com/pytorch/pytorch/pull/177794Z">#177794</a>, PH9), <a href="https://github.com/pytorch/pytorch/pull/177794Z">#0</a>, PH9 <a href="https://github.com/pytorch/pytorch/pull/178328">#178328</a>, <a href="https://github.com/pytorch/pytorch/pull/178411">#178411</a>, <a href="https://github.com/pytorch/pytorch/pull/178436">#178436</a>, <a href="https://github.com/pytorch/pytorch/pull/178799">#178799</a>)</li>
+<li>A <code>lerp</code>, <code>eye</code>, <code>relu</code>, <code>silu</code>, <code>fill_</code>, <code>xlogy</code>, <code>norm</code> áttelepítése natív fém kernelekre (<a href="https://github.com/pytorch/pytorch/pull/177093Z">#177093</a>, PH9), [#15(ZZ8), PH9 <a href="https://github.com/pytorch/pytorch/pull/178866">#178866</a>, <a href="https://github.com/pytorch/pytorch/pull/179071">#179071</a>, <a href="https://github.com/pytorch/pytorch/pull/176101">#176101</a>, <a href="https://github.com/pytorch/pytorch/pull/177749">#177749</a>, <a href="https://github.com/pytorch/pytorch/pull/177328">#177328</a>)</li>
+<li>Regisztrált <code>DeviceCapability</code> az MPS háttérrendszerhez (<a href="https://github.com/pytorch/pytorch/pull/178180">#178180</a>)</li>
+<li>Az exponenciális eloszlás natív fémre váltott (<a href="https://github.com/pytorch/pytorch/pull/174277">#174277</a>)</li>
+<li><code>enable_gqa</code> paraméter hozzáadása az SDPA MPS metaregisztrációhoz (<a href="https://github.com/pytorch/pytorch/pull/181550">#181550</a>)</li>
+</ul>
+<h2>ROCm</h2>
+<ul>
+<li>A CPP-bővítmények csak a felhasználó által észlelt ívre fordítódnak (<a href="https://github.com/pytorch/pytorch/pull/168998">#168998</a>)</li>
+<li>Távolítsa el az elavult HIP NaN kezelési megoldásokat; technikai tartozás eltávolítása (<a href="https://github.com/pytorch/pytorch/pull/171104">#171104</a>)</li>
+</ul>
+<h2>XPU</h2>
+<ul>
+<li>Támogatja a fél pontosságú FFT-t az XPU háttérrendszeren (<a href="https://github.com/pytorch/pytorch/pull/171231">#171231</a>)</li>
+<li>Adjon hozzá megfelelő float64 kezelést a <code>addmv</code>, <code>addmm</code> és <code>baddbmm</code> XPU-n (<a href="https://github.com/pytorch/pytorch/pull/174590">#174590</a>)</li>
+<li>FMA-alapú <code>addcdiv</code>-csökkentés engedélyezése XPU-hoz (<a href="https://github.com/pytorch/pytorch/pull/176163">#176163</a>)</li>
+<li><code>bmm_outer_product</code> Triton felülírás engedélyezése XPU-hoz (<a href="https://github.com/pytorch/pytorch/pull/180816">#180816</a>)</li>
+<li>Verzióellenőrzés használata XPU tartalék regisztrációhoz az Inductorban (<a href="https://github.com/pytorch/pytorch/pull/174679">#174679</a>)</li>
+<li>Az Intel Triton fordítási/futásidejű hibák észlelése <code>IntelGPUError</code>-ként az induktorban (<a href="https://github.com/pytorch/pytorch/pull/169167">#169167</a>)</li>
+<li>Az induktor UT lefedettségének javítása az XPU-hoz (<a href="https://github.com/pytorch/pytorch/pull/174053">#174053</a>, <a href="https://github.com/pytorch/pytorch/pull/174054">#174054</a>, <a href="https://github.com/pytorch/pytorch/pull/174055">#174055</a>, <a href="https://github.com/pytorch/pytorch/pull/174056">#174056</a>, [#174ZZ55] <a href="https://github.com/pytorch/pytorch/pull/174058">#174058</a>)</li>
+<li>Uint16/Uint32/Uint64/FP8 támogatás hozzáadva az XPU-eszközök képességeinek jelentéséhez (<a href="https://github.com/pytorch/pytorch/pull/178467">#178467</a>)</li>
+</ul>
+<h2>Profilkészítő</h2>
+<ul>
+<li>A Profiler's events() metódusának paritása van az export_chrome_trace() függvényben visszaadott információkkal. (<a href="https://github.com/pytorch/pytorch/pull/177662">#177662</a>, <a href="https://github.com/pytorch/pytorch/pull/177888">#177888</a>, <a href="https://github.com/pytorch/pytorch/pull/178168">#178168</a>, <a href="https://github.com/pytorch/pytorch/pull/178597">#178597</a>, <a href="https://github.com/pytorch/pytorch/pull/178901">#178901</a>7, <a href="ZZPH943Z9">PH4</a>1</li>
+<li>A Memviz szerkezetének átalakítása és tesztek hozzáadása (<a href="https://github.com/pytorch/pytorch/pull/179488">#179488</a>)</li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>Szélesebb körű Python nyomkövetés: <code>enum.Enum</code> iteráció, <code>nn.Module.__getattribute__</code>, <code>_enter_autocast</code>/<code>_exit_autocast</code> és más környezetkezelők, <code>next()</code> a <code>itertools.count</code>, <code>itertools.takewhile</code>, ZZPHZ63ZZ, ZZPHZ63ZZ, ZZPHZ63ZZ4, <code>ndarray.flat</code> és <code>locals()</code>/<code>vars()</code> (<a href="https://github.com/pytorch/pytorch/pull/175176">#175176</a>, <a href="https://github.com/pytorch/pytorch/pull/175527">#175527</a>, <a href="https://github.com/pytorch/pytorch/pull/173877">#173877</a>, <a href="ZZ">#176521</a>, <a href="ZZ">#176521</a>, <a href="https://github.com/pytorch/pytorch/pull/178818">#178818</a>, <a href="https://github.com/pytorch/pytorch/pull/177876">#177876</a>, <a href="https://github.com/pytorch/pytorch/pull/175394">#175394</a>, <a href="https://github.com/pytorch/pytorch/pull/176729">#176729</a>, <a href="https://github.com/pytorch/pytorch/pull/175787">#175787</a>, <a href="ZZPH954Z9">PH5</a>, [PH5]Z7ZZ5)9</li>
+<li>CPython <code>nb_index</code>/<code>nb_bool</code>/<code>nb_float</code> bővítőhelyek, hogy a Dynamo nyomon tudja követni a <code>operator.index(tensor)</code>, <code>bool(...)</code> és <code>float(...)</code> elemeket; grafikontörés a <code>torch.Generator</code> metódusokon (<a href="https://github.com/pytorch/pytorch/pull/178921">#178921</a>, <a href="https://github.com/pytorch/pytorch/pull/178931">#178931</a>, <a href="https://github.com/pytorch/pytorch/pull/179114">#179114</a>, <a href="https://github.com/pytorch/pytorch/pull/180198">#180198</a>, <a href="https://github.com/pytorch/pytorch/pull/180198">#178ZZ)1PH9</a></li>
+<li>Magasabb rendű műveletek és részgráfok: A <code>cond</code> támogatja a <code>no_grad</code> alatti álneveket és mutációkat, az automatikusan lebontható levélmodulok a pytree kimeneteket, a <code>nonstrict_trace</code> a <code>nn.Module</code> bemeneteket, a <code>invoke_subgraph</code> pedig támogatja az algráfok újrafelhasználását ([9]17ZZZ8), <a href="https://github.com/pytorch/pytorch/pull/172152">#172152</a>, <a href="https://github.com/pytorch/pytorch/pull/175010">#175010</a>, <a href="https://github.com/pytorch/pytorch/pull/172372">#172372</a>, <a href="https://github.com/pytorch/pytorch/pull/176644">#176644</a>)</li>
+<li>Streamek és Triton: aktuális adatfolyam-kezelés a <code>torch.cuda.stream</code>-n keresztül, szinkronizálási akadályok a függőségi HOP-on keresztül, a <code>triton.set_allocator</code> a <code>torch.compile</code>-n belül, valamint a nyomon követett objektumok újrafelhasználása a Triton <code>prune_configs_by</code>-hez (<a href="https://github.com/pytorch/pytorch/pull/177610">#177610</a>, <a href="https://github.com/pytorch/pytorch/pull/177610">#177610</a>, <a href="ZZ8">#1683,74</a>,7 <a href="https://github.com/pytorch/pytorch/pull/177470">#177470</a>, <a href="https://github.com/pytorch/pytorch/pull/177874">#177874</a>)</li>
+</ul>
+<h2>Induktor</h2>
+<ul>
+<li>Egységes <code>OUT_DTYPE</code>, <code>ACC_TYPE</code> és <code>INDEX_DTYPE</code> kódolási folyamat a Triton-sablonokban (<a href="https://github.com/pytorch/pytorch/pull/179453">#179453</a>)</li>
+<li>Engedélyezett cudagraph partíció nélkül a cpp-wrapper számára (<a href="https://github.com/pytorch/pytorch/pull/179249">#179249</a>)</li>
+<li>Hozzáadott FMA-alapú <code>addcdiv</code> csökkentése a CUDA paritáshoz, a <code>_foreach_addcdiv</code> és <code>_foreach_addcmul</code> (<a href="https://github.com/pytorch/pytorch/pull/174912">#174912</a>, <a href="https://github.com/pytorch/pytorch/pull/175309">#175309</a>, [#175310]4(ZZ),PH97 <a href="https://github.com/pytorch/pytorch/pull/175839">#175839</a>, <a href="https://github.com/pytorch/pytorch/pull/176237">#176237</a>)</li>
+<li><code>lerp</code> dekompozíciók hozzáadva a bitenkénti paritáshoz lelkesen (<a href="https://github.com/pytorch/pytorch/pull/176804">#176804</a>)</li>
+<li>Hozzáadott külső termékbomlás (<a href="https://github.com/pytorch/pytorch/pull/176552">#176552</a>)</li>
+<li>Engedélyezte a padding fúziót a <code>torch.cat</code>-vel, és elkerülte a párhuzamos számításokat a <code>cat</code>/<code>pad</code>-ben, ha a bemeneteknek több fogyasztója van (<a href="https://github.com/pytorch/pytorch/pull/175729">#175729</a>)</li>
+<li>Csökkentett funkcionális szimmetrikus memória a <code>ExternKernelOut</code>-re a kimeneti puffer újrafelhasználásához, és hozzáadott <code>symm_mem</code> tervezés a grafikon bemenetekhez és a tartalék régiókhoz (<a href="https://github.com/pytorch/pytorch/pull/174856">#174856</a>, <a href="https://github.com/pytorch/pytorch/pull/175449">#175449</a>)</li>
+<li>Módosított addmm sablonhívás a hipblaslt torzítással fuzionált kernelek támogatására ROCm-en (<a href="https://github.com/pytorch/pytorch/pull/177130">#177130</a>)</li>
+<li>Újonnan betanított PadMM AutoHeuristics A100-hoz és H200-hoz, valamint a <code>pad_mm</code> AutoHeuristics támogatása determinisztikus módban (<a href="https://github.com/pytorch/pytorch/pull/176186">#176186</a>, <a href="https://github.com/pytorch/pytorch/pull/179826">#179826</a>)</li>
+<li>A metaadatok terjesztése a mintaegyeztetőben, és érvényesítés hozzáadása (<a href="https://github.com/pytorch/pytorch/pull/179113">#179113</a>)</li>
+<li>FlexAttention: Tegyen egyértelmű <code>NotImplementedError</code>-t, amikor a <code>return_aux=AuxRequest(max_scores=True)</code>-t a <code>BACKEND='FLASH'</code>-vel kérik, ahelyett, hogy később átlátszatlan hibával meghiúsulna (<a href="https://github.com/pytorch/pytorch/pull/177434">#177434</a>)</li>
+<li>Áttelepített induktor belső elemek a régi <code>allow_tf32</code>-ről <code>fp32_precision</code>-re, hogy elkerüljék az eltérést az új TF32 API-től (<a href="https://github.com/pytorch/pytorch/pull/176098">#176098</a>)</li>
+<li>Pallas háttér: engedélyezett elemenkénti műveletek, natív TPU OOB DMA-maszkolás igazított blokkspecifikációk révén és általánosított N-D transzponált permutáció-észlelés (<a href="https://github.com/pytorch/pytorch/pull/174743">#174743</a>, <a href="https://github.com/pytorch/pytorch/pull/175458">#175458</a>, <a href="ZZPH92">#176952</a>0</li>
+<li>Regisztrált süllyesztések a <code>prims.scalar_tensor</code> és <code>aten.arange.start_step</code> számára (<a href="https://github.com/pytorch/pytorch/pull/179017">#179017</a>, <a href="https://github.com/pytorch/pytorch/pull/179028">#179028</a>)</li>
+<li>SDPA mintaillesztési támogatás hozzáadva a visformerhez (<a href="https://github.com/pytorch/pytorch/pull/177826">#177826</a>)</li>
+<li>Nyugodt concat-lineáris fúzió a GQA QKV támogatásához (<a href="https://github.com/pytorch/pytorch/pull/178523">#178523</a>)</li>
+<li>Engedélyezett részgráfok összehasonlítása aszinkron csővezetékes automatikus hangolással (<a href="https://github.com/pytorch/pytorch/pull/175455">#175455</a>)</li>
+<li><code>convert_element_type</code> csökkentés hozzáadva a PyTorch lelkes numerikájának emulálásához (<a href="https://github.com/pytorch/pytorch/pull/176781">#176781</a>)</li>
+<li>GEMM-konfigurációk hozzáadva az XPU automatikus hangolási heurisztikához (<a href="https://github.com/pytorch/pytorch/pull/177647">#177647</a>)</li>
+<li><code>kpack</code> Triton fordítási opciók hozzáadva a ROCm-hez (<a href="https://github.com/pytorch/pytorch/pull/173179">#173179</a>)</li>
+<li>ROCm: teljes körű automatikus hangolás engedélyezése az FP8-hoz (<a href="https://github.com/pytorch/pytorch/pull/177797">#177797</a>)</li>
+<li><code>aten.index_add</code> (<a href="https://github.com/pytorch/pytorch/pull/179486">#179486</a>) bontásának felülírása</li>
+<li>A <code>tile_k</code> eltávolítása az nvMatmulHeuristics egyezésből (<a href="https://github.com/pytorch/pytorch/pull/176845">#176845</a>)</li>
+</ul>
+<h2>Idő előtti induktor (AOTI)</h2>
+<ul>
+<li>Adja hozzá a <code>aten._grouped_mm</code>-t az AOTInductor tartalék műveleteihez, engedélyezve a cpp-wrapper módot a grouped_mm számára (<a href="https://github.com/pytorch/pytorch/pull/177307">#177307</a>)</li>
+<li>A lusta Triton kernel-fordítás támogatása a cpp-wrapperhez XPU-n (<a href="https://github.com/pytorch/pytorch/pull/179239">#179239</a>)</li>
+<li>Adjon hozzá dinamikus alakzatokat az AOTI Eagerhez a <code>AOTIPythonKernelHolder</code>-n keresztül, lehetővé téve, hogy egyetlen lefordított kernel több bemeneti alakzatot szolgáltasson ki (<a href="https://github.com/pytorch/pytorch/pull/176018">#176018</a>)</li>
+<li>Többszörös visszatérési műveletek támogatása az AOTI Eagerben (pl. <code>native_layer_norm</code>, <code>aminmax</code>) (<a href="https://github.com/pytorch/pytorch/pull/176019">#176019</a>)</li>
+<li>Egyéni műveletek engedélyezése <code>Optional[List[T]]</code> argumentumokkal a cpp burkolóban (<a href="https://github.com/pytorch/pytorch/pull/174460">#174460</a>)</li>
+<li>Lusta Triton kernel-összeállítás hozzáadása a cpp-wrapperhez (<a href="https://github.com/pytorch/pytorch/pull/175416">#175416</a>)</li>
+<li>TMA támogatás hozzáadása a laza Triton kernel-fordításhoz (<a href="https://github.com/pytorch/pytorch/pull/175548">#175548</a>)</li>
+<li>Hívja meg a legújabb c_shim verziót a változatos tartalék műveletekhez (<a href="https://github.com/pytorch/pytorch/pull/181548">#181548</a>)</li>
+<li>BC-safe c_shim v2 hozzáadása a <code>_scaled_dot_product_attention_math_for_mps</code> <code>enable_gqa</code>-hez (<a href="https://github.com/pytorch/pytorch/pull/181549">#181549</a>)</li>
+</ul>
+<h2>torch.fx</h2>
+<ul>
+<li>A <code>get_source_partitioner</code> frissítése a <code>nn_module_stack</code> metaadatok elemzéséhez a jobb forrásalapú gráfparticionálás érdekében (<a href="https://github.com/pytorch/pytorch/pull/175788">#175788</a>)</li>
+<li>A <code>split_module</code> mostantól a <code>_make_graph_module</code>-t használja a lusta újrafordítás támogatására (<a href="https://github.com/pytorch/pytorch/pull/177907">#177907</a>)</li>
+<li>Javítsa ki a <code>fuser_utils.topo_sort</code> hibát a stabil rendelés érdekében (<a href="https://github.com/pytorch/pytorch/pull/175378">#175378</a>)</li>
+<li>Javítsa ki a GraphPicklert, hogy slice() argumentumokkal támogassa a csomópontokat (<a href="https://github.com/pytorch/pytorch/pull/175996">#175996</a>)</li>
+</ul>
+<h2>Komponálás</h2>
+<ul>
+<li>Hozzáadott <code>DynamicInt</code> <code>__pow__</code> és <code>__rpow__</code> metódusok (<a href="https://github.com/pytorch/pytorch/pull/179868">#179868</a>)</li>
+<li>Hozzáadott <code>scaled_mm_v2</code> CPU implementáció (<a href="https://github.com/pytorch/pytorch/pull/176266">#176266</a>)</li>
+</ul>
+<h1>Hibajavítások</h1>
+<h2>Mérnöki kiadás</h2>
+<ul>
+<li>Javítsa ki a periodikus induktor CI-t, csendesen kihagyva az összes tesztet (<a href="https://github.com/pytorch/pytorch/pull/177695">#177695</a>)</li>
+<li>A CI-ben függő python docs build javítása (<a href="https://github.com/pytorch/pytorch/pull/180177">#180177</a>)</li>
+<li>Kerülje a teszt dll telepítését a Windows kerékbe, és javítsa ki a libuv másolási útvonalat (<a href="https://github.com/pytorch/pytorch/pull/179024">#179024</a>)</li>
+<li>Javítsa ki az aarch64 build-osdc-t x86 futóval az ARC-n (<a href="https://github.com/pytorch/pytorch/pull/179783">#179783</a>)</li>
+<li>Az elavult <code>PYTORCH_RELEASES_CODE_CC</code> dict javítása (<a href="https://github.com/pytorch/pytorch/pull/182369">#182369</a>)</li>
+</ul>
+<h2>Python Frontend</h2>
+<ul>
+<li>Javítva a <code>torch.isclose</code> adási hiba a <code>equal_nan=True</code>-vel (<a href="https://github.com/pytorch/pytorch/pull/175244">#175244</a>)</li>
+</ul>
+<h2>Autograd</h2>
+<ul>
+<li>Javítva a <code>torch.trace</code> visszafelé a nem négyzetes mátrixokhoz (<a href="https://github.com/pytorch/pytorch/pull/175068">#175068</a>)</li>
+<li>Explicit hiba hozzáadva, amikor a <code>layer_norm</code> harmadrendű származékokat számít ki (<a href="https://github.com/pytorch/pytorch/pull/176234">#176234</a>)</li>
+<li>Javítva a <code>_wrap_sync_node</code>, amely lecseréli a dep-t a kimeneti csomópont beágyazott paramétereiben (<a href="https://github.com/pytorch/pytorch/pull/178471">#178471</a>)</li>
+<li>Javítva a <code>setup_context</code> gyorsítótár (<a href="https://github.com/pytorch/pytorch/pull/179475">#179475</a>) szálak által nem biztonságos laza initje</li>
+</ul>
+<h2>Lineáris algebra</h2>
+<ul>
+<li>Javítva a <code>addmv</code> visszafelé történő áteresztési hiba (<a href="https://github.com/pytorch/pytorch/pull/165777">#165777</a>)</li>
+<li>Rögzített determináns gradiens 1×1 mátrixokhoz (<a href="https://github.com/pytorch/pytorch/pull/171225">#171225</a>)</li>
+<li>Javított <code>linalg.det</code> visszafelé a 0-dimenziós bemenetekhez (<a href="https://github.com/pytorch/pytorch/pull/177498">#177498</a>)</li>
+<li>A <code>cholesky(upper=True)</code> javítása macOS rendszeren a blokkméretnél nagyobb mátrixokhoz (<a href="https://github.com/pytorch/pytorch/pull/179154">#179154</a>)</li>
+<li>Pytorch/pytorch#172340 visszaállítása (<a href="https://github.com/pytorch/pytorch/pull/181364">#181364</a>)</li>
+</ul>
+<h2>fáklya.nn</h2>
+<ul>
+<li>Javítva a <code>trunc_normal_</code> alacsony pontosságú problémája, ha félprecíziós dtype-ekkel használták (<a href="https://github.com/pytorch/pytorch/pull/174997">#174997</a>)</li>
+<li>dtype ellenőrzés hozzáadva a <code>nll_loss</code> metafüggvényhez az érvénytelen beviteli típusok elkerülése érdekében (<a href="https://github.com/pytorch/pytorch/pull/175151">#175151</a>)</li>
+<li>Kijavítottuk a <code>Conv3d.reset_parameters</code> numerikus inkonzisztenciáját a channels_last formátumban (<a href="https://github.com/pytorch/pytorch/pull/175990">#175990</a>)</li>
+<li>Javítva a <code>MSELoss</code> hiba, amely nem tudja kiszámítani a gradienseket, ha a bemenetek eltérő dtípusúak (<a href="https://github.com/pytorch/pytorch/pull/175743">#175743</a>)</li>
+<li>Javítva a <code>GroupNorm</code> visszamenőleges helyességi hibája az AMD hullámfront-64 GPU-kon (<a href="https://github.com/pytorch/pytorch/pull/178872">#178872</a>)</li>
+<li>Javítva a <code>nn.functional.pad</code> fordítás összeomlása determinisztikus móddal és replikációs kitöltéssel (<a href="https://github.com/pytorch/pytorch/pull/177166">#177166</a>)</li>
+<li>Javítva a 110505. számú probléma (<a href="https://github.com/pytorch/pytorch/pull/176559">#176559</a>)</li>
+<li>A varlen FA4 integrációjának javítása (<a href="https://github.com/pytorch/pytorch/pull/177675">#177675</a>)</li>
+</ul>
+<h2>Ritka</h2>
+<ul>
+<li>Javítva a <code>torch.bmm(COO, Dense)</code> memória hibája a CUDA-n (<a href="https://github.com/pytorch/pytorch/pull/175347">#175347</a>)</li>
+</ul>
+<h2>Készítsen előfelületet</h2>
+<ul>
+<li>Javítva, hogy a <code>TORCH_BUILD_VERSION</code> nem frissül, amikor a <code>version.txt</code> megváltozik (<a href="https://github.com/pytorch/pytorch/pull/176167">#176167</a>)</li>
+</ul>
+<h2>Elosztott</h2>
+<ul>
+<li>Javítsa ki a <code>_CoalescingManager</code>-t, amely nem adja át a <code>Opts</code>-t a <code>allgather_into_tensor_coalesced()</code>-re (<a href="https://github.com/pytorch/pytorch/pull/175379">#175379</a>)</li>
+<li>Javítsa ki a <code>_CoalescingManager</code> elemet, hogy kivételt állítson elő, ha az egyesített listában lévő műveletek nem azonos típusúak (<a href="https://github.com/pytorch/pytorch/pull/175573">#175573</a>)</li>
+<li>Javítsa ki a <code>getenv</code>/<code>setenv</code> versenyhelyzetet, amely segfaultot okoz az NCCL inicializálása során szívverés menettel (<a href="https://github.com/pytorch/pytorch/pull/167523">#167523</a>)</li>
+<li>Javítsa ki a lefordított régiókba szivárgó <code>AsyncCollectiveTensor</code> bemeneteket, amelyek <code>RuntimeError</code>-t vagy néma adatsérülést okoznak a TP + fordítási munkafolyamatokban (<a href="https://github.com/pytorch/pytorch/pull/179849">#179849</a>)</li>
+<li>Javítsa ki a potenciális végtelen hurkot a FlightRecorderben, ha több ProcessGroup ütközik akadályba (<a href="https://github.com/pytorch/pytorch/pull/179449">#179449</a>)</li>
+<li>Javítsa ki a DDP-csomagolású BatchNorm emelési hiba két előrehaladását (<a href="https://github.com/pytorch/pytorch/pull/175851">#175851</a>)</li>
+<li>Javítsa ki a <code>USE_RCOM</code> elírást a <code>USE_ROCM</code>-hez a <code>intra_node_comm.cpp</code>-ben (<a href="https://github.com/pytorch/pytorch/pull/175078">#175078</a>)</li>
+<li>HPU háttér-leképezési probléma megoldása (<a href="https://github.com/pytorch/pytorch/pull/174764">#174764</a>)</li>
+<li>Javítsa ki az NCCL szimmetrikus memória eltérést az allokációs idő számlálójának használatával a blokkrendezéshez (<a href="https://github.com/pytorch/pytorch/pull/178362">#178362</a>)</li>
+<li>Javítsa ki a <code>NCCLPeerAllocInfo</code> destruktort, hogy megfelelően törölje az ablakok regisztrációját és szabadítsa fel az erőforrásokat (<a href="https://github.com/pytorch/pytorch/pull/177459">#177459</a>)</li>
+<li>Javítsa ki az _active_ddp_module-t okozó beágyazott DDP-t, amelyet a belső _inside_ddp_module() törölt (<a href="https://github.com/pytorch/pytorch/pull/178364">#178364</a>)</li>
+<li>Extra mélyedési leképezés és ciklusok javítása a csoportosítás után (<a href="https://github.com/pytorch/pytorch/pull/177688">#177688</a>)</li>
+<li>Adjon hozzá megfelelő kihagyásokat az FP8-hoz 89-nél kisebb méretű (<a href="https://github.com/pytorch/pytorch/pull/170528">#170528</a>)</li>
+<li>Kereszt típusú kanál javítása (<a href="https://github.com/pytorch/pytorch/pull/175150">#175150</a>)</li>
+</ul>
+<h2>Elosztott ellenőrzőpont (DCP)</h2>
+<ul>
+<li>DCP: A mentési terv gyorsítótárazási hibájának javítása az érvényesítési hibák során (<a href="https://github.com/pytorch/pytorch/pull/176289">#176289</a>)</li>
+<li>DCP: <code>Metadata.storage_meta</code> regresszió javítása a <code>dataclasses.replace()</code>-ből (<a href="https://github.com/pytorch/pytorch/pull/178001">#178001</a>)</li>
+<li>DCP: A kijelölhetetlen <code>FrameSummary._code</code> javítása a Python 3.13+ készüléken (<a href="https://github.com/pytorch/pytorch/pull/177754">#177754</a>)</li>
+</ul>
+<h2>DTensor</h2>
+<ul>
+<li>A DTensor <code>__torch_dispatch__</code> alosztály megkerülésének javítása (<a href="https://github.com/pytorch/pytorch/pull/177878">#177878</a>)</li>
+<li>Javítsa ki a szimbolikus alakzatkezelést a szimbolikus alakzatok szükség szerinti másolásával (<a href="https://github.com/pytorch/pytorch/pull/178210">#178210</a>)</li>
+<li>Javítsa ki a <code>_StridedShard</code>-t, amely nem biztonságos globals az ellenőrzőpontok betöltéséhez (<a href="https://github.com/pytorch/pytorch/pull/178560">#178560</a>)</li>
+<li>A DTensor <code>stack</code> fényerő-normalizálásának javítása (<a href="https://github.com/pytorch/pytorch/pull/174640">#174640</a>)</li>
+<li>A DTensor <code>view_as_complex</code> javítása <code>P(max)</code>/<code>P(min)</code> elhelyezésekkel (<a href="https://github.com/pytorch/pytorch/pull/173935">#173935</a>)</li>
+<li>A DTensor <code>get_mesh_from_args</code> javítása, ha az első arg nem tenzor (<a href="https://github.com/pytorch/pytorch/pull/169265">#169265</a>)</li>
+<li>Javítsa ki a DTensor <code>tp_conv</code>-t, amely elutasítja a kötegelt fényezést az érvényes konfigurációkhoz (<a href="https://github.com/pytorch/pytorch/pull/176448">#176448</a>)</li>
+<li>A DTensor <code>compute_local_stride</code> javítása az egyenetlenül szilánkosított tenzorokhoz (<a href="https://github.com/pytorch/pytorch/pull/177174">#177174</a>)</li>
+<li>A DTensor <code>scaled_mm</code> felosztási stratégiájának javítása (<a href="https://github.com/pytorch/pytorch/pull/177234">#177234</a>)</li>
+<li>Javítsa ki a DTensor kettős szilánkos érvényesítését a <code>propagate_shape_and_sharding</code>-ben (<a href="https://github.com/pytorch/pytorch/pull/177973">#177973</a>)</li>
+<li>Javítsa ki a DTensor Dijkstra sharding keresési feldarabolhatósági ellenőrzéseket és a kecses tartalékot (<a href="https://github.com/pytorch/pytorch/pull/177167">#177167</a>)</li>
+<li>A DTensor <code>index_put</code> felosztási stratégiájának javítása a <code>None</code> indexekhez (<a href="https://github.com/pytorch/pytorch/pull/179217">#179217</a>)</li>
+<li>Javítsa ki a DTensor precíziós veszteségét a <code>NestedRedistribute</code> visszafelé irányuló dtype kezelésben (<a href="https://github.com/pytorch/pytorch/pull/179495">#179495</a>)</li>
+<li>Javítsa vissza a DTensort az értékkiválasztás csökkentéséhez (<code>topk</code>, <code>sort</code>, <code>min</code> stb.) (<a href="https://github.com/pytorch/pytorch/pull/178668">#178668</a>)</li>
+<li>Javítsa ki a DTensor <code>InputDim.__eq__</code> típusú védőburkolatot az összehasonlító hibák megelőzése érdekében (<a href="https://github.com/pytorch/pytorch/pull/178599">#178599</a>)</li>
+<li>Fix None IValue == DTensorSpec, gyorsítótárkulcs ütközés és op_strategy_context áthelyezése (<a href="https://github.com/pytorch/pytorch/pull/178442">#178442</a>)</li>
+<li>A <code>DeviceMesh.__getitem__</code> javítása a proxy tenzorkezelés letiltásával (<a href="https://github.com/pytorch/pytorch/pull/176007">#176007</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel (FSDP)</h2>
+<ul>
+<li>Az FSDP <code>_unshard()</code> javítása egy CUDA adatfolyamon, ahol esemény várható (<a href="https://github.com/pytorch/pytorch/pull/170525">#170525</a>)</li>
+<li>Javítsa ki a szimbolikus kontextus-újrahasználatot a gradienseknél metatenzorok létrehozásakor (<a href="https://github.com/pytorch/pytorch/pull/176864">#176864</a>)</li>
+<li>Javítsa ki a HSDP <code>sync_module_states</code> szórási sorrendjét meta-eszköz inicializálással rendelkező pufferekhez (<a href="https://github.com/pytorch/pytorch/pull/178569">#178569</a>)</li>
+<li>Javítsa ki az aktiválási ellenőrzőpont összeomlását, amikor argumentumként átadja a <code>BlockMask</code>-t (<a href="https://github.com/pytorch/pytorch/pull/179215">#179215</a>)</li>
+<li>Visszaállít egy FSDP1 mindenre kiterjedő előletöltési regressziót (<a href="https://github.com/pytorch/pytorch/pull/181667">#181667</a>)</li>
+<li>A PR 178223 visszaállítása a teljes előhívás visszaállításához (<a href="https://github.com/pytorch/pytorch/pull/181669">#181669</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel2 (FSDP2)</h2>
+<ul>
+<li>Javítsa ki az FSDP2 <code>split_with_sizes_copy()</code> hiányzó <code>dim</code> argumentumát (<a href="https://github.com/pytorch/pytorch/pull/169173">#169173</a>)</li>
+<li>Javítsa ki a vegyes DTensor hibákat beágyazott FSDP-vel és aktiválási ellenőrzési ponttal (<a href="https://github.com/pytorch/pytorch/pull/171779">#171779</a>)</li>
+<li>A lekötött súlyok javítása az egyenetlen felosztással a különálló FSDP-csoportok között (<a href="https://github.com/pytorch/pytorch/pull/176225">#176225</a>)</li>
+<li>Az FSDP2 kommunikációs FQN megjegyzéseinek visszaállítása a <code>async_op=True</code> profiler nyomkövetési problémái miatt (<a href="https://github.com/pytorch/pytorch/pull/182100">#182100</a>)</li>
+<li>Visszaállítás &quot;[FSDP2] add fqn a kommunikációs műveletekhez&quot; (<a href="https://github.com/pytorch/pytorch/pull/182157">#182157</a>)</li>
+</ul>
+<h2>Elosztott csővezeték</h2>
+<ul>
+<li>A <code>stage_backward_weight</code> javítása többkimenetes köztes csővezeték párhuzamosságban (<a href="https://github.com/pytorch/pytorch/pull/175705">#175705</a>)</li>
+</ul>
+<h2>CPU aarch64</h2>
+<ul>
+<li>Adjon hozzá vektorizált BF16 <code>transpose_mxn</code> specializációt az AArch64 SVE-hez, amely a rögzített vektorszélességektől független determinisztikus vektorizált BF16 transzponálást biztosít (<a href="https://github.com/pytorch/pytorch/pull/174097">#174097</a>)</li>
+</ul>
+<h2>CUDA</h2>
+<ul>
+<li>Javítsa ki a cuda torch.topk indexhibát a 32 bitesnél hosszabb bemeneteknél (<a href="https://github.com/pytorch/pytorch/pull/176095">#176095</a>)</li>
+<li>A <code>test/inductor/test_fp8.py</code> hang on sm89 javítása (<a href="https://github.com/pytorch/pytorch/pull/177573">#177573</a>)</li>
+<li>Használja az fp8 konverziós jellemzőket a Hopper+-on a ptxas kódolási hibájának kiküszöbölésére (<a href="https://github.com/pytorch/pytorch/pull/177870">#177870</a>)</li>
+<li>[CUDA] Javítsa ki a helytelen, nem atomos kezelést a <code>AdaptiveMaxPooling2d.cu</code>-ben (<a href="https://github.com/pytorch/pytorch/pull/179261">#179261</a>)</li>
+<li>[CUDA] A hibás <code>ComplexTransform</code> <code>const kTransformB</code> javítása a <code>fpA_intB_gemm.h</code>-ben (<a href="https://github.com/pytorch/pytorch/pull/179271">#179271</a>)</li>
+<li>[CUDA] A hibás <code>LayoutB</code> javítása a <code>fpA_intB_gemm.h</code>-ben (<a href="https://github.com/pytorch/pytorch/pull/179269">#179269</a>)</li>
+<li>Visszalépés: &quot;[CUDA][cuBLASLt] beállította a cuBLASLt-t alapértelmezett BLAS-háttérként, ha elérhető (#174594)&quot; (#177703) (<a href="https://github.com/pytorch/pytorch/pull/177703">#177703</a>)</li>
+<li>A CUTLASS illegális memória-hozzáférés javítása alfolyamat-leválasztáson keresztül (<a href="https://github.com/pytorch/pytorch/pull/172123">#172123</a>)</li>
+</ul>
+<h2>cuDNN</h2>
+<ul>
+<li>[cuDNN][SDPA] Ne irányítson a cuDNN SDPA-ra, ha a lemorzsolódás valószínűsége nem 1/16 többszöröse (<a href="https://github.com/pytorch/pytorch/pull/174245">#174245</a>)</li>
+<li>A cuDNN SDPA javítása nulla lépéses (sugárzott) Q/K/V bemenetekkel (<a href="https://github.com/pytorch/pytorch/pull/175764">#175764</a>)</li>
+<li>[cuDNN][SDPA] Attn-mask konverziós állandó javítása (<a href="https://github.com/pytorch/pytorch/pull/177868">#177868</a>)</li>
+</ul>
+<h2>MPS</h2>
+<ul>
+<li>Javítva a <code>AvgPool</code> a csatornák_utolsó + offset bemeneteihez (<a href="https://github.com/pytorch/pytorch/pull/175235">#175235</a>)</li>
+<li>Javítva a <code>linalg_solve</code> a visszatérő forgópontokhoz (<a href="https://github.com/pytorch/pytorch/pull/175284">#175284</a>)</li>
+<li>Javítva a <code>lu_solve</code> a sugárzott torzításhoz (<a href="https://github.com/pytorch/pytorch/pull/175332">#175332</a>)</li>
+<li>Javítva a <code>addmm</code>/<code>mm</code> nullával töltött mátrix visszaadása, ha egy bemenet üres (<a href="https://github.com/pytorch/pytorch/pull/175905">#175905</a>)</li>
+<li>Javítva a <code>index_reduce</code> atomi eltolódása 32 bit alatti típusoknál (<a href="https://github.com/pytorch/pytorch/pull/176009">#176009</a>)</li>
+<li>Javítva a <code>masked_fill</code> a nem összefüggő kimenetekhez (<a href="https://github.com/pytorch/pytorch/pull/176171">#176171</a>)</li>
+<li>Javítva a <code>layer_norm</code> nem összefüggő torzítással (<a href="https://github.com/pytorch/pytorch/pull/176238">#176238</a>)</li>
+<li>Aláíratlan int típusok hozzáadása a fémöntési műveletekhez (<a href="https://github.com/pytorch/pytorch/pull/176343">#176343</a>)</li>
+<li>Javítva a <code>solve_triangular</code> a nem összefüggő bemenetekhez (<a href="https://github.com/pytorch/pytorch/pull/176335">#176335</a>)</li>
+<li>Fix <code>histogram</code>/<code>histogramdd</code> nem összefüggő súllyal (<a href="https://github.com/pytorch/pytorch/pull/175906">#175906</a>)</li>
+<li>Javítva az MPS memóriaszivárgás a <code>getStridedMPSNDArray</code>-ben (<a href="https://github.com/pytorch/pytorch/pull/176648">#176648</a>)</li>
+<li>Hibaellenőrzés hozzáadva a <code>bmm</code> számára MPS-en (<a href="https://github.com/pytorch/pytorch/pull/176771">#176771</a>)</li>
+<li>Javítva a félprecíziós típusú eltérések a Metal shader kódolásában (<a href="https://github.com/pytorch/pytorch/pull/176436">#176436</a>)</li>
+<li>Javítva az SDPA kimeneti alakzat, ha az érték fej dim eltér (<a href="https://github.com/pytorch/pytorch/pull/176843">#176843</a>)</li>
+<li>Hiba hozzáadva a <code>torch.cdouble</code> tenzor létrehozásakor MPS-en (<a href="https://github.com/pytorch/pytorch/pull/176985">#176985</a>)</li>
+<li>Javítva a <code>_copy_from_and_resize</code> logika (<a href="https://github.com/pytorch/pytorch/pull/177606">#177606</a>)</li>
+<li>Javítva a lineáris hátrameneti összeomlás channels_last grad (<a href="https://github.com/pytorch/pytorch/pull/178278">#178278</a>)</li>
+<li>Javítva a mm-es párnázási túlcsordulás és a helytelen igazítási feltételek (<a href="https://github.com/pytorch/pytorch/pull/178203">#178203</a>)</li>
+<li>Javítva a beágyazott <code>ops.masked</code> változónév-ütközések a Metal codegenben (<a href="https://github.com/pytorch/pytorch/pull/178304">#178304</a>)</li>
+<li>Helyi <code>self.add_(other, alpha)</code> Runtime Errors javítása a típuspromócióval (<a href="https://github.com/pytorch/pytorch/pull/178724">#178724</a>)</li>
+<li>Javítva a <code>BatchNorm</code> vegyes bemenet/súly dtípusokkal (<a href="https://github.com/pytorch/pytorch/pull/178775">#178775</a>)</li>
+<li>Kijavítottuk a nagy/magas csere típusú elírást a Metal Philox RNG-ben (<a href="https://github.com/pytorch/pytorch/pull/179227">#179227</a>)</li>
+<li>Engedélyezett <code>getMPSScalar</code> konstrukció az uint64 számára (<a href="https://github.com/pytorch/pytorch/pull/179230">#179230</a>)</li>
+<li>Javítva a <code>mm</code> stride-0 bemenetekkel macOS &lt; 26.4 rendszeren (<a href="https://github.com/pytorch/pytorch/pull/180236">#180236</a>)</li>
+<li>Javítva a <code>masked_scatter</code> mellékhatása és összehangolt viselkedés a CPU-val (<a href="https://github.com/pytorch/pytorch/pull/175622">#175622</a>)</li>
+<li>Javítva a <code>lgamma</code>/<code>digamma</code>/<code>polygamma</code> nem összefüggő viselkedés (<a href="https://github.com/pytorch/pytorch/pull/175603">#175603</a>)</li>
+<li>Javítva a <code>masked_scatter</code> a skaláris tenzor alakjának megőrzése érdekében (<a href="https://github.com/pytorch/pytorch/pull/174381">#174381</a>)</li>
+<li>A szeletelt <code>channels_last</code> tenzorkezelés javítása (<a href="https://github.com/pytorch/pytorch/pull/181107">#181107</a>)</li>
+<li>Javítsa ki az SDPA hibás kimenetét a <code>B &gt; 1</code> permutált q/k/v esetén (<a href="https://github.com/pytorch/pytorch/pull/181886">#181886</a>)</li>
+<li>A bool maszk kezelésének javítása az egymenetes SDPA dekódoló kernelben (<a href="https://github.com/pytorch/pytorch/pull/182311">#182311</a>)</li>
+</ul>
+<h2>ROCm</h2>
+<ul>
+<li>Javítsa ki az SDPA összeállítási hibáját, amikor USE_FLASH_ATTENTION=0 USE_MEM_EFF_ATTENTION=1 (<a href="https://github.com/pytorch/pytorch/pull/177552">#177552</a>)</li>
+<li>Javítsa ki a <code>_get_amdsmi_device_index</code> elemet az eszközök megfelelő sorrendben történő visszaküldéséhez (<a href="https://github.com/pytorch/pytorch/pull/178398">#178398</a>)</li>
+<li>Javítsa ki a scaled_mm hibásan érvényesítő nem támogatott swizzle-t (<a href="https://github.com/pytorch/pytorch/pull/178688">#178688</a>)</li>
+<li>A rocblas.h include fájl áthelyezése az anonim névtérből (<a href="https://github.com/pytorch/pytorch/pull/178767">#178767</a>)</li>
+<li>Ne ütközzön az MHA-ért hátrafelé, ha a fej több mint 192, térjen vissza a CK csempére (<a href="https://github.com/pytorch/pytorch/pull/178946">#178946</a>)</li>
+<li>A torch.cuda.device_count() nem sikerül, ha a pynvml telepítve van (<a href="https://github.com/pytorch/pytorch/pull/175077">#175077</a>)</li>
+<li>Javítsa ki a több HIP adatfolyamon párhuzamosan futó hipblaslt GEMM-eket (<a href="https://github.com/pytorch/pytorch/pull/179053">#179053</a>)</li>
+<li>Ablakok
+<ul>
+<li>A hiányzó DLL-exportálási direktívák által okozott linker-hiba javítása natív fejléceken keresztül (<a href="https://github.com/pytorch/pytorch/pull/179138">#179138</a>)</li>
+</ul>
+</li>
+<li>Int4mm std::memcpy build hiba javítása (<a href="https://github.com/pytorch/pytorch/pull/175410">#175410</a>)
+<ul>
+<li>Javítsa ki a Windows-hozzáférési szabálysértést a MIOpen CTC veszteségkiosztásban (<a href="https://github.com/pytorch/pytorch/pull/178284">#178284</a>)</li>
+<li>Windows DLL-kapcsolat javítása a kötegelt szabványhoz (<code>-Winconsistent-dllimport</code>) (<a href="https://github.com/pytorch/pytorch/pull/179706">#179706</a>)</li>
+</ul>
+</li>
+<li>HipGraph eseménylekérdezési hibák megoldása az NCCL watchdogban (<a href="https://github.com/pytorch/pytorch/pull/175377">#175377</a>)</li>
+<li>Javítsa ki az aotriton linker-hibáját, ha USE_MEM_EFF_ATTENTION=ON, de USE_FLASH_ATTENTION=OFF (<a href="https://github.com/pytorch/pytorch/pull/175079">#175079</a>)</li>
+<li>Javítsa ki a build_amd.py (hipify) hibát, ha az MSLK almodul hiányzik (<a href="https://github.com/pytorch/pytorch/pull/175180">#175180</a>)</li>
+<li>Hipify CUdeviceptr lazy scratch allokációs kódban (<a href="https://github.com/pytorch/pytorch/pull/179978">#179978</a>)</li>
+</ul>
+<h2>XPU</h2>
+<ul>
+<li>Javítsa ki a <code>torch.compile</code> grafikontörést a <code>torch.autocast('xpu')</code> belsejében, ami dtype eltérést okoz (<a href="https://github.com/pytorch/pytorch/pull/180309">#180309</a>)</li>
+<li>Javítsa ki a <code>conv2d</code> hibás eredményeit és igazítási hibáit az XPU nem 64 bájthoz igazított tenzorainál (<a href="https://github.com/pytorch/pytorch/pull/177956">#177956</a>)</li>
+<li>Javítsa ki a <code>nn.Embedding</code> modul hibáit az XPU-n (<a href="https://github.com/pytorch/pytorch/pull/178987">#178987</a>)</li>
+<li>Javítsa ki az XPU OneDNN szimbólumszivárgást (<a href="https://github.com/pytorch/pytorch/pull/172437">#172437</a>)</li>
+<li>Javítsa ki a <code>_scaled_dot_product_fused_attention_overrideable</code> meta-kernelt a lekérdezés elrendezésének megőrzése érdekében (<a href="https://github.com/pytorch/pytorch/pull/178986">#178986</a>)</li>
+<li>Javítsa ki az XPU tenzoros skálázási beállításait (<a href="https://github.com/pytorch/pytorch/pull/177810">#177810</a>)</li>
+<li>Javítsa ki a helytelenül regisztrált <code>DeviceOpOverrides</code>-t az XPU-n (<a href="https://github.com/pytorch/pytorch/pull/178959">#178959</a>)</li>
+<li>A <code>SyclExtension</code> Windows build egy API 2025.3+ törési változásának javítása (<a href="https://github.com/pytorch/pytorch/pull/170701">#170701</a>)</li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>Védelem helyessége: hiányzik a forrás megjegyzés a float Guardnál az újrafordítás után, hiányzó védelem az osztályattribútum-hozzáféréshez literálokhoz/enumokhoz, őrzés a konstans függvényen <code>__defaults__</code>, tenzor-módszeres áttörés az ismeretlen metódusok ellen, és a closure-hash a <code>CodeId</code>-ben, hogy a gyári függvények ne használják fel újra az elavult gráfokat ([#1]15(Z7Z10). <a href="https://github.com/pytorch/pytorch/pull/177191">#177191</a>, <a href="https://github.com/pytorch/pytorch/pull/178420">#178420</a>, <a href="https://github.com/pytorch/pytorch/pull/177737">#177737</a>, <a href="https://github.com/pytorch/pytorch/pull/173512">#173512</a>)</li>
+<li>Nyomkövetés: a <code>torch.compile</code> által megkerült <code>@property</code> beállítókat, a <code>try</code>/<code>except</code> a <code>AttributeError</code>-t lenyelte a tenzorattribútumokon, a <code>torch.Size</code> diktatúrák tenzor-támogatott kulcsokkal, a gráftagok metatöréssel a 6, PH4 osztályértékekkel, ZZZ enum A <code>allow_in_graph</code> összeomlik a lefordított függvényeken belül, az eredeti kivétel megőrzése a <code>GuardOnDataDependentSymNode</code> és a <code>einops</code> 0.6.1 visszafelé patchben (<a href="https://github.com/pytorch/pytorch/pull/176624">#176624</a>, <a href="https://github.com/pytorch/pytorch/pull/175611">#175611</a>, PH16(Z7Z), PH16 <a href="https://github.com/pytorch/pytorch/pull/177439">#177439</a>, <a href="https://github.com/pytorch/pytorch/pull/177875">#177875</a>, <a href="https://github.com/pytorch/pytorch/pull/178524">#178524</a>, <a href="https://github.com/pytorch/pytorch/pull/176016">#176016</a>, <a href="ZZPH">#177165</a>))55</li>
+<li>Beágyazott grafikontörések: globális hatókörű hiba a beágyazott lezárásokban, dekorátorok a lefordított régióban, grafikontörés a <code>contextlib.contextmanager</code> indítóprogramban és szülő verem sérülés a <code>step_graph_break</code>-ben (<a href="https://github.com/pytorch/pytorch/pull/176906">#176906</a>, <a href="ZZZ">#177090</a>, 116 <a href="https://github.com/pytorch/pytorch/pull/177195">#177195</a>, <a href="https://github.com/pytorch/pytorch/pull/177408">#177408</a>)</li>
+<li>Fordítási állapot és integráció: <code>torch.compiler.is_exporting()</code> <code>True</code> visszaadása a <code>torch.compile</code> alatt, aktiválási-ellenőrzőpont metaadatvesztés az egyéni <code>autograd.Function</code> révén, vegyes dtípusú <code>bmm</code>/<code>matmul</code>, <code>vjp_fn</code> a ZZPH4449 on ZZPH449 on ZZPH449 on ZZPH449 FX-<code>Node</code> <code>group_name</code>, <code>nested_compile_region</code> gyorsítótár a <code>fn.__code__</code>-n, és visszaállítja a <code>allow_in_graph</code> elavultsági figyelmeztetést-spam (<a href="https://github.com/pytorch/pytorch/pull/176499">#176499</a>, <a href="ZZPH11">#177396</a>, <a href="https://github.com/pytorch/pytorch/pull/177696">#177696</a>, <a href="https://github.com/pytorch/pytorch/pull/173883">#173883</a>, <a href="https://github.com/pytorch/pytorch/pull/178108">#178108</a>, <a href="https://github.com/pytorch/pytorch/pull/179148">#179148</a>, <a href="ZZPH">#178340</a>))</li>
+<li>A <code>cuda_stream</code> mutató kivonásának javítása az általános <code>torch.Stream</code> esetén (<a href="https://github.com/pytorch/pytorch/pull/181019">#181019</a>)</li>
+<li>Figyelmeztetés a hiba helyett a <code>fullgraph=True</code>-nél, vissza a buzgóságra (<a href="https://github.com/pytorch/pytorch/pull/181940">#181940</a>)</li>
+</ul>
+<h2>AOTDiszpécser</h2>
+<ul>
+<li>Javítva az AOTAutograd összeomlás a megkülönböztethető köztes termékek <code>no_grad</code> nézetein (<a href="https://github.com/pytorch/pytorch/pull/175673">#175673</a>)</li>
+<li>Javítva a helyben végzett ellenőrzések az autograd backward funkciókban a funkcionalizálás során (<a href="https://github.com/pytorch/pytorch/pull/177213">#177213</a>)</li>
+</ul>
+<h2>Induktor</h2>
+<ul>
+<li>Javítsa ki a <code>floordiv</code> induktor leengedését a vegyes előjelűség érdekében (Triton megoldás) (<a href="https://github.com/pytorch/pytorch/pull/175168">#175168</a>)</li>
+<li><code>Sm100CollectiveEpilogue</code> használata SM100-on (<a href="https://github.com/pytorch/pytorch/pull/175305">#175305</a>)</li>
+<li>A <code>aten.resize</code> javítása átfedő lépéses nézeteken (<a href="https://github.com/pytorch/pytorch/pull/176651">#176651</a>)</li>
+<li>A <code>ConstructorMoverPass</code> javítása a CPU helyőrző helyére a grafikon kimenetében, és vegyes eszközből álló pontszerű műveletek létrehozása (<a href="https://github.com/pytorch/pytorch/pull/176164">#176164</a>, <a href="https://github.com/pytorch/pytorch/pull/177646">#177646</a>)</li>
+<li>Használja a <code>VecMask::from</code>-t skalármaszkokhoz a CPU-kódolóban (<a href="https://github.com/pytorch/pytorch/pull/178148">#178148</a>)</li>
+<li>Javítsa ki a <code>triton_main_loop_scaled_mm</code> sablont a megfelelő méretarányú recept használatához (<a href="https://github.com/pytorch/pytorch/pull/178005">#178005</a>)</li>
+<li>A <code>cpp_wrapper</code> elévült fordítási állapotának javítása a <code>fresh_cache</code> alaphelyzetbe állításakor (<a href="https://github.com/pytorch/pytorch/pull/178162">#178162</a>)</li>
+<li>Int64 indexelés javítása &gt;65 000 M/N méretnél (<a href="https://github.com/pytorch/pytorch/pull/172925">#172925</a>)</li>
+<li>Javítsa ki a BMM Triton sablon <code>grid_y</code> túlcsordultságát nagy kötegelt elsötétítésekhez és i32 túlcsordulást a sablon kernel aláírásában a nagy tárolási eltolásokhoz (<a href="https://github.com/pytorch/pytorch/pull/178617">#178617</a>, <a href="https://github.com/pytorch/pytorch/pull/179333">#179333</a>)</li>
+<li>Javítsa ki a <code>remove_no_ops</code> hibásan kiküszöbölő műveleteit mutált értékeken (<a href="https://github.com/pytorch/pytorch/pull/174938">#174938</a>)</li>
+<li>Javítsa ki a negatív-nulla konstans kódot a Triton háttérprogramhoz (<a href="https://github.com/pytorch/pytorch/pull/176035">#176035</a>)</li>
+<li>Javítsa ki a koordináta süllyedés tuner hibásan újrafutó meleg gyorsítótárban (<a href="https://github.com/pytorch/pytorch/pull/173391">#173391</a>)</li>
+<li>Javítsa ki a BF16/FP16 skalár-összehasonlítást, hogy megfeleljen (<a href="https://github.com/pytorch/pytorch/pull/175807">#175807</a>)</li>
+<li>Védekezésképpen ellenőrizze, hogy a <code>name</code> a <code>buffer_read_counts</code>-ben van-e a hozzáférés előtt (<a href="https://github.com/pytorch/pytorch/pull/171245">#171245</a>)</li>
+<li>Javítsa ki a <code>SyntaxError</code> cpp-wrappert, ha a Triton kernelben docstringek vannak (<a href="https://github.com/pytorch/pytorch/pull/176796">#176796</a>)</li>
+<li>A <code>fallback_random</code> lemorzsolódási lépések eltérésének javítása (<a href="https://github.com/pytorch/pytorch/pull/177077">#177077</a>)</li>
+<li>A <code>AssertionError</code> javítása a <code>ForeachKernelSchedulerNode</code> hurok átrendezésében az egyesítés után (<a href="https://github.com/pytorch/pytorch/pull/176849">#176849</a>)</li>
+<li>Javítsa ki a <code>floordiv</code> helytelen kerekítését (<a href="https://github.com/pytorch/pytorch/pull/177926">#177926</a>)</li>
+<li>Az AMD <code>persistent_mm_template</code> kiválasztásával kapcsolatos probléma megoldása (<a href="https://github.com/pytorch/pytorch/pull/178178">#178178</a>)</li>
+<li>A <code>max_autotune</code> pont szerinti konfigurációinak tartalmazniuk kell a <code>max_autotune_pointwise</code> pont szerinti konfigurációkat (<a href="https://github.com/pytorch/pytorch/pull/177995">#177995</a>)</li>
+<li>A <code>num_warps</code> javítása, ha a max_autotune engedélyezve van a HIP-en (<a href="https://github.com/pytorch/pytorch/pull/178023">#178023</a>)</li>
+<li>Javítsa ki a <code>nn.Dropout</code> pontossági eltéréseit a Triton és a fáklya megvalósításai között (<a href="https://github.com/pytorch/pytorch/pull/178843">#178843</a>)</li>
+<li>Javítsa ki a zéró osztóval rendelkező <code>floor_divide</code> egész szám (<a href="https://github.com/pytorch/pytorch/pull/178016">#178016</a>) szorgalmas/összeállított eltérését</li>
+<li>1D torzítás elfogadása az addmm Aten heurisztikában a ROCm-en (<a href="https://github.com/pytorch/pytorch/pull/179087">#179087</a>)</li>
+<li>Javítsa ki a <code>randn_like</code> inkonzisztenciát az eager és a fordítás között a <code>fallback_random=True</code>-vel (<a href="https://github.com/pytorch/pytorch/pull/177994">#177994</a>)</li>
+<li>Javítsa ki a <code>MetalScheduling</code> konstruktort az MPSInductorban (<a href="https://github.com/pytorch/pytorch/pull/179646">#179646</a>)</li>
+<li>Megakadályozza a keresztirányú behelyezést és a memóriatervezési puffer újrafelhasználását a felhasználói adatfolyamokhoz (<a href="https://github.com/pytorch/pytorch/pull/178548">#178548</a>, <a href="https://github.com/pytorch/pytorch/pull/178549">#178549</a>)</li>
+<li>A <code>argmax</code>/<code>argmin</code> hibás indexeket visszaadó logikai tenzorok javítása a CUDA-n (<a href="https://github.com/pytorch/pytorch/pull/174076">#174076</a>)</li>
+<li>A sugárzott tenzorok blokkmutató-előrehaladásának javítása (<a href="https://github.com/pytorch/pytorch/pull/175008">#175008</a>)</li>
+<li>Maszkolt vektorizálás javítása az Inductor C++ háttérprogramhoz (<a href="https://github.com/pytorch/pytorch/pull/174648">#174648</a>)</li>
+<li>Javítsa ki a gyűjtőhelyes NaN-kezelést a Triton codegenben és a Pallas <code>sign</code>-ben, hogy megfeleljen a PyTorch NaN szemantikának (<a href="https://github.com/pytorch/pytorch/pull/176579">#176579</a>, <a href="https://github.com/pytorch/pytorch/pull/176814">#176814</a>)</li>
+<li>A <code>UnicodeDecodeError</code> javítása a Triton deepwise conv sablonban (<a href="https://github.com/pytorch/pytorch/pull/176484">#176484</a>)</li>
+<li>Kezelje a 0 méretű méreteket a Pallas codegenben (<a href="https://github.com/pytorch/pytorch/pull/176813">#176813</a>)</li>
+<li>A <code>torch._check</code> oszthatósági terjedésének javítása a Triton <code>tt.divisibility</code>-re (<a href="https://github.com/pytorch/pytorch/pull/175755">#175755</a>)</li>
+<li>A SIGSEGV javítása az AMD RDNA-n (Wave32) az eltávolított redukciós maszkokból az állandó kernelekben (<a href="https://github.com/pytorch/pytorch/pull/176269">#176269</a>)</li>
+<li>Pallas: javítsa ki a nem stride-1 redukciókat, és akadályozza meg az inkompatibilis redukciós fúziót (<a href="https://github.com/pytorch/pytorch/pull/176489">#176489</a>)</li>
+<li>A <code>block_ptr</code> tároló dtype javítása a helyben mutált pufferekhez (<a href="https://github.com/pytorch/pytorch/pull/177860">#177860</a>)</li>
+<li>A Triton <code>constexpr</code> konstanskezelésének javítása (<a href="https://github.com/pytorch/pytorch/pull/172354">#172354</a>)</li>
+<li>Javítsa ki az induktor visszahelyezését a bool shadowing (<code>'bool' object not callable</code>) (<a href="https://github.com/pytorch/pytorch/pull/176090">#176090</a>)</li>
+<li>Javítsa ki a <code>_split_iteration_ranges</code> induktor hangtalanul csökkenő méreteit (<a href="https://github.com/pytorch/pytorch/pull/177673">#177673</a>)</li>
+<li>Javítsa meg a <code>sym_sum</code> süllyesztést a varargok fogadásához (<a href="https://github.com/pytorch/pytorch/pull/178661">#178661</a>)</li>
+<li>A <code>bias_addmm</code> javítása AMD-hez (<a href="https://github.com/pytorch/pytorch/pull/178929">#178929</a>)</li>
+<li>Határozzon meg egy háttér nélküli szeletméret-szimbólumot, amikor a határok a nyomkövetés után igazolhatóvá válnak (<a href="https://github.com/pytorch/pytorch/pull/178897">#178897</a>)</li>
+<li>Adja hozzá a <code>isinf()</code>-t a <code>Float8_e4m3fn</code>-hez, hogy kijavítsa a <code>nan_asserts</code> összeomlását fp8 bemenetekkel (<a href="https://github.com/pytorch/pytorch/pull/160641">#160641</a>)</li>
+<li>Javítsa ki a nullával való osztást a Triton kernelindítóban, amikor <code>Grid2DWithYZOverflow</code> (<a href="https://github.com/pytorch/pytorch/pull/178878">#178878</a>)</li>
+<li>A felhasználói kernel összeolvadásának megakadályozása nem egységes epilógusokkal (<a href="https://github.com/pytorch/pytorch/pull/179735">#179735</a>)</li>
+<li><code>torch.cond</code> (<a href="https://github.com/pytorch/pytorch/pull/179457">#179457</a>) megrendelésének megőrzése</li>
+<li>A felhasználói kernel epilógus-fúziója által okozott teljesítményregresszió javítása (<a href="https://github.com/pytorch/pytorch/pull/176772">#176772</a>)</li>
+<li>Javítsa ki a <code>torch.compile</code> teljesítményregresszióját a <code>cumprod</code> visszafelé (<a href="https://github.com/pytorch/pytorch/pull/170388">#170388</a>)</li>
+<li><code>lazy_triton_compile.h</code> felvétele az XPU <code>cpp_wrapper</code> fejlécébe (<a href="https://github.com/pytorch/pytorch/pull/180815">#180815</a>)</li>
+<li>Javítsa ki a cudagraphs kompatibilitását az aktuális adatfolyammal (<a href="https://github.com/pytorch/pytorch/pull/180916">#180916</a>)</li>
+<li>A natív API bélyegző visszaállítása a BMM külső termékhez (<a href="https://github.com/pytorch/pytorch/pull/181658">#181658</a>)</li>
+<li>A dinamikus alakzatcsempével kapcsolatos probléma megoldása (<a href="https://github.com/pytorch/pytorch/pull/181795">#181795</a>)</li>
+<li>Kerülje el a nyers adatfolyam-nevek ütközését az induktorban (<a href="https://github.com/pytorch/pytorch/pull/182178">#182178</a>)</li>
+</ul>
+<h2>Idő előtti induktor (AOTI)</h2>
+<ul>
+<li>Javítsa ki az AOTI hibás betöltéseit a logikai tenzor mutatóiból a felhasználó által definiált Triton kernelekben (<a href="https://github.com/pytorch/pytorch/pull/176353">#176353</a>)</li>
+<li>Javítsa ki a lusta fordítási kernelállapot-ütközéseket a modulok között azáltal, hogy modulonként állítja be a globális helyett (<a href="https://github.com/pytorch/pytorch/pull/178163">#178163</a>)</li>
+<li>Kifejezés-beágyazási korlát javítása a cpp-wrapperben, ha a kombinált kernel túl nagy lesz (<a href="https://github.com/pytorch/pytorch/pull/180217">#180217</a>)</li>
+<li>Javítsa meg a konst hajtogatást a <code>run_single_threaded</code>-ben (<a href="https://github.com/pytorch/pytorch/pull/174998">#174998</a>)</li>
+<li>Javítsa ki az AOTI Eager gyorsítótárat, hogy az első fordítás után feltöltse a memórián belüli gyorsítótárat, elkerülve az ismétlődő lemez-körutazásokat minden küldésnél (<a href="https://github.com/pytorch/pytorch/pull/176017">#176017</a>)</li>
+<li>Javítsa ki a SIGPE-t további ellenőrző logikák hozzáadásával a kódolóhoz (<a href="https://github.com/pytorch/pytorch/pull/170669">#170669</a>)</li>
+<li>Javítsa ki a karcok méretét a TMA-nál C++-csomagolásban (<a href="https://github.com/pytorch/pytorch/pull/175385">#175385</a>)</li>
+<li><code>int64_t</code> típusdeklaráció kiadása a kernel számváltozóihoz (<a href="https://github.com/pytorch/pytorch/pull/176922">#176922</a>)</li>
+<li>Javítsa ki a CPP burkoló lusta fordítását skalár tenzor argokhoz (<a href="https://github.com/pytorch/pytorch/pull/178478">#178478</a>)</li>
+<li>Triton kernel adatfolyam javítása felhasználói adatfolyam-kontextusokhoz (<a href="https://github.com/pytorch/pytorch/pull/178547">#178547</a>)</li>
+</ul>
+<h2>torch.fx</h2>
+<ul>
+<li>Javítsa meg a <code>get_source_partitioner</code> élházát (<a href="https://github.com/pytorch/pytorch/pull/175935">#175935</a>)</li>
+<li>Javítsa ki az átlátszatlan objektumok értéktípusainak <code>make_fx</code> kezelését, hogy az értékek a dinamó viselkedésével összhangban legyenek beillesztve a grafikonba (<a href="https://github.com/pytorch/pytorch/pull/178036">#178036</a>)</li>
+<li>Javítsa ki a <code>meta[&quot;val&quot;]</code> elemet, amely nem lett feltöltve a rekonstruált átlátszatlan csomópontokhoz, és megoldja a particionálási osztályozási problémákat (<a href="https://github.com/pytorch/pytorch/pull/179660">#179660</a>)</li>
+<li>Javítsa ki a <code>repeat_interleave</code> fx grafikont, hogy futtatható legyen (<a href="https://github.com/pytorch/pytorch/pull/177909">#177909</a>)</li>
+<li>Javítsa ki a fuse_by_partitions összeomlást, amikor a partíciónak nincs külső kimenete (<a href="https://github.com/pytorch/pytorch/pull/175203">#175203</a>)</li>
+<li>A set_stack_trace javítása (<a href="https://github.com/pytorch/pytorch/pull/177332">#177332</a>)</li>
+<li>Kezelje a gyenge hivatkozási objektumokat a GraphPicklerben végzett gráf sorosítása során (<a href="https://github.com/pytorch/pytorch/pull/178190">#178190</a>)</li>
+<li>Javítsa ki a vízszintes fúziós hibát, és adjon hozzá partícióteszteket a regionális induktorokhoz (<a href="https://github.com/pytorch/pytorch/pull/178421">#178421</a>)</li>
+</ul>
+<h2>torch.export</h2>
+<ul>
+<li>Az export szerializálás javítása a nem használt <code>List[Tensor]</code> kimenetek kezeléséhez (<a href="https://github.com/pytorch/pytorch/pull/176677">#176677</a>)</li>
+<li>Az MPS SDPA meta kernel javítása az adatfüggő elágazás elkerülése érdekében (<a href="https://github.com/pytorch/pytorch/pull/177620">#177620</a>)</li>
+<li>A <code>torch.export.unflatten</code> <code>KeyError</code> javítása, ha az FQN modulok <code>@N</code> utótagokat tartalmaznak (<a href="https://github.com/pytorch/pytorch/pull/179278">#179278</a>)</li>
+<li>Javítsa ki a <code>run_decompositions()</code> hibáját egyéni műveleteknél <code>List[List[Tensor]]</code> argumentumokkal (<a href="https://github.com/pytorch/pytorch/pull/176355">#176355</a>)</li>
+<li><code>torch.quantile</code> <code>DataDependentOutputException</code> hiba javítása (<a href="https://github.com/pytorch/pytorch/pull/174859">#174859</a>)</li>
+<li>A <code>isin</code> felbontásának javítása szimbolikus alakzatok használatával (<a href="https://github.com/pytorch/pytorch/pull/178076">#178076</a>)</li>
+</ul>
+<h2>Kvantálás</h2>
+<ul>
+<li>Javítsa ki az aktiválási kvantálást, amely duplikált visszafelé mutató helyőrzőket hoz létre (<a href="https://github.com/pytorch/pytorch/pull/180287">#180287</a>)</li>
+</ul>
+<h2>JIT</h2>
+<ul>
+<li>Hangtalanított CPython 3.13.8 <code>inspect.getsourcelines()</code> hiba (<a href="https://github.com/pytorch/pytorch/pull/179066">#179066</a>)</li>
+<li>Javított adatverseny az átláthatatlan típusú nyilvántartásban (<a href="https://github.com/pytorch/pytorch/pull/175694">#175694</a>)</li>
+<li>Javított xplat build: használja közvetlenül a <code>PyObjectType::get()</code>-t (<a href="https://github.com/pytorch/pytorch/pull/178786">#178786</a>)</li>
+</ul>
+<h2>Functorch</h2>
+<ul>
+<li>Javítva a <code>grad</code>/<code>vjp</code>/<code>jvp</code> nullákat visszaadó <code>inference_mode</code> alatt (<a href="https://github.com/pytorch/pytorch/pull/177596">#177596</a>)</li>
+<li>Javítva a <code>vmap</code> kötegelt szabályok a <code>group_norm</code> visszafelé mutató operátorhoz (<a href="https://github.com/pytorch/pytorch/pull/176272">#176272</a>)</li>
+<li>[functorch] A dupla felbukkanás javítása a popDynamicLayerStackToDepth-ben (<a href="https://github.com/pytorch/pytorch/pull/177585">#177585</a>)</li>
+</ul>
+<h2>torch.func</h2>
+<ul>
+<li>Javítva a szóródási hibaüzenetek az inplace műveleteknél (<a href="https://github.com/pytorch/pytorch/pull/179420">#179420</a>)</li>
+</ul>
+<h2>Komponálás</h2>
+<ul>
+<li>Fix lépéskezelés az FFT metaregisztrációkban (<a href="https://github.com/pytorch/pytorch/pull/175731">#175731</a>)</li>
+<li>Javítva a kivételüzenetek, amelyek sorokban jelennek meg formázott karakterláncok helyett (<a href="https://github.com/pytorch/pytorch/pull/175957">#175957</a>)</li>
+<li>Javítva a <code>one_hot</code> futásidejű hiba (<a href="https://github.com/pytorch/pytorch/pull/177160">#177160</a>)</li>
+<li>Hibás bool-in-konverzió javítása a szimbolikus nyomkövetésben (<a href="https://github.com/pytorch/pytorch/pull/177178">#177178</a>)</li>
+<li>Megőrzött skalár <code>item()</code> szemantika 1-es méretű tenzorokhoz (<a href="https://github.com/pytorch/pytorch/pull/177270">#177270</a>)</li>
+<li>Javítva a <code>_build_proxy_for_sym_expr</code> az n-ary <code>sympy.Add</code>-hez a <code>torch.sym_sum</code>-hez való hozzárendeléssel (<a href="https://github.com/pytorch/pytorch/pull/175398">#175398</a>)</li>
+</ul>
+<h2>FX</h2>
+<ul>
+<li>Javítsa ki a feladás kihagyása miatt okozott <code>MetaProxy</code> hibát (<a href="https://github.com/pytorch/pytorch/pull/181170">#181170</a>)</li>
+<li><code>FakeScriptObject</code> megőrzése érték típusú opakokhoz (<a href="https://github.com/pytorch/pytorch/pull/181454">#181454</a>)</li>
+</ul>
+<h1>Teljesítmény</h1>
+<h2>Mérnöki kiadás</h2>
+<ul>
+<li>Adjon hozzá determinisztikus módot az összehasonlító teljesítménytesztekhez (<a href="https://github.com/pytorch/pytorch/pull/178233">#178233</a>)</li>
+<li>Javítsa ki az addmm részfolyamat benchmark összeomlását az input_reorder segítségével (<a href="https://github.com/pytorch/pytorch/pull/177930">#177930</a>)</li>
+<li>Támogatás nélküli teljesítményteszt hozzáadása az induktor időszakosához (<a href="https://github.com/pytorch/pytorch/pull/177034">#177034</a>)</li>
+</ul>
+<h2>Autograd</h2>
+<ul>
+<li>Használt, nem blokkoló másolat a <code>save_on_cpu</code> csomagtartóban a gyorsabb aktiválás kitöltés érdekében (<a href="https://github.com/pytorch/pytorch/pull/175421">#175421</a>)</li>
+</ul>
+<h2>Lineáris algebra</h2>
+<ul>
+<li>Továbbfejlesztett <code>torch.cholesky_solve</code> teljesítmény a CUDA kötegelt bemeneteihez a cuSolveren keresztül (<a href="https://github.com/pytorch/pytorch/pull/175898">#175898</a>)</li>
+</ul>
+<h2>fáklya.nn</h2>
+<ul>
+<li>A <code>interpolate</code> NEON implementációja hozzáadva a bilineáris/bicubic rendszerhez antialias csatornákon. Utolsó RGB képek az ARM-en (<a href="https://github.com/pytorch/pytorch/pull/176217">#176217</a>)</li>
+<li>Párhuzamos <code>upsample_bicubic2d</code> köteg/csatorna méretek között – 4–43-szoros gyorsítás a VLM-pozíció beágyazásának átméretezéséhez (<a href="https://github.com/pytorch/pytorch/pull/174578">#174578</a>)</li>
+<li>A <code>multi_head_attention_forward</code> elején felszabadított q, k, v a csúcsmemóriahasználat csökkentése érdekében (<a href="https://github.com/pytorch/pytorch/pull/178452">#178452</a>)</li>
+</ul>
+<h2>Foreach</h2>
+<ul>
+<li>Növelje a kernel argumentum méretét 4 KB-ra -&gt; 32 KB-ra CUDA 13+ esetén (<a href="https://github.com/pytorch/pytorch/pull/178641">#178641</a>)</li>
+<li>Adjon hozzá többtenzoros gyorsútvonalat a p=0 normához (<a href="https://github.com/pytorch/pytorch/pull/179869">#179869</a>)</li>
+</ul>
+<h2>Ritka</h2>
+<ul>
+<li>Csökkentett processzorterhelés ritka műveleteknél a jobb teljesítmény érdekében (<a href="https://github.com/pytorch/pytorch/pull/179193">#179193</a>)</li>
+<li>Kisebb teljesítményjavítások a <code>torch.bmm(COO, Dense)</code> (<a href="https://github.com/pytorch/pytorch/pull/175347">#175347</a>) esetében</li>
+</ul>
+<h2>Elosztott</h2>
+<ul>
+<li>A <code>AsyncMM.cu</code> teljesítményének javítása a redundáns IO/számítás elkerülésével a <code>ElementC</code> üres típuson keresztül (<a href="https://github.com/pytorch/pytorch/pull/178653">#178653</a>)</li>
+<li>Javítja a kontextusban a párhuzamos fej-farok terheléselosztó indexek létrehozási teljesítményét (akár 1555-szörös gyorsulás 1 millió sorozathossz esetén) (<a href="https://github.com/pytorch/pytorch/pull/178199">#178199</a>)</li>
+<li>A tenzor-allokáció keresésének javítása az NCCL szimmetrikus memóriában (<a href="https://github.com/pytorch/pytorch/pull/176744">#176744</a>)</li>
+<li>Kerülje el a két szondát, amikor fogantyút helyez be a SymmMem gyorsítótárba (<a href="https://github.com/pytorch/pytorch/pull/177463">#177463</a>)</li>
+</ul>
+<h2>Elosztott ellenőrzőpont (DCP)</h2>
+<ul>
+<li>A DCP konszolidációs I/O optimalizálása távoli csatlakoztatáshoz (~2 órától 35 másodpercig) (<a href="https://github.com/pytorch/pytorch/pull/175762">#175762</a>)</li>
+</ul>
+<h2>DTensor</h2>
+<ul>
+<li>A DTensor teljesítményének javítása a <code>torch.cat</code> és a pytree műveleteknél (<a href="https://github.com/pytorch/pytorch/pull/174879">#174879</a>)</li>
+<li>Hagyja ki a <code>total_weight</code> szükségtelen teljes csökkentését a DTensorban <code>nll_loss_backward</code> <code>reduction='sum'</code> esetén (<a href="https://github.com/pytorch/pytorch/pull/177233">#177233</a>)</li>
+<li><code>DecompStrategy</code> gyorsítótár és hamis háló a DTensorban (<a href="https://github.com/pytorch/pytorch/pull/175205">#175205</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel (FSDP)</h2>
+<ul>
+<li>Használja a SymmMem-et a szóródás csökkentésére az FSDP-ben (<a href="https://github.com/pytorch/pytorch/pull/177111">#177111</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel2 (FSDP2)</h2>
+<ul>
+<li>Az FSDP2-paraméter FQN-keresésének javítása kvadratikusról lineárisra (<a href="https://github.com/pytorch/pytorch/pull/174675">#174675</a>)</li>
+<li>Átfedés FSDP2 szóráscsökkentés a paraméterenkénti háló kiszámításával (<a href="https://github.com/pytorch/pytorch/pull/177319">#177319</a>)</li>
+<li>Gyorsítótáraz FSDP2 <code>shard_mesh</code> az ismételt submesh létrehozásának elkerülése érdekében (<a href="https://github.com/pytorch/pytorch/pull/179655">#179655</a>)</li>
+</ul>
+<h2>CPU aarch64</h2>
+<ul>
+<li>Adja hozzá a TLS <code>stack_bounds</code>-t a drága olvasások elkerülése érdekében (<a href="https://github.com/pytorch/pytorch/pull/181137">#181137</a>)</li>
+</ul>
+<h2>CUDA</h2>
+<ul>
+<li>Nyolc CUDA-heurisztika frissítése (<a href="https://github.com/pytorch/pytorch/pull/175403">#175403</a>)</li>
+<li>[CUBLAS][Blackwell] 32 MiB-os cuBLAS-munkaterületek engedélyezése a Blackwellen (<a href="https://github.com/pytorch/pytorch/pull/175344">#175344</a>)</li>
+<li>[CUDA] [TELJESÍTMÉNY] Javítsa a <code>RowwiseScaledMM.cu</code> teljesítményét a redundáns IO/számítás elkerülésével azáltal, hogy jelzi, hogy a <code>ElementC</code> típus érvénytelen (<a href="https://github.com/pytorch/pytorch/pull/178644">#178644</a>)</li>
+<li>[CUDA] [TELJESÍTMÉNY] Növelje a <code>ScaledGroupMM.cu</code> teljesítményét a redundáns IO/számítás elkerülésével azáltal, hogy jelzi, hogy a <code>ElementC</code> típus érvénytelen (<a href="https://github.com/pytorch/pytorch/pull/178325">#178325</a>)</li>
+<li>[CUDA][TensorIterator] A vektorizált elemenkénti kernel javítása: utasítás-gyorsítótár (<a href="https://github.com/pytorch/pytorch/pull/175336">#175336</a>)</li>
+<li>[pt] Reland vector8 vektorizálás (<a href="https://github.com/pytorch/pytorch/pull/176352">#176352</a>)</li>
+<li>Használja aminmax-ot a min és max kernel helyett a histc-ben (<a href="https://github.com/pytorch/pytorch/pull/178011">#178011</a>)</li>
+</ul>
+<h2>MPS</h2>
+<ul>
+<li>Újraimplementált <code>cross</code> egylépcsős fém kernelként (<a href="https://github.com/pytorch/pytorch/pull/175498">#175498</a>)</li>
+<li>Az MPSGraph <code>nonzero</code> natív fém előtag-összeg + szórásra cserélve (<a href="https://github.com/pytorch/pytorch/pull/178484">#178484</a>)</li>
+<li>A <code>RMSNorm</code> felgyorsítása MPS-en (<a href="https://github.com/pytorch/pytorch/pull/180173">#180173</a>)</li>
+<li>A <code>.item()</code> szinkronizálás eltávolítva a <code>_amp_non_finite_check_and_unscale_mps</code>-ből (<a href="https://github.com/pytorch/pytorch/pull/180267">#180267</a>)</li>
+</ul>
+<h2>ROCm</h2>
+<ul>
+<li>Közvetlen hozzáférés a GPU-skalárokhoz, ha a largeBar engedélyezve van, elkerülve a D2H-másolást (<a href="https://github.com/pytorch/pytorch/pull/177023">#177023</a>)</li>
+<li>TopK kezelői teljesítmény javítása RadixSelect előlehívással (<a href="https://github.com/pytorch/pytorch/pull/174897">#174897</a>, <a href="https://github.com/pytorch/pytorch/pull/177149">#177149</a>, <a href="https://github.com/pytorch/pytorch/pull/178188">#178188</a>, <a href="https://github.com/pytorch/pytorch/pull/174837">#174837</a>)</li>
+<li>Továbbfejlesztett kernelhurok kibontása a fordító kihasználásával (<a href="https://github.com/pytorch/pytorch/pull/177697">#177697</a>)</li>
+<li>Távolítsa el a drága kerítés szükségességét a normalizációs kernelben (<a href="https://github.com/pytorch/pytorch/pull/175286">#175286</a>)</li>
+<li>Kerülje a kettős öntést a ReduceLogicKernelben (<a href="https://github.com/pytorch/pytorch/pull/176132">#176132</a>)</li>
+<li>A group_gemm mezőben használjon új kernelt minden K egyenlő esethez (<a href="https://github.com/pytorch/pytorch/pull/173502">#173502</a>)</li>
+<li>Használjon BFloat16 natív hardver típusú öntést (<a href="https://github.com/pytorch/pytorch/pull/178814">#178814</a>)</li>
+<li>Használjon optimalizált csempézett kernelt a LayerNorm gamma béta visszamenőleges verziójához (<a href="https://github.com/pytorch/pytorch/pull/179019">#179019</a>)</li>
+<li>Flex-Attention foglaltság hangolása gfx942-n head_dim 64/128/256 esetén (<a href="https://github.com/pytorch/pytorch/pull/176261">#176261</a>)</li>
+</ul>
+<h2>XPU</h2>
+<ul>
+<li>Távolítsa el a szükségtelen eszközök és gazdagép közötti szinkronizálást a <code>torch.nn.functional.one_hot</code> for XPU-ban a csak a CPU-n szükséges határellenőrzések kihagyásával (<a href="https://github.com/pytorch/pytorch/pull/179831">#179831</a>)</li>
+<li>GEMM-konfigurációk hozzáadása az XPU automatikus hangolási heurisztikájához (<a href="https://github.com/pytorch/pytorch/pull/177647">#177647</a>)</li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>Gyorsabb védőburkolatok: <code>GUARD_VALUE_DISPATCH</code> küldőtábla, gyorsútvonal <code>requires_grad</code>, <code>DICT_NOT_CONTAINS</code>/<code>SET_NOT_CONTAINS</code>, <code>PyType_GetDict</code> a Python-n ≥3.12, szálbiztos védőburkolat a diktatúra-verzió általános követése és az optikai verziók optimalizálása az objektumokon, nincs újraköthető igazolvány (<a href="https://github.com/pytorch/pytorch/pull/176033">#176033</a>, <a href="https://github.com/pytorch/pytorch/pull/177158">#177158</a>, <a href="https://github.com/pytorch/pytorch/pull/176053">#176053</a>, <a href="https://github.com/pytorch/pytorch/pull/179170">#179170</a>, <a href="ZZPH1">#178703</a> <a href="https://github.com/pytorch/pytorch/pull/176643">#176643</a>, <a href="https://github.com/pytorch/pytorch/pull/175006">#175006</a>)</li>
+<li>Gyorsabb nyomkövetés: <code>tree_map_with_path</code>, állandóan hajtogatható <code>elementwise_dtypes</code>, <code>inline_invoke_subgraph</code> utókövetés, csak a megfigyelt mellékhatások esetén bocsát ki részgráf kimeneti intermediereket, dobja el a felesleges <code>realize_all</code>-t a <code>speculate_subgraph</code>-ben, hagyja ki a <code>SymInt</code>-t a ZZe-ben, és kerülje el a <code>SymInt</code>P-bezárást3 <code>_empty_create_subclass</code> (<a href="https://github.com/pytorch/pytorch/pull/174146">#174146</a>, <a href="https://github.com/pytorch/pytorch/pull/177743">#177743</a>, <a href="https://github.com/pytorch/pytorch/pull/176082">#176082</a>, <a href="https://github.com/pytorch/pytorch/pull/177368">#177368</a>, [#17677ZPHZ4]40 <a href="https://github.com/pytorch/pytorch/pull/175596">#175596</a>, <a href="https://github.com/pytorch/pytorch/pull/175660">#175660</a>)</li>
+</ul>
+<h2>AOTAutograd</h2>
+<ul>
+<li>Kihagyta a drága <code>debug_lines</code> számítást az AOT autograd gyorsítótárában (<a href="https://github.com/pytorch/pytorch/pull/179733">#179733</a>)</li>
+<li>A <code>ConfigModule._get_dict</code> felgyorsítása a felesleges munka elkerülésével (<a href="https://github.com/pytorch/pytorch/pull/179734">#179734</a>)</li>
+</ul>
+<h2>Induktor</h2>
+<ul>
+<li>Adja hozzá a <code>donate_graph_module</code> opciót a <code>standalone_compile</code>-hez, hogy elkerülje a grafikonmodulok további másolatait (<a href="https://github.com/pytorch/pytorch/pull/179910">#179910</a>)</li>
+<li>A többfelhasználós <code>F.pad</code> átírása <code>torch.cat</code>-re a nulla másolat érdekében (<a href="https://github.com/pytorch/pytorch/pull/177216">#177216</a>)</li>
+<li>ROCm: a FlexAttention folyamatának engedélyezése (<a href="https://github.com/pytorch/pytorch/pull/176676">#176676</a>)</li>
+<li>CPU: tegye a helyére a <code>remove_identity</code>-t, hogy következtetéseket lehessen levonni a <code>pre_grad_passes</code>-hez (<a href="https://github.com/pytorch/pytorch/pull/177805">#177805</a>)</li>
+<li>CPU: <code>round</code> és <code>to</code> biztosíték mennyiségben (<a href="https://github.com/pytorch/pytorch/pull/171699">#171699</a>)</li>
+<li>A merevkódolt OMP szálszámok javítása a <code>torch.compile</code>-ben (<a href="https://github.com/pytorch/pytorch/pull/170585">#170585</a>)</li>
+</ul>
+<h2>Idő előtti induktor (AOTI)</h2>
+<ul>
+<li>Kötegelt cubin-objektum konverzió a <code>.incbin</code> összeállítás használatával, drámai módon csökkentve az AOTI fordítási idejét sok Triton kernellel rendelkező modelleknél (például ~640-szeres gyorsulás a cubin beágyazási fázisban egy 4 rétegű MoE-nél 661 cubinnal) (<a href="1ZZZPH13">#1777864</a>)</li>
+<li>Párhuzamba állítja a PTX-fatbin fordítást, ha a <code>emit_multi_arch_kernel</code> engedélyezve van, így több percet takaríthat meg az AOTI exportálás során nagy modellek esetén (<a href="https://github.com/pytorch/pytorch/pull/177904">#177904</a>)</li>
+</ul>
+<h2>torch.fx</h2>
+<ul>
+<li>A négyzetes névgenerálás javítása a <code>_NamespaceBase.create_name</code>-ben, jelentősen javítva a sok csomópontot tartalmazó grafikonok teljesítményét (<a href="https://github.com/pytorch/pytorch/pull/176515">#176515</a>, <a href="https://github.com/pytorch/pytorch/pull/177217">#177217</a>)</li>
+<li>Egyéni megjegyzések terjesztése futásidejű állításokba (<a href="https://github.com/pytorch/pytorch/pull/170796">#170796</a>)</li>
+</ul>
+<h2>torch.export</h2>
+<ul>
+<li>Több exportált program mentésekor hagyja ki a duplikált tenzorsorosítást (<a href="https://github.com/pytorch/pytorch/pull/176880">#176880</a>)</li>
+</ul>
+<h2>ONNX</h2>
+<ul>
+<li>Optimalizált <code>_jit_pass_onnx_deduplicate_initializers</code> O(N^2) értékről O(N) értékre (<a href="https://github.com/pytorch/pytorch/pull/175888">#175888</a>)</li>
+</ul>
+<h2>JIT</h2>
+<ul>
+<li>Gyorsítótárazott <code>can_compile_class</code> és rövidzárlattípus-következtetés a ProcessGroup számára (<a href="https://github.com/pytorch/pytorch/pull/179396">#179396</a>)</li>
+</ul>
+<h2>Functorch</h2>
+<ul>
+<li>[FUNCTORCH] Használja a []-t a list() helyett a jobb teljesítmény érdekében (<a href="https://github.com/pytorch/pytorch/pull/175491">#175491</a>)</li>
+</ul>
+<h2>Komponálás</h2>
+<ul>
+<li>A felbontott <code>mm</code>/<code>addmm</code> pontszerű szorzás, ha K==1, ami akár 1,55-szörös gyorsulást eredményez a külső szorzathoz hasonló mátrixszorzásokhoz (<a href="https://github.com/pytorch/pytorch/pull/175825">#175825</a>)</li>
+<li>Továbbfejlesztett nyomkövetési sebesség a <code>aggressive_guard_free_semantics</code> konfigurációs jelzővel (<a href="https://github.com/pytorch/pytorch/pull/174654">#174654</a>)</li>
+<li>Csökkentett küszöbérték a <code>sympy.factor</code> hívásához 50-re, elkerülve a drága szimbolikus egyszerűsítést a nagy kifejezéseknél (<a href="https://github.com/pytorch/pytorch/pull/177779">#177779</a>)</li>
+<li>SymNode-onkénti kifejezés-gyorsítótár hozzáadva, csökkentve a redundáns szimbolikus számításokat (<a href="https://github.com/pytorch/pytorch/pull/175353">#175353</a>)</li>
+</ul>
+<h1>Dokumentáció</h1>
+<h2>Mérnöki kiadás</h2>
+<ul>
+<li>Az áthelyezett/törölt fájlok hiányzó dokumentumátirányításainak automatikus észlelése (<a href="https://github.com/pytorch/pytorch/pull/173805">#173805</a>)</li>
+<li><code>.nojekyll</code> fájl létrehozásának hozzáadása a CPP doc push scriptben (<a href="https://github.com/pytorch/pytorch/pull/179721">#179721</a>)</li>
+<li>Egyszerűsítse a linux-docs feladat feltételeit (<a href="https://github.com/pytorch/pytorch/pull/180391">#180391</a>)</li>
+<li>A <code>llms-full.txt</code> kihagyása a Sphinx összeállítása során, és éjszakai lenyomással generálja (<a href="https://github.com/pytorch/pytorch/pull/181070">#181070</a>)</li>
+<li><code>llms-full.txt</code> letiltása (<a href="https://github.com/pytorch/pytorch/pull/181141">#181141</a>)</li>
+<li>Hivatkozás javítása a C++ zseblámpa stabil dokumentumokhoz (<a href="https://github.com/pytorch/pytorch/pull/181613">#181613</a>)</li>
+<li>Használjon teljes klónt a dokumentumok összeállításához az éjszakai leállás kijavításához (<a href="https://github.com/pytorch/pytorch/pull/181661">#181661</a>)</li>
+<li>Adjon hozzá fizetési módot a setup-linux művelethez (<a href="https://github.com/pytorch/pytorch/pull/181702">#181702</a>)</li>
+<li>A dokumentumok összeállítása azonos viselkedésű <code>push=true</code> és <code>push=false</code> esetén (<a href="https://github.com/pytorch/pytorch/pull/181921">#181921</a>)</li>
+<li>Csökkentse az oldalsáv navigációs méretét a generált API oldalakon (<a href="https://github.com/pytorch/pytorch/pull/181943">#181943</a>)</li>
+</ul>
+<h2>Python Frontend</h2>
+<ul>
+<li>Dokumentált <code>get_device_capability</code> és tisztázott támogatott dtípusok (<a href="https://github.com/pytorch/pytorch/pull/178397">#178397</a>)</li>
+<li>Elírási hiba javítása a <code>index_copy</code> dokumentumban (<a href="https://github.com/pytorch/pytorch/pull/175843">#175843</a>)</li>
+<li>Frissített <code>amax</code> dokumentum (<a href="https://github.com/pytorch/pytorch/pull/175863">#175863</a>)</li>
+<li>Frissített <code>take_along_dim</code> dokumentum (<a href="https://github.com/pytorch/pytorch/pull/175844">#175844</a>)</li>
+</ul>
+<h2>fáklya.nn</h2>
+<ul>
+<li>Javítva a varlen figyelem docstring (<a href="https://github.com/pytorch/pytorch/pull/175261">#175261</a>)</li>
+<li>Javítva az eszköz eltérés a <code>scaled_dot_product_attention</code> docstring példában (<a href="https://github.com/pytorch/pytorch/pull/178684">#178684</a>)</li>
+<li>A hibás <code>attn_mask</code> alak javítása a <code>scaled_dot_product_attention</code> dokumentumokban (<a href="https://github.com/pytorch/pytorch/pull/177999">#177999</a>)</li>
+<li>Tisztázott <code>RMSNorm</code> <code>eps</code> paraméter alapértelmezett viselkedése (<a href="https://github.com/pytorch/pytorch/pull/173887">#173887</a>)</li>
+<li>Továbbfejlesztett <code>Conv2d</code> dokumentumok: pontosított matematikai változó a paraméterleképezéshez és rögzített keresztkorrelációs kapcsolat (<a href="https://github.com/pytorch/pytorch/pull/178965">#178965</a>)</li>
+</ul>
+<h2>fáklya.optim</h2>
+<ul>
+<li>Adjon hozzá minimális használati példát a Muon-optimalizáló dokumentumhoz (#177029) (<a href="https://github.com/pytorch/pytorch/pull/177262">#177262</a>)</li>
+</ul>
+<h2>C++ Frontend</h2>
+<ul>
+<li>Továbbfejlesztett stabil ABI-dokumentumok csak a fejléceket tartalmazó küldési makrókhoz és a <code>STD_TORCH_CHECK</code>-hez (<a href="https://github.com/pytorch/pytorch/pull/177996">#177996</a>, <a href="https://github.com/pytorch/pytorch/pull/177997">#177997</a>)</li>
+<li>Átstrukturált C++-dokumentumok (<a href="https://github.com/pytorch/pytorch/pull/174096">#174096</a>)</li>
+</ul>
+<h2>Elosztott</h2>
+<ul>
+<li>Dokumentálja az FSDP2 kommunikációs csoportosítását és ütemezési szemantikáját (<a href="https://github.com/pytorch/pytorch/pull/176318">#176318</a>)</li>
+</ul>
+<h2>CUDA</h2>
+<ul>
+<li>[Elírás] ot -&gt; ide: (<a href="https://github.com/pytorch/pytorch/pull/179265">#179265</a>)</li>
+<li>[BE] Tesor -&gt; Tensor (<a href="https://github.com/pytorch/pytorch/pull/175061">#175061</a>)</li>
+<li>[Elírási hiba] Csendes -&gt; Eléggé (<a href="https://github.com/pytorch/pytorch/pull/179266">#179266</a>)</li>
+<li>Nyilvános API-k dokumentálása Claude-készség segítségével (<a href="https://github.com/pytorch/pytorch/pull/175578">#175578</a>)</li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>A <code>nonstrict_trace</code> dokumentációjának javítása (<a href="https://github.com/pytorch/pytorch/pull/172395">#172395</a>)</li>
+</ul>
+<h2>AOTDiszpécser</h2>
+<ul>
+<li>Dokumentált támogatott bemeneti és kimeneti dtype-ok egyéni műveletekhez (<a href="https://github.com/pytorch/pytorch/pull/175452">#175452</a>)</li>
+</ul>
+<h2>Induktor</h2>
+<ul>
+<li>Javítsa ki a helytelen orvoslási utasításokat a cudagráfban, függőben lévő visszafelé irányuló figyelmeztetés (<a href="https://github.com/pytorch/pytorch/pull/176865">#176865</a>)</li>
+</ul>
+<h2>torch.fx</h2>
+<ul>
+<li>Frissítse és javítsa a Cond operátor dokumentációját (<a href="https://github.com/pytorch/pytorch/pull/175419">#175419</a>)</li>
+</ul>
+<h1>Fejlesztők</h1>
+<h2>Mérnöki kiadás</h2>
+<ul>
+<li>A CXX_STANDARD frissítése C++20-ra a build célok között (<a href="https://github.com/pytorch/pytorch/pull/178343">#178343</a>)</li>
+<li>Távolítsa el a legacy_nvidia_driver kódot (<a href="https://github.com/pytorch/pytorch/pull/175363">#175363</a>)</li>
+<li>Az alapértelmezett CUDA ívlista módosítása sm_7.5-re (<a href="https://github.com/pytorch/pytorch/pull/175574">#175574</a>)</li>
+<li>Bináris build szkriptek áthelyezése <code>.circleci/</code>-ről <code>.ci/pytorch/</code>-re, és a régi másolatok törlése (<a href="https://github.com/pytorch/pytorch/pull/175930">#175930</a>, <a href="https://github.com/pytorch/pytorch/pull/175915">#175915</a>, <a href="https://github.com/pytorch/pytorch/pull/175917">#175917</a>)</li>
+<li>Adja hozzá az ARC futócímke-leképezési konfigurációját és a kísérlet támogatását a futómeghatározóhoz (<a href="https://github.com/pytorch/pytorch/pull/177803">#177803</a>, <a href="https://github.com/pytorch/pytorch/pull/177804">#177804</a>)</li>
+<li>Használjon sccache-t, ha elérhető a gyorsabb összeállításokhoz (<a href="https://github.com/pytorch/pytorch/pull/175556">#175556</a>)</li>
+<li>A nindzsa telepítésének szabványosítása PyPI-re (<a href="https://github.com/pytorch/pytorch/pull/179508">#179508</a>)</li>
+<li>Távolítsa el a régi OpenSSL 1.1.1k buildet (<a href="https://github.com/pytorch/pytorch/pull/179513">#179513</a>)</li>
+<li>Távolítsa el az elavult CentOS-7 hivatkozásokat (<a href="https://github.com/pytorch/pytorch/pull/179507">#179507</a>)</li>
+<li>Távolítsa el az UCC/UCX-t a Docker buildekből (<a href="https://github.com/pytorch/pytorch/pull/175607">#175607</a>)</li>
+</ul>
+<h2>Autograd</h2>
+<ul>
+<li>Regisztrált <code>numel</code>, <code>dim</code>, <code>get_device</code>, <code>storage_offset</code>, <code>is_contiguous</code> itt: <code>native_functions.yaml</code> (<a href="https://github.com/pytorch/pytorch/pull/177200">#177200</a>)</li>
+</ul>
+<h2>fáklya.nn</h2>
+<ul>
+<li>Flop regisztráció hozzáadva a varlen figyelemhez (<a href="https://github.com/pytorch/pytorch/pull/179500">#179500</a>)</li>
+</ul>
+<h2>Ritka</h2>
+<ul>
+<li>A <code>thrust/pair.h</code> szerepel minden olyan fordítási egységben, ahol a <code>thrust::pair</code> használatos (<a href="https://github.com/pytorch/pytorch/pull/169267">#169267</a>)</li>
+<li>Megvalósított ág- és védőburkolat-mentes párnázás+mul operátor a félig strukturált ritkasághoz (<a href="https://github.com/pytorch/pytorch/pull/177699">#177699</a>)</li>
+</ul>
+<h2>Készítsen előfelületet</h2>
+<ul>
+<li>A <code>CMAKE_CUDA_FLAGS</code> szerepel a buildbeállítások jelentésében (<a href="https://github.com/pytorch/pytorch/pull/175236">#175236</a>)</li>
+<li>Kényszerített C++20 XPU SYCL-eszközök összeállításához (<a href="https://github.com/pytorch/pytorch/pull/179497">#179497</a>)</li>
+</ul>
+<h2>Elosztott</h2>
+<ul>
+<li>Profilozási név hozzáadása az NCCL-kollektívákhoz (<a href="https://github.com/pytorch/pytorch/pull/173837">#173837</a>)</li>
+<li>Adja hozzá az NCCL gyűjtősorszámot (<code>seq_num</code>) a Kineto profilozó nyomkövetéséhez (<a href="https://github.com/pytorch/pytorch/pull/177148">#177148</a>)</li>
+<li><code>RECORD_PARAM_COMMS</code> hozzáadása a szimmetrikus memória CUDA műveletekhez a ProcessGroup metaadatokhoz a profilozó nyomokban (<a href="https://github.com/pytorch/pytorch/pull/178571">#178571</a>)</li>
+<li>Kollektívák aszinkron jelzőjének rögzítése a PyTorch végrehajtási nyomkövetésben (<a href="https://github.com/pytorch/pytorch/pull/169416">#169416</a>)</li>
+<li>TorchComms: Flight Recorder hibakereső szerver integráció és hook támogatás (<a href="https://github.com/pytorch/pytorch/pull/175270">#175270</a>, <a href="https://github.com/pytorch/pytorch/pull/175561">#175561</a>, <a href="https://github.com/pytorch/pytorch/pull/178359">#178359</a>)</li>
+<li>Refaktor <code>NCCLDevCommManager</code> API design (<a href="https://github.com/pytorch/pytorch/pull/177380">#177380</a>)</li>
+<li>ROCm: Használja a <code>amdsmi</code>-t a <code>rocmsmi</code> helyett a csomóponton belüli kommunikációhoz (<a href="https://github.com/pytorch/pytorch/pull/176506">#176506</a>)</li>
+<li>SymmMem: A CUDA higiéniájának javítása (<a href="https://github.com/pytorch/pytorch/pull/175616">#175616</a>)</li>
+<li>SymmMem: Használja a API gazdagépet az NCCL társmutató lekéréséhez (<a href="https://github.com/pytorch/pytorch/pull/176570">#176570</a>)</li>
+<li>Osztott <code>_BackendWrapper</code> importálás a <code>torchcomms._backend_wrapper</code> modulba (<a href="https://github.com/pytorch/pytorch/pull/177157">#177157</a>, <a href="https://github.com/pytorch/pytorch/pull/178352">#178352</a>)</li>
+<li>ROCm: Cpp/c10d egységtesztek engedélyezése (<a href="https://github.com/pytorch/pytorch/pull/169063">#169063</a>)</li>
+<li>Az FR-szkript javítása a nem ütemezett egyesített csoporthoz (<a href="https://github.com/pytorch/pytorch/pull/177076">#177076</a>)</li>
+</ul>
+<h2>DTensor</h2>
+<ul>
+<li><code>_dtensor::mesh_get_process_group</code> egyéni op. hozzáadása (<a href="https://github.com/pytorch/pytorch/pull/178116">#178116</a>)</li>
+<li>Egyéni művelet hozzáadása a lapított részháló-kereséshez a <code>compile_on_one_rank</code> nyomkövetés során (<a href="https://github.com/pytorch/pytorch/pull/178889">#178889</a>)</li>
+</ul>
+<h2>FullyShardedDataParallel2 (FSDP2)</h2>
+<ul>
+<li>Javítsa ki a <code>fully_shard</code> argumentumtípus-tippeket a jobb típusellenőrzési konzisztencia érdekében (<a href="https://github.com/pytorch/pytorch/pull/171574">#171574</a>)</li>
+</ul>
+<h2>MPS</h2>
+<ul>
+<li>Szabványos fém kernel összeállítás a <code>AsyncCompile</code> körül (<a href="https://github.com/pytorch/pytorch/pull/179838">#179838</a>)</li>
+<li>A MacOS14 előtti ellenőrzés eltávolítva a <code>MpsDeviceInterface</code>-ből (<a href="https://github.com/pytorch/pytorch/pull/175804">#175804</a>) <em>(hibás kategorizálásból)</em></li>
+</ul>
+<h2>XPU</h2>
+<ul>
+<li>C++20 kényszerítése XPU SYCL-eszközök összeállításához (<a href="https://github.com/pytorch/pytorch/pull/179497">#179497</a>, <a href="https://github.com/pytorch/pytorch/pull/179613">#179613</a>)</li>
+</ul>
+<h2>Dinamo</h2>
+<ul>
+<li>Repro/debug: <code>after_aot</code> repro-generátor a <code>fx_graph_runnable</code>-ben, a folytatási keret bájtkódjának kiíratása a <code>tlparse</code>-ben, és a korai előgraduális átmenet futtatása a <code>prepare_aot_module_simplified</code> előtt (<a href="https://github.com/pytorch/pytorch/pull/179657P">#179657</a>, <a href="https://github.com/pytorch/pytorch/pull/179657PH1">#</a>, <a href="38ZZ9">#</a>, <a href="https://github.com/pytorch/pytorch/pull/178394">#178394</a>)</li>
+<li>Vízvezetékek exportálása: dobjon le egy szükségtelen jelzőt a <code>dynamo_graph_capture_for_export</code>-ről, és támogassa a <code>torch._ops.Overload</code>-t (<a href="https://github.com/pytorch/pytorch/pull/175646">#175646</a>, <a href="https://github.com/pytorch/pytorch/pull/175647">#175647</a>)</li>
+</ul>
+<h2>AOTDiszpécser</h2>
+<ul>
+<li>Codegen <code>AOTDispatchSubclassWrapper</code> (<a href="https://github.com/pytorch/pytorch/pull/176741">#176741</a>)</li>
+<li>UUID-alapú gyorsítótár-kulcs támogatás hozzáadva a fokozatosság előtti egyéni bérletekhez (<a href="https://github.com/pytorch/pytorch/pull/177403">#177403</a>) <em>(hibás kategorizálásból)</em></li>
+</ul>
+<h2>Induktor</h2>
+<ul>
+<li>Refaktorálja a <code>autotune_select_algorithm</code>-t, hogy mindig a <code>(node, choice)</code> sorát adja vissza (<a href="https://github.com/pytorch/pytorch/pull/177181">#177181</a>)</li>
+<li>Minimális/maximális bemeneti távolság mutató hozzáadása az ütemező csomópontokhoz (<a href="https://github.com/pytorch/pytorch/pull/175730">#175730</a>)</li>
+<li>Refaktor <code>autoheuristic_use</code>/<code>collect</code>, amely megkönnyíti az AH konfigurálását/alapértelmezett beállítását a különböző műveletekhez (<a href="https://github.com/pytorch/pytorch/pull/180276">#180276</a>)</li>
+</ul>
+<h2>torch.fx</h2>
+<ul>
+<li>Típusjegyzetek hozzáadása a fáklya/fx mag típusokhoz (<a href="https://github.com/pytorch/pytorch/pull/179590">#179590</a>)</li>
+<li>Típusjegyzetek hozzáadása a torch/fx <code>operator_schemas</code> és <code>subgraph_rewriter</code>-hez (<a href="https://github.com/pytorch/pytorch/pull/179761">#179761</a>)</li>
+<li>Típusjegyzetek hozzáadása a <code>torch/fx/experimental/migrate_gradual_types</code>-hez (<a href="https://github.com/pytorch/pytorch/pull/180070">#180070</a>)</li>
+<li>Típusjegyzetek hozzáadása a torch/fx proxyhoz, tolmácshoz, szimbólumhoz (<a href="https://github.com/pytorch/pytorch/pull/179718">#179718</a>)</li>
+<li>Típusjegyzetek hozzáadása a torch/fx/experimental proxy_tensor fájlhoz (<a href="https://github.com/pytorch/pytorch/pull/179864">#179864</a>)</li>
+<li>A változónév és a beírási megjegyzés közötti összhang javítása (<a href="https://github.com/pytorch/pytorch/pull/176291">#176291</a>)</li>
+<li>Időzítés hozzáadása a GraphPickler.loads metódushoz (<a href="https://github.com/pytorch/pytorch/pull/175440">#175440</a>)</li>
+<li>Alkalmazza az up007-et és az up045-öt a torch/fx-re (<a href="https://github.com/pytorch/pytorch/pull/176308">#176308</a>)</li>
+<li>További nem dokumentált függvények eltávolítása (<a href="https://github.com/pytorch/pytorch/pull/175663">#175663</a>)</li>
+</ul>
+<h2>JIT</h2>
+<ul>
+<li><code>torch/csrc/utils/six.h</code> eltávolítva (<a href="https://github.com/pytorch/pytorch/pull/179110">#179110</a>)</li>
+<li>Frissített futásidejű JIT/induktor kódoló C++20-ra (<a href="https://github.com/pytorch/pytorch/pull/176502">#176502</a>) <em>(hibás kategorizálásból)</em></li>
+</ul>
+<h2>Komponálás</h2>
+<ul>
+<li>Törölve: <code>size_vars</code> / <code>size_hint</code> API (<a href="https://github.com/pytorch/pytorch/pull/175365">#175365</a>)</li>
+<li>A szimbolikus kifejezéseket úgy módosítottuk, hogy a <code>FloorDiv</code> és <code>Mod</code> helyett <code>//</code> és <code>%</code> helyett a SymPy kifejezéseken (<a href="https://github.com/pytorch/pytorch/pull/177051">#177051</a>)</li>
+<li>Visszafelé címkézett csomópontok a <code>_patch_autograd_grad</code>-n keresztül és a frissített remat belépő (<a href="https://github.com/pytorch/pytorch/pull/179105">#179105</a>)</li>
+<li><code>fast_bind</code> támogatás hozzáadva a <code>normalize_function</code>-ben a FakeTensorhoz (<a href="https://github.com/pytorch/pytorch/pull/175740">#175740</a>)</li>
+</ul>
+<h2>Caffe2</h2>
+<ul>
+<li>Engedélyezett hipsparselt a caffe2 HIP buildekben ROCm-hez (<a href="https://github.com/pytorch/pytorch/pull/175810">#175810</a>)</li>
+<li>Javítva a pybind11 3.0.3 kétértelmű visszatérési típusú levonása a caffe2-ben (<a href="https://github.com/pytorch/pytorch/pull/179277">#179277</a>)</li>
+</ul>
+<h2>Fejlesztői tapasztalat</h2>
+<ul>
+<li><code>clean</code> parancs hozzáadva a spin confighoz (<a href="https://github.com/pytorch/pytorch/pull/167550">#167550</a>)</li>
+<li>A környezeti változók kezelése áthelyezve a <code>setup.py</code>-ről a CMake-be (<a href="https://github.com/pytorch/pytorch/pull/177640">#177640</a>)</li>
+</ul>
+<h1>Biztonság</h1>
+<h2>Mérnöki kiadás</h2>
+<ul>
+<li>Harmadik féltől származó GitHub-műveletek rögzítése az SHA-hoz és a nem biztonságos kifejezések kibontása (<a href="https://github.com/pytorch/pytorch/pull/178638">#178638</a>)</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Forrás</strong> [pytorch/pytorch] (https://github.com/pytorch/pytorch) · <code>v2.12.0</code> · 2026. 05. 13. · [Kiadás előtti kiadás] (https://github.com/pytorch/pytorch/releases/tag/v2.12.0)
+<em>Szó szerint tükrözve az indexeléshez. Minden jog az upstream projektet illeti.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.12.0" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/pytorch/2.12.1"> <span class="k">← Következő</span> <span class="t">v2.12.1</span> </a> <a href="/releases/pytorch/2.11.0"> <span class="k">Előző →</span> <span class="t">v2.11.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.12.0" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener"> <span>pytorch/pytorch</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class>Készítsen előfelületet</a><a href="#" class>Elosztott</a><a href="#" class>FáklyaElasztikus</a><a href="#" class>MPS</a><a href="#" class>Induktor</a><a href="#" class>Mérnöki kiadás</a><a href="#" class>Lineáris algebra</a><a href="#" class>FullyShardedDataParallel2 (FSDP2)</a><a href="#" class>Profilkészítő</a><a href="#" class>Dinamo</a><a href="#" class>Mérnöki kiadás</a><a href="#" class>Python Frontend</a><a href="#" class>Foreach</a><a href="#" class>Elosztott</a><a href="#" class>DTensor</a><a href="#" class>FullyShardedDataParallel2 (FSDP2)</a><a href="#" class>FáklyaElasztikus</a><a href="#" class>CPU x86</a><a href="#" class>CUDA</a><a href="#" class>MPS</a><a href="#" class>ROCm</a><a href="#" class>XPU</a><a href="#" class>Profilkészítő</a><a href="#" class>Dinamo</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/pytorch/2.15.0"> <span class="v">v2.15.0</span> <span class="d">26-10-28</span> </a> </li><li> <a href="/releases/pytorch/2.14.1"> <span class="v">v2.14.1</span> <span class="d">26-09-30</span> </a> </li><li> <a href="/releases/pytorch/2.14.0"> <span class="v">v2.14.0</span> <span class="d">26-09-02</span> </a> </li><li> <a href="/releases/pytorch/2.13.0"> <span class="v">v2.13.0</span> <span class="d">26-07-08</span> </a> </li><li> <a href="/releases/pytorch/2.12.1"> <span class="v">v2.12.1</span> <span class="d">26-06-18</span> </a> </li><li> <a href="/releases/pytorch/2.12.0" aria-current="true"> <span class="v">v2.12.0</span> <span class="d">26-05-13</span> </a> </li><li> <a href="/releases/pytorch/2.11.0"> <span class="v">v2.11.0</span> <span class="d">26-03-23</span> </a> </li><li> <a href="/releases/pytorch/2.10.0"> <span class="v">v2.10.0</span> <span class="d">26-01-21</span> </a> </li> </ul> <a href="/hu/releases/pytorch" class="mono rail-all"> Az összes megtekintése 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

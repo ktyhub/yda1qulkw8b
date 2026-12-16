@@ -1,0 +1,802 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>netdata v2.12.0 Release review — STAGS NextStack</title><meta name="description" content="The v2.12.0 build of the Netdata Agent for Windows has been discovered to have serious stability issues that cause it to crash randomly on startup due to a"><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/netdata/2.12.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="netdata v2.12.0 Release review — STAGS NextStack"><meta property="og:description" content="The v2.12.0 build of the Netdata Agent for Windows has been discovered to have serious stability issues that cause it to crash randomly on startup due to a"><meta property="og:url" content="https://www.stags.cn/hu/releases/netdata/2.12.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/netdata/2.12.0/#article","headline":"netdata v2.12.0 Release review","datePublished":"2026-09-30","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/netdata/netdata"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/netdata/2.12.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/netdata/netdata_2.12.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/netdata/2.12.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/netdata/2.12.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/netdata/2.12.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/netdata/2.12.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/netdata/2.12.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/netdata/2.12.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/netdata/2.12.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/netdata/2.12.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/netdata/2.12.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/netdata/2.12.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/netdata/2.12.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/netdata/2.12.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/netdata/2.12.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/netdata/2.12.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/netdata/2.12.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/netdata/2.12.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/netdata/2.12.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/netdata/2.12.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/netdata/2.12.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/netdata/2.12.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/netdata/2.12.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/netdata/2.12.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/netdata/2.12.0/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/netdata/2.12.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/netdata/2.12.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/netdata/2.12.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/netdata/2.12.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/netdata/2.12.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/netdata/2.12.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/netdata/2.12.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/netdata/2.12.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/netdata/2.12.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/netdata/2.12.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/netdata">netdata</a> </nav> <h1 class="detail-title"> <span class="p">netdata</span> v2.12.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> A tartalom a kiadási jegyzetekből származik, szerkesztés nélkül. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/netdata/netdata" target="_blank" rel="noopener">netdata/netdata ↗</a>  <span class="sep" aria-hidden="true"></span> <span>9373 szavak · 43 min olvasni</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">kiskorú</span> <span><span class="k">Közzétett</span>Sep 30, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/netdata/2.12.0/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Változtassa meg az architektúrát</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：netdata v2.12.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">netdata v2.12.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dashboard ta</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Windows i</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">v2.12.0 instal</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">pulled from re</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Traces ta</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Early Access t</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">otel-trac</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">query Function</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">otel.yaml</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no trace reten</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">retention conf</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">BMC log v</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="932.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">on-demand BMC </text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dynamic C</text>
+<text x="974.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">reported accep</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="974.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reports accept</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Deployment, </text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.d auto</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">secret referen</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">secret referen</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SNMP topo</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">technical-prev</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">per-walk diagn</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Windows a</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">v2.12.0 build </text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fix deferred t</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Node deco</text>
+<text x="896.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">node decommiss</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Collectors, </text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.d/redf</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">out-of-band BM</text>
+<rect x="285.8" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Ceph coll</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous imple</text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">rebuilt as Pro</text>
+<rect x="389.6" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">S3 Object</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">added</text>
+<rect x="493.3" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SMBIOS Me</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no DIMM baseli</text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">flags missing </text>
+<rect x="597.1" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--accent)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OTLP/gRPC</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ingested metri</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">also ingests t</text>
+<rect x="700.9" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Query eng</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">six correctnes</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">six query-engi</text>
+<rect x="804.7" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dbengine/</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">various crashe</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">long run of cr</text>
+<rect x="908.4" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="982.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SNMP prof</text>
+<text x="922.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">272 profiles</text>
+<text x="984.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="922.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">286 profiles; </text>
+<rect x="1012.2" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go.d secr</text>
+<text x="1026.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">file and comma</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="1026.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">run unprivileg</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage engi</text>
+<rect x="182.0" y="450" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Trace column</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">purpose-built </text>
+<rect x="493.3" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">remote_stora</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">existing setti</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">documented cav</text>
+<rect x="804.7" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SNMP topolog</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unbounded/unpo</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">bounded retain</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A feature-rich but mixed release: strong additions (OTel traces EA, Redfish OOB monitoring, SNMP topology operability) and broad stability fixes, marred by a broken Windows build (skip to v2.11.1) and a breaking go.d secret/discovery-trust migration.</text>
+</svg></div> <figcaption>A STAGS Research készítette</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>netdata v2.12.0</h1>
+<h2>Fénypontok</h2>
+<ul>
+<li><strong>A Windows v2.12.0 meghibásodott – hagyja ki</strong> – A Windows ügynök komoly véletlenszerű indítási összeomlásokat szenved egy upstream szerszámhiba miatt, ezért a telepítője le lett húzva a kiadási oldalról, és a v2.12.1-ig nem érkezik javítás. Addig a Windows-felhasználók maradjanak a v2.11.1-n; számukra ez a kiadás gyakorlatilag egy no-op.</li>
+<li><strong>OpenTelemetry nyomok érkeznek (Early Access)</strong> — Az OTLP/gRPC vevő immár egy hatótávolságú oszlopos tárolóban tárolja a nyomokat, amelyek az új <code>otel-traces</code> funkción keresztül lekérdezhetők, egy Nyomkövetések lappal, amely időtartam hőtérképet, span vízesést és szolgáltatást/időtartamot kínál. Feliratkozás – fordítsa meg a Traces kapcsolót az Early Access alatt, és be kell jelentkeznie a Netdata Cloudba Space-hozzáféréssel. A retenció a <code>otel.yaml</code> <code>traces</code> szakaszában él; vegye figyelembe a távoli tárhelyre vonatkozó figyelmeztetéseket (<code>remote_storage.read_cache_max_size</code>, lassú vagy sikertelen lekérdezések túlterhelt előzményeken). Érdemes frissíteni, ha a nyomok a hiányzó jelek; különben nincs sürgősség.</li>
+<li><strong>sávon kívüli hardverfigyelés</strong> — Az új <code>go.d/redfish</code> gyűjtő a BMC-vel kommunikál (iDRAC, iLO, bármilyen DMTF Redfish implementáció), így a hardver látható marad, amíg a gazdagép nem reagál, újraindul vagy ki van kapcsolva; szenzor/leltár funkciókat, érzékelőnkénti BMC küszöbértékeket és egy igény szerinti BMC naplónézegetőt ad hozzá. Az SMBIOS memória megjelöli a hiányzó vagy összezsugorodott DIMM-et az alapvonalhoz képest, hozzáadódik az S3 Object Storage, és a Ceph Prometheus kiegészítésként épült át a v2 gyűjtőkeretrendszeren riasztásokkal és Tentacle támogatással. Erős indok az adatközpontok/hardverek láthatóságának frissítésére.</li>
+<li><strong>Feltörés: go.d titkos megerősítés és dinamikus konfiguráció állapota</strong> – A titkos fájl- és parancsszolgáltatók mostantól jogosultság nélkül futnak a <code>nd-run</code>-n keresztül, és – az áttelepítési csapda – az automatikusan felfedezett jobok titkos referenciái már nem kerülnek feloldásra, kivéve, ha a felderítési folyamat kifejezetten trusted, tehát az érintett PHZZy megszakadhat. A Dynamic Configuration mostantól külön jelenti az elfogadott go.d változást attól függetlenül, hogy a job, a felderítési folyamat vagy a titkos tároló valóban elindult-e; cliennek ellenőriznie kell a konfigurációs állapotot a valódi eredmény érdekében, nem csak az elfogadás érdekében.</li>
+<li><strong>Az SNMP topológia működőképessé válik; széleskörű stabilitási munka</strong> — A v2.11.0 műszaki előnézeti topológiamotor még akkor is eléri a sétánkénti diagnosztikát, ha a gyűjtés sikertelen, korlátozott megőrzött bizonyítékokat, hordozható archívumot, támogatási csomag integrációt és hermetikus offline grafikon-visszajátszást, valamint szélesebb lefedettséget (SNMP profilok 272 → 286, LLDP-OS, VZ Merak PH6-Z-hez). A tetején hat lekérdezőmotor-helyességjavítás és egy hosszú dbengine/SQLite/dictionary/ACLK/ML összeomlást és szivárgást okozó javítás található, amelyek közül sokat már a 2.11.1-ben szállítottak. Érdemes frissíteni, ha SNMP topológiát futtat, vagy konszolidált stabilitást szeretne; egyébként a kiadás nagy része konszolidáció.</li>
+</ul>
+<h2>MEGJEGYZÉS</h2>
+<p>Felfedezték, hogy a Netdata Agent for Windows v2.12.0 buildjének komoly stabilitási problémái vannak, amelyek miatt véletlenszerűen összeomlik az indításkor, az általunk használt eszközök egy részének felfelé irányuló hibája miatt. Ennek megfelelően eltávolítottuk a telepítőjét a kiadási oldalról. Javítás várható a v2.12.1-ben, de addig a megjelenésig a felhasználóknak a legújabb ismert működő verzió (v2.11.1) használatát javasoljuk, amely [innen] (https://github.com/netdata/netdata/releases/download/v2.11.1/netdata-x64.msi) tölthető le.</p>
+<h2>Tartalomjegyzék</h2>
+<ul>
+<li><a href="#v2120-release-summary">Összefoglaló</a></li>
+<li><a href="#v2120-release-highlights">Highlights</a>
+<ul>
+<li>[OpenTelemetry Traces, korai hozzáférésben] (#v2120-highlight-otel-traces)</li>
+</ul>
+</li>
+<li>[Redfish: Out-of-Band Server Hardver Monitoring] (#v2120-highlight-redfish)
+<ul>
+<li>[SNMP topológia: Diagnosztika, Offline Triage és Replay] (#v2120-highlight-snmp-diagnostics)</li>
+<li><a href="#v2120-highlight-new-collectors">Új gyűjtők: S3 objektumtároló és SMBIOS memória</a></li>
+<li>[Ceph, Prometheus kiegészítésként átdolgozva] (#v2120-highlight-ceph)</li>
+<li>[Windows: Hyper-V, RDP és szélesebb lefedettség] (#v2120-highlight-windows)</li>
+<li><a href="#v2120-highlight-secrets">Secrets and Privilege Hardening in go.d</a></li>
+<li>[Lekérdezési motor: helyesség és gyorsabb súlyozás] (#v2120-highlight-queries)</li>
+<li><a href="#v2120-highlight-stability">Agent Stabilitás: dbengine, SQLite, ACLK és ML</a></li>
+<li>[Netdata Cloud: Infrastructure Knowledge, Node Decommissioning and AI Conversations] (#v2120-highlight-cloud)</li>
+<li><a href="#v2120-highlight-platforms">Platformtámogatási változások</a></li>
+</ul>
+</li>
+<li>[Köszönetnyilvánítás] (#v2120-köszönetnyilvánítás)</li>
+<li><a href="#v2120-contributions">Hozzájárulások</a>
+<ul>
+<li>[Gyűjtők] (#v2120-contributions-collectors)</li>
+<li><a href="#v2120-contributions-packaging">Csomagolás/Telepítés</a></li>
+<li><a href="#v2120-contributions-documentation">Dokumentáció</a></li>
+<li><a href="#v2120-contributions-other">Egyéb jelentős változások</a></li>
+</ul>
+</li>
+<li><a href="#v2120-deprecation-notice">Értesítés az elavulásról</a></li>
+<li><a href="#v2120-support-options">Támogatási lehetőségek</a></li>
+</ul>
+<h2>Kiadás összefoglalója <a id="v2120-release-summary"></a></h2>
+<p>A v2.11.0 hálózati topológiát hozott, és a naplókat első osztályú jellé tette a metrikák mellett. A v2.12.0 hozzáadja a OpenTelemetry-t
+nyomkövetések, sávon kívüli hardverfigyelés a Redfish segítségével, és egy diagnosztikai réteg, amely az SNMP topológiát hibakereshetővé teszi,
+a gyűjtői, lekérdezési és stabilitási javítások nagy köre mellett.
+<strong>Megérkezik a harmadik megfigyelhetőségi jel.</strong> A Netdata már feldolgozta a OpenTelemetry metrikákat és naplókat. Ez a kiadás hozzáteszi
+<strong>nyomok</strong>: Az OTLP nyomkövetési rekordokat az ügynök fogadja, normalizálja és tárolja a saját megőrzési szabályzata szerint.
+célirányosan felépített oszlopos tároló – nyomkövető indexek, virágzási szűrők és összesítések – és egy <code>otel-traces</code> lekérdezés Funkció, amely
+megkeresi a nyomokat, összesíti őket egy ablakon keresztül, és áttekintő hőtérképet vezet. Fedezze fel őket egy új <strong>Traces</strong> lapon
+Az irányítópult ma elérhető <strong>Early Access</strong> funkcióként.
+<strong>A hardverfigyelés sávon kívülre kerül.</strong> Az új <strong>Redfish</strong> gyűjtő a BMC-vel kommunikál – iDRAC, iLO és bármilyen
+DMTF Redfish implementáció – az operációs rendszer helyett, amíg a BMC áram alatt marad és elérhető
+folyamatosan jelenti a ventilátorokat, hőmérsékleteket, tápegységeket, meghajtókat és vezérlőket, ha maga a gazdagép egészségtelen, újraindul vagy
+kikapcsolva. Szenzorral és hardverrel szállítjuk
+készlet Funkciók, független érzékelőnkénti küszöb állapot és egy igény szerinti BMC naplónézegető. Mellette,
+Az <strong>SMBIOS memória</strong> összehasonlítja a firmware nyílásonkénti memóriakészletét egy elfogadott alapértékkel, és riasztást ad, ha
+A rögzített DIMM eltűnik, vagy kisebb méretben tér vissza – olyan memóriavesztés, amelyet a teljes RAM-szám önmagában nem rögzít egy foglalathoz.
+<strong>A v2.11.0 hálózati munkája működőképessé válik.</strong> Az SNMP topológiamotor egy teljes diagnosztikai réteget kapott: minden
+a walk rögzíti az időzítést, profildöntéseit és kudarcait; a bizonyítékokat korlátozott formában megőrzik, közzéteszik
+függetlenül attól, hogy a topológiagyűjtés sikeres volt-e, hordozható archívumba csomagolva, és az ügynökbe hajtva
+támogatási köteg. Egy topológiagráf hermetikusan visszajátszható az archívumból, és offline is ellenőrizhető, ami
+„Az SNMP-topológia nem látja ezt a váltást” egy helyszíni látogatásból egy fájlba, amelyet elküldhet nekünk. LLDP-V2 PAN-OS-hez, Meraki L2,
+Az IpAddressTable támogatása és az újrafelhasználható topológia-szerepprofilok készlete szélesíti azt, amit a motor először láthat.
+<strong>A Netdata Cloudban a Netdata AI megtanulja az infrastruktúráját.</strong> Az <strong>Infrastructure Knowledge</strong> segítségével a csapata leírja
+amit csak ő tud – mely szolgáltatások számítanak, mi várható, hogyan néz ki a normális – és a Netdata AI emlékszik a tényekre
+beszélgetés közben elmondja, majd minden beszélgetés, vizsgálat és jelentés előtt mindkettőt elolvassa. AI beszélgetések most
+túlélni a bezárt lapot, és többé nem hibásodnak meg, ha megnőnek, és a kivonásra kerülő csomópontok <strong>lekapcsolhatók</strong>, így
+hagyja abba az értesítések küldését.
+<strong>A kiadások nagy része pedig konszolidáció.</strong> A Ceph kollektort a Prometheus kiegészítéseként építették át
+gyűjtőt, és áttelepült a v2 gyűjtői keretrendszerre, riasztási lefedettséggel és Tentacle támogatással. go.d titkos kezelése
+szisztematikusan megfosztották a jogosultságoktól: a titkos fájl- és parancsszolgáltatók mostantól emelt szintű jogosultságok nélkül futnak
+<code>nd-run</code>, és az automatikusan felfedezett feladatok titkos hivatkozásai már nem oldódnak fel, hacsak a felfedezési folyamat
+kifejezetten trusted. A Dynamic Configuration mostantól külön jelent egy elfogadott go.d változást attól függetlenül, hogy a feladat,
+Felderítési folyamat vagy titkos tároló elindult, ezért a clientsnek ellenőriznie kell a konfigurációs állapotot az eredményhez. Hat független helyességjavítás érkezett a lekérdezőmotorba, és egy hosszú dbengine, SQLite,
+szótár, az ACLK és ML javítások kiküszöbölik az összeomlásokat és szivárgásokat – ezek közül sokat már a 2.11.1 javításban szállítottak a felhasználóknak
+kiadás és itt konszolidált.</p>
+<h2>Kiemelt kiadások <a id="v2120-release-highlights"></a></h2>
+<h3>OpenTelemetry Traces, korai hozzáférésben <a id="v2120-highlight-otel-traces"></a></h3>
+<p>Az ügynök OTLP-vevője a mérőszámok és naplók mellett mostantól fogadja a <strong>nyomkövetéseket</strong>, valamint egy új <strong>Traces</strong> lapot a
+irányítópult segítségével felfedezheti őket.
+Az OTLP/gRPC végpontra érkező nyomkövetési rekordokat normalizálják, beírják az előreírási naplóba és lezárják
+ugyanabba az oszlopos tárolóba, amely a naplókat szolgálja ki, kiterjesztve: span-extra oszlopok, nyomkövetést felismerő sorindex, nyomkövetés
+virágzási szűrők, span kombináció és nyomkövetés. A lekérdezéseket egy új <strong><code>otel-traces</code> függvény</strong> szolgálja ki, amely felfedi
+képességfelderítés plusz egy nyomkövetési keresés, amely szűri a hatótávolságú mezőket, és szolgáltatás szerint lebontja az egyes nyomkövetési tartományokat.
+ablak aggregátum a keresési válaszba ágyazva, és egy áttekintő hőtérkép, amely követi az oldal aktuális kijelöléseit.
+<strong>Látja a nyomait.</strong> Válasszon ki egy időablakot, és a Nyomok lap megmutatja, hová megy az idő: a nyomok hőtérképe
+időtartamok, maguk a nyomok az érintett szolgáltatásokkal és az útközbeni hibákkal, valamint a szűkítendő szűrőkkel
+szolgáltatás, hatótávolság név vagy minimális időtartam alapján. CliKépjen egy nyomot, hogy lássa a fesztávjait vízesésként
+cliVálassza ki az attribútumokat, az erőforrásokat, a hatókört, az eseményeket és a hivatkozásokat. A Traces a <strong>Felfedezés</strong> alatt található egy szobában, és
+közvetlenül a Naplók elem mellett egy csomópont oldalán.</p>
+<blockquote>
+<p>[!MEGJEGYZÉS]
+A Traces továbbra is az <strong>Early Access</strong> szolgáltatásban van, így rejtve marad, amíg be nem kapcsolja: click <strong>Early Access</strong> az oldalsávon
+és fordítsa el a <strong>Traces</strong> kapcsolót (a böngészője emlékszik a választásra). A naplókhoz hasonlóan Önnek is be kell jelentkeznie
+Netdata Cloud, hozzáféréssel a csomópont teréhez, hogy megtekinthesse őket.
+A nyomvonalakat a rendszer saját megőrzési beállításai szerint tárolja – a <code>otel.yaml</code> <code>traces</code> része ugyanazt a forgást és
+tartási lehetőségek, mint a <code>logs</code>. Ha a távoli tárolás engedélyezve van, a rendszer beolvassa azokat a nyomkövetési fájlokat, amelyeket a helyi megőrzés már eltávolított
+vissza az objektumtárolóból a lekérdezésekhez, ahogy a naplófájlok is, egy letöltési gyorsítótáron keresztül, amelyen mindkét jel megosztja
+<code>{base_dir}/remote-read</code>. A nem letölthető távoli fájl részlegesként jelöli meg a választ (<code>remote_unavailable</code>),
+míg a gyorsítótárban tároltnál több távoli adatot igénylő lekérdezés meghiúsul a tartomány szűkítését vagy emelését kérve
+<code>remote_storage.read_cache_max_size</code>. A letöltött fájlok egészben és egyenként letöltődnek, így az első lekérdezés véget ér
+A lerakott előzmények lassúak lehetnek, és egy nyomkövetés azonosító alapján történő keresése időtartomány nélkül minden tárolt, helyi és
+ki van töltve, így meghiúsul, ha a lerakott előzmények nagyobbak, mint a gyorsítótár.
+A kapcsolódó munka megkeményítette a körülötte lévő beépülő modult: a <code>otel-plugin</code> mostantól megköti a gRPC végpontját, <em>mielőtt</em> deklarálná
+Funkciók. Portkonfliktus esetén egyszer kilép anélkül, hogy hirdetne egy vevőt, amelyre nem tud hallgatni, és az ügynök letiltja
+a következő ügynök újraindításáig, ahelyett, hogy ciklusban újraindítaná. A OpenTelemetry dokumentációja a
+az ismert hibák szakasz, amely pontosan azt az esetet fedi le.
+(<a href="https://github.com/netdata/netdata/pull/23479">#23479</a>, <a href="https://github.com/netdata/netdata/pull/23738">#23738</a>,
+<a href="https://github.com/netdata/netdata/pull/23739">#23739</a>, <a href="https://github.com/netdata/netdata/pull/23826">#23826</a>,
+<a href="https://github.com/netdata/netdata/pull/23905">#23905</a>, <a href="https://github.com/netdata/netdata/pull/24088">#24088</a>)</p>
+</blockquote>
+<h3>Redfish: sávon kívüli szerver hardverfigyelése <a id="v2120-highlight-redfish"></a></h3>
+<p>Az új <strong><code>go.d/redfish</code></strong> gyűjtő egy alaplap felügyelet DMTF Redfish API segítségével figyeli a szerver hardvert
+vezérlő. Mivel az operációs rendszer helyett a BMC-t kérdezi le, folyamatosan jelentéseket készít, amíg a gazdagép ott van
+nem reagál, újraindítás közben vagy kikapcsolva, mindaddig, amíg a BMC áram alatt marad és elérhető – pontosan akkor,
+hardver kérdéseket tesznek fel.
+BMC-nként egy feladat fedezi az alváz- és rendszerkészletet: hőérzékelők és ventilátorok, tápegységek és fogyasztás,
+processzorok és memória, tárolóvezérlők és meghajtók, valamint az általános állapotfeltöltés.
+A diagramokon túl a kezelőszerszámokat szállítja:</p>
+<ul>
+<li><strong>Érzékelő és hardver funkciók</strong> — igény szerinti táblázatok a teljes érzékelőkészletről és a hardverkészletről, gazdagított
+részletek (modellek, alkatrész- és sorozatszámok, firmware-verziók).</li>
+<li><strong>Független érzékelőküszöb állapot</strong> — minden érzékelő saját felső és alsó küszöbértéke, a BMC jelentése szerint
+egészségi állapotát, nem pedig egyetlen gyűjtőszintű szabályt.</li>
+<li><strong>Egy igény szerinti BMC naplónézegető</strong> – a vezérlő saját eseménynaplója, ugyanazon a funkciómechanizmuson keresztül olvasható, anélkül
+bejelentkezni a BMC webes felületére.
+(<a href="https://github.com/netdata/netdata/pull/23343">#23343</a>, <a href="https://github.com/netdata/netdata/pull/23909">#23909</a>,
+<a href="https://github.com/netdata/netdata/pull/23912">#23912</a>, <a href="https://github.com/netdata/netdata/pull/23915">#23915</a>,
+<a href="https://github.com/netdata/netdata/pull/23922">#23922</a>, <a href="https://github.com/netdata/netdata/pull/23926">#23926</a>,
+<a href="https://github.com/netdata/netdata/pull/23929">#23929</a>, <a href="https://github.com/netdata/netdata/pull/23933">#23933</a>,
+<a href="https://github.com/netdata/netdata/pull/23938">#23938</a>, <a href="https://github.com/netdata/netdata/pull/23943">#23943</a>,
+<a href="https://github.com/netdata/netdata/pull/23949">#23949</a>, <a href="https://github.com/netdata/netdata/pull/23950">#23950</a>,
+<a href="https://github.com/netdata/netdata/pull/23957">#23957</a>, <a href="https://github.com/netdata/netdata/pull/23962">#23962</a>)</li>
+</ul>
+<h3>SNMP topológia: Diagnosztika, offline osztályozás és újrajátszás <a id="v2120-highlight-snmp-diagnostics"></a></h3>
+<p>A v2.11.0-ben szállított SNMP topológia motor műszaki előnézetként. Ez a kiadás hálózati felfedezést ad a dolognak
+a motornak leginkább szüksége van: beszámolóra arról, hogy mit és miért csinált.
+<strong>Mostantól minden beszerzés magyarázatot kap.</strong> Sétánkénti időzítés és előkészítés diagnosztika, a profilkontextus
+ki van választva, és minden hiba mögött meghibásodás részletei, valamint a topológia forrása és a feldolgozási döntések mind rögzítésre kerülnek.
+Lényeges, hogy a diagnosztikát <strong>a topológiagyűjtéstől függetlenül teszik közzé</strong> – ha a séta teljesen meghiúsul, a
+a diagnosztika mégis megérkezik, ami korábban csendet produkált.
+<strong>A bizonyítékok korlátozottak és megőrződnek.</strong> A diagnosztikai bizonyítékokat rögzített költségvetésen belül tartják, a topológiatörténetet
+mellett megmarad, és az eszközenkénti diagnosztika ütemezetten, nem csak az első meghibásodáskor ismétlődik.
+<strong>Utazik.</strong> A diagnosztika egy hordozható archívumba van csomagolva, integrálva az ügynök támogatási csomagjába, és
+közvetlenül egy tartókötegből ellenőrzik. A dedikált archív diagnosztikai eszköz és az offline ellenőrzési mód beolvassa az archívumot
+a hálózat érintése nélkül, és a <strong>hermetikus topológiájú gráf visszajátszás</strong> újraépíti a gráfot a rögzített bemenetből, így ugyanaz
+A bemenetek mindig ugyanazt a gráfot állítják elő – ami a topológiai hibákat a helyszínen kívül reprodukálhatóvá teszi.
+A lefedettség is nőtt: LLDP-V2 topológia PAN-OS-hez, Meraki termékek L2 profilja, <code>IpAddressTable</code> támogatás, UniFi
+topológiaprofilok és egy sor újrafelhasználható topológia-szerep profil (klasszikus híd, qbridge, STP, L3 szomszéd)
+szabványos MIB építőelemek. Az SNMP-profilok <strong>272-ről 286-ra</strong> változtak. A helyességi javítások sorozata FDB-következtetést eredményezett
+alapértelmezés szerint megbízható topológia, megfelelően érvényesített és dekódolt LLDP-kezelési címek, kiválasztott használható felügyeleti IP-k,
+elutasította a kétértelmű FDB-alias-tulajdonosokat, és kijavította az eszközök metaadatait és a felfedezések számát.
+(<a href="https://github.com/netdata/netdata/pull/23665">#23665</a>, <a href="https://github.com/netdata/netdata/pull/23667">#23667</a>,
+<a href="https://github.com/netdata/netdata/pull/23670">#23670</a>, <a href="https://github.com/netdata/netdata/pull/23675">#23675</a>,
+<a href="https://github.com/netdata/netdata/pull/23680">#23680</a>, <a href="https://github.com/netdata/netdata/pull/23682">#23682</a>,
+<a href="https://github.com/netdata/netdata/pull/23709">#23709</a>, <a href="https://github.com/netdata/netdata/pull/23717">#23717</a>,
+<a href="https://github.com/netdata/netdata/pull/23723">#23723</a>, <a href="https://github.com/netdata/netdata/pull/23753">#23753</a>,
+<a href="https://github.com/netdata/netdata/pull/23791">#23791</a>, <a href="https://github.com/netdata/netdata/pull/23794">#23794</a>,
+<a href="https://github.com/netdata/netdata/pull/23797">#23797</a>, <a href="https://github.com/netdata/netdata/pull/23798">#23798</a>,
+<a href="https://github.com/netdata/netdata/pull/23800">#23800</a>, <a href="https://github.com/netdata/netdata/pull/23806">#23806</a>,
+<a href="https://github.com/netdata/netdata/pull/23808">#23808</a>, <a href="https://github.com/netdata/netdata/pull/23821">#23821</a>,
+<a href="https://github.com/netdata/netdata/pull/23827">#23827</a>)</p>
+<h3>Új gyűjtők: S3 objektumtároló és SMBIOS memória <a id="v2120-highlight-new-collectors"></a></h3>
+<p><strong>S3-kompatibilis objektumtároló (<code>go.d/s3check</code>)</strong> figyeli az objektumtárolást a felhasználók által tapasztalt módon, aktív
+ellenőrzések helyett szerveroldali statisztikákat. Minden feladat a három mód valamelyikét futtatja. <code>lifecycle</code> módban egy kis szondát ír
+visszaolvassa és ellenőrzi a tartalmát, megerősíti, hogy szerepel a listában, törli és megerősíti, hogy eltűnt, minden időzítéssel
+lépés – így a rendelkezésre állást és a késleltetést végpontokig mérik az AWS S3, Ceph RGW vagy bármely S3-kompatibilis végponthoz képest. Mindkettőt
+A replikációs módok a forrásban írnak, és a célhelyen a terjedést ellenőrzik a gyűjtési ciklusok között:
+A <code>ceph_multisite</code> azt méri, hogy az objektum mikor jelenik meg ott, és később leáll a kiszolgálás, a <code>aws_replication</code> pedig
+az új objektumverzió, majd annak törlésjelzőjének terjesztése verziószámú gyűjtőhelyeken – a replikációs késés átalakítása
+feltevés helyett mért szám.
+<strong>SMBIOS memória (<code>go.d/smbios_memory</code>)</strong> beolvassa a fizikai memória leltárt, amelyet a firmware az SMBIOS-on keresztül tesz közzé
+— minden memóriaeszközt, méretét, típusát, sebességét, gyártóját és helymeghatározóját — és összehasonlítja egy elfogadott alapértékkel. A
+A bővítőhelyet a bank és az eszközkereső együttesen azonosítja, így az olyan kártyák, amelyek minden bankban újra használnak neveket, mint a &quot;DIMM 0&quot;
+helyesen összehasonlítani. Amikor egy DIMM-ről nem érkeznek jelentés, vagy újra kisebbnek tűnik, mint volt, a gyűjtő felemeli a
+memóriavesztési riasztás, és a memórialeltár funkciója azonosítja az érintett nyílást – ez a változás egyébként megtörténik
+észrevétlenül a kapacitástervezésig. Mivel az SMBIOS rendszerindítási firmware-adatok, ez készletváltozást jelent
+nem pedig egy élő DIMM hiba vagy a használható RAM mérése.
+(<a href="https://github.com/netdata/netdata/pull/23669">#23669</a>, <a href="https://github.com/netdata/netdata/pull/23731">#23731</a>,
+<a href="https://github.com/netdata/netdata/pull/23965">#23965</a>, <a href="https://github.com/netdata/netdata/pull/24043">#24043</a>)</p>
+<h3>Ceph, átdolgozva Prometheus kiegészítésként <a id="v2120-highlight-ceph"></a></h3>
+<p>A Ceph monitorozást önálló kollektorból a Prometheus kollektor <strong>kiegészítőjévé alakították át</strong>. Ceph már
+egy átfogó Prometheus végpontot tesz közzé a menedzser modulján keresztül; ahelyett, hogy újból megvalósítanák azt a felületet, egy állományt
+A Prometheus profil most lefedi, míg a <code>go.d/ceph</code> folyamatosan lekérdezi a Ceph Dashboard API végpont működését
+nem biztosítanak, beleértve az igény szerinti funkciókat az állapotellenőrzéshez, az OSD-hez és a démonleltárhoz, valamint a készletszabályzathoz.
+Az átdolgozás mellett a kollektort áttelepítették a go.d <strong>framework v2</strong>-be, első fázisú felügyeletet és készletet kapott.
+riasztási lefedettséget, profildiagramjait kezelői prioritás szerint rendezte, és támogatást kapott a <strong>Ceph Tentacle</strong>
+hardver és PG újraépítési metrikák. A dokumentációs példákat és a Prometheus lejárati útmutatást helyesbítettük.
+Tágabb értelemben a Prometheus gyűjtői készletprofil lefedettsége mostantól generált dokumentációként jelenik meg.
+csoportosított táblázatokként megjelenített profilmetrikák és laposított alkalmazásprofil-családok.
+(<a href="https://github.com/netdata/netdata/pull/23357">#23357</a>, <a href="https://github.com/netdata/netdata/pull/23462">#23462</a>,
+<a href="https://github.com/netdata/netdata/pull/23524">#23524</a>, <a href="https://github.com/netdata/netdata/pull/23551">#23551</a>,
+<a href="https://github.com/netdata/netdata/pull/23599">#23599</a>, <a href="https://github.com/netdata/netdata/pull/23601">#23601</a>,
+<a href="https://github.com/netdata/netdata/pull/23606">#23606</a>, <a href="https://github.com/netdata/netdata/pull/23607">#23607</a>,
+<a href="https://github.com/netdata/netdata/pull/23616">#23616</a>)</p>
+<h3>Windows: Hyper-V, RDP és szélesebb lefedettség <a id="v2120-highlight-windows"></a></h3>
+<p>A Windows-felügyelet tovább bővült:</p>
+<ul>
+<li><strong>Hyper-V</strong> figyelés a <code>windows.plugin</code>-ben: összesített virtuális gép állapotszámlálások, virtuális gépenkénti memória és teljesítmény, valamint
+gyökérpartíció virtualizációs mérőszámai.</li>
+<li><strong>Remote Desktop Services munkamenetek</strong>: aktív és inaktív munkamenetek összesítése a Windows által biztosított távoli elérési útvonalhoz
+a flották valóban futnak tovább.</li>
+<li><strong>CPU diagramok</strong> hozzáadva a Windows bővítményhez, valamint egy <code>exclude space metrics on paths</code> beállítás, amely megtartja a kiválasztást
+köteteket a lemezterület-diagramokból.</li>
+<li><strong>A fürtben megosztott kötetek és a mappába csatolt kötetek</strong> mostantól lemezterület-diagramokat kapnak a csatlakoztatási útvonalukon,
+fájlrendszer, sorozatszám, csak olvasható, meghajtótípus és csatolási útvonal címkék; e kötetek egy része hiányzott belőle
+teljesítmény-számláló eredmények. A csatlakozási pontok felderítése és a területlekérdezések időkorlátokkal rendelkező munkaszálakon futnak, megtartva a
+blokkolt kötetlekérdezés a fő gyűjtési útvonalon.</li>
+<li>A <strong>Hálózati kapcsolatok topológiája</strong> (<code>topology:network-connections</code>) mostantól működik Windows rendszeren, így a hálózati megjelenítő
+Windows gazdagépek.</li>
+<li><strong>Világosabb operációs rendszer címkék a Windows rendszeren</strong>: az operációs rendszer neve mostantól &quot;Microsoft Windows&quot; és új gazdagépcímkék
+(<code>_os_marketing_version</code>, <code>_os_release</code>, <code>_os_edition</code>, <code>_os_build</code>) lehetővé teszi a Windows csomópontok verzió szerinti szűrését, kiadás
+vagy kiadás. A <code>_os_version</code> a kompatibilitás érdekében megtartja meglévő megjelenítési értékét.</li>
+<li>Javítások a Windows riasztásaiban, a Microsoft platformokon történő követelésekben és az MSI telepítő részletes naplóiban, amelyek már nem
+tartalmazza a követelés tokent.
+(<a href="https://github.com/netdata/netdata/pull/22119">#22119</a>, <a href="https://github.com/netdata/netdata/pull/23453">#23453</a>,
+<a href="https://github.com/netdata/netdata/pull/23547">#23547</a>, <a href="https://github.com/netdata/netdata/pull/23549">#23549</a>,
+<a href="https://github.com/netdata/netdata/pull/23559">#23559</a>, <a href="https://github.com/netdata/netdata/pull/23562">#23562</a>,
+<a href="https://github.com/netdata/netdata/pull/23660">#23660</a>, <a href="https://github.com/netdata/netdata/pull/23719">#23719</a>,
+<a href="https://github.com/netdata/netdata/pull/23720">#23720</a>, <a href="https://github.com/netdata/netdata/pull/23735">#23735</a>)</li>
+</ul>
+<h3>Titkok és privilégiumok megerősítése a go.d-ben <a id="v2120-highlight-secrets"></a></h3>
+<p>A go.d gyűjtők fájlokból és külső parancsokból feloldhatják a hitelesítő adatokat. Ez a kiadás szisztematikusan eltávolítja
+emelt jogosultságok ezekről az útvonalakról:</p>
+<ul>
+<li><strong>A fájltitkok beolvasása emelt szintű jogosultságok nélkül</strong>, és a konfigurált hitelesítő adatok olvasási engedélye előtt
+megérinti a fájlt.</li>
+<li><strong>Parancstitkos szolgáltatók futnak át a <code>nd-run</code></strong>-on, az ügynök közvetített végrehajtási segítőjén, amely egy lövést kapott
+privilegizált fájlműveletek és az önkéntes környezet megőrzése pontosan ezt támogatja.</li>
+<li><strong>A felfedezett munkákban található titkos hivatkozások alapértelmezés szerint szó szerint maradnak</strong>, még akkor is, ha a hivatkozás egy
+operátor által létrehozott felfedezési szabály, így a felfedezett cél nem teheti titokká az ügynökhivatkozást a nevében.
+Egy szolgáltatás-felfedezési folyamat, amelyet trust ismét bekapcsolhat a <code>trust_discovered_targets: yes</code>-vel.
+A titkos felbontás végrehajtási jogosultságai és az SNMP-szkennelés expozíciós felülete már dokumentált, nem pedig
+utalt.
+(<a href="https://github.com/netdata/netdata/pull/23865">#23865</a>, <a href="https://github.com/netdata/netdata/pull/23868">#23868</a>,
+<a href="https://github.com/netdata/netdata/pull/23879">#23879</a>, <a href="https://github.com/netdata/netdata/pull/23884">#23884</a>,
+<a href="https://github.com/netdata/netdata/pull/23887">#23887</a>, <a href="https://github.com/netdata/netdata/pull/23916">#23916</a>,
+<a href="https://github.com/netdata/netdata/pull/23918">#23918</a>, <a href="https://github.com/netdata/netdata/pull/23923">#23923</a>)</li>
+</ul>
+<h3>Lekérdezési motor: helyesség és gyorsabb súlyozás <a id="v2120-highlight-queries"></a></h3>
+<p>A lekérdezőmotor dedikált helyességi átadása hat független javítást eredményezett a lekérdezési értékeken, zászlókon és időbélyegeken –
+esetek, amikor a lekérdezés elfogadhatónak tűnő, de rossz választ adott:</p>
+<ul>
+<li>A <code>sum</code> eredmények pontosak maradnak, ha a tárolt pontok két eredménysort vagy egy tárolási szint határát ölelik át;</li>
+<li>a növekményes összegű lekérdezések megtartják alapvonalukat, ha egy eredménygyűjtő csak a nyitómintáját tartalmazza;</li>
+<li>Az anomália arányú közreműködők száma helyes marad, ha egy lekérdezés két lépésben csoportosítja az adatokat;</li>
+<li>a <code>absolute</code> opciót egy tárolószintű kapcsolónál alkalmazzák, így a negatív érték már nem csúszik át;</li>
+<li>a számláló nullázása és az anomália jelzők a tárolt mintát tartalmazó eredménysorhoz vannak rendelve, nem a szomszédoshoz
+az értékét újrafelhasználó vagy interpoláló sorok;</li>
+<li>az explicit és relatív egypontos <code>latest</code> ablakok az eredmény időbélyegét a kért ablakból származtatják
+a tartás szélétől; A <code>before=0</code> továbbra is az adatbázis végét kéri.
+Ezeket egy új <strong>réteges feketedobozos lekérdezési szerződés korpusz</strong> találta meg és rögzítette – tesztek, amelyek kimondják, hogy mi a lekérdezés
+vissza kell térnie, függetlenül attól, hogy a motor hogyan számolja ki.
+A súlyok (metrikus korrelációk) lekérdezések két helyességi javítást is kaptak. A v1 súlyok vagy <code>metric_correlations</code> kérés
+egy adott gazdagép most pontozza ennek a gazdagépnek a mutatóit. Az URL-ben kiválasztott gazdagép eldobására használt fordított feltétel.
+Az átlagos anomáliaarány-pontozás a hiányzó mintákat most nullának számolja, nem pedig elhagyja őket, tehát egy mutató
+a rendhagyó minta egy többnyire üres ablakban már nem ér el 100%-ot azon mérőszámok mellett, amelyek végig rendellenesek.
+A teljesítmény oldalon a súlyozási végpont újra felhasználja a lekérdezési arénáját és a KS2 összehasonlító többletköltségét
+monoton kurzorokkal csökkentették. A rangsorolt súlyozási válaszok mostantól támogatják a korlátozásokat az összes API formátumban, és a API
+1 MiB-ig fogad HTTP kéréseket.
+(<a href="https://github.com/netdata/netdata/pull/23130">#23130</a>, <a href="https://github.com/netdata/netdata/pull/23503">#23503</a>,
+<a href="https://github.com/netdata/netdata/pull/23504">#23504</a>, <a href="https://github.com/netdata/netdata/pull/23505">#23505</a>,
+<a href="https://github.com/netdata/netdata/pull/23507">#23507</a>, <a href="https://github.com/netdata/netdata/pull/23508">#23508</a>,
+<a href="https://github.com/netdata/netdata/pull/23512">#23512</a>, <a href="https://github.com/netdata/netdata/pull/23744">#23744</a>,
+<a href="https://github.com/netdata/netdata/pull/23759">#23759</a>, <a href="https://github.com/netdata/netdata/pull/23777">#23777</a>,
+<a href="https://github.com/netdata/netdata/pull/23779">#23779</a>, <a href="https://github.com/netdata/netdata/pull/24080">#24080</a>,
+<a href="https://github.com/netdata/netdata/pull/24081">#24081</a>)</li>
+</ul>
+<h3>Ügynökstabilitás: dbengine, SQLite, ACLK és ML <a id="v2120-highlight-stability"></a></h3>
+<p>A stabilitási munka hosszú ideje zárta le az ütközéseket, lefagyásokat, szivárgásokat és leállási versenyeket. A legtöbb először a felhasználókhoz jutott el
+<strong>2.11.1</strong> patch kiadás, és itt van összevonva.
+<strong>dbengine</strong> — a kiürítési és leállítási munkások, akik a terjedelemírásra várnak, most korlátozottak, így többé nem
+maguk merítik ki a libuv dolgozói medencét, és akasztják fel az ügynököt, leginkább leálláskor. Az egyesített kiterjedésű lekérdezés lebontása
+a szinkronizált és egyesített oldalhivatkozásokat a rendszer a közzététel előtt szerzi be (mindkettő utánhasználat nélküli ablak volt), egy üres
+Az öblítési kötegszámláló szivárgását kijavították, a negatív rétegmegtartási jelentést kijavították, az érvényes hosszú oldalszámok
+elfogadva, egy elavult MRG metrika duplán szabaddá vált a naplófájlokban, és a PGC gyorsítótár végzetes üzenetei mostantól a teljes
+oldal azonossága.
+<strong>SQLite és egészség</strong> – Az ügynökleállás során az SQLite élettartamra szóló versenyei javítva, valamint egy utasítás-előkészítési hiba
+ellenőrizze a <code>sqlite_health</code>-ben, a nem használt <code>health_log_detail</code> indexeket eltávolították, a riasztások már nem inicializálódnak újra
+változatlan diagramok, az emelt riasztások összefoglalói lustán vannak kitöltve az értesítésekhez, és a figyelmeztetések név szerint indexelve
+gyorsabb változókeresés.
+<strong>ACLK</strong> – TLS gazdagépnév és IP-ellenőrzés került hozzáadásra a HTTPS-kérésekhez, a gazdagép leállítása biztonságos a sorba állított parancsokkal szemben,
+A leállítás már nem vár korlátlanul a kapcsolat beállítása során, az MQTT PUBACK időtúllépések külön jelentésre kerülnek és megőrződnek
+offline módban a lemondott önaláírt tanúsítványok többé nem jelentik ellenőrzési hibaként, és figyelmeztetik az átmeneteket
+sorban, miközben egy korábbi repülés alatt van, már nem kerülnek ki a Cloud riasztási sorból.
+<strong>Streaming</strong> – a szülő mostantól elutasítja a gyermek által streamelt ML-modelleket bármely más gazdagép számára, mint a gyermek
+hitelesítve a gyermek teljes gépének GUID-jét, és a tárolás előtt ellenőrzi, megakadályozva az egybájtos puffer túlcsordulását
+és hibás ismétlődő elutasítás az újracsatlakozáskor. A gyermek gazdagépcímke-módosításai mostantól minden szülőn keresztül terjednek
+újracsatlakozás (<a href="https://github.com/netdata/netdata/pull/23988">#23988</a>,
+<a href="https://github.com/netdata/netdata/pull/23991">#23991</a>, <a href="https://github.com/netdata/netdata/pull/24015">#24015</a>).
+<strong>Bővítmények</strong> – A <code>apps.plugin</code> és <code>freeipmi.plugin</code> mostantól elkülönítve tartja a függvényválaszokat a diagramfrissítésektől, így
+az átfedés többé nem rendelhet rosszul mérőszámokat, és nem tilthatja le a beépülő modult (<a href="https://github.com/netdata/netdata/pull/24050">#24050</a>,
+<a href="https://github.com/netdata/netdata/pull/24052">#24052</a>). Utána szabad használat a függvény eseményhurokban, amelyet megosztott
+több C beépülő modul összeomolhat egy bővítményt rapid függvényhívások esetén; a sorbanállási szál most mindegyikre tartalmaz hivatkozást
+munkát mindaddig, amíg használja (<a href="https://github.com/netdata/netdata/pull/24071">#24071</a>).
+<strong>Memória és életciklus</strong> – Az ML dolgozók sorának lebontását elhalasztják a gyűjtők leállásáig, az ML memóriahasználat csökkent
+lusta modellelosztás, a glibc <code>mallinfo2</code> impulzus többletterhelése csökkent, a KSM-támogatás a deduplikáció megkezdése előtt megvizsgálva
+engedélyezve, az UUID-térkép létrehozása/szabad lemorzsolódása eltávolítva a metrikakeresésekből, az elavult diagram kaszás már nem szabadít fel
+hivatkozott diagramok, és a szótár GC használat után-mentes az újra belépő törlés visszahívások javítva. Az alapértelmezett buildekben (anélkül
+mimalloc), az ML memóriavonal követi az összes C++ allokációt, amelyet az ML ural, az ügynök globális <code>new</code> és
+<code>delete</code> operátorok, beleértve az igazított allokációkat és a keresztszál-mentességeket, olyan allokátor blokkméreteknél, ahol a platform
+jelenti őket; azok az ingyenesek, amelyek összege nulla alá csökkenne, <code>unmatched_free</code>-nek számít a <code>netdata.ml_memory_ops</code>-n
+(<a href="https://github.com/netdata/netdata/pull/22477">#22477</a>).</p>
+<h3>Netdata Cloud: infrastruktúra ismerete, csomópontok leszerelése és mesterséges intelligencia beszélgetések <a id="v2120-highlight-cloud"></a></h3>
+<blockquote>
+<p>[!MEGJEGYZÉS]
+A Netdata Cloud folyamatosan kerül kiszállításra, nem pedig az ügynök kiadási ütemében. Ez a szakasz a felhő változásait ismerteti
+v2.11.0 óta szállítják. Ha Netdata Cloudot használ, akkor már rendelkezik velük – itt semmi sem igényel ügynökfrissítést.
+<strong>Infrastruktúra-ismeret.</strong> A Netdata AI látja, hogy az Ön infrastruktúrája <em>működik</em> – minden mutatót, anomáliát és riasztást. Ez
+nem láthatja, hogy mi az infrastruktúrája *: mely szolgáltatások számítanak, melyik gazdagépnek kell működnie, mi a csapata
+normálisnak tartja. [Infrastrukturális ismeretek] (https://learn.netdata.cloud/docs/netdata-ai/infrastructure-knowledge)
+ez az a kontextus, ahol a <strong>Tér kezelése → Infrastruktúra-ismeret</strong> alatt található, két lapon:</p>
+</blockquote>
+<ul>
+<li><strong>Az Ön kontextusa</strong> – egy megosztott Markdown-dokumentum térenként, szakaszsablonokkal az infrastruktúra áttekintéséhez,
+szolgáltatási szintek, ismert viselkedések, SLO-k és üzleti környezet, csapatpreferenciák, közelgő események és architektúra megjegyzések.
+Minden mentés tartalmaz egy összehasonlítható és visszaállítható verziót, a Netdata AI pedig frissítheti a dokumentumot, amikor arra kéri.
+beszélgetést.</li>
+<li><strong>AI memória</strong> – egyetlen tény, amelyet a Netdata AI megtanul, miközben dolgozik vele, például <em>&quot;ne feledje, hogy a 02:00-as lemezcsúcs
+backup-01 várható&quot;</em>. Megmondja, ha rögzít egyet, és a lap lehetővé teszi, hogy elolvassa, törölje vagy törölje azokat.
+Mindkettőt elolvassák minden beszélgetés, nyomozás és jelentés előtt. A Netdata AI ezeket használja a telemetria értelmezésére, soha nem
+felülírja: ha a kontextusod megváltoztat egy következtetést, akkor azt mondja, ha pedig a kontextusod és az adatok nem egyeznek
+ahelyett, hogy oldalt választana. Tekintse meg az <a href="https://www.netdata.cloud/blog/infrastructure-knowledge/">Infrastructure Knowledge blogbejegyzést</a>
+egy végigjátszáshoz.</li>
+</ul>
+<blockquote>
+<p>[!FONTOS]
+Az infrastruktúra ismerete a fizetős Netdata Cloud előfizetésekkel érhető el. A Space rendszergazdái, vezetői és hibaelhárítói megtehetik
+szerkessze; a megfigyelők láthatják.
+<strong>Csomópont leszerelése.</strong> A megszüntetés alatt álló csomópontok mostantól lekapcsoltként jelölhetők meg, így leáll a generálása
+értesítéseket, miközben leáll – anélkül, hogy törölné, és anélkül, hogy megérintené az ügynökkapcsolatát. A <strong>Térbeállításokban
+→ Csomópontok</strong>, egyetlen csomópont vagy tömeges kijelölés átváltása; a változtatás bármikor visszavonható. A leszerelt csomópontok
+megjelölve a Csomópontok oldalon és az egycsomópontos oldalon, ahol szintén válthatók, és a Csomópontok oldal csoportosítható
+bizottsági állapot. A leszereléshez ugyanaz az engedély szükséges, mint a csomópontok eltávolításához. Lásd
+[Csomópont leszerelés] (https://learn.netdata.cloud/docs/netdata-cloud/remove-agent#node-decommissioning).
+<strong>A mesterséges intelligencia beszélgetéseinek frissítése.</strong> A Netdata AI beszélgetések tartósabbak és átláthatóbbak lettek:</p>
+</blockquote>
+<ul>
+<li><strong>A beszélgetések túlélnek egy zárt lapon is.</strong> Minden fordulót a rendszer a böngészőtől függetlenül elment és feldolgoz a szerveren
+kapcsolat, így a lap bezárása vagy a kapcsolat elvesztése már nem veszíti el a választ. <strong>Stop</strong> most megszakítja a generálást
+a szervert, és csak a sikeres válaszokat számlázzuk ki.</li>
+<li><strong>A hosszú beszélgetések folytatódnak.</strong> Amikor egy beszélgetés megközelíti a modell kontextushatárát, a legrégebbi fordulatok a következők:
+összefoglaltuk, és a legújabb szó szerint megtartotta, ahelyett, hogy minden további fordulat kudarcot vallott volna.</li>
+<li><strong>Látható érvelés.</strong> A modell gondolkodása működés közben a beszélgetésbe áramlik, alapértelmezés szerint összeomlott és
+felirattal, hogy mennyi ideig tartott.</li>
+<li><strong>Egyértelműbb kontextus.</strong> Minden üzenet a vele elküldött szövegkörnyezetet mutatja, egy diagramból indult beszélgetés
+A kiemelés megtartja ezt az időtartományt, a saját üzenetei Markdownként jelennek meg, és a hosszú szerszámhívások összeomlanak egy
+bővíthető &quot;N több eszköz&quot; vezérlő.
+<strong>Nyomkövetések, korai hozzáférésben.</strong> Van egy új <strong>Traces</strong> lap, amellyel felfedezheti a OpenTelemetry nyomkövetését a v2.12.0 ügynökei
+összegyűjteni. Kapcsolja be az oldalsávon található <strong>Early Access</strong> funkcióból, és próbálja ki – még többet
+<a href="#v2120-highlight-otel-traces">OpenTelemetry Traces, Early Access</a>.</li>
+</ul>
+<h3>Platformtámogatási változások <a id="v2120-highlight-platforms"></a></h3>
+<p>Amint azt a v2.11.0 release notes bejelentette, a <strong>v2.12.0 már nem szállít natív csomagokat az RHEL 7.x, CentOS 7.x és Amazon számára
+Linux 2 és kompatibilis platformok.</strong> Az RHEL 7.x szabványos karbantartása 2024. június 30-án, a mi pedig
+a támogatást szándékosan késleltették a még mindig rajta lévő ügyfelek számára; Az Amazon Linux 2 élete végéhez ért 2026. június 30-án. Statikus
+buildek a javasolt csere, és az új telepítések automatikusan átváltanak rájuk.
+Két további platform is megszűnt ugyanezen az elven: <strong>Debian 11</strong>, amelynek upstream LTS-je 2026. augusztus 31-én ért véget, és
+<strong>Ubuntu 25.10</strong>, amely 2026-07-09-én megszűnt.
+Az építési oldalon a forrás alapú telepítések és frissítések zstd-vel tömörített forrásarchívumot kérnek le, amikor a <code>zstd</code>
+elérhető – körülbelül 30%-kal kisebb, mint a gzip –, és a <code>kickstart.sh</code> már nem hagyja ki a forrásarchívum ellenőrzését, ha
+konkrét verziót kért. Az éjszakai és stabil kiadású műtermékek most egy Cloudflare R2 gyűjtőben is megjelennek,
+a build rendszer kezeli a kiadásjelölt verziókat, és a nem támogatott telepítés frissítésének kísérlete végzetes
+Inkább <code>kickstart.sh</code>, mint csendben semmit sem tenni.
+(<a href="https://github.com/netdata/netdata/pull/22440">#22440</a>, <a href="https://github.com/netdata/netdata/pull/22930">#22930</a>, <a href="https://github.com/netdata/netdata/pull/22931">#22931</a>,
+<a href="https://github.com/netdata/netdata/pull/23211">#23211</a>, <a href="https://github.com/netdata/netdata/pull/23253">#23253</a>,
+<a href="https://github.com/netdata/netdata/pull/23712">#23712</a>, <a href="https://github.com/netdata/netdata/pull/23813">#23813</a>,
+<a href="https://github.com/netdata/netdata/pull/24013">#24013</a>)</p>
+<h2>Köszönetnyilvánítás <a id="v2120-acknowledgements"></a></h2>
+<p>Szeretnénk köszönetet mondani elkötelezett, tehetséges közreműködőinknek, akik ezt a csodálatos közösséget alkotják. Idő és szakértelem
+hogy Ön önkéntes, elengedhetetlen a sikerünkhöz.</p>
+<ul>
+<li><a href="https://github.com/macmandr197">@macmandr197</a> azért, hogy a PAN-OS gyűjtő BGP-társakat gyűjtsön az Advanced rendszeren
+Routing Engine.</li>
+<li><a href="https://github.com/esafak">@esafak</a> a <code>clickhouse.replicas_max_absolute_delay</code> riasztásban lévő elírási hiba kijavításáért.</li>
+<li><a href="https://github.com/methanoya">@methanoya</a> a használat utáni szabad használat megtalálásához és javításához a által megosztott függvény eseményhurokban
+külső beépülő modulok.</li>
+</ul>
+<!-- A közösségi közreműködők meghatározása ugyanúgy történt, mint a v2.10.0 és a v2.11.0 esetében: minden nem bot-kötelező szerző a
+     tartomány GitHub bejelentkezésre lett feloldva a PR-ján keresztül, és minden bejelentkezést teszteltek a `orgs/netdata/members/<login>` ellen.
+     A Netdata org tagjai ezért ki vannak zárva (ilyam8, ktsaou, stelfrag, thiagoftsm, vkalintiris, Ferroin,
+     shyamvalsan, juacker, papazach, novykh, witalisoft, kostasapostolopoulos, netdatabot). @Copilot 3 PR-t írt, de
+     egy mesterséges intelligencia kódoló ügynök, ezért csak a Hozzájárulásokban kerül jóváírásra, ami megegyezik a v2.10.0 és a v2.11.0 kezelésével
+     azt. -->
+<h2>Hozzájárulások <a id="v2120-contributions"></a></h2>
+<h3>Gyűjtők <a id="v2120-contributions-collectors"></a></h3>
+<p>&lt;részletek nyitva&gt;</p>
+<summary><b>Új gyűjtők és beépülő modulok</b></summary>
+- A kiszolgáló hardverének Redfish megfigyelése egy alaplap felügyeleti vezérlő DMTF Redfish API segítségével, érzékelő- és hardverleltár funkciókkal, független érzékelőnkénti küszöbállapottal, igény szerinti BMC-naplómegjelenítővel, gazdagított hardverrészletekkel és kezelői integrációs oldallal; a gyűjtőt ezt követően a `gofish` könyvtárra egyszerűsítették, különválasztva a végpontgyűjtést, a mérési konverziót és a diagramsablonokat (go.d/redfish). ([#23343](https://github.com/netdata/netdata/pull/23343), [#23909](https://github.com/netdata/netdata/pull/23909), [#23912](https://github.com/netdata/netdata/pull/23912), [#23915](https://github.com/netdata/netdata/pull/23915), [#23922](https://github.com/netdata/netdata/pull/23922), [#239ZZPH4](ZZZ22) [#23929](https://github.com/netdata/netdata/pull/23929), [#23933](https://github.com/netdata/netdata/pull/23933), [#23938](https://github.com/netdata/netdata/pull/23938), [#23943](https://github.com/netdata/netdata/pull/23943), [#23949](https://github.com/netdata/netdata/pull/23949), [#2395, PH20](ZZZ),PH3 [#23957](https://github.com/netdata/netdata/pull/23957), [#23962](https://github.com/netdata/netdata/pull/23962), [@ktsaou](https://github.com/ktsaou), [@ilyam8](https://github.com/ilyam8))
+- Hozzáadott S3-kompatibilis objektumtárolás-figyelés aktív írási/olvasási/listás/törlési vizsgálati ellenőrzésekkel és helyek közötti replikáció időzítésével, majd újratervezve a biztonságosabb és világosabb működés érdekében (go.d/s3check). ([#23669](https://github.com/netdata/netdata/pull/23669), [#23731](https://github.com/netdata/netdata/pull/23731), [@ktsaou](https://github.com/ktsaou), [@ilyam8](https://github.com/ilyam8))
+- Hozzáadott SMBIOS memóriakészlet-figyelés tartós memóriavesztés-észleléssel az elfogadott alapvonalhoz képest, minden egyes nyílást bank- és eszközkereső alapján azonosítva (go.d/smbios_memory). ([#23965](https://github.com/netdata/netdata/pull/23965), [#24043](https://github.com/netdata/netdata/pull/24043), [@ilyam8](https://github.com/ilyam8))
+- Hozzáadott OpenTelemetry nyomkövetési adatfeldolgozás, nyomkövetés-tudatos oszlopos tárolás (span extrák, nyomkövetési sorindex, virágszűrők, tartománykombináció és összesítés) és a `otel-traces` lekérdezési funkció, a Funkciók keresési nézetével, amely lebontja az egyes nyomvonalak kijelölését szolgáltatásonként, egy beágyazott ablak-összesítést a hőtérkép és a hőtérkép alapján. Ha a távoli tárolás engedélyezve van, a nyomkövetési lekérdezések visszaolvassák a helyileg kilakoltatott fájlokat a naplókkal megosztott gyorsítótáron keresztül, és a OpenTelemetry alapértelmezés szerinti, `UNSPECIFIED` és `UNSET` tárolója nélkül terjednek ki, így az olyan szűrők, mint a `status != ERROR`, elérik őket (otel-plugin, otel-ledger). ([#23479](https://github.com/netdata/netdata/pull/23479), [#23738](https://github.com/netdata/netdata/pull/23738), [#23739](https://github.com/netdata/netdata/pull/23739), [#23905](https://github.com/netdata/netdata/pull/23905), [#24088](https://github.com/netdata/netdata/pull/24088), [@vzkalintiris3](ZZZ33 [@novykh](https://github.com/novykh))
+- A Hyper-V felügyelet (összesített virtuális gép állapota, virtuális gépenkénti memória és teljesítmény, gyökérpartíció virtualizációs mérőszámai) és a Távoli asztali szolgáltatások munkamenet-figyelése hozzáadva a Windows beépülő modulhoz (windows.plugin). ([#22119](https://github.com/netdata/netdata/pull/22119), [#23719](https://github.com/netdata/netdata/pull/23719), [@thiagoftsm](https://github.com/thiagoftsm))
+</details>
+<részletek nyitva>
+<summary><b>SNMP és hálózati topológia</b></summary>
+- Teljes SNMP-topológiadiagnosztikai réteg hozzáadva: sétánkénti időzítés és előkészítés diagnosztika, profilkörnyezet és hibarészletek, topológiaforrás- és feldolgozási diagnosztika, ismétlődő eszközönkénti diagnosztika, korlátozott megőrzött bizonyítékok, megőrzött topológiaszerzési előzmények, valamint a topológiagyűjtés sikerességétől független közzététel (go.d/snmp, go.d/snmp_topology). ([#23665](https://github.com/netdata/netdata/pull/23665), [#23667](https://github.com/netdata/netdata/pull/23667), [#23753](https://github.com/netdata/netdata/pull/23753), [#23791](https://github.com/netdata/netdata/pull/23791), [#23794](https://github.com/netdata/netdata/pull/23794), [#237ZPH4](ZZZ9) [#23798](https://github.com/netdata/netdata/pull/23798), [#23800](https://github.com/netdata/netdata/pull/23800), [#23806](https://github.com/netdata/netdata/pull/23806), [@ilyam8](https://github.com/ilyam8))
+- Hozzáadott hordozható topológiai diagnosztikai archívumok, archív diagnosztikai eszköz, offline diagnosztikai ellenőrzés, hermetikus topológia gráf visszajátszása, linkellenőrzés visszajátszási index segítségével, támogatási csomagok integrációja, valamint a diagnosztika ellenőrzése közvetlenül a támogatási csomagokból (go.d/snmp, go.d/snmp_topology). ([#23670](https://github.com/netdata/netdata/pull/23670), [#23675](https://github.com/netdata/netdata/pull/23675), [#23680](https://github.com/netdata/netdata/pull/23680), [#23682](https://github.com/netdata/netdata/pull/23682), [#23709](https://github.com/netdata/netdata/pull/23709Z), [#237Z1] [#ZZZ13] [#23808](https://github.com/netdata/netdata/pull/23808), [#23827](https://github.com/netdata/netdata/pull/23827), [@ilyam8](https://github.com/ilyam8))
+- Bővített SNMP-lefedettség 272-ről 286 profilra: LLDP-V2 topológia PAN-OS-hez, Meraki termékek L2 topológiaprofilja, `IpAddressTable`-támogatás, MikroTik SwOS és hardverprofilok, Ubiquiti net-snmp profil és újrafelhasználható topológia-szerepkör profilok (klasszikus LB szomszédos építőelemek), STP,-qbMIridge over, - qbMIridge; A rendszerskalárokat most GET-kérésekkel kérdezik le, és a profildefiníciókat kitisztították (go.d/snmp, go.d/snmp_topology). ([#23717](https://github.com/netdata/netdata/pull/23717), [#23723](https://github.com/netdata/netdata/pull/23723), [#23724](https://github.com/netdata/netdata/pull/23724), [#23807](https://github.com/netdata/netdata/pull/23807), [#23821](https://github.com/netdata/netdata/pull/23821), [ZZZ)PH3]
+- Alapértelmezés szerint megbízhatóvá tette az FDB-ből kikövetkeztetett topológiát, közzétette a megváltoztathatatlan topológiagenerációkat, elutasította a kétértelmű FDB álneveket, dekódolta és hitelesítette az LLDP felügyeleti címeket, kiválasztotta a használható felügyeleti IP-címeket, engedélyezte az UniFi topológiaprofilokat, javította az eszköz metaadatait, és minden felügyelt topológia eszközt felfedezettként számolt (go.d./dnn, mp_topology, snmp go.d/l2topológia). ([#23536](https://github.com/netdata/netdata/pull/23536), [#23546](https://github.com/netdata/netdata/pull/23546), [#23557](https://github.com/netdata/netdata/pull/23557), [#23561](https://github.com/netdata/netdata/pull/23561), [#23587](https://github.com/netdata/netdata/pull/23587), [#ZZZ,PH8](ZZZ8) [#23659](https://github.com/netdata/netdata/pull/23659), [#23678](https://github.com/netdata/netdata/pull/23678), [#23713](https://github.com/netdata/netdata/pull/23713), [#23715](https://github.com/netdata/netdata/pull/23715), [@ilyam8](https://github.com/ilyam8))
+- Javított SNMP-eszközazonosító és -metrikák: a `sysDescr`-ből feloldott, Ubiquiti-ként azonosított UniFi-eszközök, a Synology-profil-észlelés és -metrikák, a MikroTik-mérőtranszformáció, az Aruba ventilátorállapot OID-je, a skaláris visszaállítási sorrend és a hiányzó profilazonosság-diagnosztika; Az eszközazonosság-szerzést egy újrafelhasználható összetevőbe bontották ki, amely elfogad egy érvényes numerikus `sysObjectID`-t, amelyet `OctetString`-ként szállítanak (mint egyes nyomtatók), és a nem használható értékeket hiányzóként kezeli, így manuális profilok vonatkoznak rájuk (go.d/snmp). ([#23478](https://github.com/netdata/netdata/pull/23478), [#23525](https://github.com/netdata/netdata/pull/23525), [#23565](https://github.com/netdata/netdata/pull/23565), [#23577](https://github.com/netdata/netdata/pull/23577), [#23594](https://github.com/netdata/netdata/pull/23594), [#ZZZ,PH3](ZZZ3) [#23718](https://github.com/netdata/netdata/pull/23718), [#23817](https://github.com/netdata/netdata/pull/23817), [#24031](https://github.com/netdata/netdata/pull/24031), [@ilyam8](https://github.com/ilyam8))
+- Állandó SNMP hibaelhárítási adatmunkafolyamat, általános topológia válaszértesítések, valamint a topológia keresési címkéinek, aggregációs tagságainak és a skalároszlopokban (snmp, topológia) beírt halmazcellák érvényesítése. ([#23681](https://github.com/netdata/netdata/pull/23681), [#23776](https://github.com/netdata/netdata/pull/23776), [#23788](https://github.com/netdata/netdata/pull/23788), [#23803](https://github.com/netdata/netdata/pull/23803), [@ktsaou](https://github.com/ktsaou))
+- Hozzáadott hálózati kapcsolatok topológia támogatása Windows rendszeren (hálózati megjelenítő). ([#23562](https://github.com/netdata/netdata/pull/23562), [@ktsaou](https://github.com/ktsaou))
+- Összegyűjtött BGP-társak a PAN-OS Advanced Routing Engine-ben (go.d/panos). ([#23636](https://github.com/netdata/netdata/pull/23636), [@macmandr197](https://github.com/macmandr197))
+</details>
+<részletek nyitva>
+<summary><b>Fejlesztések</b></summary>
+- Függetlenül konfigurált statikus és SNMP-támogatású virtuális csomópontok hozzáadva, a konfigurált vnode metaadatokkal, amelyek mérvadóak a rájuk hivatkozó jobokhoz; egy kezdetben konfigurált vagy felfedezett engedélyezett job, amely egy még nem definiált vnode-ra hivatkozik, vagy egy SNMP vnode, amely még megszerezte az identitását, vár és elindul, amikor elérhetővé válik, még a `autodetection_retry: 0` esetén is, miközben a futó job interaktív frissítése elutasításra kerül, amíg a vnode készen nem áll (go.d). ([#23820](https://github.com/netdata/netdata/pull/23820), [#23823](https://github.com/netdata/netdata/pull/23823), [#24011](https://github.com/netdata/netdata/pull/24011), [#24024](https://github.com/netdata/netdata/pull/24024), [@ilyam8](https://github.com/ilyam8))
+- Átdolgoztuk a Ceph gyűjtőt a Prometheus gyűjtő kiegészítéseként, áttelepítettük a kollektor keretrendszer v2-re, hozzáadtuk az első fázis felügyeleti és készletriasztási lefedettségét, a profildiagramokat kezelői prioritás szerint rendeztük, és hozzáadtuk a Ceph Tentacle hardver és a PG újraépítési metrikák támogatását (go.d/ceph, go.d/ZPH903ZZZ). ([#23357](https://github.com/netdata/netdata/pull/23357), [#23462](https://github.com/netdata/netdata/pull/23462), [#23524](https://github.com/netdata/netdata/pull/23524), [#23551](https://github.com/netdata/netdata/pull/23551), [#23599](https://github.com/netdata/netdata/pull/23599), [@ZZu7](ZZZ04) [@ilyam8](https://github.com/ilyam8))
+- Közzétett állomány Prometheus profillefedettség generált dokumentációként, megjelenített profilmetrikák csoportosított táblázatokként és lapos alkalmazásprofil családok (go.d/prometheus). ([#23606](https://github.com/netdata/netdata/pull/23606), [#23607](https://github.com/netdata/netdata/pull/23607), [#23616](https://github.com/netdata/netdata/pull/23616), [@ktsaou](https://github.com/ktsaou), [@ilyam8](https://github.com/ilyam8))
+- Megerősített go.d titkos felbontás: a fájltitkok olvasása emelt szintű jogosultságok nélkül történik, a konfigurált hitelesítő adatok olvasási jogosultságai, a parancsszolgáltatók a `nd-run`-n keresztül futnak, a titkos hivatkozások a felfedezett feladatokban megoldatlanok maradnak, hacsak a folyamat nem állítja be a `trust_discovered_targets`-t, és az aktiválási eredményeket egyesítették a titkos újrapróbálkozásokkal (go.sedcre, godts). ([#23847](https://github.com/netdata/netdata/pull/23847), [#23865](https://github.com/netdata/netdata/pull/23865), [#23879](https://github.com/netdata/netdata/pull/23879), [#23884](https://github.com/netdata/netdata/pull/23884), [#23916](https://github.com/netdata/netdata/pull/23916), [#239ZP8](ZZZ11) [@ilyam8](https://github.com/ilyam8))
+- Hozzáadott egy készenléti gyűjtői futásidejű életciklust, a gyűjtőszintű `store_first`-t a V2 diagramokhoz, az aktív diagramsablonkészleteket, a kezelt metaadatokat a hasznos terhelést felismerő funkciókhoz, valamint a nem elérhető pillanatkép MeasureSet mezők támogatását; A diagramsablonok autogén útvonalai gyorsítótárazottak és lejárati optimalizálva vannak, a V2 közzétételi útvonal sokkal kevesebbet foglal le ciklusonként, a sablonkészlet szerinti diagramazonosító ütközések a fordítási sorrendben oldódnak fel, és a rendszer néma helyett naplózza, a gyűjtők pedig besorolhatják a `Init`/`Check` hibákat állandó (soha nem próbálják újra) vagy ideiglenes (go.d/chartenmetrinexd,/chardtenmetrine, go. go.d/collectorapi). ([#23814](https://github.com/netdata/netdata/pull/23814), [#23940](https://github.com/netdata/netdata/pull/23940), [#23971](https://github.com/netdata/netdata/pull/23971), [#23975](https://github.com/netdata/netdata/pull/23975), [#23980](https://github.com/netdata/netdata/pull/23980), [#239ZZ, PH2](ZZZ8) [#23996](https://github.com/netdata/netdata/pull/23996), [#24002](https://github.com/netdata/netdata/pull/24002), [#24004](https://github.com/netdata/netdata/pull/24004), [@ilyam8](https://github.com/ilyam8))
+- Kísérleti Go StatsD gyűjtőt építettek – mérési magot, vevő futási környezetet és profilokat, kiosztásmentes feldolgozással a meglévő sorozatokhoz –, és áthelyezték a saját `statsd.plugin`-be, egy dinamikus konfigurációs űrlappal rendelkező `listen` modullal és egy készlet `statsd/listen.conf`-vel, amely nem teszi lehetővé a hallgatót. A hallgató használhat UDP-t, TCP-t vagy mindkettőt; a `protocol` kihagyása mindkettőt kiválasztja (statsd.plugin). ([#23987](https://github.com/netdata/netdata/pull/23987), [#23992](https://github.com/netdata/netdata/pull/23992), [#23995](https://github.com/netdata/netdata/pull/23995), [#24016](https://github.com/netdata/netdata/pull/24016), [#24028](https://github.com/netdata/netdata/pull/24028), [ZZZ)PH4](ZZZ)PH8]
+- **A Go StatsD beépülő modult nem szállítják a v2.12.0 csomagokban**: a forrásösszeállítások csak a `ENABLE_PLUGIN_STATSD` CMake opcióval vagy a `netdata-installer.sh --enable-plugin-statsd`-vel együtt tartalmazzák, mindkettő alapértelmezés szerint ki van kapcsolva, és a beépített C StatsD szerver marad a StatsD elérési útja. A beépülő modulban a `metric_idle_timeout` elfogad egy időtartamot, és alapértelmezés szerint 30 percet vesz igénybe, és a titkos hivatkozások nem kerülnek feloldásra: a `${...}` a konfigurációjában szó szerinti marad (statsd.plugin). ([#24016](https://github.com/netdata/netdata/pull/24016), [#24028](https://github.com/netdata/netdata/pull/24028), [#24030](https://github.com/netdata/netdata/pull/24030), [@ilyam8](https://github.com/ilyam8))
+- Engedélyezett diagramsablon gyökércsoportok család nélkül, és örökölhetővé tették a diagram prioritását (go/charttpl). ([#23600](https://github.com/netdata/netdata/pull/23600), [#23602](https://github.com/netdata/netdata/pull/23602), [@ilyam8](https://github.com/ilyam8))
+- Átalakította az eBPF Directory Cache algoritmusokat és a File Descriptor monitort Go-ra (ebpf.plugin). ([#23451](https://github.com/netdata/netdata/pull/23451), [#23642](https://github.com/netdata/netdata/pull/23642), [@thiagoftsm](https://github.com/thiagoftsm))
+- CPU-diagramok és lemezszűrés hozzáadva a Windows-bővítményhez, normalizált Windows operációs rendszer hosztcímkéi (név, verzió, kiadás, kiadás, build), és hozzáadtunk egy `system.processes_state` diagramot macOS-en és FreeBSD-n (windows.plugin, apps.plugin, démon). ([#23453](https://github.com/netdata/netdata/pull/23453), [#23534](https://github.com/netdata/netdata/pull/23534), [#23549](https://github.com/netdata/netdata/pull/23549), [#23660](https://github.com/netdata/netdata/pull/23660), [@thiagoftsm](https://github.com/thiagoftsm), [@ZZ)PHu2](ZZZ)PH4
+- Hozzáadott lemezterület-felügyelet a fürtben megosztott kötetekhez és a mappába csatolt kötetekhez a csatolási útvonalukon, kötetcímkékkel, 60 másodpercenkénti rediscovery-vel, türelmi idővel, mielőtt az átmenetileg nem elérhető kötetek elveszítenék diagramjaikat, valamint területlekérdezéseket a törölhető munkaszálakon (windows.plugin). ([#23720](https://github.com/netdata/netdata/pull/23720), [@thiagoftsm](https://github.com/thiagoftsm))
+- Kifejlesztett egy natív szkriptgyűjtőt a `scripts.d`-hez, amely támogatja az egyszeri és állandó szkripteket bármilyen nyelven, címkézett metrikákat, állapotellenőrzéseket, csomagspecifikus dinamikus konfigurációs űrlapokat és függvényeket, egy új `ndexec` API-n, amely leállítja a szkriptet a szkripttel együtt az objektum leszármazottaival együtt (a Windows leszármazottaival együtt, amikor a Job, a Job leszármazottai) kilép, vagy törölve van. **A gyűjtőt nem szállítják a v2.12.0-ben**: csak a `scripts_native_dev` Go build címkéjével regisztrál, és a szerződése még fejlesztés alatt áll (scripts.d, ndexec). ([#24075](https://github.com/netdata/netdata/pull/24075), [#24076](https://github.com/netdata/netdata/pull/24076), [#24077](https://github.com/netdata/netdata/pull/24077), [#24078](https://github.com/netdata/netdata/pull/24078), [#24079](https://github.com/netdata/netdata/pull/24079), [#ZPH459ZZ), [#240] [#24086](https://github.com/netdata/netdata/pull/24086), [@ilyam8](https://github.com/ilyam8))
+- Továbbfejlesztett MSSQL-felügyelet: a Funkciók tartaléka, megerősített funkciólekérdezések az SQL Serveren és az Azure-on, különálló Funkció-időtúllépések megoldott holtponti célokkal, letiltott SQL Agent-feladatok alapértelmezés szerint kizárva, MSSQL 2014-problémák kijavítva, és egy függőségi felület (go.d/mssql) mögé elszigetelt funkciók. ([#23460](https://github.com/netdata/netdata/pull/23460), [#23564](https://github.com/netdata/netdata/pull/23564), [#23645](https://github.com/netdata/netdata/pull/23645), [#23748](https://github.com/netdata/netdata/pull/23748), [#23976](https://github.com/netdata/netdata/pull/23976), [#ZZZ,PH8] (ZZZ,PH4) [@thiagoftsm](https://github.com/thiagoftsm), [@ilyam8](https://github.com/ilyam8))
+- Központosított, egyszeri feladatkézfogások és kivont megosztott újracímkézési feldolgozás (go.d). ([#23859](https://github.com/netdata/netdata/pull/23859), [#23985](https://github.com/netdata/netdata/pull/23985), [@ilyam8](https://github.com/ilyam8))
+- Továbbfejlesztett támogatási csomag: streaming API kulcskezelés, kódolási pontosság, Windows ETW naplók és engedélyek; leállította az eltávolított go.d állapotfájl gyűjtését; rögzítette, hogy valójában mi ad hozzáférést a naplóhoz, és hozzáadott egy opt-in plugin hibakeresést; továbbfejlesztett Unix szkriptek karbantarthatósága és megbízhatósága; és frissítette a köteg szkriptjét (support-bundle). ([#23452](https://github.com/netdata/netdata/pull/23452), [#23818](https://github.com/netdata/netdata/pull/23818), [#23825](https://github.com/netdata/netdata/pull/23825), [#23894](https://github.com/netdata/netdata/pull/23894), [#23947](https://github.com/netdata/netdata/pull/23947Z), [@shyam,ZZs7 [@ilyam8](https://github.com/ilyam8), [@thiagoftsm](https://github.com/thiagoftsm))
+</details>
+<részletek nyitva>
+<summary><b>Hibajavítások</b></summary>
+- Javítva a go.d gyűjtemény állapotjelentése: a V2 gyűjtési állapot- és időtartamdiagramjai visszaállításra kerültek, a funkcióhiba-jelentések és a véglegesítő kontextus figyelembevétele, a feladat-hatókörű függvény metaadatok visszaadásra kerülnek, az elfogadott jobaktiválás aszinkron módon konvergál, a leállítási hibák megmaradnak a szerkesztés révén, a nem igazított diagrammotor atomok eltávolításra kerültek, és a megváltozott diagramdefiníciók újraélesztése után. go.d/chartengine, go.d/jobmgr). ([#23540](https://github.com/netdata/netdata/pull/23540), [#23653](https://github.com/netdata/netdata/pull/23653), [#23708](https://github.com/netdata/netdata/pull/23708), [#23858](https://github.com/netdata/netdata/pull/23858), [#23944](https://github.com/netdata/netdata/pull/23944), [#239ZZ, PH47](ZZZ), PH48 [#23984](https://github.com/netdata/netdata/pull/23984), [@ilyam8](https://github.com/ilyam8))
+- A konfiguráció átvétele elválasztva a futásidejű aktiválástól a dinamikus konfigurációban a go.d jobokhoz, a szolgáltatásfelderítési folyamatokhoz és a titkos tárolókhoz, így a válasz azt jelzi, hogy mit fogadtak el, nem pedig azt, hogy az már fut-e: az aktiválást igénylő változtatások általában a `202`-re válaszolnak, és a konfigurációs állapoton keresztül jelentik az indítás sikerességét vagy kudarcát, az elutasított frissítés elhagyja a futó feladatot, és az alkalmazott módosítási konfiguráció már nem állítható be, vagy egy halott mid-apply, és a felfedezés folyamatosan kimerül, amikor egy munka folyamata megszűnik (go.d, go.d/jobmgr, go.d/secrets). ([#24010](https://github.com/netdata/netdata/pull/24010), [#24011](https://github.com/netdata/netdata/pull/24011), [#24014](https://github.com/netdata/netdata/pull/24014), [#24020](https://github.com/netdata/netdata/pull/24020), [#24023](https://github.com/netdata/netdata/pull/24023), [ZZZ)PH4](ZZZ)PH4]
+- A vnode-neveket pontosan úgy tartotta meg, ahogyan beírta, és hitelesítette őket ahelyett, hogy csendben újraírta volna őket, a Function parancs argumentumait fordított perjelekkel és Unicode szóközökkel átadta a konfigurációnév érvényesítésének, és leállította a változatlan SNMP-életciklus állapotok (go.d, go.d/snmp) újraközlését. ([#24019](https://github.com/netdata/netdata/pull/24019), [#24024](https://github.com/netdata/netdata/pull/24024), [#24026](https://github.com/netdata/netdata/pull/24026), [@ilyam8](https://github.com/ilyam8))
+- Javítva a NetFlow beépülő modul örökre újrainduló hurkolása, amikor az UDP figyelési port már foglalt. A `flows:netflow` vagy bármely diagram közzététele előtt most megvárja a tárolt nyers folyamokból származó folyamadatok indítási újraépítését, és arra, hogy minden UDP-figyelő kapcsolódjon; a kötési hiba vagy a 30 másodpercet elérő újraépítési vizsgálat közzététel nélkül kilép. A Netdata indulása óta eltelt első indításkor az ügynök letiltja a beépülő modult a Netdata újraindításáig; ha korábban sikeresen lefutott, az ügynök újra megpróbálja, és az ismételt sikertelen indítások után letiltja (netflow-plugin). ([#24029](https://github.com/netdata/netdata/pull/24029), [@vkalintiris](https://github.com/vkalintiris))
+- Kijavítottuk a `apps.plugin` és `freeipmi.plugin` kimeneti sérülését, amikor a függvényválasz átfedte a diagramfrissítéseket: az átfedés rossz grafikonra helyezheti a mérőszámokat, és letilthatja a beépülő modult az újraindításig, ami könnyen megtörtént Windows rendszeren, amikor a `processes` és a `processes` információs hívások átfedték egymást. A válaszok most ugyanazt a kimeneti zárolást használják, mint a diagramok (apps.plugin, freeipmi.plugin). ([#24050](https://github.com/netdata/netdata/pull/24050), [#24052](https://github.com/netdata/netdata/pull/24052), [@ilyam8](https://github.com/ilyam8))
+- Javítva a magas tétlen CPU-használat a NetIPC megosztott memóriás keresőkiszolgálókon, beleértve a `apps.plugin` és `cgroups.plugin` szervereket is, a 32 bites Linux buildeken time64 libc-vel: a 100 ms-os várakozásuk a szándék szerint jár le, nem pedig azonnal (netipc). ([#24049](https://github.com/netdata/netdata/pull/24049), [@ktsaou](https://github.com/ktsaou))
+- Hitelesítési adatszivárgás javítása a `go.d/upsd` parancshibákban. ([#23782](https://github.com/netdata/netdata/pull/23782), [@stelfrag](https://github.com/stelfrag))
+- Normalizált `smartctl` eszközdiagram azonosító (go.d/smartctl). ([#23529](https://github.com/netdata/netdata/pull/23529), [@ilyam8](https://github.com/ilyam8))
+- Javított DCGM GPU diagram csoportosítás, mértékegységek és forrás kiválasztása (dcgm). ([#23785](https://github.com/netdata/netdata/pull/23785), [@ktsaou](https://github.com/ktsaou))
+- Az AS/400-as gyűjtőben (ibm.d/as400) az int64 int-re való átalakítása előtt rögzíti a sorokat. ([#23783](https://github.com/netdata/netdata/pull/23783), [@stelfrag](https://github.com/stelfrag))
+- Javítva az ismétlődő socket-gyűjtési kísérletek a hálózati névterekben, valamint a címkék melletti `/proc/interrupts` számlálók elemzése (proc). ([#23651](https://github.com/netdata/netdata/pull/23651), [#23778](https://github.com/netdata/netdata/pull/23778), [@stelfrag](https://github.com/stelfrag), [@ktsaou](https://github.com/ktsaou))
+- Javítva a `charts.d` letiltott üzenet konfigurációs fájlneve. ([#23662](https://github.com/netdata/netdata/pull/23662), [@Copilot](https://github.com/Copilot))
+- Javítottuk a riasztási és követelési problémákat Windows rendszeren, és távol tartottuk az igényjogkivonatot a részletes MSI-naplókban (Windows). ([#23547](https://github.com/netdata/netdata/pull/23547), [#23559](https://github.com/netdata/netdata/pull/23559), [#23735](https://github.com/netdata/netdata/pull/23735), [@thiagoftsm](https://github.com/thiagoftsm), [@stelfrag](https://github.com/stelfrag))
+- Kijavítottuk a `clickhouse.replicas_max_absolute_delay` riasztás elírását. ([#23548](https://github.com/netdata/netdata/pull/23548), [@esafak](https://github.com/esafak))
+</details>
+### Csomagolás/Telepítés <a id="v2120-contributions-packaging"></a>
+<részletek nyitva>
+<summary><b>Minden módosítás</b></summary>
+- A v2.11.0 release note-ben bejelentett módon eltávolítottuk az RHEL 7.x-et, a CentOS 7.x-et és az Amazon Linux 2-t a CI-ből és a csomagösszeállításokból, és robusztusabbá tette a build mátrix generálását (csomagolás, CI). ([#22930](https://github.com/netdata/netdata/pull/22930), [@Ferroin](https://github.com/Ferroin))
+- Az Ubuntu 25.10 és a Debian 11 eltávolítása a CI-ből és a csomagfelépítésekből, az upstream élettartamának és az LTS (csomagolás, CI) lejártát követően. ([#22931](https://github.com/netdata/netdata/pull/22931), [#23813](https://github.com/netdata/netdata/pull/23813), [@Ferroin](https://github.com/Ferroin))
+- AlmaLinux telepítési cél hozzáadása az integrációs katalógushoz (integrációk). ([#23725](https://github.com/netdata/netdata/pull/23725), [@kostasapostolopoulos](https://github.com/kostasapostolopoulos))
+- Éjszakai és stabil kiadású műtermékek közzététele Cloudflare R2 gyűjtőhelyen, R2 éjszakai műtermék előtag `nightlies/`-ről `nightly/`-re változott, naplózás és hibakezelés az éjszakai műtermék-feltöltéseknél, megszakadt a műtermékletöltések újrapróbálkozása, és eltávolított egy feltöltési lehetőséget (az R2 nem támogatja). ([#23649](https://github.com/netdata/netdata/pull/23649), [#23712](https://github.com/netdata/netdata/pull/23712), [#23990](https://github.com/netdata/netdata/pull/23990), [#24000](https://github.com/netdata/netdata/pull/24000), [#24013](https://github.com/netdata/netdata/pull/24013), [@ZZ)PH4](ZZ)PH5
+- Alapkezelés hozzáadva a kiadásjelölt verziókhoz a build rendszerben, és frissített verzióelemzés a frissítő szkriptben (build, csomagolás). ([#23211](https://github.com/netdata/netdata/pull/23211), [#23586](https://github.com/netdata/netdata/pull/23586), [@Ferroin](https://github.com/Ferroin))
+- Közzétett zstd-tömörített forrásarchívumok, körülbelül 30%-kal kisebbek, mint a gzip-ek, és gyorsabban kicsomagolhatók, amelyeket a `kickstart.sh` és a frissítő most inkább a forrás alapú telepítéseknél részesít előnyben, amikor elérhető a `zstd` (visszatérve a gzip-re); ez azt is javítja, hogy a `kickstart.sh` kihagyja a forrásarchívum ellenőrzését a felhasználó által megadott verzió (csomagolás) telepítésekor. ([#22440](https://github.com/netdata/netdata/pull/22440), [@Ferroin](https://github.com/Ferroin))
+- A nem támogatott telepítések frissítési kísérlete végzetessé vált a `kickstart.sh`-ben, rögzített telepítési előtag-megtisztítás a biztonságos elérési út érdekében, és a csomag közzétételének észlelésének rögzített kezelése a frissítő szkriptben (csomagolásban). ([#22027](https://github.com/netdata/netdata/pull/22027), [#23253](https://github.com/netdata/netdata/pull/23253), [#23830](https://github.com/netdata/netdata/pull/23830), [@Ferroin](https://github.com/Ferroin), [@Copilot](https://github.com/Copilot))
+- Javítva a `install-required-packages.sh` észlelési és fa-ellenőrzési helyessége (telepítő). ([#23408](https://github.com/netdata/netdata/pull/23408), [@stelfrag](https://github.com/stelfrag))
+- A Go eszközlánc alapvonalát 1.27-re emelte, a Kubernetes client könyvtárakat 0.37.0-re, és frissítette az SQLite-t 3.53.4-re (build). ([#23511](https://github.com/netdata/netdata/pull/23511), [#23679](https://github.com/netdata/netdata/pull/23679), [#23696](https://github.com/netdata/netdata/pull/23696), [@ilyam8](https://github.com/ilyam8), [@stelfrag](https://github.com/stelfrag))
+- Az eBPF beépülő modult 64 bites felhasználói területekre korlátozta, az eBPF Go függőségi felderítést korlátozta, és az AddressSanitizert észlelte a gyűjtött allokátor használat utáni használatától mentesen (build). ([#23446](https://github.com/netdata/netdata/pull/23446), [#23566](https://github.com/netdata/netdata/pull/23566), [#23608](https://github.com/netdata/netdata/pull/23608), [@stelfrag](https://github.com/stelfrag), [@ktsaou](https://github.com/ktsaou))
+- Továbbfejlesztett macOS-kompatibilitás a régebbi SDK-kkel (macos). ([#23421](https://github.com/netdata/netdata/pull/23421), [@stelfrag](https://github.com/stelfrag))
+- Elkerülték a csomagok összeállítását a csak Go-only módosításokhoz, megerősített CI-módosítás-észlelést a nagy lekérési kérésekhez, megemelték a feladatok párhuzamossági korlátait a GHA-munkafolyamatoknál, és beépítették az alap véglegesítési SHA-t a PR JSON kimenetbe (CI). ([#23477](https://github.com/netdata/netdata/pull/23477), [#23530](https://github.com/netdata/netdata/pull/23530), [#23637](https://github.com/netdata/netdata/pull/23637), [#23741](https://github.com/netdata/netdata/pull/23741), [@ktsaou](https://github.com/ktsaou), [ZZZ),PH57]0 [@stelfrag](https://github.com/stelfrag), [@Ferroin](https://github.com/Ferroin))
+- 78 Dependabot frissítés, főként Go modulok, beleértve a gRPC, AWS SDK csomagokat és a Kubernetes client könyvtárakat, valamint az MCP automatizálási szerszámok Python függőségét és egy GitHub Actions függőséget ([@dependabot](https://github.com/dependabot)).
+</details>
+### Dokumentáció <a id="v2120-contributions-documentation"></a>
+<részletek nyitva>
+<summary><b>Minden módosítás</b></summary>
+- Átírta a Naplók szakaszt a Naplókezelés kezelői kézikönyvévé, és a OpenTelemetry céloldalnak külön megjelenített címet adott (docs/logs, docs/opentelemetry). ([#23687](https://github.com/netdata/netdata/pull/23687), [#23755](https://github.com/netdata/netdata/pull/23755), [@ktsaou](https://github.com/ktsaou))
+- Nyomkövetési tárolási és megőrzési oldal hozzáadása a OpenTelemetry dokumentációhoz, leírta a naplók és nyomkövetések által megosztott távoli olvasási gyorsítótárat, és eltávolította a bérlőválasztási útmutatót, mivel az irányítópult-lekérdezések csak az alapértelmezett bérlőt (docs/opentelemetry) használják. ([#24088](https://github.com/netdata/netdata/pull/24088), [@vkalintiris](https://github.com/vkalintiris))
+- Megírta a Redfish integrációs oldalát az operátorok számára, és hozzáadta a gyűjtői metaadatok tartalmi szabályait, valamint az ismert hibák hibaelhárítási szakaszát az integrációs folyamathoz (dokumentumok, integrációk). ([#23763](https://github.com/netdata/netdata/pull/23763), [#23962](https://github.com/netdata/netdata/pull/23962), [@ilyam8](https://github.com/ilyam8))
+- Dokumentált titkos felbontású végrehajtási jogosultságok és SNMP-szkennelés (dokumentumok/titkok). ([#23923](https://github.com/netdata/netdata/pull/23923), [@ilyam8](https://github.com/ilyam8))
+- Megjelent a Prometheus profillefedettség, a kibocsátott MDX-biztos profilrészletek, a generált profilkatalógusok és a vLLM-terjesztési kérdések tisztázása, valamint a belső profilkérdések belső megtartása (docs/prometheus). ([#23607](https://github.com/netdata/netdata/pull/23607), [#23610](https://github.com/netdata/netdata/pull/23610), [#23611](https://github.com/netdata/netdata/pull/23611), [#23613](https://github.com/netdata/netdata/pull/23613), [#23614](https://github.com/netdata/netdata/pull/23614), [@ktsao)9](ZZZ)o8
+- Dokumentált diagram megjegyzések, MCP Custom MCP Server követelmények és GYIK, a PagerDuty MCP Connection útmutató, a Netdata AI Infrastructure Knowledge oldal, a csomópontok leszerelésére vonatkozó utasítások és a Netdata Cloud kimenő IP-címek végpontja; javítva az elavult `netdata-build-mcp` beállítási és hitelesítési dokumentumokat. ([#23537](https://github.com/netdata/netdata/pull/23537), [#23633](https://github.com/netdata/netdata/pull/23633), [#23656](https://github.com/netdata/netdata/pull/23656), [#23752](https://github.com/netdata/netdata/pull/23752), [#23786](https://github.com/netdata/netdata/pull/23786P), [#ZZZ15](ZZZ15] [#23812](https://github.com/netdata/netdata/pull/23812), [@shyamvalsan](https://github.com/shyamvalsan), [@juacker](https://github.com/juacker), [@vkalintiris](https://github.com/vkalintiris), [@witalisoft](https://github.com/witalisoft), [@papazach](ZZ)0
+- Elkészítette a gyűjtői dokumentációs leírásokat, javította a zRAM és eBPF VFS leírásokat, javította a Ceph integrációs példákat és a Prometheus lejárati útmutatást, rámutat a README értesítésekre a Netdata AI aktuális hibaelhárítási oldalára, és javította a Kavenegar értesítési dokumentáció hivatkozását. ([#23476](https://github.com/netdata/netdata/pull/23476), [#23487](https://github.com/netdata/netdata/pull/23487), [#23582](https://github.com/netdata/netdata/pull/23582), [#23601](https://github.com/netdata/netdata/pull/23601), [#23644](https://github.com/netdata/netdata/pull/23644), [@ktsao)u7](ZZZ)o
+- A dokumentáció-ellenőrzések összehangolása a Learn futtatókörnyezetével, javított generált Learn-hivatkozási források, javított elavult hivatkozások az ügynök dokumentációs forrásaiban, valamint dokumentált Learn ellenőrzőösszeg-tulajdonlás és helyreállítási érvényesítés (dokumentumok). ([#23591](https://github.com/netdata/netdata/pull/23591), [#23593](https://github.com/netdata/netdata/pull/23593), [#23595](https://github.com/netdata/netdata/pull/23595), [#23652](https://github.com/netdata/netdata/pull/23652), [@ktsaou](https://github.com/ktsaou))
+- Átdolgoztuk az adattár AI-asszisztensi készségeit: terület-előtagú nevek, repo-készség-authoring útmutató, Go gyűjtő tervezési készség, offline diagnosztikai osztályozási készség, támogatási csomag szerinti osztályozási készség, diagramsablon szerzői tulajdonjog a V2 gyűjtői készségben, bizonyítékkövetelmények a tervezési összetettség növelésére, kockázatarányos házirendek, hibajavítási áttekintések és forgatókönyvek kiigazítása. utak. ([#23742](https://github.com/netdata/netdata/pull/23742), [#23743](https://github.com/netdata/netdata/pull/23743), [#23745](https://github.com/netdata/netdata/pull/23745), [#23754](https://github.com/netdata/netdata/pull/23754), [#23769](https://github.com/netdata/netdata/pull/23769), [#237ZPH6](ZZZ7), [#ZZZ7 [#23784](https://github.com/netdata/netdata/pull/23784), [#23790](https://github.com/netdata/netdata/pull/23790), [#23792](https://github.com/netdata/netdata/pull/23792), [#23793](https://github.com/netdata/netdata/pull/23793), [#23799](https://github.com/netdata/netdata/pull/23799), [#2380]ZZ4](ZZ),PH6 [#23828](https://github.com/netdata/netdata/pull/23828), [#23831](https://github.com/netdata/netdata/pull/23831), [#23845](https://github.com/netdata/netdata/pull/23845), [#23860](https://github.com/netdata/netdata/pull/23860), [#23866](https://github.com/netdata/netdata/pull/23866), [#23889](https://github.com/netdata/netdata/pull/23866), [#23889] [#23910](https://github.com/netdata/netdata/pull/23910), [#23917](https://github.com/netdata/netdata/pull/23917), [#23959](https://github.com/netdata/netdata/pull/23959), [#23967](https://github.com/netdata/netdata/pull/23967), [@ilyam8](https://github.com/ilyam8), [@ZZZPH)6](ZZZPH6)
+- Az integrációs dokumentáció 34 újragenerálása, a katalógus lépésben tartása a gyűjtői metaadatokkal ([@netdatabot](https://github.com/netdatabot)).
+</details>
+### Egyéb jelentős változások <a id="v2120-contributions-other"></a>
+<részletek nyitva>
+<summary><b>Fejlesztések</b></summary>
+- Hozzáadott egy réteges feketedobozos lekérdezési szerződés korpuszt, amely kimondja, hogy a lekérdezőmotornak mit kell visszaadnia, függetlenül attól, hogyan számítja azt (lekérdezés). ([#23130](https://github.com/netdata/netdata/pull/23130), [@ktsaou](https://github.com/ktsaou))
+- Támogatott rangsorolt súlyozási válaszkorlátok az összes API formátumban, és elfogadott HTTP-kérések 1 MiB-ig (api). ([#23744](https://github.com/netdata/netdata/pull/23744), [#23777](https://github.com/netdata/netdata/pull/23777), [@ktsaou](https://github.com/ktsaou))
+- Optimalizált súlyok lekérdezések aréna újrafelhasználása és csökkentett KS2-összehasonlítási többlet monoton kurzorokkal (lekérdezés). ([#23759](https://github.com/netdata/netdata/pull/23759), [#23779](https://github.com/netdata/netdata/pull/23779), [@ktsaou](https://github.com/ktsaou))
+- A függvényhívási mechanizmust első osztályú komponenssé (démonná) alakította át. ([#23532](https://github.com/netdata/netdata/pull/23532), [@vkalintiris](https://github.com/vkalintiris))
+- Hozzáadott TLS gazdagépnév és IP-ellenőrzés az ACLK HTTPS kérésekhez, és továbbfejlesztett időtúllépés-kezelés a HTTPS és MQTT clients (aclk) esetén. ([#23105](https://github.com/netdata/netdata/pull/23105), [#23463](https://github.com/netdata/netdata/pull/23463), [@stelfrag](https://github.com/stelfrag))
+- Csökkentett ML-memóriahasználat lusta modellelosztással, gyorsítótárazott gyermekenkénti adatfolyam-hivatkozások, elkerülhető a redundáns diagrammetaadatok újrainternálása, név szerint indexelt riasztások a gyorsabb változókeresés érdekében, valamint eltávolították a nem használt `health_log_detail` indexeket (ml, impulzus, rrd, egészség). ([#23554](https://github.com/netdata/netdata/pull/23554), [#23603](https://github.com/netdata/netdata/pull/23603), [#23710](https://github.com/netdata/netdata/pull/23710), [#23722](https://github.com/netdata/netdata/pull/23722), [#23760](https://github.com/netdata/netdata/pull/23760), [ZZZ)PH6](ZZZ)PH6]
+- A dbengine kiterjedésű dekompressziós áteresztőképességet ábrázolja, és hagyja, hogy a `mallinfo` intervallum elkülönítse a befejezett méréseket (impulzus). ([#23671](https://github.com/netdata/netdata/pull/23671), [#23736](https://github.com/netdata/netdata/pull/23736), [@stelfrag](https://github.com/stelfrag))
+- A `nd-run`-hez (nd-run) hozzáadva az egyszeri, privilegizált fájlműveleteket és az opt-in környezetmegőrzést. ([#23868](https://github.com/netdata/netdata/pull/23868), [#23887](https://github.com/netdata/netdata/pull/23887), [@ilyam8](https://github.com/ilyam8))
+- A szükséges tömbparamétereken hirdette a `minItems`-t, megszüntette a NULL ellenőrzést a `mcp_function_get_info`-ben, és hozzáadta a CI-lefedettséget, bizonyítva, hogy az MCP API kulcsai védik az MCP HTTP, SSE és WebSocket végpontjait anélkül, hogy feloldanák az ügynök REST API (MCP) zárolását. ([#23655](https://github.com/netdata/netdata/pull/23655), [#23809](https://github.com/netdata/netdata/pull/23809), [#24001](https://github.com/netdata/netdata/pull/24001), [@stelfrag](https://github.com/stelfrag))
+- Javítva az MCP `query_metrics` üres eredményeket ad vissza, amikor egy rejtett dimenziót, például `system.cpu:idle`-t kifejezetten kértek (MCP). ([#24018](https://github.com/netdata/netdata/pull/24018), [@Copilot](https://github.com/Copilot))
+- Egy natív Go értesítési ügynök folyamatos fejlesztése (36 lekérési kérés: útválasztás, olvasó a meglévő `health_alarm_notify.conf` számára, és beírt szolgáltatók a `alarm-notify.sh` ma támogatott értesítési módszereihez). **v2.12.0-ben nem szállítják**: csak a `ENABLE_ALARM_NOTIFY_GO` CMake opció mögé épül, amely minden kiadási műterméknél ki van kapcsolva, és a `alarm-notify.sh` marad az értesítési útvonal (egészségügyi/riasztási értesítés). ([#23870](https://github.com/netdata/netdata/pull/23870), [#23871](https://github.com/netdata/netdata/pull/23871), [#23872](https://github.com/netdata/netdata/pull/23872), [#23874](https://github.com/netdata/netdata/pull/23874), [#23875](https://github.com/netdata/netdata/pull/23875), [#238,PH6](ZZZ,PH6) [#23877](https://github.com/netdata/netdata/pull/23877), [#23878](https://github.com/netdata/netdata/pull/23878), [#23880](https://github.com/netdata/netdata/pull/23880), [#23881](https://github.com/netdata/netdata/pull/23881), [#23882](https://github.com/netdata/netdata/pull/23882), [#238,PH68](ZZZ8), [#23886](https://github.com/netdata/netdata/pull/23886), [#23888](https://github.com/netdata/netdata/pull/23888), [#23893](https://github.com/netdata/netdata/pull/23893), [#23897](https://github.com/netdata/netdata/pull/23897), [#23898](https://github.com/netdata/netdata/pull/23898), [#2390]ZZ8] (ZZZ), PH6 [#23901](https://github.com/netdata/netdata/pull/23901), [#23902](https://github.com/netdata/netdata/pull/23902), [#23906](https://github.com/netdata/netdata/pull/23906), [#23907](https://github.com/netdata/netdata/pull/23907), [#23908](https://github.com/netdata/netdata/pull/23908), [#2391]ZZ(ZZ),PH6 [#23913](https://github.com/netdata/netdata/pull/23913), [#23914](https://github.com/netdata/netdata/pull/23914), [#23919](https://github.com/netdata/netdata/pull/23919), [#23921](https://github.com/netdata/netdata/pull/23921), [#23925](https://github.com/netdata/netdata/pull/23925), [#2392]ZZ8](ZZ),PH8 [#23930](https://github.com/netdata/netdata/pull/23930), [#23931](https://github.com/netdata/netdata/pull/23931), [#23934](https://github.com/netdata/netdata/pull/23934), [#23937](https://github.com/netdata/netdata/pull/23937), [#23939](https://github.com/netdata/netdata/pull/23939), [#2394](https://github.com/netdata/netdata/pull/23939), [#2394] [@ilyam8](https://github.com/ilyam8))
+</details>
+<részletek nyitva>
+<summary><b>Hibajavítások</b></summary>
+- Javítva a hat lekérdezési motor helyességi hibája: pontos `sum` eredmények az eredménysorokon és a tárolási szintek határain, megőrizték a növekményes összegű alapvonalakat, a helyes anomáliák arányát a kétlépéses csoportosításban, a `absolute` alkalmazást a tárolószintű kapcsolóknál, a számlálósort és a minta forrásjellemzőjét, valamint a minta forráspontját. A `latest` időbélyegek egy explicit vagy relatív kért ablakból származnak, nem pedig a megőrzésből (lekérdezésből). ([#23503](https://github.com/netdata/netdata/pull/23503), [#23504](https://github.com/netdata/netdata/pull/23504), [#23505](https://github.com/netdata/netdata/pull/23505), [#23507](https://github.com/netdata/netdata/pull/23507), [#23508](https://github.com/netdata/netdata/pull/23508), [#235,PH1](ZZZ1) [@ktsaou](https://github.com/ktsaou))
+- Javítva a dbengine hibák: az öblítési és leállítási munkások, akik várják a kiterjedési írásokat, be vannak határolva, és a pool szálak már nem süllyednek be, így már nem tudják önmagukban kimeríteni a libuv medencét és felakasztani az ügynököt (például leálláskor a "várni, amíg a dbengine kollektorok befejeződnek" funkcióra); Az összevont kiterjedésű lekérdezés lebontása szinkronizálva van, az egyesített oldalhivatkozásokat a rendszer a közzététel előtt begyűjti, az üres öblítési kötegszámláló szivárgást lezárták, a negatív rétegmegtartási jelentést kijavították, az érvényes hosszú oldalszámok ütemét elfogadják, a naplófájl elavult MRG metrikájának kettős mentességét javították, a `-W createdataset` azonosítót kijavították, és a PGC gyorsítótár teljes oldalának identitása megszűnt. ([#23475](https://github.com/netdata/netdata/pull/23475), [#23514](https://github.com/netdata/netdata/pull/23514), [#23521](https://github.com/netdata/netdata/pull/23521), [#23522](https://github.com/netdata/netdata/pull/23522), [#23560](https://github.com/netdata/netdata/pull/23560), [#ZZZ,PH8](ZZZ), PH8](ZZZ), PH8 [#23699](https://github.com/netdata/netdata/pull/23699), [#23758](https://github.com/netdata/netdata/pull/23758), [#24027](https://github.com/netdata/netdata/pull/24027), [@stelfrag](https://github.com/stelfrag), [@ktsaou](https://github.com/ktsaou))
+- Javítottuk az SQLite élettartamú versenyfutásait az ügynökleállás során és a `sqlite_health` utasítás-előkészítési hibaellenőrzését, valamint az SQLite gyorsítótár állapotának őrzött beolvasását, ha az adatbázis nem érhető el, megakadályozva a `PULSE-SQLITE3` összeomlását, amikor a metaadat-adatbázis nem nyílik meg, és az érvénytelen gyorsítótár-minták kihagyása ahelyett, hogy a diagramon szerepelne (ellenőrző visszaállításként). ([#23545](https://github.com/netdata/netdata/pull/23545), [#23844](https://github.com/netdata/netdata/pull/23844), [#24012](https://github.com/netdata/netdata/pull/24012), [@stelfrag](https://github.com/stelfrag))
+- Rögzített egészségi viselkedés: a riasztások nem inicializálódnak újra a változatlan diagramok esetében, a riasztások összegzését a rendszer lustán tölti fel az értesítésekhez, és tisztázták az állapot inicializálási jelző viselkedését a gyermek leválasztásakor (egészség, rrdcalc). ([#23515](https://github.com/netdata/netdata/pull/23515), [#23541](https://github.com/netdata/netdata/pull/23541), [#23544](https://github.com/netdata/netdata/pull/23544), [@stelfrag](https://github.com/stelfrag))
+- Javított ACLK viselkedés: a gazdagép leállítása biztonságos a sorba állított parancsokkal szemben, a leállás korlátozott a kapcsolat felállítása során, az MQTT PUBACK időtúllépések külön jelenthetők és offline állapotban is megőrződnek, a lemondott önaláírt tanúsítványok többé nem jelentik ellenőrzési hibaként, a repülés közbeni küldés során sorba állított riasztási átmenetek már nem vesznek el, azok az üzenetek, amelyek protokártyái nem küldhetők el, nem vesznek el. hiányos, és a jegyzék közzétételi rekordja ki lett tisztítva (aclk). ([#23486](https://github.com/netdata/netdata/pull/23486), [#23580](https://github.com/netdata/netdata/pull/23580), [#23732](https://github.com/netdata/netdata/pull/23732), [#23733](https://github.com/netdata/netdata/pull/23733), [#23734](https://github.com/netdata/netdata/pull/23734), [#ZPH736ZZ), [#238), [#ZZ6] [#23983](https://github.com/netdata/netdata/pull/23983), [#24012](https://github.com/netdata/netdata/pull/24012), [@stelfrag](https://github.com/stelfrag))
+- Memóriabiztonsági és életciklus-hibák kijavítása: a szótár GC-használata után-mentesen visszatérő törlési visszahívások esetén, a szótár megsemmisítése elhalasztva, amíg a szótár API-k aktívak, az elavult diagram arató felszabadítja a hivatkozott diagramokat, gyűjtött válaszpufferek és töredezett WebSocket-puffer-tisztítás, valamint a WebSocket-pufferek töredezett konfigurálása és terhelése. halott tárolók és ML-sorelem-másolatok, az ML-munkássor lebontása a gyűjtők leállásáig elhalasztott, és az UUID-térkép létrehozása/szabad lemorzsolódása eltávolítva a metrikakeresésekből (libnetdata, ml, mrg, rrd). ([#23485](https://github.com/netdata/netdata/pull/23485), [#23538](https://github.com/netdata/netdata/pull/23538), [#23634](https://github.com/netdata/netdata/pull/23634), [#23657](https://github.com/netdata/netdata/pull/23657), [#23666](https://github.com/netdata/netdata/pull/23666Z), [#237Z5] [#237Z5] [#23761](https://github.com/netdata/netdata/pull/23761), [#23819](https://github.com/netdata/netdata/pull/23819), [@stelfrag](https://github.com/stelfrag))
+- Kijavítottuk a `apps.plugin`, `freeipmi.plugin`, `systemd-journal.plugin`, `network-viewer.plugin` és más C beépülő modulok által használt Function eseményhurok használat utáni használatának lehetőségét: egy dolgozó szál válaszolhat és felszabadíthat egy sorba állított Function jobot, miközben a sorbaállító szál még olvasta és írta a PHPHED9ction3 fájlt, amely a crainssZZZ4 alatt. SIGSEGV vagy SIGABRT a `malloc()` belsejében. A sorba állító szál immár mindaddig megtartja a hivatkozást a jobra, amíg azt használja, és a visszautasított sorbeszúrás hibával válaszol a NULL (libnetdata, functions_evloop) hivatkozás megszüntetése helyett. ([#24071](https://github.com/netdata/netdata/pull/24071), [@methanoya](https://github.com/methanoya))
+- Javítottuk, hogy a gyermek képes ML-modelleket streamelni egy másik gazdagéphez, mint amilyenként hitelesítette, korlátozta a gépi GUID-másolatokat rövid bemeneten, és elutasította a streamelt gépi GUID-azonosítókat, amelyek nem egy teljes UUID, így bezárták a gazdagép GUID-pufferének egybájtos túllépését (ml, adatfolyam, adatbázis). ([#23988](https://github.com/netdata/netdata/pull/23988), [#23991](https://github.com/netdata/netdata/pull/23991), [@stelfrag](https://github.com/stelfrag))
+- Javítva a streaming tömörítési prioritást és a ritmus-tudatos vevő élességét, növelve a címkeverziót csak a tényleges címkemutációk esetén, és a gyermek gazdagépcímke-módosításait minden szülőn keresztül továbbítottuk újracsatlakozás nélkül, megtartva a felhőcsomópont-információkat és a riasztási egyező áramot; A továbbított gyermekek többé nem öröklik a szülő `_net_default_iface` címkéjét (streaming, rrd). ([#23513](https://github.com/netdata/netdata/pull/23513), [#23615](https://github.com/netdata/netdata/pull/23615), [#24015](https://github.com/netdata/netdata/pull/24015), [@ktsaou](https://github.com/ktsaou), [@stelfrag](https://github.com/stelfrag))
+- Statikus elemzéssel megállapított biztonsági és helyességi problémák javítása: `sprintf` helyett `snprintfz` a `inicfg`-ben, dinamikus `proc` netdev formátumú karakterláncok cserélve, logikai operátor `jsonwrap` feltételben javítva, KSM-támogatás tesztelve a replikáció engedélyezése előtt a deduplikációval a tesztadatbázisban, deduplikáció a SIGPISZT-ben, regressziós gyerekek A telnet gazdagép és előtag karakterei megmaradtak az exportálás során, a glibc `mallinfo2` impulzus többletterhelése csökkentett, a redundáns impulzusdiagram metaadatverziós buktatói megakadályozva, és válogatott Coverity megállapítások (libnetdata, exportálás, impulzus, spawn). ([#23450](https://github.com/netdata/netdata/pull/23450), [#23553](https://github.com/netdata/netdata/pull/23553), [#23579](https://github.com/netdata/netdata/pull/23579), [#23638](https://github.com/netdata/netdata/pull/23638), [#23639](https://github.com/netdata/netdata/pull/23639), [#ZZZ,PH6](ZZZ55) [#23749](https://github.com/netdata/netdata/pull/23749), [#23751](https://github.com/netdata/netdata/pull/23751), [#23815](https://github.com/netdata/netdata/pull/23815), [#23822](https://github.com/netdata/netdata/pull/23822), [@stelfrag](https://github.com/stelfrag))
+- Két súlyozási (metrikus korrelációs) hiba kijavítása: a v1 súlyozások és a `metric_correlations` kérések az URL-ben kiválasztott gazdagépet pontozzák, ahelyett, hogy eldobnák, és az átlagos anomáliaarány-pontszámok a hiányzó mintákat nullának számítják, így az egy rendellenes mintát tartalmazó ritka metrika már nem ér el 100%-ot (api, api). ([#24080](https://github.com/netdata/netdata/pull/24080), [#24081](https://github.com/netdata/netdata/pull/24081), [@ktsaou](https://github.com/ktsaou))
+- Javított ML memória elszámolás a mimalloc nélküli buildekben (alapértelmezett): a globális C++ `new` és `delete` operátorok mostantól minden kiosztási útvonalat figyelembe vesznek, beleértve az igazított, `nothrow` és keresztszál-mentességeket is, olyan allokátorblokkméretekben, ahol a platform jelenti ezeket (beleértve a Windows és a szabad futási idő alatti teljes pályaszámot is). `unmatched_free` méret a `netdata.ml_memory_ops`-n (ml, impulzus). ([#22477](https://github.com/netdata/netdata/pull/22477), [@stelfrag](https://github.com/stelfrag))
+- Javítva a 64 bites időbélyeg formázás a 32 bites célokon a naplókon, lekérdezéseken, replikáción és a API kimeneten, valamint a fordítói figyelmeztetések törlése a C kódon keresztül; többcsomópont-súlyok A JSON mostantól `-1` néven jelenti a ki nem választott kontextus- és példányindexeket a `4294967295` helyett (libnetdata, démon, api). ([#23997](https://github.com/netdata/netdata/pull/23997), [#23998](https://github.com/netdata/netdata/pull/23998), [@stelfrag](https://github.com/stelfrag))
+- Eltávolította a nem használt `registry_generate_curl_urls` funkciót, és kijavította az elavult megjegyzéseket és a tesztdiagnosztikát (démon). ([#23464](https://github.com/netdata/netdata/pull/23464), [#23737](https://github.com/netdata/netdata/pull/23737), [@stelfrag](https://github.com/stelfrag))
+</details>
+<!-- Minden, a v2.11.1 release note-ben dokumentált lehívási kérelem a v2.11.0..v2.12.0 véglegesítési tartományába esik, mert
+     A v2.11.1 cseresznyeszedő ágként lett levágva a v2.11.0 címkéről. Ez a 67 lehívási kérelem szekciókba van hajtva
+     fentebb tárgyonként, nem pedig újból kihirdetve; a stabilitási kiemelés kifejezetten ezt mondja. -->
+## Elavulási értesítés <a id="v2120-deprecation-notice"></a>
+### Módosult ebben a kiadásban
+- **OpenTelemetry konfiguráció, ha v2.10.x vagy korábbi verzióról frissít: ellenőrizze a testreszabott `otel.yaml`-t
+  először.** A OpenTelemetry beépülő modult átírták a v2.11.0-ben, és a konfigurációja szigorú: ismeretlen kulcsok, ismeretlen
+  `NETDATA_OTEL_CFG_*` változók és kulcsok a korábbi kísérleti sémából (`size_of_journal_file`,
+`number_of_journal_files` és a többi naplófájl-beállítás) leállítja a `otel-plugin` elindulását. Volt rönktároló
+  Az értékek nem kerülnek áttelepítésre, mert a tárolómotor és annak alapértelmezett beállításai megváltoztak. Amikor a bővítmény felismeri az előbbit
+  séma, az indítási hibája felsorolja a régi kulcsokat a cseréikkel együtt (például a `size_of_journal_file`
+  `logs.rotation.default.max_file_size`; A `store_otlp_json`-nek nincs csere), ezért másolás helyett válasszon új értékeket
+  a régiek. A v2.12.0 egy opcionális `traces` szakaszt ad hozzá ugyanazokkal az elforgatási és rögzítési lehetőségekkel, mint a `logs`.
+  ([#22720](https://github.com/netdata/netdata/pull/22720), [#23479](https://github.com/netdata/netdata/pull/23479))
+- **OpenTelemetry távoli tárhely: a letöltési gyorsítótár átkerült.** A `remote_storage.enabled` segítségével a naplók és a nyomkövetések mostantól megoszthatók
+  egy letöltési gyorsítótár a `{base_dir}/remote-read` címen, és az indítás egy meglévő `{base_dir}/logs/remote-read`-t helyez át oda.
+  Ha az új elérési út már létezik, vagy az áthelyezés meghiúsul – például azért, mert a régi könyvtár egy külön beillesztés – a
+  A régi gyorsítótárazott fájlok törlődnek helyette, ezért a gyorsítótárba történő csatlakoztatást a `{base_dir}/remote-read` pontra kell irányítani.
+  ([#24088](https://github.com/netdata/netdata/pull/24088))
+- **Ceph: egy diagramkontextus le lett cserélve.** A `ceph.cluster_objects_by_status_distribution` eltűnt; tárgy állapota most
+  külön objektummásolat állapot és meg nem talált objektum diagramok jelentették. Frissítse az egyéni irányítópultokat, riasztásokat vagy API-lekérdezéseket
+  hivatkozni a régi kontextusra. ([#23357](https://github.com/netdata/netdata/pull/23357))
+- **Ceph: szigorúbb munkabeállítások és átirányítások.** `go.d/ceph`-feladat, amely beállítja a `method` vagy `body`, vagy egy egyéni
+  `Authorization`, `Cookie` vagy `Host` fejléc, az érvényesítés sikertelen. Távolítsa el őket, és hitelesítse a `username` és
+  `password` vagy `bearer_token_file`. A gyűjtő már nem követi az átirányítást egy másik eredetre, pl
+  készenléti kezelőként, amely az aktívra mutat, kivéve, ha ez az eredet szerepel a `allowed_redirect_origins`-ben; listát
+  minden menedzser irányítópultjának eredete. ([#23357](https://github.com/netdata/netdata/pull/23357))
+- **Ceph: OSD-nkénti és készletenkénti grafikonok korlátozottak.** A dedikált `go.d/ceph` gyűjtő mostantól legfeljebb 100 kiválasztott
+  OSD-k és 100 kiválasztott készlet alapértelmezés szerint. Bármelyik korlát túllépése csak az adott csoport entitásonkénti mutatóit zárja el,
+  és a gyűjtő naplózza, hogy miért. Emelje fel a `max_osds` vagy `max_pools`, vagy szűkítse a `osd_selector` vagy `pool_selector`. ([#23357](https://github.com/netdata/netdata/pull/23357))
+- **Szolgáltatásfelderítés: a felfedezett feladatok titkos hivatkozásait alapértelmezés szerint a rendszer már nem oldja fel.** `${env:...}`,
+  A `${file:...}`, `${cmd:...}` és `${store:...}` a szolgáltatásfelderítés által generált jobokban mostantól szó szerinti szövegként vannak megőrizve,
+  beleértve a saját felfedezési szabályaiba írt hivatkozásokat is. Ha egy felfedezési folyamat támaszkodott rájuk, állítsa be
+  `trust_discovered_targets: yes` ezen a folyamaton, vagy alkalmazza a feladatot a dinamikus konfiguráción keresztül.
+  ([#23916](https://github.com/netdata/netdata/pull/23916), [#23918](https://github.com/netdata/netdata/pull/23918))
+- **go.d fájl- és parancstitkok Unix rendszeren a beépülő modul emelt szintű jogosultságai nélkül futnak.** `${file:...}` és `${cmd:...}`
+  A hivatkozások most a `nd-run`-n keresztül, privilegizált fiókként (általában `netdata`) oldódnak fel, és nincs visszalépés
+  privilegizált hozzáférés. Egy hitelesítő fájl, amely csak a bővítmény jogosultságai miatt volt olvasható, már nem oldódik fel,
+  és a parancsok mostantól megkapják a fiókhoz tartozó `USER`, `LOGNAME` és `HOME`, valamint a `SHELL=/bin/sh`. Győződjön meg arról, hogy a fiók képes
+  olvassa el ezeket a fájlokat, futtassa a parancsokat, és adja át az explicit konfigurációs útvonalakat a régire támaszkodó eszközöknek
+  környezet.
+  ([#23865](https://github.com/netdata/netdata/pull/23865), [#23879](https://github.com/netdata/netdata/pull/23879), [#23884](https://github.com/netdata/netdata/pull/23884))
+- **A go.d dinamikus konfigurációs válaszai az elfogadást írják le, nem a futásidejű állapotot.** Elfogadott feladat, felfedezés
+  A csővezeték vagy a titkos tároló módosítása, amelyet még el kell kezdeni, visszaadhatja a `202`-t; olvassa el a konfigurációs állapotát
+eredmény. Az elutasított frissítés megtartja a korábbi konfigurációt és a futó feladatot. Clientek, akik kezelték a `2xx` választ
+  mivel a "futás"-nak inkább az állapotot kell ellenőriznie.
+  ([#24011](https://github.com/netdata/netdata/pull/24011), [#24014](https://github.com/netdata/netdata/pull/24014), [#24020](https://github.com/netdata/netdata/pull/24020))
+- **A dinamikus konfigurációval létrehozott go.d vnode nevek már nem íródnak át.** A szóközt tartalmazó nevek,
+  a kettőspontok, `=`, idézőjelek, fordított perjelek vagy vezérlőkarakterek most hibával elutasítva; korábban szóközök és kettőspontok
+  csendben aláhúzással váltották fel. A feladatoknak a vnode pontos nevével kell hivatkozniuk. ASCII betűk, számok,
+  pontok, aláhúzás és kötőjelek mindig biztonságosak. ([#24024](https://github.com/netdata/netdata/pull/24024))
+- **A továbbított gyermekek többé nem öröklik a szülő `_net_default_iface` címkéjét.** Korábban egy gyermek közvetített egy
+  szülő hordozhatja a szülő uplink interfészét. A címkét szállító gyermek megőrzi saját értékét; virtuális számára
+  csomópontok és idősebb gyermekek, amelyek nem, a címke most hiányzik. Tekintse át azokat a címkeszűrőket, amelyek megfeleltek egy szülőnek
+  felület a gyermek csomópontokon. Az alárendelt gazdagépcímke-módosítások mostantól minden felsőbb szintű szülőt is elérnek újracsatlakozás nélkül.
+  ([#24015](https://github.com/netdata/netdata/pull/24015))
+- **A súlyok (metrikus korrelációk) eredményei változhatnak.** `/api/v1/weights` és `/api/v1/metric_correlations` most
+  pontozza az URL-ben kiválasztott gazdagépet. Átlagos anomáliás súlyok minden API verzióban, számolják a hiányzó gyűjteményt
+  nulla anomáliaként jelennek meg az ablakban, ami csökkenti a ritka mutatók pontszámait, és megváltoztathatja a rangsorukat. Tekintse át
+  automatizálás, amely összehasonlítja ezeket a pontszámokat vagy helyezéseket. ([#24080](https://github.com/netdata/netdata/pull/24080),
+  [#24081](https://github.com/netdata/netdata/pull/24081))
+- **NetFlow: a portütközés az indításkor most letiltja a beépülő modult az újraindítási ciklus helyett.** Ha a NetFlow UDP figyel
+  A portot a beépülő modul első indításakor veszi fel, az ügynök letiltja azt a Netdata újraindításáig. Szabadítsa fel a portot vagy cserélje ki
+  a figyelőt, majd indítsa újra a Netdata-t. A `flows:netflow` és a `netflow.*` diagramok mostantól csak az indítás után jelennek meg
+  befejezi. ([#24029](https://github.com/netdata/netdata/pull/24029))
+- **SQL Server: a letiltott SQL Agent jobokat alapértelmezés szerint már nem gyűjti a rendszer.** Állítsa be a `collect_disabled_jobs: true` értéket, hogy megtartsa
+  összegyűjti őket. Ezt először a v2.11.1-ben szállították. ([#23645](https://github.com/netdata/netdata/pull/23645))
+- **A Windows operációs rendszer gazdagépcímkéi módosultak.** Az operációs rendszer neve mostantól „Microsoft Windows”, és `_os_marketing_version`, `_os_release`,
+  `_os_edition` és `_os_build` hozzáadásra került; A `_os_version` megtartja régi megjelenítési értékét. Tekintse át azokat a címkeszűrőket
+  megegyezett a régi Windows karakterláncokkal. ([#23453](https://github.com/netdata/netdata/pull/23453))
+- **A HAProxy kollektor megszűnt**, mind a `go.d`, mind a `python.d` esetében. A HAProxy egy natív Prometheus végpontot tesz közzé, és
+  A Netdata egy készlet `haproxy` Prometheus profilt szállít, így a HAProxy felügyelet mostantól a
+  [Prometheus kollektor] (https://learn.netdata.cloud/docs/collecting-metrics/prometheus). Engedélyezze a HAProxy Prometheus-t
+  végpont (`stats` aljzat a Prometheus exportőrrel vagy a HAProxy 2.0+ beépített `/metrics`-jével), és mutasson a Prometheus
+  gyűjtő rajta. ([#23631](https://github.com/netdata/netdata/pull/23631),
+  [#23632](https://github.com/netdata/netdata/pull/23632))
+- **A natív csomagok az RHEL 7.x, CentOS 7.x, Amazon Linux 2 és kompatibilis platformok számára már nem készülnek.** Ez volt
+  bejelentette a v2.11.0 release notes; a 2.11.x sorozat volt az utolsó, amely ezeket biztosította. A statikus buildek a
+  javasolt csere, és az új telepítések automatikusan átváltanak rájuk.
+  ([#22930](https://github.com/netdata/netdata/pull/22930))
+- **A Debian 11 és az Ubuntu 25.10 már nem épült vagy tesztelt** az LTS upstream vége (2026-08-31) és az
+  élet (2026-07-09) ill. ([#22931](https://github.com/netdata/netdata/pull/22931),
+  [#23813](https://github.com/netdata/netdata/pull/23813))
+- A régi RPM-csomagkód (`netdata.spec.in`) megmarad, de használaton kívül és elavult; hivatalos RPM csomagok
+  a CPack segítségével épült, ahogyan a v2.11.0 óta. Egy jövőbeli kiadásban továbbra is várhatóan eltávolítják.
+### Fontos változások a következő jelentős kiadásban
+**Elavult összetevők**
+| Alkatrész típusa | Elavult verziók |
+|----------------|----------------------------|
+| APIs | v1, v2 |
+**Mit jelent ez**
+A következő nagyobb kiadástól kezdve csak a v3 API és a v3 Dashboard támogatott. Ezek az újabb verziók kínálnak
+jobb teljesítmény, továbbfejlesztett szolgáltatások és jobb biztonság.
+## Támogatási lehetőségek <a id="v2120-support-options"></a>
+Ahogy fejlődünk, továbbra is elkötelezettek vagyunk amellett, hogy a valaha látott legjobb támogatást nyújtsuk nyílt forráskódú megoldásokból. Ha problémába ütközik a kiadásban vagy a Netdata Agent bármely funkciójában végrehajtott változtatások bármelyikével kapcsolatban, forduljon hozzánk bizalommal az alábbi csatornák egyikén:
+- [Prémium támogatás](https://www.netdata.cloud/support/): Azok az ügyfelek, akik közvetlen csatornát szeretnének a Netdatával, és prioritást élvezni a meghatározott SLA-kkal, felvehetik velünk a kapcsolatot.
+- [Netdata Learn](https://learn.netdata.cloud): Dokumentációkat, útmutatókat és referenciaanyagokat találhat a rendszerek Netdata segítségével történő megfigyeléséhez és hibaelhárításához.
+- [GitHub problémák](https://github.com/netdata/netdata/issues): Használja a Netdata tárházat hibák bejelentésére vagy új szolgáltatáskérés megnyitására.
+- [GitHub Discussions](https://github.com/netdata/netdata/discussions): Csatlakozzon a Netdata fejlesztési folyamatáról szóló beszélgetéshez, és legyen részese.
+- [Közösségi fórumok](https://community.netdata.cloud/): Látogassa meg a közösségi fórumokat, és járuljon hozzá az együttműködésen alapuló tudásbázishoz.
+- [Discord Server](https://discord.gg/2eduZdSeC7): ugorj be a Netdata Discordba, és társalogj hasonló gondolkodású rendszergazdákkal, DevOps-okkal, SRE-kkel és más hibaelhárítókkal. Már több mint 2000 mérnök használja!
+---
+> **Forrás** [netdata/netdata](https://github.com/netdata/netdata) · `v2.12.0` · 2026-09-30 · [upstream kiadás] (https://github.com/netdata/netdata/releases/tag/v2.12.0)
+*Szó szerint tükrözve az indexeléshez. Minden jog az upstream projektet illeti.*</section>  <p class="upstream-link"> <a href="https://github.com/netdata/netdata/releases/tag/v2.12.0" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/netdata/2.12.1"> <span class="k">← Következő</span> <span class="t">v2.12.1</span> </a> <a href="/releases/netdata/2.11.1"> <span class="k">Előző →</span> <span class="t">v2.11.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/netdata/netdata/releases/tag/v2.12.0" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/netdata/netdata" target="_blank" rel="noopener"> <span>netdata/netdata</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class>Fénypontok</a><a href="#" class>MEGJEGYZÉS</a><a href="#" class>Tartalomjegyzék</a><a href="#" class>Kiadás összefoglalója &lt;a id=&quot;v2120-release-summary&quot;&gt;&lt;/a&gt;</a><a href="#" class>Kiemelt kiadások &lt;a id=&quot;v2120-release-highlights&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">OpenTelemetry Traces, korai hozzáférésben &lt;a id=&quot;v2120-highlight-otel-traces&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Redfish: sávon kívüli szerver hardverfigyelése &lt;a id=&quot;v2120-highlight-redfish&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">SNMP topológia: Diagnosztika, offline osztályozás és újrajátszás &lt;a id=&quot;v2120-highlight-snmp-diagnostics&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Új gyűjtők: S3 objektumtároló és SMBIOS memória &lt;a id=&quot;v2120-highlight-new-collectors&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Ceph, átdolgozva Prometheus kiegészítésként &lt;a id=&quot;v2120-highlight-ceph&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Windows: Hyper-V, RDP és szélesebb lefedettség &lt;a id=&quot;v2120-highlight-windows&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Titkok és privilégiumok megerősítése a go.d-ben &lt;a id=&quot;v2120-highlight-secrets&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Lekérdezési motor: helyesség és gyorsabb súlyozás &lt;a id=&quot;v2120-highlight-queries&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Ügynökstabilitás: dbengine, SQLite, ACLK és ML &lt;a id=&quot;v2120-highlight-stability&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Netdata Cloud: infrastruktúra ismerete, csomópontok leszerelése és mesterséges intelligencia beszélgetések &lt;a id=&quot;v2120-highlight-cloud&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Platformtámogatási változások &lt;a id=&quot;v2120-highlight-platforms&quot;&gt;&lt;/a&gt;</a><a href="#" class>Köszönetnyilvánítás &lt;a id=&quot;v2120-acknowledgements&quot;&gt;&lt;/a&gt;</a><a href="#" class>Hozzájárulások &lt;a id=&quot;v2120-contributions&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Gyűjtők &lt;a id=&quot;v2120-contributions-collectors&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Csomagolás/Telepítés &lt;a id=&quot;v2120-contributions-packaging&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Dokumentáció &lt;a id=&quot;v2120-contributions-documentation&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Egyéb jelentős változások &lt;a id=&quot;v2120-contributions-other&quot;&gt;&lt;/a&gt;</a><a href="#" class>Elavulási értesítés &lt;a id=&quot;v2120-deprecation-notice&quot;&gt;&lt;/a&gt;</a><a href="#" class="lv3">Módosult ebben a kiadásban</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/netdata/2.12.3"> <span class="v">v2.12.3</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/netdata/2.12.2"> <span class="v">v2.12.2</span> <span class="d">26-10-23</span> </a> </li><li> <a href="/releases/netdata/2.12.1"> <span class="v">v2.12.1</span> <span class="d">26-10-08</span> </a> </li><li> <a href="/releases/netdata/2.12.0" aria-current="true"> <span class="v">v2.12.0</span> <span class="d">26-09-30</span> </a> </li><li> <a href="/releases/netdata/2.11.1"> <span class="v">v2.11.1</span> <span class="d">26-09-16</span> </a> </li><li> <a href="/releases/netdata/2.11.0"> <span class="v">v2.11.0</span> <span class="d">26-08-12</span> </a> </li><li> <a href="/releases/netdata/2.10.4"> <span class="v">v2.10.4</span> <span class="d">26-07-15</span> </a> </li><li> <a href="/releases/netdata/2.10.3"> <span class="v">v2.10.3</span> <span class="d">26-04-27</span> </a> </li> </ul> <a href="/hu/releases/netdata" class="mono rail-all"> Az összes megtekintése 21 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

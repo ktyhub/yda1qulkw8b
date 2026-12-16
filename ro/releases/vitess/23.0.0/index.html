@@ -1,0 +1,746 @@
+<!DOCTYPE html><html lang="ro" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>vitess v23.0.0 Breaking change — STAGS NextStack</title><meta name="description" content="结论先行：vitess v23.0.0 是行为变更，升级前要逐项核对说明。[事实] 从可见条目看：支持下划线和破折号格式。下划线格式已弃用，但仍可用；通过错误指标单独跟踪失败的查询；减少了 PREPARE 语句失败导致的应用程序错误。"><meta name="keywords" content="release note-uri cu sursă deschisă, instrument de urmărire a versiunilor, agregator changelog, modificări de ultimă oră, instrument de urmărire a deprecierii, versiuni Kafka, versiuni Spring Boot, versiuni Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ro/releases/vitess/23.0.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ro/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="vitess v23.0.0 Breaking change — STAGS NextStack"><meta property="og:description" content="结论先行：vitess v23.0.0 是行为变更，升级前要逐项核对说明。[事实] 从可见条目看：支持下划线和破折号格式。下划线格式已弃用，但仍可用；通过错误指标单独跟踪失败的查询；减少了 PREPARE 语句失败导致的应用程序错误。"><meta property="og:url" content="https://www.stags.cn/ro/releases/vitess/23.0.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ro"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ro","description":"STAGS indexează release note-urile din proiecte de infrastructură și AI — schimbări de ultimă oră, deprecieri și migrări — într-un singur flux în limba engleză.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ro/releases/vitess/23.0.0/#article","headline":"vitess v23.0.0 Breaking change","datePublished":"2025-11-04","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/vitessio/vitess"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Treci la conținut</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ro/" class="brand" aria-label="STAGS NextStack — Informații despre lansări open-source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ro/releases">Lansări</a><a href="/ro/projects">Proiecte</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ro/releases" class="navmenu-item">Lansări</a><a href="/ro/projects" class="navmenu-item">Proiecte</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Căutați versiuni"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Căutare</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Limbă"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">RO</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Limbă"> <p class="langmenu-head">Limbă</p> <a class="langmenu-item" href="/releases/vitess/23.0.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/vitess/vitess_v23.0.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/vitess/23.0.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/vitess/23.0.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/vitess/23.0.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/vitess/23.0.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/vitess/23.0.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/vitess/23.0.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/vitess/23.0.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/vitess/23.0.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/vitess/23.0.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/vitess/23.0.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/vitess/23.0.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/vitess/23.0.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/vitess/23.0.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/vitess/23.0.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/vitess/23.0.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/vitess/23.0.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/vitess/23.0.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/vitess/23.0.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/vitess/23.0.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/vitess/23.0.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/vitess/23.0.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/vitess/23.0.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/vitess/23.0.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/vitess/23.0.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/vitess/23.0.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/vitess/23.0.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/vitess/23.0.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/vitess/23.0.0/" hreflang="ro" lang="ro" aria-current="true" data-on="true"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/vitess/23.0.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/vitess/23.0.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/vitess/23.0.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/vitess/23.0.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/vitess/23.0.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ro/">Acasă</a> <span class="sep">/</span> <a href="/ro/releases">Lansări</a> <span class="sep">/</span> <a href="/ro/releases/vitess">vitess</a> </nav> <h1 class="detail-title"> <span class="p">vitess</span> v23.0.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Conținut din notele de lansare upstream, nemodificat. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/vitessio/vitess" target="_blank" rel="noopener">vitessio/vitess ↗</a>  <span class="sep" aria-hidden="true"></span> <span>4640 ce · 22 min citire</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--major">major</span> <span><span class="k">Publicat</span>Nov 4, 2025</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ro/releases/vitess/23.0.0/">Copiați linkul</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Această pagină este tradusă automat. Textul original englezesc este referința.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Schimbați arhitectura</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：vitess v23.0.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">vitess v23.0.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI flags, m</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--amber)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Deprecate</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">QueriesProcess</text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Removed; use Q</text>
+<rect x="415.5" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Deprecate</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Existing CLI f</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Flag naming co</text>
+<rect x="649.0" y="54" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">New CLI f</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New flags for </text>
+<rect x="882.5" y="54" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--live)"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Consul au</text>
+<text x="896.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">--consul-auth-</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Requires 1 or </text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Orchestratio</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTOrc Eme</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ERS-based reco</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Dynamic contro</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTOrc rec</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Recovery stats</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Recovery stats</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--amber)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTOrc agg</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Aggregated dis</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Removed</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTOrc /ap</text>
+<text x="896.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Active HTTP AP</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Deprecated</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ExecuteFe</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Accepted multi</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Explicitly rej</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18183</text>
+<rect x="415.5" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vttablet </text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">google-gRPC er</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Errors wrapped</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18565</text>
+<rect x="649.0" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GTID APIs</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Old BinlogEven</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Changed signat</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18196</text>
+<rect x="882.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Multi-que</text>
+<text x="896.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New multi-quer</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage engi</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MySQL def</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Older MySQL de</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">MySQL 8.4 defa</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Managed M</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Previous defau</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Defaults to ca</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MySQL tim</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Timezone not p</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">MySQL timezone</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">key.Gener</text>
+<text x="896.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Old signature</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Changed signat</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A major v23.0.0 upgrade with breaking API/metric removals, new MySQL 8.4 default and multi-query/throttler capabilities; requires dashboard, automation and code migrations before upgrading.</text>
+</svg></div> <figcaption>Desenat de STAGS Research</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>vitess v23.0.0</h1>
+<h1>Lansarea Vitess v23.0.0</h1>
+<h2>Rezumat</h2>
+<h3>Cuprins</h3>
+<ul>
+<li><strong>[Modificări majore](#modificări majore)</strong>
+<ul>
+<li><strong><a href="#breaking-changes">Breaking Changes</a></strong></li>
+<li><strong><a href="#flag-naming-convention-migration">Migrarea convenției de denumire a drapelului</a></strong></li>
+<li><strong><a href="#new-default-versions">Noi versiuni implicite</a></strong>
+<ul>
+<li><a href="#upgrade-to-mysql-8-4">Faceți upgrade la MySQL 8.4</a></li>
+</ul>
+</li>
+<li><strong><a href="#new-support">Suport nou</a></strong>
+<ul>
+<li><a href="#multi-query-execution">Multi-Query Execution</a></li>
+<li><a href="#transaction-timeout-session-variable">Variabila sesiune de expirare a tranzacției</a></li>
+<li><a href="#query-throttler">Experimental: Query Throttler</a></li>
+<li><a href="#multiple-lookup-vindexes-support">Suport pentru mai multe căutări Vindexes</a></li>
+<li><a href="#reference-tables-in-materialize-workflows">Tabelele de referință în fluxurile de lucru Materialize</a></li>
+<li><a href="#online-ddl-shard-specific-completion">Completare DDL online specifică fragmentului</a></li>
+<li><a href="#with-recursive-ctes">CU CTE-uri recursive</a></li>
+<li><a href="#create-table-select-support">CREATE TABLE ... SELECT Support</a></li>
+</ul>
+</li>
+<li><strong><a href="#deprecations">Depreciere</a></strong>
+<ul>
+<li><a href="#deprecated-metrics">Metrics</a></li>
+<li><a href="#deprecated-cli-flags">CLI Flags</a></li>
+</ul>
+</li>
+<li><strong><a href="#deletions">Ștergeri</a></strong>
+<ul>
+<li><a href="#deleted-metrics">Metrics</a></li>
+</ul>
+</li>
+<li><strong><a href="#new-metrics">Valori noi</a></strong>
+<ul>
+<li><a href="#new-vtgate-metrics">VTGate</a></li>
+<li><a href="#new-vttablet-metrics">VTTablet</a></li>
+<li><a href="#new-vtorc-metrics">VTOrc</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong><a href="#modific%C4%83ri-minore">Modificări minore</a></strong>
+<ul>
+<li><strong><a href="#new-cli-steaguri">Noi steaguri CLI</a></strong>
+<ul>
+<li><a href="#new-vreplication-flags">VReplicare/Materializare</a></li>
+<li><a href="#new-observability-flags">Observabilitate</a></li>
+<li><a href="#new-vtorc-flags">VTOrc</a></li>
+<li><a href="#new-backup-flags">Backup/Restaurare</a></li>
+<li><a href="#new-cli-tool-flags">CLI Tools</a></li>
+<li><a href="#new-vtadmin-flags">VTAdmin</a></li>
+<li><a href="#new-vtgate-flags-section">VTGate</a></li>
+</ul>
+</li>
+<li><strong><a href="#modified-metrics">Valori modificate</a></strong></li>
+<li><strong><a href="#parser-sql-enhancements">Îmbunătățiri ale analizatorului/SQL</a></strong></li>
+<li><strong><a href="#query-planning-improvements">Îmbunătățiri de planificare a interogărilor</a></strong></li>
+<li><strong><a href="#modific%C4%83ri-minore-topo">Topologie</a></strong>
+<ul>
+<li><a href="#consul-auth-static-file-check-creds"><code>--consul-auth-static-file</code> necesită 1 sau mai multe acreditări</a></li>
+</ul>
+</li>
+<li><strong><a href="#modific%C4%83ri-minore-vtorc">VTOrc</a></strong>
+<ul>
+<li><a href="#aggregated-discovery-metrics-api-removed">Valorii de descoperire agregate HTTP API eliminat</a></li>
+<li><a href="#vtorc-dynamic-ers-disabled">Controlul dinamic al recuperărilor bazate pe <code>EmergencyReparentShard</code></a></li>
+<li><a href="#recoveries-stats-keyspace-shard">Statistici de recuperare pentru a include keyspace/shard</a></li>
+<li><a href="#replication-analysis-api-depreciation"><code>/api/replication-analysis</code> HTTP API depreciere</a></li>
+</ul>
+</li>
+<li><strong><a href="#minor-changes-vttablet">VTTtablet</a></strong>
+<ul>
+<li><a href="#api-modific%C4%83ri">API Modificări</a></li>
+<li><a href="#flags-vttablet">CLI Steaguri</a></li>
+<li><a href="#mysql-caching-sha2-password">Configurația gestionată MySQL este implicită caching-sha2-password</a></li>
+<li><a href="#mysql-timezone-env">Propagarea mediului fus orar MySQL</a></li>
+<li><a href="#grpctmclient-err-changes">gRPC <code>tabletmanager</code> cli modificări ale erorii</a></li>
+</ul>
+</li>
+<li><strong><a href="#docker">Docker</a></strong></li>
+</ul>
+</li>
+</ul>
+<h2><a id="major-changes"/>Modificări majore</a></h2>
+<h3><a id="breaking-changes"/>Breaking Changes</a></h3>
+<h4><a id="deleted-metrics-breaking"/>Valori VTGate șterse</a></h4>
+<p>Patru valori VTGate depreciate au fost complet eliminate din v23.0.0. Aceste valori au fost depreciate în v22.0.0:
+| Nume metrică | Componenta | Depreciat în |
+|----------------------------|-----------|----------------|
+| <code>QueriesProcessed</code> | vtgate | v22.0.0 |
+| <code>QueriesRouted</code> | vtgate | v22.0.0 |
+| <code>QueriesProcessedByTable</code> | vtgate | v22.0.0 |
+| <code>QueriesRoutedByTable</code> | vtgate | v22.0.0 |
+<strong>Impact</strong>: orice tablouri de bord de monitorizare sau sisteme de alertă care utilizează aceste valori trebuie actualizate pentru a utiliza valorile de înlocuire introduse în v22.0.0:</p>
+<ul>
+<li>Folosiți <code>QueryExecutions</code> în loc de <code>QueriesProcessed</code></li>
+<li>Folosiți <code>QueryRoutes</code> în loc de <code>QueriesRouted</code></li>
+<li>Folosiți <code>QueryExecutionsByTable</code> în loc de <code>QueriesProcessedByTable</code> și <code>QueriesRoutedByTable</code>
+Consultați <a href="https://github.com/vitessio/vitess/blob/main/changelog/22.0/22.0.0/release_notes.md#new-vtgate-metrics">v22.0.0 release notes</a> pentru detalii despre noile valori.</li>
+</ul>
+<h4><a id="executefetchasdba-multistatement"/>ExecuteFetchAsDba nu mai acceptă SQL cu mai multe instrucțiuni</a></h4>
+<p>Metoda <code>ExecuteFetchAsDba</code> RPC din TabletManager respinge acum în mod explicit interogările SQL care conțin mai multe instrucțiuni (începând cu <a href="https://github.com/vitessio/vitess/pull/18183">PR #18183</a>).
+<strong>Impact</strong>: codul sau automatizarea care a transmis anterior mai multe instrucțiuni SQL separate prin punct și virgulă către <code>ExecuteFetchAsDba</code> va primi acum o eroare. Fiecare instrucțiune SQL trebuie trimisă într-un apel RPC separat.
+<strong>Migrare</strong>: Împărțiți SQL cu mai multe instrucțiuni în apeluri RPC individuale:</p>
+<pre><code class="language-go">// Before (no longer works):
+ExecuteFetchAsDba(&quot;CREATE TABLE t1 (id INT); CREATE TABLE t2 (id INT);&quot;)
+
+// After (required in v23+):
+ExecuteFetchAsDba(&quot;CREATE TABLE t1 (id INT);&quot;)
+ExecuteFetchAsDba(&quot;CREATE TABLE t2 (id INT);&quot;)
+</code></pre>
+<h4><a id="grpc-error-codes"/>Modificări coduri de eroare gRPC TabletManager</a></h4>
+<p><code>vttablet</code> gRPC <code>tabletmanager</code> client returnează acum erorile incluse în pachetul intern <code>go/vt/vterrors</code> (<a href="https://github.com/vitessio/vitess/pull/18565">PR #18565</a>).
+<strong>Impact</strong>: automatizarea externă care se bazează pe codurile de eroare google-gRPC trebuie actualizată pentru a utiliza <code>vterrors.Code(err)</code> pentru a inspecta codurile de eroare, care returnează <code>vtrpcpb.Code</code>-urile definite în <a href="https://github.com/vitessio/vitess/blob/main/proto/vtrpc.proto#L60">proto/vtrpc.proto</a>.
+<strong>Migrație</strong>:</p>
+<pre><code class="language-go">// Before:
+if status.Code(err) == codes.NotFound { ... }
+
+// After:
+if vterrors.Code(err) == vtrpcpb.Code_NOT_FOUND { ... }
+</code></pre>
+<h4><a id="gtid-api-changes"/>Modificări de semnătură GTID API</a></h4>
+<p>Mai multe semnături API legate de GTID au fost modificate în <a href="https://github.com/vitessio/vitess/pull/18196">PR #18196</a> ca parte a optimizărilor performanței GTID:
+<strong>Schimbat</strong>: semnătura metodei <code>BinlogEvent.GTID()</code>
+<strong>Impact</strong>: Codul direct folosind analiza GTID API-urile poate avea nevoie de actualizări. Majoritatea utilizatorilor nu sunt afectați, deoarece acestea sunt API-uri interne.</p>
+<h4><a id="generateshardranges-api"/>GenerațiShardRanges API modificarea semnăturii</a></h4>
+<h2>Semnătura funcției <code>key.GenerateShardRanges()</code> a fost schimbată în <a href="https://github.com/vitessio/vitess/pull/18633">PR #18633</a> pentru a adăuga un nou parametru <code>hexChars int</code> care controlează lățimea hexadecimală a numelor de fragmente generate.
+<strong>Impact</strong>: codul care apelează direct <code>GenerateShardRanges()</code> trebuie actualizat pentru a trece noul parametru.
+Comanda corespunzătoare vtctldclient a câștigat un nou flag <code>--chars</code> pentru a controla acest comportament.</h2>
+<h3><a id="flag-naming-convention-migration"/>Migrarea convenției de denumire a drapelului</a></h3>
+<p>Vitess v23.0.0 include o standardizare majoră a convențiilor de denumire a steagurilor CLI în toate binarele. <strong>989 de steaguri</strong> au fost migrate de la notația de subliniere (<code>flag_name</code>) la notația liniuță (<code>flag-name</code>) în <a href="https://github.com/vitessio/vitess/pull/18280">PR #18280</a> și PR-uri aferente.</p>
+<h4>Compatibilitate înapoi</h4>
+<ul>
+<li><strong>v23.0.0 și v24.0.0</strong>: sunt acceptate ambele formate de subliniere și liniuță. Formatul de subliniere este <strong>învechit</strong>, dar funcțional.</li>
+<li><strong>v25.0.0</strong>: formatul de subliniere va fi <strong>eliminat</strong>. Va fi acceptat doar formatul liniuță.</li>
+</ul>
+<h4>Normalizare automată</h4>
+<p>Normalizarea steagurilor are loc automat la nivelul <code>pflag</code> (<a href="https://github.com/vitessio/vitess/pull/18642">PR #18642</a>), astfel încât ambele formate sunt acceptate fără a necesita modificări de cod în v23/v24.</p>
+<h4>Exemplu de redenumiri ale steagurilor</h4>
+<p>Steaguri comune afectate (lista completă de 989 de steaguri disponibile în PR #18280):
+<strong>Semnale de rezervă</strong>:</p>
+<ul>
+<li><code>--azblob_backup_account_name</code> → <code>--azblob-backup-account-name</code></li>
+<li><code>--s3_backup_storage_bucket</code> → <code>--s3-backup-storage-bucket</code></li>
+<li><code>--xtrabackup_root_path</code> → <code>--xtrabackup-root-path</code>
+<strong>Semnale de replicare</strong>:</li>
+<li><code>--heartbeat_enable</code> → <code>--heartbeat-enable</code></li>
+<li><code>--replication_connect_retry</code> → <code>--replication-connect-retry</code>
+<strong>Drapele gRPC</strong> (<a href="https://github.com/vitessio/vitess/pull/18009">PR #18009</a>):</li>
+<li>Toate steaguri legate de gRPC standardizate (30+ steaguri)</li>
+</ul>
+<h4>Acțiune necesară</h4>
+<h2>Utilizatorii ar trebui să actualizeze fișierele de configurare, scripturile și automatizarea pentru a utiliza nume de semnalizare bazate pe liniuțe înainte de a face upgrade la v25.0.0. Migrarea este compatibilă înapoi în v23 și v24, permițând actualizări graduale.</h2>
+<h3><a id="new-default-versions"/>Noi versiuni implicite</a></h3>
+<h4><a id="upgrade-to-mysql-8-4"/>Faceți upgrade la MySQL 8.4</a></h4>
+<p>Versiunea principală implicită a MySQL utilizată de imaginea noastră <code>vitess/lite:latest</code> trece de la <code>8.0.40</code> la <code>8.4.6</code>.
+Această modificare a fost îmbinată în <a href="https://github.com/vitessio/vitess/pull/18569">#18569</a>.
+VTGate face publicitate, de asemenea, versiunea MySQL <code>8.4.6</code> în mod implicit în loc de <code>8.0.40</code>. Dacă nu este ceea ce rulați, puteți seta steag-ul <code>mysql_server_version</code> pentru a face publicitate versiunii dorite.</p>
+<blockquote>
+<p>⚠️ Upgrade la această versiune cu vitess-operator:</p>
+<p>Dacă utilizați <code>vitess-operator</code>, având în vedere că trecem versiunea MySQL de la <code>8.0.40</code> la <code>8.4.6</code>, va trebui să faceți upgrade manual:</p>
+<ol>
+<li>Adăugați <code>innodb_fast_shutdown=0</code> la cnf suplimentar în fișierul YAML.</li>
+<li>Aplicați acest fișier.</li>
+<li>Așteptați ca toate păstăile să fie sănătoase.</li>
+<li>Apoi modificați fișierul YAML pentru a utiliza noile imagini Docker (<code>vitess/lite:v23.0.0</code>).</li>
+<li>Eliminați <code>innodb_fast_shutdown=0</code> din cnf-ul suplimentar din fișierul YAML.</li>
+<li>Aplicați acest fișier.</li>
+</ol>
+<p>Acest lucru este necesar o singură dată când treceți de la cel mai recent <code>8.0.x</code> la <code>8.4.x</code>. Odată ce sunteți pe <code>8.4.x</code>, este posibil să faceți upgrade și downgrade între versiunile <code>8.4.x</code> fără a fi nevoie să rulați <code>innodb_fast_shutdown=0</code>.</p>
+</blockquote>
+<hr />
+<h3><a id="new-support"/>Asistență nouă</a></h3>
+<h4><a id="multi-query-execution"/>Execuție cu mai multe interogări</a></h4>
+<p>Vitess v23.0.0 introduce suport nativ pentru executarea mai multor interogări într-un singur apel RPC prin intermediul noilor <code>ExecuteMulti</code> și <code>StreamExecuteMulti</code> API (<a href="https://github.com/vitessio/vitess/pull/18059">PR #18059</a>).
+Această caracteristică oferă o execuție mai eficientă a interogărilor pe lot, fără a necesita împărțirea manuală a interogărilor sau mai multe călătorii dus-întors.
+<strong>Exemplu de utilizare</strong>:</p>
+<pre><code class="language-go">queries := []string{
+    &quot;SELECT * FROM users WHERE id = 1&quot;,
+    &quot;SELECT * FROM orders WHERE user_id = 1&quot;,
+    &quot;SELECT * FROM payments WHERE user_id = 1&quot;,
+}
+results, err := vtgateConn.ExecuteMulti(ctx, queries)
+</code></pre>
+<p><strong>Configurare</strong>: Activați cu indicatorul <code>--mysql-server-multi-query-protocol</code> pe VTGate.</p>
+<h4><a id="transaction-timeout-session-variable"/>Variabila sesiune de expirare a tranzacției</a></h4>
+<p>A fost adăugată o nouă variabilă de sesiune <code>transaction_timeout</code> (<a href="https://github.com/vitessio/vitess/pull/18560">PR #18560</a>), permițând controlul pe sesiune asupra duratei de expirare a tranzacției.
+<strong>Utilizare</strong>:</p>
+<pre><code class="language-sql">-- Set transaction timeout to 30 seconds for this session
+SET transaction_timeout = 30;
+
+-- Begin a transaction that will automatically rollback if not committed within 30s
+BEGIN;
+-- ... perform operations ...
+COMMIT;
+</code></pre>
+<p>Acest lucru oferă un control mai granular al timeout-ului în comparație cu setările globale ale serverului, util pentru:</p>
+<ul>
+<li>Operațiuni în loturi de lungă durată care necesită timeout-uri extinse</li>
+<li>Sesiuni interactive care ar trebui să eșueze rapid</li>
+<li>Cerințe de timeout diferite pentru sarcina de lucru a aplicației</li>
+</ul>
+<h4><a id="query-throttler"/>Experimental: Query Throttler</a></h4>
+<p>Vitess v23.0.0 introduce un nou cadru experimental Query Throttler pentru interogările primite care limitează rata (<a href="https://github.com/vitessio/vitess/issues/18412">RFC issue #18412</a>, <a href="https://github.com/vitessio/vitess/pull/18449">PR #18449</a>, <a href="https://github.com/vitessio/vitess/pull/18657">PR #18657</a>). Lucrările la acest nou throttler sunt în desfășurare, cu potențialul de a întrerupe schimbări în viitor.
+Feedback-ul despre această caracteristică experimentală este apreciat în problemele GitHub sau canalul <code>#feat-handling-overload</code> al <a href="https://vitess.io/slack">Vitess Community Slack</a>.
+<strong>Caracteristici</strong>:</p>
+<ul>
+<li>Configurare bazată pe fișiere pentru regulile de limitare</li>
+<li>Mod de funcționare uscată pentru testarea accelerației fără aplicare</li>
+<li>Reîncărcare dinamică a regulilor
+<strong>Configurare</strong>:</li>
+<li><code>--query-throttler-config-refresh-interval</code> - Cât de des se reîncarcă configurația throttler-ului
+<strong>Dry-run Mode</strong>: testați regulile de limitare fără a bloca interogările, util pentru validarea configurației înainte de aplicare.</li>
+</ul>
+<h4><a id="multiple-lookup-vindexes-support"/>Compatibilitate cu mai multe repere de căutare</a></h4>
+<p>Crearea mai multor vindex-uri de căutare într-un singur flux de lucru este acum acceptată prin marcajul <code>--params-file</code> (<a href="https://github.com/vitessio/vitess/pull/17566">PR #17566</a>).
+<strong>Utilizare</strong>:</p>
+<pre><code class="language-bash"># Create multiple lookup vindexes from JSON configuration
+vtctldclient LookupVindexCreate \
+  --workflow my_lookup_workflow \
+  --params-file /path/to/params.json \
+  commerce
+</code></pre>
+<p><strong>params.json exemplu</strong>:</p>
+<pre><code class="language-json">{
+  &quot;vindexes&quot;: [
+    {
+      &quot;name&quot;: &quot;user_email_lookup&quot;,
+      &quot;type&quot;: &quot;consistent_lookup_unique&quot;,
+      &quot;table_owner&quot;: &quot;users&quot;,
+      &quot;table_owner_columns&quot;: [&quot;email&quot;]
+    },
+    {
+      &quot;name&quot;: &quot;user_name_lookup&quot;,
+      &quot;type&quot;: &quot;consistent_lookup&quot;,
+      &quot;table_owner&quot;: &quot;users&quot;,
+      &quot;table_owner_columns&quot;: [&quot;name&quot;]
+    }
+  ]
+}
+</code></pre>
+<p>Acest lucru îmbunătățește semnificativ eficiența fluxului de lucru atunci când se configurează mai multe vindex-uri, reducând numărul de operațiuni separate necesare.</p>
+<h4><a id="reference-tables-in-materialize-workflows"/>Tabele de referință în Materialise Workflows</a></h4>
+<p>Tabelele de referință pot fi acum adăugate la fluxurile de lucru de materializare existente folosind noua subcomandă <code>Materialize ... update</code> (<a href="https://github.com/vitessio/vitess/pull/17804">PR #17804</a>).
+<strong>Utilizare</strong>:</p>
+<pre><code class="language-bash"># Add reference tables to an existing workflow
+vtctldclient Materialize --workflow my_workflow update \
+  --add-reference-tables ref_table1,ref_table2 \
+  --target-keyspace my_keyspace
+</code></pre>
+<p><strong>Caz de utilizare</strong>: adăugați treptat tabele de referință pentru a rula materializarea fluxurilor de lucru fără a recrea întregul flux de lucru, îmbunătățind flexibilitatea operațională.</p>
+<h4><a id="online-ddl-shard-specific-completion"/>Terminare online DDL specifică fragmentului</a></h4>
+<p>Migrațiile DDL online pot fi acum finalizate în funcție de fragment folosind noua sintaxă <code>COMPLETE VITESS_SHARDS</code> (<a href="https://github.com/vitessio/vitess/pull/18331">PR #18331</a>).
+<strong>Utilizare</strong>:</p>
+<pre><code class="language-sql">-- Complete migration on specific shards only
+ALTER VITESS_MIGRATION '9e8a9249_3976_11ed_9442_0a43f95f28a3'
+  COMPLETE VITESS_SHARDS '-80,80-';
+
+-- Complete migration on all remaining shards
+ALTER VITESS_MIGRATION '9e8a9249_3976_11ed_9442_0a43f95f28a3'
+  COMPLETE;
+</code></pre>
+<p><strong>Beneficii</strong>:</p>
+<ul>
+<li>Lansarea treptată a modificărilor de schemă între fragmente</li>
+<li>Posibilitatea de a valida modificări ale subsetului de fragmente înainte de lansarea completă</li>
+<li>Control mai bun asupra momentului și impactului migrației</li>
+</ul>
+<h4><a id="with-recursive-ctes"/>CU CTE-uri recursive</a></h4>
+<p>Vitess acceptă acum expresiile de tabel comune <code>WITH RECURSIVE</code> (<a href="https://github.com/vitessio/vitess/pull/18590">PR #18590</a>), permițând interogări recursive pentru date ierarhice.
+<strong>Exemplu</strong>:</p>
+<pre><code class="language-sql">-- Find all employees in a management hierarchy
+WITH RECURSIVE employee_hierarchy AS (
+    SELECT id, name, manager_id, 1 as level
+    FROM employees
+    WHERE manager_id IS NULL
+
+    UNION ALL
+
+    SELECT e.id, e.name, e.manager_id, eh.level + 1
+    FROM employees e
+    INNER JOIN employee_hierarchy eh ON e.manager_id = eh.id
+)
+SELECT * FROM employee_hierarchy ORDER BY level, name;
+</code></pre>
+<p>Aceasta este o îmbunătățire majoră a compatibilității SQL pentru aplicațiile cu structuri de date ierarhice sau de tip grafic.</p>
+<h4><a id="create-table-select-support"/>CREATE TABLE ... SELECT Support</a></h4>
+<p>Analizorul SQL acceptă acum instrucțiunile <code>CREATE TABLE ... SELECT</code> (<a href="https://github.com/vitessio/vitess/pull/18443">PR #18443</a>), îmbunătățind compatibilitatea MySQL.
+<strong>Exemplu</strong>:</p>
+<pre><code class="language-sql">-- Create a table from a query result
+CREATE TABLE recent_orders
+SELECT * FROM orders
+WHERE order_date &gt; DATE_SUB(NOW(), INTERVAL 30 DAY);
+</code></pre>
+<hr />
+<h3><a id="deprecations"/>Deprecieri</a></h3>
+<h4><a id="deprecated-metrics"/>Valori</a></h4>
+<p>| Componenta |        Nume metrică | Note |                     Deprecierea PR |
+|:---------:|:--------------------------:|:---------------------------- ----------:|:--------------------------------------------------------:|
+| <code>vtorc</code> | <code>DiscoverInstanceTimings</code> | Înlocuit de <code>DiscoveryInstanceTimings</code> | <a href="https://github.com/vitessio/vitess/pull/18406">#18406</a> |</p>
+<h4><a id="deprecated-cli-flags"/>Dragurile CLI</a></h4>
+<p>Ca parte a <a href="#flag-naming-convention-migration">Migrarea convenției de denumire a drapelului</a>, <strong>989 de steaguri CLI</strong> în toate binarele Vitess au fost depreciate în formatul de subliniere. Formatul liniuță ar trebui utilizat în continuare.
+<strong>Cronologia deprecierii</strong>:</p>
+<ul>
+<li><strong>v23.0.0 și v24.0.0</strong>: format de subliniere depreciat, dar funcțional</li>
+<li><strong>v25.0.0</strong>: formatul de subliniere va fi eliminat
+<strong>Acțiune necesară</strong>: migrați la nume de semnalizare bazate pe liniuțe înainte de v25.0.0. Consultați <a href="#flag-naming-convention-migration">Migrarea convenției de denumire a drapelului</a> pentru detalii.</li>
+</ul>
+<hr />
+<h3><a id="deletions"/>Ștergeri</a></h3>
+<h4><a id="deleted-metrics"/>Valori</a></h4>
+<h2>| Componenta |        Nume metrică | A fost depreciat în |                     Deprecierea PR |
+|:---------:|:--------------------------:|:------------------ :|:--------------------------------------------------------:|
+| <code>vtgate</code> |    <code>QueriesProcessed</code> |     <code>v22.0.0</code> | <a href="https://github.com/vitessio/vitess/pull/17727">#17727</a> |
+| <code>vtgate</code> |      <code>QueriesRouted</code> |     <code>v22.0.0</code> | <a href="https://github.com/vitessio/vitess/pull/17727">#17727</a> |
+| <code>vtgate</code> | <code>QueriesProcessedByTable</code> |     <code>v22.0.0</code> | <a href="https://github.com/vitessio/vitess/pull/17727">#17727</a> |
+| <code>vtgate</code> |  <code>QueriesRoutedByTable</code> |     <code>v22.0.0</code> | <a href="https://github.com/vitessio/vitess/pull/17727">#17727</a> |
+Consultați <a href="#deleted-metrics-breaking">Breaking Changes</a> pentru îndrumări privind migrarea.</h2>
+<h3><a id="new-metrics"/>Valori noi</h3>
+<h4><a id="new-vtgate-metrics"/>VTGate</h4>
+<p>|          Nume |   Dimensiuni |                                     Descriere |                           PR |
+|:--------------------------------:|:----------------:|:--------------------------------------------- ---------------------------------------:|:-------------------------------------------------------:|
+| <code>TransactionsProcessed</code> | <code>Shard</code>, <code>Type</code> | Contorizează tranzacțiile procesate la VTGate în funcție de distribuția shardului și tipul tranzacției. | <a href="https://github.com/vitessio/vitess/pull/18171">#18171</a> |
+| <code>OptimizedQueryExecutions</code> | N/A | Interogări de urmărire contor care au folosit calea de execuție a optimizării amânate.            | <a href="https://github.com/vitessio/vitess/pull/18067">#18067</a> |
+<strong>Tipuri de tranzacții în <code>TransactionsProcessed</code></strong>:</p>
+<ul>
+<li><code>Single</code> - Tranzacții cu un singur fragment</li>
+<li><code>Multi</code> - Tranzacții cu mai multe fragmente</li>
+<li><code>TwoPC</code> - Tranzacții de confirmare în două faze
+<strong>Caz de utilizare</strong>: metricul <code>TransactionsProcessed</code> ajută la identificarea modelelor de tranzacții și distribuția fragmentelor, utilă pentru:</li>
+<li>Monitorizarea tipurilor de tranzacții în cadrul implementării dvs</li>
+<li>Identificarea interogărilor care ar putea fi optimizate pentru un singur fragment</li>
+<li>Urmărirea utilizării comiterii în două faze și a potențialelor blocaje</li>
+</ul>
+<h4><a id="new-vttablet-metrics"/>VTTablet</h4>
+<p>|          Nume |   Dimensiuni |                                     Descriere |                           PR |
+|:--------------------------------:|:---------------------------------:|:----------------------------------- -------------------------------------------------:|:-----------------------------------------------------------------------------------
+| <code>OnlineDDLStaleMigrationMinutes</code> | N/A | Minute de când a fost trimisă cea mai veche migrare în așteptare/gata.                      | <a href="https://github.com/vitessio/vitess/pull/18417">#18417</a> |
+| <code>vttablet_tablet_server_state</code> | <code>type</code>, <code>keyspace</code>, <code>shard</code> | Îmbunătățit cu dimensiuni suplimentare pentru o mai bună observabilitate.                        | <a href="https://github.com/vitessio/vitess/pull/18451">#18451</a> |
+<strong>Cas de utilizare pentru <code>OnlineDDLStaleMigrationMinutes</code></strong>: alertă privind migrațiile DDL online blocate care nu au progresat pentru o perioadă lungă de timp, ajutând la identificarea migrațiilor care ar putea necesita intervenție.</p>
+<h4><a id="new-vtorc-metrics"/>VTOrc</h4>
+<h2>|          Nume |   Dimensiuni |                   Descriere |                           PR |
+|:--------------------------------------:|:---------------------------------------------:|:----------------- ------------------------------------------:|:-------------------------------------------------------------------
+| <code>SkippedRecoveries</code> | <code>RecoveryName</code>, <code>Keyspace</code>, <code>Shard</code>, <code>Reason</code> | Numărul de recuperări omise cu urmărirea motivului.    | <a href="https://github.com/vitessio/vitess/pull/18644">#18644</a> |
+| <code>EmergencyReparentShardDisabled</code> | <code>Keyspace</code>, <code>Shard</code> | Indicator care indică dacă ERS este dezactivat pe keyspace/shard. | <a href="https://github.com/vitessio/vitess/pull/17985">#17985</a> |
+<strong>Cas de utilizare pentru <code>EmergencyReparentShardDisabled</code></strong>: Creați alerte pentru a vă asigura că recuperările bazate pe EmergencyReparentShard nu sunt dezactivate pentru o perioadă nedorită, menținând o poziție de înaltă disponibilitate.
+<strong><code>SkippedRecoveries</code> Motive</strong>: dimensiunea <code>Reason</code> urmărește motivul pentru care au fost omise recuperările (de exemplu, „ERSDisabled”, „ReplicationLagHigh”, „NotEnoughReplicas”), oferind informații utile pentru depanarea operațională.</h2>
+<h2><a id="minor-changes"/>Modificări minore</a></h2>
+<h3><a id="new-cli-flags"/>Noi steaguri CLI</a></h3>
+<h4><a id="new-vreplication-flags"/>VReplicare/Materializare</a></h4>
+<p>| Steagul | Componenta | Descriere | PR |
+|:-----|:----------|:-------------|:---|
+| <code>--params-file</code> | vtctldclient | Fișierul JSON care conține parametri vindex de căutare pentru a crea mai multe vindexuri de căutare într-un singur flux de lucru. Se exclud reciproc cu <code>--type</code>, <code>--table-owner</code> și <code>--table-owner-columns</code>. | <a href="https://github.com/vitessio/vitess/pull/17566">#17566</a> |
+| <code>--add-reference-tables</code> | vtctldclient | Listă de tabele de referință separate prin virgulă pentru a fi adăugate la un flux de lucru de materializare existent folosind sub-comanda <code>update</code>. | <a href="https://github.com/vitessio/vitess/pull/17804">#17804</a> |</p>
+<h4><a id="new-observability-flags"/>Observabilitate</a></h4>
+<p>| Steagul | Componenta | Descriere | PR |
+|:-----|:----------|:-------------|:---|
+| <code>--skip-user-metrics</code> | vttablet | Dacă este activată, înlocuiește eticheta numelui de utilizator din valorile bazate pe utilizatori cu „UserLabelDisabled” pentru a preveni explozia de cardinalitate a valorii în medii cu mulți utilizatori unici. | <a href="https://github.com/vitessio/vitess/pull/18085">#18085</a> |
+| <code>--querylog-emit-on-any-condition-met</code> | vtgate, vttablet, vtcombo | Modifică emisia jurnalului de interogări pentru a o emite atunci când este îndeplinită ORICE condiție de înregistrare (prag de rând, prag de timp, etichetă de filtru sau eroare) în loc să solicite TOATE condițiile. Implicit: false. | <a href="https://github.com/vitessio/vitess/pull/18546">#18546</a> |
+| <code>--querylog-time-threshold</code> | vtgate, vttablet | Pragul de durată pentru înregistrarea interogărilor. Interogările care depășesc această durată vor fi înregistrate. Funcționează cu <code>--querylog-emit-on-any-condition-met</code>. | <a href="https://github.com/vitessio/vitess/pull/18520">#18520</a> |
+| <code>--grpc-enable-orca-metrics</code> | vtgate, vttablet | Activați raportarea valorilor backend ORCA (Open Request Cost Aggregation) prin gRPC pentru deciziile de echilibrare a sarcinii. Implicit: false. | <a href="https://github.com/vitessio/vitess/pull/18282">#18282</a> |
+| <code>--datadog-trace-debug-mode</code> | Toate componentele | Face ca modul de depanare a urmăririi Datadog să fie configurabil în loc să fie mereu activat. Implicit: false. | <a href="https://github.com/vitessio/vitess/pull/18347">#18347</a> |</p>
+<h4><a id="new-vtorc-flags"/>VTOrc</a></h4>
+<p>| Steagul | Componenta | Descriere | PR |
+|:-----|:----------|:-------------|:---|
+| <code>--allow-recovery</code> | vtorc | Indicator boolean pentru a dezactiva toate operațiunile de recuperare VTOrc de la pornire. Când este fals, VTOrc rulează în modul numai de monitorizare. Implicit: adevărat. | <a href="https://github.com/vitessio/vitess/pull/18005">#18005</a> |
+<strong>Caz de utilizare</strong>: Steagul <code>--allow-recovery=false</code> este util pentru:</p>
+<ul>
+<li>Testarea capacității/performanței de descoperire a VTOrc înainte de lansare, de exemplu: migrarea la VTOrc dintr-o altă soluție.</li>
+<li>Ferestre de întreținere în care ar trebui prevenite erorile automate</li>
+<li>Depanarea comportamentului VTOrc fără a declanșa recuperări</li>
+<li>Rularea VTOrc în modul numai de observare</li>
+</ul>
+<h4><a id="new-backup-flags"/>Backup/Restaurare</a></h4>
+<p>| Steagul | Componenta | Descriere | PR |
+|:-----|:----------|:-------------|:---|
+| <code>--xtrabackup-should-drain</code> | vttablet | Face comportamentul ShouldDrainForBackup configurabil pentru motorul xtrabackup. Când este adevărat, tableta drenează traficul înainte de backup. Implicit: adevărat. | <a href="https://github.com/vitessio/vitess/pull/18431">#18431</a> |</p>
+<h4><a id="new-cli-tool-flags"/>Instrumente CLI</a></h4>
+<p>| Steagul | Componenta | Descriere | PR |
+|:-----|:----------|:-------------|:---|
+| <code>--chars</code> | vtctldclient | Specifică lățimea hexadecimale (numărul de caractere hexadecimale) de utilizat la generarea intervalelor de fragmente cu comanda <code>GenerateShardRanges</code>. Permite un control fin asupra denumirii fragmentelor. | <a href="https://github.com/vitessio/vitess/pull/18633">#18633</a> |
+<strong>Exemplu</strong>:</p>
+<pre><code class="language-bash"># Generate shard ranges with 4 hex characters
+vtctldclient GenerateShardRanges --shards 16 --chars 4
+# Output: -1000,1000-2000,2000-3000,...,f000-
+</code></pre>
+<h4><a id="new-vtadmin-flags"/>VTAdmin</a></h4>
+<p>Au fost adăugate cinci semne noi legate de TLS pentru conexiuni vtctld sigure (<a href="https://github.com/vitessio/vitess/pull/18556">PR #18556</a>):
+| Steagul | Descriere |
+|:-----|:-------------|
+| <code>--vtctld-grpc-ca</code> | Fișier certificat CA pentru vtctld gRPC TLS |
+| <code>--vtctld-grpc-cert</code> | Fișier certificat Client pentru vtctld gRPC TLS |
+| <code>--vtctld-grpc-key</code> | Client fișier cheie pentru vtctld gRPC TLS |
+| <code>--vtctld-grpc-server-name</code> | Nume server pentru validarea vtctld gRPC TLS |
+| <code>--vtctld-grpc-crl</code> | Lista de revocare a certificatelor pentru vtctld gRPC TLS |
+Aceste semnalizatoare permit autentificarea mTLS (TLS reciprocă) între VTAdmin și vtctld pentru securitate sporită.</p>
+<h4><a id="new-vtgate-flags-section"/>VTGate</a></h4>
+<h2>| Steagul | Componenta | Descriere | PR |
+|:-----|:----------|:-------------|:---|
+| <code>--vtgate-grpc-fail-fast</code> | vtgate | Activați modul rapid de eroare gRPC pentru răspunsuri de eroare mai rapide atunci când backend-urile nu sunt disponibile. Implicit: false. | <a href="https://github.com/vitessio/vitess/pull/18551">#18551</a> |</h2>
+<h3><a id="modified-metrics"/>Valori modificate</a></h3>
+<h4>Valori de recuperare VTOrc îmbunătățite cu etichete Keyspace/Shard</h4>
+<p>Următoarele valori de recuperare VTOrc includ acum etichetele <code>Keyspace</code> și <code>Shard</code> în plus față de eticheta <code>RecoveryType</code> existentă (<a href="https://github.com/vitessio/vitess/pull/18304">PR #18304</a>):</p>
+<ol>
+<li><code>FailedRecoveries</code></li>
+<li><code>PendingRecoveries</code></li>
+<li><code>RecoveriesCount</code></li>
+<li><code>SuccessfulRecoveries</code>
+<strong>Impact</strong>: monitorizarea interogărilor și a tablourilor de bord care utilizează aceste valori poate necesita actualizări pentru a lua în considerare dimensiunile suplimentare ale etichetei.
+<strong>Beneficii</strong>:</li>
+</ol>
+<ul>
+<li>Observabilitate mai granulară în care spațiile cheie/fragmentele se confruntă cu probleme de recuperare</li>
+<li>Abilitatea de a alerta asupra modelelor de recuperare per spațiu de taste/shard</li>
+<li>Depanare mai bună a problemelor specifice cluster-ului
+<strong>Exemplu de interogare PromQL</strong>:</li>
+</ul>
+<pre><code class="language-promql"># Before (v22): Recovery count by type only
+sum(rate(RecoveriesCount[5m])) by (RecoveryType)
+
+# After (v23): Recovery count by type, keyspace, and shard
+sum(rate(RecoveriesCount[5m])) by (RecoveryType, Keyspace, Shard)
+</code></pre>
+<h4>Modificarea comportamentului VTGate QueryExecutionsByTable</h4>
+<p>Valoarea <code>QueryExecutionsByTable</code> acum numără doar execuțiile de interogare reușite (<a href="https://github.com/vitessio/vitess/pull/18584">PR #18584</a>). Anterior, număra toate încercările de interogare, indiferent de succes/eșec.
+<strong>Impact</strong>:</p>
+<ul>
+<li>Valorile valorii pot scădea dacă volumul de lucru a avut eșecuri semnificative la interogare</li>
+<li>Reprezentare mai precisă a volumului de interogări de succes</li>
+<li>Interogările eșuate sunt urmărite separat prin valori de eroare</li>
+</ul>
+<hr />
+<h3><a id="parser-sql-enhancements"/>Îmbunătățiri ale parserului/SQL</a></h3>
+<p>Vitess v23.0.0 include îmbunătățiri semnificative ale analizorului SQL pentru o mai bună compatibilitate cu MySQL:</p>
+<h4>Suport nou pentru sintaxă SQL</h4>
+<p>| Caracteristica | Descriere | PR |
+|:--------|:------------|:---|
+| <code>CREATE TABLE ... SELECT</code> | Suport complet pentru crearea de tabele din rezultatele interogării SELECT | <a href="https://github.com/vitessio/vitess/pull/18443">#18443</a> |
+| <code>WITH RECURSIVE</code> | Expresii de tabel comune recursive pentru interogări ierarhice | <a href="https://github.com/vitessio/vitess/pull/18590">#18590</a> |
+| <code>SET NAMES binary</code> | Suport pentru specificarea setului de caractere binare | <a href="https://github.com/vitessio/vitess/pull/18582">#18582</a> |
+| <code>ALTER VITESS_MIGRATION ... POSTPONE COMPLETE</code> | Sintaxă pentru amânarea finalizării migrării DDL online | <a href="https://github.com/vitessio/vitess/pull/18118">#18118</a> |
+| Cuvânt cheie <code>VALUE</code> în INSERT/REPLACE | Suport pentru <code>VALUE</code> (singular) în plus față de <code>VALUES</code> | <a href="https://github.com/vitessio/vitess/pull/18116">#18116</a> |</p>
+<h4>CREATE PROCEDURE Îmbunătățiri</h4>
+<p>Analizare îmbunătățită a instrucțiunilor <code>CREATE PROCEDURE</code> (<a href="https://github.com/vitessio/vitess/pull/18142">PR #18142</a>, <a href="https://github.com/vitessio/vitess/pull/18279">PR #18279</a>):</p>
+<ul>
+<li>Gestionare mai bună a clauzelor <code>DEFINER</code> cu diferite formate</li>
+<li>Diferențierea dintre blocurile <code>BEGIN...END</code> și instrucțiunile <code>START TRANSACTION</code></li>
+<li>Suport pentru declarațiile <code>SET</code> în cadrul organelor de procedură</li>
+<li>Gestionarea îmbunătățită a punctului și virgulă în definițiile procedurilor</li>
+</ul>
+<h4>Remedieri de prioritate a operatorului</h4>
+<ul>
+<li>S-a remediat prioritatea operatorului <code>MEMBER OF</code> cu <code>AND</code> (<a href="https://github.com/vitessio/vitess/pull/18237">PR #18237</a>)</li>
+<li>Asigură evaluarea corectă a interogărilor la combinarea operațiilor JSON cu logica booleană</li>
+</ul>
+<hr />
+<h3><a id="query-planning-improvements"/>Îmbunătățiri de planificare a interogărilor</a></h3>
+<h4>Funcțiile ferestrei în interogările cu o singură fragmentă</h4>
+<p>Funcțiile ferestrei pot fi acum reduse la interogări cu un singur fragment (<a href="https://github.com/vitessio/vitess/pull/18103">PR #18103</a>), îmbunătățind performanța pentru sarcinile de lucru de analiză.
+<strong>Înainte de v23</strong>: Funcțiile ferestrei au fost întotdeauna executate la nivel VTGate, chiar și pentru interogări cu un singur fragment.
+<strong>După v23</strong>: funcțiile ferestrei sunt împinse în jos atunci când interogarea vizează un singur fragment, reducând transferul de date și îmbunătățind performanța.
+<strong>Exemplu</strong>:</p>
+<pre><code class="language-sql">-- This query now executes entirely on the target shard
+SELECT
+    user_id,
+    order_date,
+    amount,
+    SUM(amount) OVER (PARTITION BY user_id ORDER BY order_date) as running_total
+FROM orders
+WHERE user_id = 12345;  -- Single-shard query
+</code></pre>
+<h4>Îmbunătățiri la îmbinarea interogărilor UNION</h4>
+<p>Optimizarea interogărilor UNION a fost îmbunătățită semnificativ (<a href="https://github.com/vitessio/vitess/pull/18289">PR #18289</a>, <a href="https://github.com/vitessio/vitess/pull/18393">PR #18393</a>):
+<strong>Imbinarea UNION extinsă</strong>: interogările UNION cu codurile operaționale <code>Equal</code> și <code>IN</code> pot fi acum îmbinate mai agresiv, generând SQL mai simplu.
+<strong>Eliminarea tabelului derivat</strong>: încadrarea inutilă a tabelului derivat este evitată pentru interogările UNION, producând SQL mai curat și mai eficient.
+<strong>Exemplu</strong>:</p>
+<pre><code class="language-sql">-- Query:
+SELECT * FROM t1 WHERE id = 1
+UNION
+SELECT * FROM t1 WHERE id = 2;
+
+-- Before v23: Wrapped in derived table
+SELECT * FROM (
+    SELECT * FROM t1 WHERE id = 1
+    UNION
+    SELECT * FROM t1 WHERE id = 2
+) AS dt;
+
+-- After v23: Direct UNION (simpler, more efficient)
+SELECT * FROM t1 WHERE id = 1
+UNION
+SELECT * FROM t1 WHERE id = 2;
+</code></pre>
+<h4>Tranzacții Multi-Shard numai pentru citire în Modul SINGUR</h4>
+<p>Tranzacțiile numai în citire se pot întinde acum pe mai multe fragmente atunci când se utilizează modul de tranzacție <code>SINGLE</code> (<a href="https://github.com/vitessio/vitess/pull/18173">PR #18173</a>).
+<strong>Înainte de v23</strong>: modul SINGUR restricționa toate tranzacțiile la fragmente individuale, chiar și la cele numai pentru citire.
+<strong>După v23</strong>: tranzacțiile numai în citire pot accesa mai multe fragmente în modul SINGUR, îmbunătățind flexibilitatea fără a sacrifica garanțiile de consistență.
+<strong>Impact</strong>: Aplicațiile care utilizează modul de tranzacție SINGUR pot acum să efectueze interogări de citire multi-shard în cadrul tranzacțiilor fără a fi nevoie să facă upgrade la modurile MULTI sau TWOPC.</p>
+<h4>Optimizare amânată pentru extrasele pregătite</h4>
+<p>Declarațiile pregătite acceptă acum optimizarea amânată (<a href="https://github.com/vitessio/vitess/pull/18126">PR #18126</a>), permițând pregătirii să aibă succes chiar și atunci când generarea planului necesită valori de rulare.
+<strong>Beneficii</strong>:</p>
+<ul>
+<li>Declarațiile mai pregătite reușesc la momentul pregătirii</li>
+<li>Suport mai bun pentru interogări cu optimizare dependentă de parametri</li>
+<li>S-au redus erorile de aplicare din instrucțiunile PREPARE eșuate
+<strong>Comportament</strong>: Când o instrucțiune pregătită nu poate fi optimizată complet în momentul pregătirii, optimizarea este amânată până la momentul execuției atunci când sunt disponibile valorile variabilelor de legare.</li>
+</ul>
+<h4>Query Buffering pentru INSTANT DDL</h4>
+<p>Buffer-ul de interogări a fost implementat pentru operațiunile <code>INSTANT</code> DDL (<a href="https://github.com/vitessio/vitess/pull/17945">PR #17945</a>), reducând eșecurile de interogare în timpul modificărilor schemei.
+<strong>Caracteristici</strong>:</p>
+<ul>
+<li>tamponarea automată a interogărilor în timpul execuției INSTANT DDL</li>
+<li>Încetarea forțată a blocării tranzacțiilor</li>
+<li>Transparent pentru aplicații
+<strong>Impact</strong>: aplicațiile întâmpină mai puține erori de interogare în timpul modificărilor schemei, îmbunătățind disponibilitatea în timpul operațiunilor DDL.</li>
+</ul>
+<hr />
+<h3><a id="minor-changes-topo"/>Topologie</a></h3>
+<h4><a id="consul-auth-static-file-check-creds"/><code>--consul-auth-static-file</code> necesită 1 sau mai multe acreditări</a></h4>
+<h2>Indicatorul <code>--consul-auth-static-file</code> utilizat în mai multe componente necesită acum ca 1 sau mai multe acreditări să poată fi încărcate din fișierul json furnizat (<a href="https://github.com/vitessio/vitess/pull/18152">PR #18152</a>).
+<strong>Impact</strong>: Configurațiile cu fișiere de autentificare goale sau nevalide vor eșua acum la pornire, mai degrabă decât să continue în tăcere fără autentificare.</h2>
+<h3><a id="minor-changes-vtorc"/>VTOrc</a></h3>
+<h4><a id="aggregated-discovery-metrics-api-removed"/>Valorii de descoperire agregate HTTP API eliminate</a></h4>
+<p>Punctul final nedocumentat <code>/api/aggregated-discovery-metrics</code> HTTP API al VTOrc a fost eliminat (<a href="https://github.com/vitessio/vitess/pull/18672">PR #18672</a>). Lista documentelor VTOrc API poate fi găsită <a href="https://vitess.io/docs/current/reference/vtorc/ui_api_metrics/#apis">aici</a>.
+Vă recomandăm să utilizați valorile standard VTOrc pentru a aduna aceleași valori. Dacă descoperiți că o valoare lipsește în valorile standard, deschideți o problemă sau PR pentru a rezolva această problemă.</p>
+<h4><a id="vtorc-dynamic-ers-disabled"/>Control dinamic al recuperărilor bazate pe <code>EmergencyReparentShard</code></a></h4>
+<p><strong>Notă: dezactivarea recuperărilor bazate pe <code>EmergencyReparentShard</code> introduce riscuri de disponibilitate; vă rugăm să utilizați cu extremă precauție! Dacă vă bazați des pe această funcționalitate, de exemplu în automatizare, acesta poate fi semne ale unui anti-model. Dacă da, deschideți o problemă pentru a discuta despre compatibilitatea cu cazul dvs. de utilizare nativ în VTOrc.</strong>
+Noul <code>vtctldclient</code> RPC <code>SetVtorcEmergencyReparent</code> a fost introdus (<a href="https://github.com/vitessio/vitess/pull/17985">PR #17985</a>) pentru a permite dezactivarea recuperărilor VTOrc care implică acțiuni <code>EmergencyReparentShard</code> pe spațiu de taste și/sau pe fragment. Anterior acestei versiuni, dezactivarea recuperărilor bazate pe EmergencyReparentShard era posibilă numai la nivel global/per-instanță VTOrc. VTOrc va lua acum în considerare această setare la nivel de spațiu de taste/shard care este reîmprospătată din topo la fiecare recuperare. Starea dezactivată este determinată prin verificarea mai întâi dacă spațiul de taste și apoi starea fragmentului. Eliminarea unei suprascrieri la nivel de keyspace nu elimină suprascrierile per fragment.
+Pentru a oferi observabilitatea spațiilor de cheie/fragmentelor cu recuperările VTOrc bazate pe EmergencyReparentShard dezactivate, a fost adăugată metrica <code>EmergencyReparentShardDisabled</code>. Această etichetă de măsură poate fi utilizată pentru a crea alerte pentru a se asigura că recuperările bazate pe EmergencyReparentShard nu sunt dezactivate pentru o perioadă de timp nedorită.
+<strong>Exemplu</strong>:</p>
+<pre><code class="language-bash"># Disable ERS recoveries for a keyspace
+vtctldclient SetVtorcEmergencyReparent --keyspace commerce --enabled=false
+
+# Disable ERS recoveries for a specific shard
+vtctldclient SetVtorcEmergencyReparent --keyspace commerce --shard 80- --enabled=false
+
+# Re-enable ERS recoveries
+vtctldclient SetVtorcEmergencyReparent --keyspace commerce --enabled=true
+</code></pre>
+<h4><a id="recoveries-stats-keyspace-shard"/>Statistici de recuperare pentru a include keyspace/shard</a></h4>
+<p>Următoarele statistici legate de recuperare includ acum etichete pentru spații de taste și fragmente (<a href="https://github.com/vitessio/vitess/pull/18304">PR #18304</a>):</p>
+<ol>
+<li><code>FailedRecoveries</code></li>
+<li><code>PendingRecoveries</code></li>
+<li><code>RecoveriesCount</code></li>
+<li><code>SuccessfulRecoveries</code>
+Înainte de această lansare, numai „tipul” de recuperare era inclus în etichete. Consultați <a href="#modified-metrics">Valori modificate</a> pentru mai multe detalii.</li>
+</ol>
+<h4><a id="replication-analysis-api-deprecation"/><code>/api/replication-analysis</code> HTTP API depreciere</a></h4>
+<h2>Punctul final <code>/api/replication-analysis</code> HTTP API este acum depreciat și este înlocuit cu <code>/api/detection-analysis</code> (<a href="https://github.com/vitessio/vitess/pull/18615">PR #18615</a>), care returnează în prezent același format de răspuns.
+<strong>Cronologie</strong>: punctul final <code>/api/replication-analysis</code> va fi eliminat într-o versiune viitoare. Utilizatorii ar trebui să migreze la <code>/api/detection-analysis</code>.</h2>
+<h3><a id="minor-changes-vttablet"/>VTTablet</a></h3>
+<h4><a id="api-changes"/>API Modificări</a></h4>
+<ul>
+<li><strong>Adăugat</strong> metoda <code>RestartReplication</code> la interfața <code>TabletManagerClient</code> (<a href="https://github.com/vitessio/vitess/pull/18628">PR #18628</a>). Acest nou RPC permite oprirea și repornirea replicării MySQL cu configurație semi-sincronă într-un singur apel, oferind o alternativă convenabilă la apelurile separate <code>StopReplication</code> și <code>StartReplication</code>.</li>
+<li><strong>Adăugat</strong> RPC-uri <code>GetMaxValueForSequences</code> și <code>UpdateSequenceTables</code> gRPC (<a href="https://github.com/vitessio/vitess/pull/18172">PR #18172</a>) pentru gestionarea secvenței VReplication în timpul operațiunilor <code>SwitchWrites</code>.</li>
+</ul>
+<h4><a id="flags-vttablet"/>Zaloguri CLI</a></h4>
+<ul>
+<li>Indicatorul <code>--skip-user-metrics</code> dacă este activat, înlocuiește eticheta numelui de utilizator cu „UserLabelDisabled” pentru a preveni explozia de valori în medii cu mulți utilizatori unici (<a href="https://github.com/vitessio/vitess/pull/18085">PR #18085</a>).
+Consultați <a href="#new-cli-flags">New CLI Flags</a> pentru lista completă a noilor steaguri.</li>
+</ul>
+<h4><a id="mysql-caching-sha2-password"/>Configurația gestionată MySQL este implicită caching-sha2-password</a></h4>
+<p>Pluginul de autentificare implicit pentru MySQL 8.0.26 și mai târziu este acum <code>caching_sha2_password</code> în loc de <code>mysql_native_password</code> (<a href="https://github.com/vitessio/vitess/pull/18010">PR #18010</a>). Această modificare este făcută deoarece <code>mysql_native_password</code> este depreciat și eliminat în versiunile viitoare MySQL. <code>mysql_native_password</code> este încă activat pentru compatibilitate inversă.
+Această modificare afectează în mod specific utilizatorul de replicare. Dacă aveți un utilizator configurat cu o parolă explicită, este recomandat să vă asigurați că actualizați acest utilizator după actualizarea la v23 cu o declarație ca următoarea:</p>
+<pre><code class="language-sql">ALTER USER 'vt_repl'@'%' IDENTIFIED WITH caching_sha2_password BY 'your-existing-password';
+</code></pre>
+<p>În versiunile viitoare Vitess, pluginul de autentificare <code>mysql_native_password</code> va fi dezactivat pentru instanțele MySQL gestionate.</p>
+<h4><a id="mysql-timezone-env"/>Propagarea mediului de fus orar MySQL</a></h4>
+<p>S-a remediat o eroare în care variabilele de mediu precum <code>TZ</code> nu erau propagate de la mysqlctl la procesul mysqld (<a href="https://github.com/vitessio/vitess/pull/18561">PR #18561</a>).
+Ca urmare, setările de fus orar din mediu au fost ignorate anterior. Acum mysqld moștenește corect variabilele de mediu.
+⚠️ <strong>Impactul implementării</strong>: implementările care s-au bazat pe vechiul comportament și au stabilit în mod explicit un fus orar non-UTC pot vedea modificări în modul în care sunt interpretate valorile DATETIME. Pentru a păstra compatibilitatea, setați <code>TZ=UTC</code> în mod explicit în podurile MySQL.</p>
+<h4><a id="grpctmclient-err-changes"/>gRPC <code>tabletmanager</code> cliModificări de eroare lent</a></h4>
+<h2><code>vttablet</code> gRPC <code>tabletmanager</code> client returnează acum erorile incluse în pachetul intern <code>go/vt/vterrors</code> (<a href="https://github.com/vitessio/vitess/pull/18565">PR #18565</a>). Automatizarea externă care se bazează pe codurile de eroare google-gRPC ar trebui să utilizeze acum <code>vterrors.Code(err)</code> pentru a inspecta codul unei erori, care returnează <code>vtrpcpb.Code</code>-urile definite în <a href="https://github.com/vitessio/vitess/blob/main/proto/vtrpc.proto#L60">protobuf <code>proto/vtrpc.proto</code></a>.
+Consultați <a href="#grpc-error-codes">Breaking Changes</a> pentru îndrumări privind migrarea.</h2>
+<h3><a id="docker"/>Docker</a></h3>
+<h2><a href="https://www.debian.org/releases/">Bullseye a ajuns la EOL acum 1 an</a>, așa că începând cu v23, nu vom mai construi și nu vom mai publica imagini bazate pe debian:bullseye (<a href="https://github.com/vitessio/vitess/pull/18609">PR #18609</a>).
+Compilările vor continua pentru Debian Bookworm și vor adăuga Debian Trixie recent lansat. v23 nu schimbă în mod explicit eticheta Debian implicită la Trixie.</h2>
+<h2>Informații suplimentare</h2>
+<h2>Întregul changelog pentru această versiune poate fi găsit <a href="https://github.com/vitessio/vitess/blob/main/changelog/23.0/23.0.0/changelog.md">aici</a>.
+Lansarea include 246 de solicitări de tragere îmbinate.
+Mulțumim tuturor colaboratorilor noștri: @Arshdeep54, @BenjaminLockhart, @GrahamCampbell, @GuptaManan100, @HenryCaiHaiying, @app/dependabot, @app/vitess-bot, @arthurschreiber, @bantyK, @beingnoble03, @canoriz, @corbantek, @chaps,, @corbantek, @chaps @dbussink, @deepthi, @demmer, @derekperkins, @frouioui, @harshit-gangal, @jdoupe, @jeefy, @leejones, @mattlord, @maxenglander, @mdlayher, @mhamza15, @morgo, @mounicasruthi, @nickvanw, @nokrotrange, @notrfell-n, @not-hirangel-trange @shlomi-noach, @siddharth16396, @stankevich, @stutibiyani, @systay, @timvaillancourt, @twthorn, @vitess-bot, @wukuai, @yoheimuta</h2>
+<blockquote>
+<p><strong>Sursa</strong> <a href="https://github.com/vitessio/vitess">vitessio/vitess</a> · <code>v23.0.0</code> · 2025-11-04 · <a href="https://github.com/vitessio/vitess/releases/tag/v23.0.0">lansare în amonte</a>
+<em>Oglindă textual pentru indexare. Toate drepturile aparțin proiectului din amonte.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/vitessio/vitess/releases/tag/v23.0.0" target="_blank" rel="noopener"> Schimbați lista · Original pe GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/vitess/21.0.6"> <span class="k">← Ue</span> <span class="t">v21.0.6</span> </a> <a href="/releases/vitess/22.0.1"> <span class="k">Anterior →</span> <span class="t">v22.0.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sursă</div> <ul class="rail-list"> <li> <a href="https://github.com/vitessio/vitess/releases/tag/v23.0.0" target="_blank" rel="noopener"> <span>Original pe GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/vitessio/vitess" target="_blank" rel="noopener"> <span>vitessio/vitess</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pe această pagină</summary> <nav> <a href="#" class>Rezumat</a><a href="#" class="lv3">Cuprins</a><a href="#" class>&lt;a id=&quot;major-changes&quot;/&gt;Modificări majore&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;breaking-changes&quot;/&gt;Breaking Changes&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;flag-naming-convention-migration&quot;/&gt;Migrarea convenției de denumire a drapelului&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;new-default-versions&quot;/&gt;Noi versiuni implicite&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;new-support&quot;/&gt;Asistență nouă&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;deprecations&quot;/&gt;Deprecieri&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;deletions&quot;/&gt;Ștergeri&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;new-metrics&quot;/&gt;Valori noi</a><a href="#" class>&lt;a id=&quot;minor-changes&quot;/&gt;Modificări minore&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;new-cli-flags&quot;/&gt;Noi steaguri CLI&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;modified-metrics&quot;/&gt;Valori modificate&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;parser-sql-enhancements&quot;/&gt;Îmbunătățiri ale parserului/SQL&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;query-planning-improvements&quot;/&gt;Îmbunătățiri de planificare a interogărilor&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-topo&quot;/&gt;Topologie&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-vtorc&quot;/&gt;VTOrc&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-vttablet&quot;/&gt;VTTablet&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;docker&quot;/&gt;Docker&lt;/a&gt;</a><a href="#" class>Informații suplimentare</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Istoricul versiunilor</summary> <ul class="rail-list"> <li> <a href="/releases/vitess/24.0.5"> <span class="v">v24.0.5</span> <span class="d">26-10-13</span> </a> </li><li> <a href="/releases/vitess/23.0.8"> <span class="v">v23.0.8</span> <span class="d">26-10-13</span> </a> </li><li> <a href="/releases/vitess/24.0.4"> <span class="v">v24.0.4</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/vitess/23.0.7"> <span class="v">v23.0.7</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/vitess/24.0.3"> <span class="v">v24.0.3</span> <span class="d">26-09-03</span> </a> </li><li> <a href="/releases/vitess/23.0.6"> <span class="v">v23.0.6</span> <span class="d">26-09-03</span> </a> </li><li> <a href="/releases/vitess/24.0.2"> <span class="v">v24.0.2</span> <span class="d">26-06-24</span> </a> </li><li> <a href="/releases/vitess/23.0.5"> <span class="v">v23.0.5</span> <span class="d">26-06-24</span> </a> </li> </ul> <a href="/ro/releases/vitess" class="mono rail-all"> Vezi toate 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ro/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Informații despre lansări open-source, publicate zilnic.</p> </div> <div class="footer-col"> <h3>Urmări</h3> <ul> <li><a href="/ro/releases">Lansări</a></li> <li><a href="/ro/projects">Proiecte</a></li> <li><a href="/ro/releases.xml">Flux RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arhivă</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arhiva chineză</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Note tehnice</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Me</h3> <ul> <li><a href="/privacy">Politica de confidențialitate</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note-urile aparțin proiectelor lor din amonte.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Căutați versiuni"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Căutați versiuni, proiecte, versiuni..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

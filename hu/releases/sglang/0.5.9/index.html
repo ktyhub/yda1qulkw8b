@@ -1,0 +1,971 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>sglang v0.5.9 Release review — STAGS NextStack</title><meta name="description" content="LoRA Weight Loading Overlap with Computation: Overlap LoRA weight loading with computation during inference, reducing TTFT by 78% and TPOT by 34.88% on lar"><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/sglang/0.5.9/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="sglang v0.5.9 Release review — STAGS NextStack"><meta property="og:description" content="LoRA Weight Loading Overlap with Computation: Overlap LoRA weight loading with computation during inference, reducing TTFT by 78% and TPOT by 34.88% on lar"><meta property="og:url" content="https://www.stags.cn/hu/releases/sglang/0.5.9/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/sglang/0.5.9/#article","headline":"sglang v0.5.9 Release review","datePublished":"2026-02-24","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/sgl-project/sglang"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/sglang/0.5.9/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/sglang/sglang_v0.5.9" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/sglang/0.5.9/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/sglang/0.5.9/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/sglang/0.5.9/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/sglang/0.5.9/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/sglang/0.5.9/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/sglang/0.5.9/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/sglang/0.5.9/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/sglang/0.5.9/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/sglang/0.5.9/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/sglang/0.5.9/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/sglang/0.5.9/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/sglang/0.5.9/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/sglang/0.5.9/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/sglang/0.5.9/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/sglang/0.5.9/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/sglang/0.5.9/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/sglang/0.5.9/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/sglang/0.5.9/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/sglang/0.5.9/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/sglang/0.5.9/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/sglang/0.5.9/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/sglang/0.5.9/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/sglang/0.5.9/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/sglang/0.5.9/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/sglang/0.5.9/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/sglang/0.5.9/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/sglang/0.5.9/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/sglang/0.5.9/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/sglang/0.5.9/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/sglang/0.5.9/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/sglang/0.5.9/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/sglang/0.5.9/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/sglang/0.5.9/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/sglang">sglang</a> </nav> <h1 class="detail-title"> <span class="p">sglang</span> v0.5.9 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> A tartalom a kiadási jegyzetekből származik, szerkesztés nélkül. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">sgl-project/sglang ↗</a>  <span class="sep" aria-hidden="true"></span> <span>8872 szavak · 41 min olvasni</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--patch">tapasz</span> <span><span class="k">Közzétett</span>Feb 24, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/sglang/0.5.9/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Változtassa meg az architektúrát</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：sglang v0.5.9" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">sglang v0.5.9 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI and API </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Anthropic Co</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No native Anth</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Native Anthrop</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18630</text>
+<rect x="493.3" y="54" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Commit-to-Ve</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No easy way to</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Commit-to-vers</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18450</text>
+<rect x="804.7" y="54" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLI Configur</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Prefill-D</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Centralized KV</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Distributed KV</text>
+<text x="387.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#14626</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Speculati</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Out-of-index b</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed out-of-i</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18958</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GB300 NVL</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Standard deplo</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Optimization f</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Session M</text>
+<text x="896.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LoRA Weig</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">LoRA weight lo</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">LoRA weight lo</text>
+<text x="340.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#15512</text>
+<rect x="368.8" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TRT-LLM N</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Standard atten</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">TRT-LLM DSA ke</text>
+<text x="527.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16758</text>
+<rect x="555.6" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Flashinfe</text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Default MoE ro</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Flashinfer all</text>
+<text x="714.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#14668</text>
+<rect x="742.4" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FA4 (FP4 </text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Standard preci</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">FP4 attention </text>
+<text x="901.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#13539</text>
+<rect x="929.2" y="318" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Core Engi</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, dep</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Symmetric</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Dynamic memory</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Pre-allocated </text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#17089</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Flashinfe</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Previous Flash</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Flashinfer 0.6</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#17700</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AITER upd</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Previous AITER</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">AITER 0.1.10.p</text>
+<text x="854.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18741</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KV Cache </text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">FP8 production readiness, 3-5x Blackwell acceleration, and expanded multi-platform deployment capabilities with reliable speculative decoding</text>
+</svg></div> <figcaption>A STAGS Research készítette</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>sglang v0.5.9</h1>
+<h1>Kiemelések</h1>
+<ul>
+<li><strong>LoRA súlyterhelés átfedés a számítással</strong>: A LoRA súlyterhelés átfedése a számítással a következtetés során, ami ~78%-kal csökkenti a TTFT-t és ~34.88%-kal a TPOT-t nagy adaptereken: #15512</li>
+<li><strong>TRT-LLM NSA kernelintegráció a DeepSeek V3.2-hez</strong>: TRT-LLM DSA kernelek integrálása a Native Sparse Attention érdekében, háromszor-ötször növelve a DeepSeek V3.2 teljesítményét Blackwell platformokon trtllm-mel a --nsa-prefill-backend és a --nsa-decode-backend számára egyaránt
+(kisebb pontossági csökkenéssel): #16758, #17662, #18389</li>
+<li><strong>Flashinfer All-to-All MoE diszpécser</strong>: A Flashinfer all-to-all MoE diszpécser hozzáadása a hatékony szakértői párhuzamos kommunikációhoz, amely lehetővé teszi az optimalizált útválasztást a MoE modellekben: #14668</li>
+<li><strong>FA4 (FP4 Attention) támogatás a multimodális kódolókhoz</strong>: FP4 figyelemfelkeltő háttérrendszer és változó hosszúságú figyelem funkció bevezetése multimodális kódolókhoz, lehetővé téve a kisebb pontosságú következtetések levonását a látásnyelvű modelleknél: #13539</li>
+<li><strong>Antropikus kompatibilis API végpont</strong>: Adja hozzá a natív antropikus API kompatibilitást az SGLanghoz, lehetővé téve a közvetlen integrációt az eszközökkel és az antropikus API formátumhoz készült clientekkel: #18630</li>
+<li><strong>SGLang-Diffusion Advanced Optimizations</strong>: Gyártásra kész fejlesztések, beleértve a token szintű szekvencia felosztást, párhuzamos VAE dekódolást, egyesített kerneleket, Nunchaku és FP8 támogatást, valamint több új modellt a ComfyUI beépülő modulban: <a href="https://lmsys.org/blog/">blog</a></li>
+<li><strong>Spec V2 Kritikus hibajavítás</strong>: Javítsa ki az indexen kívüli hibát, amelyet a zseblámpa hulladékgyűjtése okozott a spekulatív dekódolás v2-ben, javítva a spekulatív ellenőrzés megbízhatóságát: #18958</li>
+<li><strong>A DeepSeek üzembe helyezése GB300 NVL72-n</strong>: Optimalizálási munka hosszú kontextusú következtetésekhez a kitöltési dekódolási szétbontás és egyéb SGLang-funkciók segítségével az NVIDIA legújabb GB300 platformján: <a href="https://lmsys.org/blog/">blog</a></li>
+<li><strong>Az AITER verziója 0.1.10.post3-re</strong>: FP8 előtöltés/dekódolás/KV gyorsítótár támogatása</li>
+<li><strong>Commit-to-Version Lookup a docs.sglang.io webhelyen</strong>: Könnyen megtalálhatja a legkorábbi hivatalos verziót, amely egy adott PR-t vagy véglegesítést tartalmaz, és egyszerűsíti a kiadáskövetést a felhasználók és a fejlesztők számára: #18450, <a href="https://docs.sglang.io/references/release_lookup.html">link</a></li>
+</ul>
+<h2>Új modell támogatás</h2>
+<ul>
+<li>Kimi-K2.5: #17789, <a href="https://cookbook.sglang.io/autoregressive/Moonshotai/Kimi-K2.5">szakácskönyv</a></li>
+<li>GLM-5: <a href="https://cookbook.sglang.io/autoregressive/GLM/GLM-5">szakácskönyv</a> (továbbra is egyedi docker szükséges a transzformátorok frissítéséhez, ezt egy rc kiadás követi, mivel a transzformátorok frissítése kockázatos)</li>
+<li>Qwen 3.5: #18489, #18926, #18937, <a href="https://cookbook.sglang.io/autoregressive/Qwen/Qwen3.5">szakácskönyv</a></li>
+<li>MiniMax 2.5: <a href="https://cookbook.sglang.io/autoregressive/MiniMax/MiniMax-M2.5">szakácskönyv</a></li>
+<li>Ernie4.5-VL: #15679</li>
+<li>Step3-VL: #17513</li>
+<li>Step-3.5-Flash: #18084, <a href="https://cookbook.sglang.io/autoregressive/StepFun/Step3.5">szakácskönyv</a></li>
+<li>LLaDA 2.1: [szakácskönyv] (https://cookbook.sglang.io/autoregressive/LLaDA/LLaDA-2.1)</li>
+<li>Gyűrű 2.5 1T / Ling 2.5 1T: #18598, <a href="https://cookbook.sglang.io/autoregressive/InclusionAI/Ring-2.5-1T">szakácskönyv</a>, <a href="https://cookbook.sglang.io/autoregressive/InclusionAI/Ling-2.5-1T">szakácskönyv</a></li>
+<li>MOVA (Diffúzió): #17704</li>
+<li>GLM-OCR: #17582, <a href="https://cookbook.sglang.io/autoregressive/GLM/GLM-OCR">szakácskönyv</a></li>
+<li>DeepSeek-OCR-2: #17897</li>
+</ul>
+<h2>SGLang-diffúzió</h2>
+<ul>
+<li>Több új modell támogatása a ComfyUI beépülő modulban</li>
+<li>Párhuzamos hajtogatás és párhuzamos VAE dekódolás a gyorsabb kép/videó generálás érdekében</li>
+<li>Nunchaku és FP8 támogatás a diffúziós modellekhez</li>
+<li>A Sequence Sharding (tokenszintű) a Frame Sharding helyébe a jobb hatékonyság érdekében</li>
+<li>LTX-2 támogatás: #17495, #17496</li>
+<li>MOVA modell támogatás: #17704</li>
+<li>Cache-DiT optimalizálás és egyesített kernel fejlesztések</li>
+<li>Számos hibajavítás és refaktor a diffúziós csővezetéken keresztül</li>
+</ul>
+<h2>Teljesítmény</h2>
+<ul>
+<li>Integráljon TRT-LLM NSA kerneleket akár 3-5-szörös gyorsítással Blackwellen: #16758, #17662, #18389</li>
+<li>A LoRA súlyterhelési átfedés ~78%-kal csökkenti a TTFT-t: #15512</li>
+<li>Flashinfer all-to-all PM diszpécsere: #14668</li>
+<li>FA4 multimodális kódolóhoz: #13539</li>
+<li>A GDN-dekódolás optimalizálása a Qwen3 számára Következő: #17094</li>
+<li>Összekapcsolt MoE kernelek hangolása a Llama-4-Scout, MiniMax M2 számára: #17891, #18851, #18833</li>
+<li>Szimmetrikus memória előfoglalás a töredezettség elkerülése érdekében: #17089</li>
+<li>Optimalizálja a fused_moe triton kernel TMA-t: #18782</li>
+<li>Egyesített triton kernel Ernie4.5-VL forgó beágyazáshoz: #18856</li>
+<li>Az MxINT4 Flashinfer TRT-LLM MoE GEMM támogatása: #16892</li>
+<li>AITER bias MoE támogatás a GPT-OSS MxFP4-hez: #17735</li>
+</ul>
+<h2>Előtöltés-dekódolás szétbontás</h2>
+<ul>
+<li>KV átvitel támogatása MORI-IO-val: #14626</li>
+<li>Mooncake csomóponton belüli NVLink KV átvitel: #17866</li>
+<li>A KV eltolás számításának javítása különböző TP méretű MHA modellekhez: #18163</li>
+<li>SGLANG_MOONCAKE_CUSTOM_MEM_POOL dokumentum: #18259</li>
+</ul>
+<h2>Diffúziós LLM (dLLM)</h2>
+<ul>
+<li>Távolítsa el a cuda grafikon kötegméret-korlátozását: #17458</li>
+<li>JointThreshold algoritmus közös M2T és T2T dekódoláshoz: #18171</li>
+<li>Alapvető dLLM ütemezési stratégia és megvalósítás: #17484</li>
+</ul>
+<h2>Spekulatív dekódolás</h2>
+<ul>
+<li>Javítsa ki az indexen kívüli hibát, amelyet a zseblámpa szemétgyűjtése okozott a V2-es specifikációban: #18958</li>
+<li>Az Eagle v1 szűrő eltérésének kijavításához az ellenőrzés előtti időkorlát előrelépése: #18760</li>
+</ul>
+<h2>Függőségek</h2>
+<ul>
+<li>A Flashinfer frissítve a 0.6.3-re: #17700</li>
+<li>AITER frissítve a 0.1.10.post3-re: #18741</li>
+<li>Mooncake átviteli motor frissítve a 0.3.9-re: #18316</li>
+</ul>
+<h2>AMD hardver</h2>
+<ul>
+<li>Az AITER frissítve v0.1.10.post3-re, FP8 előtöltéssel, FP8 dekódolással, FP8 KV gyorsítótár támogatással</li>
+<li>ROCm 7 szabványosítás és ROCm 6.3 elavulás: #17785</li>
+<li>Kimi K2.5 0. nap ROCm támogatás: #17863</li>
+<li>FP8 előzetes kitöltés figyelem kernel integráció: #18528</li>
+<li>Két tétel átfedése a MORI EP-hez: #17953</li>
+<li>DeepSeek V3.2 és Kimi-K2 éjszakai CI tesztek: #17523</li>
+</ul>
+<h2>NPU/Ascend</h2>
+<ul>
+<li>A MiniCPM3-4B támogatása: #16866</li>
+<li>Qwen 3.5 támogatás az Ascenden: #18544</li>
+<li>Pontossági fejlesztések a StableLM-2 esetében: #17470</li>
+<li>Hibajavítások a DeepSeek V3.2 és DeepSeek-VL2 esetében: #17007</li>
+</ul>
+<h2>CPU háttérrendszer</h2>
+<ul>
+<li>A Qwen3-Next modell optimalizálása a CPU-n: #12525</li>
+<li>Flash_attn_varlen_func optimalizálása: #15708</li>
+<li>INT4 kernelek hozzáadása a CPU-hoz: #8226</li>
+</ul>
+<h2>Kernel karcsúsítás</h2>
+<ul>
+<li>A GPTQ-Marlin újracsomagolási rendszermag áttelepítése a JIT-be: #18543</li>
+<li>Az AWQ Marlin újracsomagolása a JIT-be: #18949</li>
+</ul>
+<h2>Dokumentáció</h2>
+<ul>
+<li>RL dokumentáció hozzáadása: #17663</li>
+<li>A fáklya fordításának frissítése: #17819</li>
+<li>Finomítsa a specifikációs dekódolási dokumentumokat SpecV2/STANDALONE/NGRAM esetén: #18321</li>
+<li>A diffúziós dokumentáció összevonása: #18095</li>
+</ul>
+<h1>Mi változott</h1>
+<ul>
+<li>Frissítse a README tesztet a CI regisztrációs dokumentációval és az 5090/H100 útmutatóval @alisonshao in https://github.com/sgl-project/sglang/pull/17368</li>
+<li>Frissítse az npu függőségi dokumentumait @amote-i által a https://github.com/sgl-project/sglang/pull/17573-ben</li>
+<li>[AMD] CI – a tökéletes teszt áttelepítése és a stage-b-test-1-gpu-amd javítása, @yctseng0211 a https://github.com/sgl-project/sglang/pull/17340-ben</li>
+<li>Hagyja ki az mm-es funkciókészlet-init-ot, hogy elkerülje az EPD OOM by @liusy58 által https://github.com/sgl-project/sglang/pull/16388-ben</li>
+<li>Frissítse a mamba env beállítását @ispobock segítségével a https://github.com/sgl-project/sglang/pull/17566-ben</li>
+<li>[NPU]hibajavítás: a dsv3.2 és dsvl2 javítása @JiaruiChang5268 által a https://github.com/sgl-project/sglang/pull/17007-ben</li>
+<li>[AMD CI] 2-GPU sgl-kernel tesztek hozzáadása @bingxche által a https://github.com/sgl-project/sglang/pull/17555-ben</li>
+<li>Lazy import torchao, @merrymercy, https://github.com/sgl-project/sglang/pull/17626</li>
+<li>A unit-test-deepep-8-gpu és unit-test-backend-4-gpu-gb200 újraengedélyezése @alisonshao által a https://github.com/sgl-project/sglang/pull/17438-ben</li>
+<li>Javítsa ki a gpt-oss indítási hibát @zminglei darabonkénti cuda gráfjával a https://github.com/sgl-project/sglang/pull/17532-ben</li>
+<li>[NPU] [CI] ideiglenesen letiltja az mtp-tesztet @iforgetmyname által a https://github.com/sgl-project/sglang/pull/17614-ben</li>
+<li>[NPU] frissítési dokumentum az Ascend NPU-hoz, @Hexq0210, https://github.com/sgl-project/sglang/pull/17621</li>
+<li>kapcsolja ki a dit_layerwise_offload funkciót a wan on rocm-hez @zyzshishui in https://github.com/sgl-project/sglang/pull/17569</li>
+<li>állítsa a cooldown_interval_minutes értéket 0-ra liusy58 esetén @liusy58 által a https://github.com/sgl-project/sglang/pull/17637-ben</li>
+<li>Támogatja a szimmetrikus memória-előfoglalást, hogy elkerülje az @nvcastet töredezettségét a https://github.com/sgl-project/sglang/pull/17089-ben</li>
+<li>[DeepSeek V3.2] A trtllm NSA engedélyezése a bf16 kvcache segítségével a @akhilg-nv által a https://github.com/sgl-project/sglang/pull/16758-ben</li>
+<li>Adja hozzá a fa4 mm-es hátteret és a varlen funkciót @vincentztől a https://github.com/sgl-project/sglang/pull/13539-ben</li>
+<li>[Refaktor] Algebrai adattípus a nextn konfigurációhoz + néhány alapvető refaktor, @xyjixyjixyji a https://github.com/sgl-project/sglang/pull/17347-ben</li>
+<li>[DLLM] Távolítsa el a cuda grafikon kötegméret-korlátozását @btw616 által a https://github.com/sgl-project/sglang/pull/17458-ben</li>
+<li>Adjon hozzá visszatérő irányított szakértőket a befejezések és a csevegés/befejezések végpontjaihoz @mansoor-s által a https://github.com/sgl-project/sglang/pull/17434-ben</li>
+<li>[MUSA][1/N] sglang.check_env, @yeahdongcn itt: https://github.com/sgl-project/sglang/pull/16959</li>
+<li>[MUSA][2/N] sgl-kernel build by @yeahdongcn in https://github.com/sgl-project/sglang/pull/17053</li>
+<li>a post_residual_addition általánosabb javítása @nanjiangwill által a https://github.com/sgl-project/sglang/pull/17286-ben</li>
+<li>funkció: openai-kompatibilis API kérés hozzáadása a @dougyster által a bench_servinghez a https://github.com/sgl-project/sglang/pull/17219-ben</li>
+<li>[NPU]Támogatja a MiniCPM3-4B modellt npu-hoz @McZyWu, https://github.com/sgl-project/sglang/pull/16866</li>
+<li>[NPU] megoldja az npu stablelm-2-1-6b pontossági problémáját @McZyWu által a https://github.com/sgl-project/sglang/pull/17470-ben</li>
+<li>[Docker] Telepítse a cudnn==9.16-t a Cuda 13 képhez, hogy elkerülje a @Fridge003 ellenőrzési hibáját a https://github.com/sgl-project/sglang/pull/17668-ben</li>
+<li>Refaktor: a DeepSeek általános segédprogramjait megosztott modulba csomagolja a @DotSlash-A segítségével a https://github.com/sgl-project/sglang/pull/16969-ben</li>
+<li>[Diffúzió] LTX-2 PR1 támogatás, @gmixiaojin, https://github.com/sgl-project/sglang/pull/17495</li>
+<li>[Diffúzió] Az LTX-2 PR2 támogatása, @gmixiaojin a https://github.com/sgl-project/sglang/pull/17496-ben</li>
+<li>Javítás: @dougyster éjszakai kerékelnevezése a nem postai verziókhoz a https://github.com/sgl-project/sglang/pull/17538-ben</li>
+<li>[JIT Kernel] Adjon hozzá néhány CUDA Runtime API burkolóanyagot a JIT kernel fejléchez @HydraQYH által a https://github.com/sgl-project/sglang/pull/17588-ben</li>
+<li>Javítás: sigmoid hiba a kda-ban, @strgrb a https://github.com/sgl-project/sglang/pull/17508-ben</li>
+<li>Használja az attn tp csoportot a beágyazásnál több @ispobock modellhez a https://github.com/sgl-project/sglang/pull/17570-ben</li>
+<li>[Diffúzió] Adja hozzá a diffúziós idő beágyazását a jit kernelhez @BBuf által a https://github.com/sgl-project/sglang/pull/17658-ben</li>
+<li>A fa4 áthelyezése sgl-kernelről jit kernelre @BBuf által a https://github.com/sgl-project/sglang/pull/17353-ben</li>
+<li>adjon hozzá dokumentációs példát a LoRA átfedési betöltéséhez és a nem használt funkció tisztításához a @glenliu21 által a https://github.com/sgl-project/sglang/pull/17464-ben</li>
+<li>[Hibajavítás] a TypeError hibajavítása, amikor a log-requests-level &gt;=2 az előtöltési csomópont bemelegítésében @yunkchen által a https://github.com/sgl-project/sglang/pull/17129-ben</li>
+<li>[Kimi-Linear] A Kimi-Linear újrahasznosítása a RadixLinearAttention támogatására @yuan-luo által a https://github.com/sgl-project/sglang/pull/17506-ben</li>
+<li>[NPU] torch_npu profiler tenzortábla útvonaltípus javítása @mengchengTang által a https://github.com/sgl-project/sglang/pull/17545-ben</li>
+<li>[NVIDIA] Flashinfer all-to-all MOE diszpécser hozzáadása a @trevor-m által a https://github.com/sgl-project/sglang/pull/14668-ben</li>
+<li>Javítsa ki a teszt időtúllépési problémáját a pr-tesztben @Kangyan-Zhou által a https://github.com/sgl-project/sglang/pull/17681-ben</li>
+<li>Javítsa ki az NSA indexelő tesztjét, és helyezze át a véglegesítés előtti tesztbe @Kangyan-Zhou a https://github.com/sgl-project/sglang/pull/17682-ben</li>
+<li>Ideiglenesen tiltsa le a lora átfedési terhelési tesztet @Kangyan-Zhou pelyhessége miatt a https://github.com/sgl-project/sglang/pull/17683-ben</li>
+<li>Javítás: A refaktor_image_processor refaktor a kwarg-ot használja pozicionális arg helyett @JustinTong0323 által a https://github.com/sgl-project/sglang/pull/17685-ben</li>
+<li>[diffúzió]: Javítsa ki a ZImage SP-ben a feliratok és a látens hiányosságokat @dutsc a https://github.com/sgl-project/sglang/pull/17301-ben</li>
+<li>Javítsa ki a perjel parancskezelő kioldási feltételét @Kangyan-Zhou megjegyzéseinek vágásával a https://github.com/sgl-project/sglang/pull/17691-ben</li>
+<li>A PyTorch .bin fájl érvényesítésének hozzáadása a @alisonshao által végzett CI súlyellenőrzéshez a https://github.com/sgl-project/sglang/pull/17533-ben</li>
+<li>[DeepSeek-V3.2] Javítsa ki a TRT-LLM NSA-t a target_verify/draft_extend fájlban @mmangkad, https://github.com/sgl-project/sglang/pull/17662</li>
+<li>Javítsa ki a swa memóriakészlet méretét az @ispobock specifikációival a https://github.com/sgl-project/sglang/pull/17630-ben</li>
+<li>[Refactor] [CI] Távolítsa el a redundáns CI-teszt 2. lépését @Makcum888e által a https://github.com/sgl-project/sglang/pull/17584-ben</li>
+<li>sor visszaállítása a https://github.com/sgl-project/sglang/pull/17584/-ről @Makcum888e-től a https://github.com/sgl-project/sglang/pull/17701-ben</li>
+<li>[Refaktor] Az is_in_ci() segédprogram használata a JIT kernel benchmarkokban, @luke396, https://github.com/sgl-project/sglang/pull/17118</li>
+<li>használja a @slin1237 által közzétett érvelési elemző ládát a https://github.com/sgl-project/sglang/pull/17709-ben</li>
+<li>Frissítés a hivatalos openai protokoll láda használatához a @slin1237 által a https://github.com/sgl-project/sglang/pull/17710-ben</li>
+<li>távolítsa el az önállóan kezelt protokollokat, mivel azokat hivatalos oai specifikációkkal helyettesítette a @slin1237 a https://github.com/sgl-project/sglang/pull/17711-ben</li>
+<li>[diffúziós] refaktor: távolítsa el a haszontalan lazy-import cache-dit kódokat @mickqian által a https://github.com/sgl-project/sglang/pull/17659-ben</li>
+<li>A @HandH1998 által készített mxint4 flashinfer_trtllm moe gemm támogatása https://github.com/sgl-project/sglang/pull/16892-ben</li>
+<li>Néhány frissítés @Kangyan-Zhou éjszakai tesztjéhez a https://github.com/sgl-project/sglang/pull/17694-ben</li>
+<li>Adjon hozzá egy all typet a pyproject.tml-hez, hogy a @Kangyan-Zhou diffúziós támogatást is tartalmazzon a https://github.com/sgl-project/sglang/pull/17697-ben</li>
+<li>A b200 kerneltesztek időkorlátjának meghosszabbítása a CPU-különbségek miatt @Kangyan-Zhou által a https://github.com/sgl-project/sglang/pull/17718-ben</li>
+<li>[egyéb] távolítsa el az eszközelemzőt és a fa-benchmarkot, mivel ezek nem értelmes atm-ek, @slin1237 in https://github.com/sgl-project/sglang/pull/17719</li>
+<li>[egyéb] cserélje ki a meglévő szerszámhívási kódot egy új rekeszcsomagra @slin1237-vel a https://github.com/sgl-project/sglang/pull/17720-ben</li>
+<li>Éjszakai tesztmutatók feltöltése a GH-műtermékekre @Kangyan-Zhou által a https://github.com/sgl-project/sglang/pull/17696-ben</li>
+<li>Javítsa ki a pelyhes streaming logprobs tesztet @Kangyan-Zhou detokenizer szövegpufferelésével a https://github.com/sgl-project/sglang/pull/17687-ben</li>
+<li>[Hibajavítás]A @chenxu214 ismételten hozzáadta a modellim quant_config és a hibajavítás „enable-piecewise-cuda-graph” funkcióját az NPU-n a https://github.com/sgl-project/sglang/pull/17511-ben @chenxu214</li>
+<li>Az sgl-kernel telepítésének javítása: sikertelen a PyPI tartalék helyett, ha @alisonshao hiányzik a melléktermékekről a https://github.com/sgl-project/sglang/pull/17728-ben</li>
+<li>Adja hozzá az EP=2-t a qwen235b éjszakai tesztjéhez @Kangyan-Zhou, https://github.com/sgl-project/sglang/pull/17738</li>
+<li>Frissítse az éjszakai-test-nvidia.yml fájlt a @Kangyan-Zhou általi push trigger eltávolításához a https://github.com/sgl-project/sglang/pull/17625-ben</li>
+<li>távolítsa el a saját kezelésű mcp-t, mivel azt hivatalos rmcp ládára cserélte a @slin1237 a https://github.com/sgl-project/sglang/pull/17740-ben</li>
+<li>[Kimi-Linear] Távolítsa el a duplikált kódot a kimi-linearben @yuan-luo által a https://github.com/sgl-project/sglang/pull/17731-ben</li>
+<li>[NIXL] Egyéni NIXL háttérválasztás hozzáadása a KVManagerhez @zackyoray által a https://github.com/sgl-project/sglang/pull/17146-ben</li>
+<li>A teljesítmény/pontosság tesztcsomagok egyesítése a szokásos b szakaszú csomagokba @alisonshaotól a https://github.com/sgl-project/sglang/pull/17609-ben</li>
+<li>távolítsa el az önállóan kezelt wasm-ot, mivel hivatalos smg wa-ra cserélte… @slin1237 a https://github.com/sgl-project/sglang/pull/17746-ben</li>
+<li>Néhány diffúziós csomag kizárása az ARM-hez a docker kiadásban @Kangyan-Zhoutól a https://github.com/sgl-project/sglang/pull/17745-ben</li>
+<li>Frissítse a wasm végpontot @slin1237 által a https://github.com/sgl-project/sglang/pull/17748-ben</li>
+<li>[Javítás] Hiányzó háttér argumentum átadása a pipelines_core inicializálásnál a @Prozac614 által a https://github.com/sgl-project/sglang/pull/17343-ben</li>
+<li>távolítsa el a multimodálist, mivel ez a @slin1237 teljesen halott kódja a https://github.com/sgl-project/sglang/pull/17750-ben</li>
+<li>pontosságjavítás a baichuan2-13B npu-hoz a @McZyWu által a https://github.com/sgl-project/sglang/pull/16868-ben</li>
+<li>Bump FI verzió, @shaharmor98, https://github.com/sgl-project/sglang/pull/17700</li>
+<li>a mamba radix gyorsítótár logikáját a server_args-ben, @yizhang2077, https://github.com/sgl-project/sglang/pull/17645</li>
+<li>[AMD CI] moonshotai/Kimi-K2-Instruct-0905 tesztesetek hozzáadása @sogalintól a https://github.com/sgl-project/sglang/pull/17656-ben</li>
+<li>[NPU]DeepSeek-V3.2 támogatja az npu mlaprolog-ot (@lawtherWu) a https://github.com/sgl-project/sglang/pull/15381-ben</li>
+<li>Adja hozzá a test_gpt_oss_4gpu.py fájlt a B200 tesztkészlethez @alisonshao, https://github.com/sgl-project/sglang/pull/17743</li>
+<li>javítás: éjszakai whl áthelyezése a cuda verzió mappájába @dougystertől a https://github.com/sgl-project/sglang/pull/17762-ben</li>
+<li>[NPU] A pyproject npu felosztása a pyproject otherről @Makcum888e által a https://github.com/sgl-project/sglang/pull/17641-ben</li>
+<li>Speciális logika a @whybeyoung állapotfelméréséhez a https://github.com/sgl-project/sglang/pull/17734-ben</li>
+<li>[Dokumentumok] @zijiexia RL-dokumentációjának hozzáadása a https://github.com/sgl-project/sglang/pull/17663-ben</li>
+<li>fix(processzor): az InternS1 text_config támogatása az InternVL processzorban @Mahdi-CV által a https://github.com/sgl-project/sglang/pull/17040-ben</li>
+<li>[hibajavítás] Az 16614 számú hf3fs összeomlás belső feldolgozása, @leihuang-sketch, https://github.com/sgl-project/sglang/pull/16938</li>
+<li>[diffúzió] A Qwen-Image, a Multi-GPU Z-Image és a @niehen6174 továbbfejlesztett ComfyUI integrációjának támogatása a https://github.com/sgl-project/sglang/pull/17678-ben</li>
+<li>Támogassa a @yhyang201 Kimi-K2.5 modelljét a https://github.com/sgl-project/sglang/pull/17789-ben</li>
+<li>[HiCache][HA 1/N] Támogatja a HiCache tároló futásidejű csatolását/leválasztását @alphabetc1 segítségével a https://github.com/sgl-project/sglang/pull/15892-ben</li>
+<li>Javítás: a leválasztási események megőrzése a api kulcsú köztes szoftverben @alphabetc1 által a https://github.com/sgl-project/sglang/pull/17253-ben</li>
+<li>[AMD] Frissítse a dsv3.2 AMD GPU-dokumentumokat, és egyesítse a ROCm TileLang buildjét a @hubertlu-tw által a https://github.com/sgl-project/sglang/pull/17783-ben</li>
+<li>[Hibajavítás] Javítsa ki az érvelési elemzőt, amikor a turpināt_final_message=true, @laixinn, https://github.com/sgl-project/sglang/pull/17065</li>
+<li>[GLM-OCR] támogatja a @zRzRzRzRzRzRzR GLM-OCR modelljét a https://github.com/sgl-project/sglang/pull/17582-ben</li>
+<li>javítás(kvantálás): sgl_kernel tartalék hozzáadása az FP4 kvantáláshoz Blackwell GPU-kon @MikkoParkkola által a https://github.com/sgl-project/sglang/pull/17816-ben</li>
+<li>[Dokumentum] Frissítette a fáklya leírását @Fridge003, https://github.com/sgl-project/sglang/pull/17819</li>
+<li>[NPU] Adapt cann 8.5: használja az sfa és lightning indexer op-t a cann-ból és a CI frissítést a @monkeyLoveding által a https://github.com/sgl-project/sglang/pull/17615-ben</li>
+<li>[DeepSeek] Frissítse a teszteket és a dokumentumot a DeepSeek V3.2 NVFP4 ellenőrzőponthoz @Fridge003 által a https://github.com/sgl-project/sglang/pull/17657-ben</li>
+<li>[Diffúziós] dit-precíziós refaktor, @fsygd a https://github.com/sgl-project/sglang/pull/17751-ben</li>
+<li>A flashMLA működése: Cu13, B300, @vincentzed in https://github.com/sgl-project/sglang/pull/17600</li>
+<li>[hibrid-modell] redundáns mezők tisztítása és konszolidálása a RadixLinearAttention-ben, @zminglei a https://github.com/sgl-project/sglang/pull/17660-ben</li>
+<li>Adja meg a GPU-azonosítókat, hogy megölje a megadott eszközöket a szkriptben. írta: @hnyls2002 itt: https://github.com/sgl-project/sglang/pull/17840</li>
+<li>[AMD] Hagyja elavult a ROCm 6.3 műtermékeket, és szabványosítsa a gfx942-t ROCm 7-en a @hubertlu-tw a https://github.com/sgl-project/sglang/pull/17785-ben</li>
+<li>[Diffúzió] glm-image flashinfer kötelet alkalmaz @BBuf a https://github.com/sgl-project/sglang/pull/17689-ben</li>
+<li>[diffúziós] javítás: @mickqian által a https://github.com/sgl-project/sglang/pull/17712 nem fő rangokon lévő hibanapló elnyomásának javítása</li>
+<li>[diffúziós] bravúr: adjon hozzá egy arg-ot az előre letöltött rétegek számának szabályozásához a Layerwise-offload-ban @mickqian a https://github.com/sgl-project/sglang/pull/17693-ben</li>
+<li>[diffúzió] Javítsa ki a @yashikagandhi-google által generált csúcsot a https://github.com/sgl-project/sglang/pull/17611-ben</li>
+<li>javítás: torzítás hozzáadása, amikor engedélyezi az mm-es tartalékváltozatot @gongyisheng a https://github.com/sgl-project/sglang/pull/17690-ben</li>
+<li>[AMD] CI – engedélyezze a deepseekv3.2-t az MI325-8gpu-n, és egyesítse a tökéletes/pontossági tesztcsomagokat a B-stádiumú csomagokba @yctseng0211 által a https://github.com/sgl-project/sglang/pull/17633-ben</li>
+<li>[DSv32] Átfedési indexelő qk vetítési és aktiválási kvantum @zianglih által a https://github.com/sgl-project/sglang/pull/17688-ben</li>
+<li>[Diffúzió] Törölje az sgl-kernel elavult time_embedding kernelét @BBuf a https://github.com/sgl-project/sglang/pull/17278-ben</li>
+<li>Adjon hozzá egy teljesítmény-irányítópult-szervert és frontendet az éjszakai CUDA-tesztekhez @Kangyan-Zhou által a https://github.com/sgl-project/sglang/pull/17725-ben</li>
+<li>[diffúziós] dokumentum: javítsa ki a rossz docker futtatási parancsot @mickqiantól a https://github.com/sgl-project/sglang/pull/17856-ben</li>
+<li>[JIT kernel] Frissítse a jit_kernel gyorsítótárat és fejlessze @BBuf dokumentumát a https://github.com/sgl-project/sglang/pull/17842-ben</li>
+<li>[AMD] Adja hozzá a Kimi-K2, DeepSeek-V3.2 teszteket az éjszakai CI-hez @michaelzhang-ai, https://github.com/sgl-project/sglang/pull/17523</li>
+<li>[diffúzió] comfyui: javítsa ki a @triple-mu importálási elírását a https://github.com/sgl-project/sglang/pull/17834-ben</li>
+<li>[AMD][Kimi K2.5, 0. nap] ROCm: irányítsa a W4A16 MoE-t a Tritonba, és javítsa ki a @jhinpan csomagolt súlyú rakodását a https://github.com/sgl-project/sglang/pull/17863-ben</li>
+<li>[MUSA][7/N] A CUDA / PyNccl burkoló fejlesztése, hogy támogassa az MTLink kapcsolat észlelését a @gingerXue segítségével a https://github.com/sgl-project/sglang/pull/17499-ben</li>
+<li>[Perf] Tune Llama-4-Scout-17B-16E-Instruct fused moe kernel, @zhendonghua, https://github.com/sgl-project/sglang/pull/17891</li>
+<li>Tegye modulárisabbá a logits_processor.py és sampler.py függvényeit a @merrymercy által a https://github.com/sgl-project/sglang/pull/17885-ben</li>
+<li>[Diffúzió] A @CloudRipple MOVA-modelljének támogatása a https://github.com/sgl-project/sglang/pull/17704-ben</li>
+<li>[JIT Kernel]Fused_add_rmsnorm támogatása a JIT Kernelben a @HydraQYH által a https://github.com/sgl-project/sglang/pull/17677-ben</li>
+<li>[Javítás][trtllm-mha] A lépések kanonizálása, ha num_head = 1, @xyjixyjixyji a https://github.com/sgl-project/sglang/pull/17732-ben</li>
+<li>Integrációs mori háttér az EP a2a adatkommunikációhoz a @kkHuang-amd által a https://github.com/sgl-project/sglang/pull/17012-ben</li>
+<li>Feat: egyéni kérésfejléc-naplózás hozzáadása @joearedmond által a https://github.com/sgl-project/sglang/pull/17786-ben</li>
+<li>Az ascend dokumentumok frissítése @amote-i által a https://github.com/sgl-project/sglang/pull/17741-ben</li>
+<li>[FIX] kimi_k2 érvelési elemző, @JustinTong0323, https://github.com/sgl-project/sglang/pull/17901</li>
+<li>Javítsa ki a Kimi K2.5 modellben a pelyhes szerszámhívásokat @JustinTong0323, https://github.com/sgl-project/sglang/pull/17914</li>
+<li>[MUSA][4/N] Gyakori eszköz-segédprogramok, elosztott háttérrendszer és egyéni op-kábelezés hozzáadása a @yeahdongcn által a https://github.com/sgl-project/sglang/pull/17246-ben</li>
+<li>[PD] Támogatja a KV átvitelt a MORI-IO-val a @maning00 által a https://github.com/sgl-project/sglang/pull/14626-ben</li>
+<li>[Diffúziós][MOVA] javítás: oldja fel a könyvtár eltérését az ütemezőben, és frissítse a dit offload metódus nevét a @CloudRipple segítségével a https://github.com/sgl-project/sglang/pull/17916-ben</li>
+<li>[diffúziós] modell: helyezze át a tp_rmsnorm ellenőrzést a WanTransformerBlockba @triple-mu által a https://github.com/sgl-project/sglang/pull/17792-ben</li>
+<li>Aiter bias moe támogatás hozzáadása a gpt-oss mxfp4 modellhez @kkHuang-amd, https://github.com/sgl-project/sglang/pull/17735</li>
+<li>[diffúzió]: igazítsa az sglang diffúziós AMD pyproject_other.toml diffúziós függőségét a pyproject.toml fájlhoz @ZiguanWang in https://github.com/sgl-project/sglang/pull/16225</li>
+<li>[wip] szinkronizálás az upstream zImage-gel, készítette: @yhyang201 in https://github.com/sgl-project/sglang/pull/17822</li>
+<li>Adja hozzá az mxfp8 támogatást az online kvantáláshoz, a Triton sűrű lineárishoz és a CUTLASS MoE-hez @zianglih a https://github.com/sgl-project/sglang/pull/17449-ben</li>
+<li>A LightOnOCR-2-1B támogatása a @shvmjndl által a https://github.com/sgl-project/sglang/pull/17806-ben</li>
+<li>[diffúzió]: áleszköz-attribútum hozzáadása a @Ratish1 által a https://github.com/sgl-project/sglang/pull/17949-ben található AttributeError javításához</li>
+<li>Szerszámhívási tesztek hozzáadása a DeepSeek V3.2-hez éjszakai CI-ben @harvenstar által a https://github.com/sgl-project/sglang/pull/17951-ben</li>
+<li>[MUSA] Címke-konfiguráció hozzáadása @yeahdongcn által a https://github.com/sgl-project/sglang/pull/17923-ben</li>
+<li>A <code>torch.__version__</code> javítása a PEP440-hez (@EduardDurech) a https://github.com/sgl-project/sglang/pull/15682-ben</li>
+<li>A @ch-wan által készített pcg Capture_sizes tartomány javítása a https://github.com/sgl-project/sglang/pull/17956-ben</li>
+<li>Javítsa ki a logprob_start_len kezelést a @ch-wan csak előre kitöltési kérelmeihez a https://github.com/sgl-project/sglang/pull/17395-ben</li>
+<li>bravúr: előrelépési időkorlát hozzáadása @zhooooong által a https://github.com/sgl-project/sglang/pull/17831-ben</li>
+<li>Az [AMD] pip sglang verzió javítása, @yctseng0211, https://github.com/sgl-project/sglang/pull/17950</li>
+<li>Egyidejűségi követés hozzáadása @Kangyan-Zhou futókihasználtsági jelentéséhez a https://github.com/sgl-project/sglang/pull/17963-ben</li>
+<li>Támogassa a DeepSeek-OCR-2-t az SGLang-ban (OCR2 látáscső, tokenizációs igazítás és súlyterhelési javítások) #17833, @baonudesifeizhai in https://github.com/sgl-project/sglang/pull/17897</li>
+<li>súlytalan qk-norma hozzáadása a Llama 4 RMSNorm interfészéhez @b8zhongtól a https://github.com/sgl-project/sglang/pull/12813-ben</li>
+<li>GPTJForCausalLM támogatás: @wenchen76 in https://github.com/sgl-project/sglang/pull/7839</li>
+<li>[Javítás] Távolítsa el a nem használt típusimportálást a gpt_j.py fájlból @Kangyan-Zhou, https://github.com/sgl-project/sglang/pull/17975</li>
+<li>Javítsa ki azt a forgatókönyvet, amelyben az eh_proj kvantálásra kerül a következő moe nextn súlyokban: @LHXuuu a https://github.com/sgl-project/sglang/pull/17808-ben</li>
+<li>Az [Intel GPU] eszköz javítása a DeepseekScalingRotaryEmbeddingben, hogy a DeepSeek-V2-Lite BF16 XPU-n futhasson a @polisettyvarma által a https://github.com/sgl-project/sglang/pull/10021-ben</li>
+<li>A @gaopengff a https://github.com/sgl-project/sglang/pull/14592 előtöltési késleltetési teljesítmény csökkenésének javítása a padban történő kiszolgálásban</li>
+<li>Az [Intel GPU] importálási hibája a DeepSeek-V2-Lite modell BF16-tal való futtatásához XPU-n a @polisettyvarma által a https://github.com/sgl-project/sglang/pull/10858-ben</li>
+<li>[CPU] A Qwen3-next modell optimalizálása CPU-n, @jianan-gu, https://github.com/sgl-project/sglang/pull/12525</li>
+<li>[CPU] a flash_attn_varlen_func optimalizálása @mingfeima által a https://github.com/sgl-project/sglang/pull/15708-ben</li>
+<li>[CPU][INT4] INT4 kernelek hozzáadása a CPU-hoz @jianan-gu által a https://github.com/sgl-project/sglang/pull/8226-ben</li>
+<li>fix(benchmark): a hiányzó paraméterek hozzáadása a spekulatív dekódolási benchmarkhoz @cswuyg által a https://github.com/sgl-project/sglang/pull/17974-ben</li>
+<li>Az [NPU] növeli a kimi-vl-a3b-instruct modell pontosságát @McZyWu által a https://github.com/sgl-project/sglang/pull/17480-ben</li>
+<li>adaptálja a MODELSCOPE letöltését a @Hide-on-bushsh által a https://github.com/sgl-project/sglang/pull/17922-ben</li>
+<li>A telepítési függőségi időtúllépés növelése a gb200-hoz @Kangyan-Zhou által a https://github.com/sgl-project/sglang/pull/17977-ben</li>
+<li>SGLang Tracing: Javítsa a gyökértartomány attribútumait @zhanghaotong segítségével a https://github.com/sgl-project/sglang/pull/17008-ben</li>
+<li>Adja hozzá a cuda grafikon állapotát a @ispobock által kitöltött naplóhoz a https://github.com/sgl-project/sglang/pull/17836-ben</li>
+<li>Javítsa ki az SHM mutató újraszerializálását a DP figyelmébe. írta: @FlamingoPg itt: https://github.com/sgl-project/sglang/pull/17930</li>
+<li>Frissítse az npu dokumentumokat @amote-i által a https://github.com/sgl-project/sglang/pull/17987-ben</li>
+<li>[Modell] K-EXAONE modelltámogatás hozzáadása a @xvyaward által a https://github.com/sgl-project/sglang/pull/16294-ben</li>
+<li>[BUGFIX] 1-nél nagyobb dp-méret javítása qwen3 vl modellhez, @zju-stu-lizheng, https://github.com/sgl-project/sglang/pull/17624</li>
+<li>[Diffúzió] A lora alapértelmezett lora_scale hibájának javítása @BBuf által a https://github.com/sgl-project/sglang/pull/17982-ben</li>
+<li>A GDN-dekódolás optimalizálása a Qwen3 Next számára, @samuellees, https://github.com/sgl-project/sglang/pull/17094</li>
+<li>[Hibajavítás] Javítsa ki a szerver összeomlását, amikor a req.grammar és ngram spec engedélyezve van a @SYChen123 által a https://github.com/sgl-project/sglang/pull/17585-ben</li>
+<li>Az [NPU] támogatja a láma-3.2-11B-vision-instruct módot az NPU-hoz, készítette: @JiaruiChang5268 in https://github.com/sgl-project/sglang/pull/17492</li>
+<li>[szglang] javítsa ki az mm-token párnázott értékének átfedését a @bixue2010 szöveges token azonosítójával a https://github.com/sgl-project/sglang/pull/17781-ben</li>
+<li>Dokumentumfrissítés a CANN verzióhoz a @wangtiance által a https://github.com/sgl-project/sglang/pull/18014-ben</li>
+<li>[NPU] javítsa ki az sgl-kernel-npu csomag URL-hibáját az npu.Docker fájlban a @22dimensions segítségével a https://github.com/sgl-project/sglang/pull/18017 fájlban</li>
+<li>Adja hozzá a ROCm + Mori docker összeállítási utasításait a rocm.Docker fájlhoz, készítette: @kkHuang-amd, https://github.com/sgl-project/sglang/pull/18018</li>
+<li>[Diffúzió] Javítsa ki a FLUX.1-schnell idő szerinti beágyazási argumentum eltérését @BBuf által a https://github.com/sgl-project/sglang/pull/17988-ben</li>
+<li>A cuBLAS &gt;=12.9 észlelésének javítása a cu12/cu13 csomagok elnevezéséhez @mmangkad által a https://github.com/sgl-project/sglang/pull/17766-ben</li>
+<li>Javítás: A .gitignore figyelmen kívül hagyhatja az olyan fájlokat, mint a core_attention.py (@yeahdongcn) a https://github.com/sgl-project/sglang/pull/18021-ben</li>
+<li>【dokumentumok】【NPU】Az Ascend NPU Expert Parallelism dokumentumainak frissítése @husf1130 által a https://github.com/sgl-project/sglang/pull/17940-ben</li>
+<li>adjon hozzá argumenting_tokens használati tesztet @harvenstar eszközhívásához a https://github.com/sgl-project/sglang/pull/18022-ben</li>
+<li>Csökkentse a topk kernel megosztott memóriáját 128 KB-ról 32 KB-ra a @hammersam jobb kihasználása érdekében a https://github.com/sgl-project/sglang/pull/17747-ben</li>
+<li>Javítsa ki az OOM-ot a DeepSeek súlybetöltésében a dict(weights) materializálás elhalasztásával @hsuchifeng a https://github.com/sgl-project/sglang/pull/17744-ben</li>
+<li>[EPD][Perf] párhuzamosítja a ZMQ küldést a kódolószerverhez @ZhengWG által a https://github.com/sgl-project/sglang/pull/16487-ben</li>
+<li>[Javítás] Triton TP MoE Dpsk V3/Qwen3 kódoló SwapAB-vel, @b8zhong, https://github.com/sgl-project/sglang/pull/17965</li>
+<li>A @merrymercy által a https://github.com/sgl-project/sglang/pull/17967-ben található crash dump-hez adjon launch_command hozzárendelést</li>
+<li>[diffúziós] refaktor: a component_loader felosztása komponensenkénti fájlokra @mickqian által a https://github.com/sgl-project/sglang/pull/17820-ben</li>
+<li>[Javítás] Visszatérés a CUTLASS <code>mm_fp4</code> háttérrendszer használatához, amelyet @b8zhong a https://github.com/sgl-project/sglang/pull/17369-ben</li>
+<li>[MUSA] Frissítse a harmadik féltől származó könyvtárat build/_deps-hez @yeahdongcn, https://github.com/sgl-project/sglang/pull/18035</li>
+<li>[CPU] toml fájl frissítés @ZailiWang által a https://github.com/sgl-project/sglang/pull/17861-ben</li>
+<li>Frissítse a python/sglang/README.md fájlt @haojin2 által a https://github.com/sgl-project/sglang/pull/18045-ben</li>
+<li>[Teljesítmény] Mllama LayerNorm optimalizálása -&gt; Frissítés, @vincentzed in https://github.com/sgl-project/sglang/pull/9725</li>
+<li>Javítás: Távolítsa el az ismétlődő hozzárendelést a use_w4afp8-hoz @tianchongchong in https://github.com/sgl-project/sglang/pull/17858</li>
+<li>[Perf] Add hozzá a Flashinfer DeepGEMM SM90-et a SwapAB optimalizáláshoz @b8zhong által a https://github.com/sgl-project/sglang/pull/15514-ben</li>
+<li>Feat: érvényesítse az ib eszközöket a szerver argsokban @acelyc111 által a https://github.com/sgl-project/sglang/pull/17598-ben</li>
+<li>A @Kangyan-Zhou által a https://github.com/sgl-project/sglang/pull/18053 kéthetenkénti tets hibakimenetének javítása</li>
+<li>Figyelmeztetés kihagyva az sm100-on @mattteochentől a https://github.com/sgl-project/sglang/pull/18000-ben</li>
+<li>Javítsa ki az újrafuttatási szakasz parancsát a @Kangyan-Zhou egyesített végrehajtási előzményeivel a https://github.com/sgl-project/sglang/pull/17960-ben</li>
+<li>[Hibajavítás] Javítsa ki a vázlatmodellben megadott konfigurációs fájlt @khalil2ji3mp6 in https://github.com/sgl-project/sglang/pull/17815</li>
+<li>Állítsa be a fáklya url indexét a pyproject.toml fájlban @Fridge003 által a https://github.com/sgl-project/sglang/pull/16802 fájlban</li>
+<li>[metrikus] Opcionális extra metrikacímkék @yinghaitól a https://github.com/sgl-project/sglang/pull/18049-ben</li>
+<li>A [Hibajavítás] javítja a gpt-oss pontossági problémát, amikor engedélyezi a @zminglei által a https://github.com/sgl-project/sglang/pull/18013-ben részenkénti cuda gráfot</li>
+<li>Javítsa ki az @ispobock által a swa kv gyorsítótár-memória kiosztását a https://github.com/sgl-project/sglang/pull/18039-ben</li>
+<li>A test_mla_int8_deepseek_v3.py fájl ideiglenes letiltása @alisonshao által itt: https://github.com/sgl-project/sglang/pull/18057</li>
+<li>A 4-GPU/8-GPU-s munkafolyamat-feladatok migrálása a stage-c-be, és adjon hozzá CI-nyilvántartás-dekorátorokat @alisonshaotól a https://github.com/sgl-project/sglang/pull/17299-ben</li>
+<li>@Kangyan-Zhou telepítőszkriptjének javítása a H200 futókhoz a https://github.com/sgl-project/sglang/pull/18050-ben</li>
+<li>[Hibajavítás] javítsa ki a megjelenítési hibát (inkonzisztens kontextus) @lingebeng által a https://github.com/sgl-project/sglang/pull/17699-ben</li>
+<li>[modell] A MiniCPM-V 4.5 támogatása a @tc-mb által a https://github.com/sgl-project/sglang/pull/9610-ben</li>
+<li>Javítsa ki a diffúziós kérés érvényesítését, hogy engedélyezze a hiányzó bemeneti melléktermékeket, ha a bemenet csak @Kangyan-Zhou szövegét tartalmazza a https://github.com/sgl-project/sglang/pull/16610-ben</li>
+<li>Az all_reduce optimalizálása RMSNormTP-ben minimax_m2-ben @rogeryoungh által a https://github.com/sgl-project/sglang/pull/16483-ben</li>
+<li>Javítsa ki a CUDA 12 függőségét a Mooncake importálásakor a hivatalos CUDA 13.x képen @ZhenshengWu, https://github.com/sgl-project/sglang/pull/17540</li>
+<li>[Funkció] A file:// URL formátum támogatása a @ppraneth multimodális bemeneteihez a https://github.com/sgl-project/sglang/pull/14490-ben</li>
+<li>qwen3-next eagle3 támogatása a @sleepcoo által a https://github.com/sgl-project/sglang/pull/14607-ben</li>
+<li>Feat: Ling Flash v2.0 támogatás hozzáadása az Eagle3-hoz @yefei12 által a https://github.com/sgl-project/sglang/pull/15119-ben</li>
+<li>A törölt 8-GPU-tesztek áthelyezése a teszt/kézi/ @alisonshao által a https://github.com/sgl-project/sglang/pull/18060-ben</li>
+<li>A kilakoltatási swa állapot visszaállítása, amikor @ispobock visszahúzza a https://github.com/sgl-project/sglang/pull/18059-ben</li>
+<li>[NPU] disaggregation_decode_enable_fake_auto paraméteradaptáció @Estrella-xx által a https://github.com/sgl-project/sglang/pull/17811-ben</li>
+<li>Az [NPU] támogatja a @jiashaokun-1 visszaútirányított szakértők engedélyezése funkcióját a https://github.com/sgl-project/sglang/pull/17025-ben</li>
+<li>[VLM] A get_rope_index optimalizálása a GLM4v-hez @yuan-luo által a https://github.com/sgl-project/sglang/pull/17420-ben</li>
+<li>Optimalizálja az egyéni-minden csökkentést @yuan-luo segítségével a https://github.com/sgl-project/sglang/pull/17674-ben</li>
+<li>[BUGFIX]: A csak nyelv használata nem foglalhat helyet a @koush által készített látáskódoló számára a https://github.com/sgl-project/sglang/pull/18011-ben</li>
+<li>[TestFix] írja át a LoRA átfedési betöltési teszteket @glenliu21 által a https://github.com/sgl-project/sglang/pull/18047-ben</li>
+<li>[Javítás] Távolítsa el a használaton kívüli kódot a MiMo-V2-Flash-ből @yuan-luo által a https://github.com/sgl-project/sglang/pull/18051-ben</li>
+<li>Javítás: Kerülje el a VLM DP-ben a @yhyang201 figyelem dupla csökkentését a https://github.com/sgl-project/sglang/pull/17991-ben</li>
+<li>[diffúzió] cli: általános figyelemfelkeltő háttérkonfiguráció bevezetése a ServerArgs-ben, @mickqian által a https://github.com/sgl-project/sglang/pull/18036-ben</li>
+<li>[diffúziós] javítás: a VAELoader hiányzó komponensneveinek javítása @mickqian által a https://github.com/sgl-project/sglang/pull/18069-ben</li>
+<li>Bootstrap_room érvényesítés hozzáadása a metaadat-sérülések észleléséhez a PD-bontásban @Simon-Li által a https://github.com/sgl-project/sglang/pull/17430-ben</li>
+<li>[AMD] Javítsa ki az aiter verziót a rocm képen, @yctseng0211, https://github.com/sgl-project/sglang/pull/18076</li>
+<li>Finomítsa a logprob logikát a @ch-wan kéréskezeléséhez a https://github.com/sgl-project/sglang/pull/17986-ben</li>
+<li>[EPD][refactor]: a BaseMMReceiver bevezetése a gRPC szállítási integrációhoz @liusy58 által a https://github.com/sgl-project/sglang/pull/17921-ben</li>
+<li>Végrehajtásonkénti tesztfeladat-szűrés javítása sglang-kernelhez @Kangyan-Zhou által a https://github.com/sgl-project/sglang/pull/18054-ben</li>
+<li>javítás: zmq_to_tokenizer kódoló átvitel, amikor a gazdagép a @RangerCD 0.0.0.0-jét hallgatja a https://github.com/sgl-project/sglang/pull/17929-ben</li>
+<li>javítás: helyes súlybetöltési előtag-leképezés a Qwen3-VL-hez @Lollipop által a https://github.com/sgl-project/sglang/pull/18024-ben</li>
+<li>[diffúzió] CI: a WarmupRunner alkalmazás megszüntetése a CI-ben @yingluosanqian által a https://github.com/sgl-project/sglang/pull/18038-ben</li>
+<li>Az [AMD] lehetővé teszi a MoRI-nak, hogy @HaiShaw kiadja és éjszakai buildjeit készítse a https://github.com/sgl-project/sglang/pull/18101-ben</li>
+<li>[Diffúziós] Gyűrű párhuzamos hiba javítása FA4-gyel, @BBuf a https://github.com/sgl-project/sglang/pull/18062-ben</li>
+<li>támogatja az smem-et a per_token_quant_fp8 kernelben, @zhangxin81 a https://github.com/sgl-project/sglang/pull/16725-ben</li>
+<li>[Diffúzió] távolítsa el a gyorsított függőséget a @RubiaCx eszközleképezéshez a https://github.com/sgl-project/sglang/pull/18026-ben</li>
+<li>[NPU]mindspore modell támogatja a moe-t @zzzzzzzzxh a https://github.com/sgl-project/sglang/pull/15363-ben</li>
+<li>docs: helyezze át a deepseek_ocr-t a népszerű modellhasználatra, és adjon hozzá szakácskönyv-referenciát @sglang-bottól a https://github.com/sgl-project/sglang/pull/18120-ben</li>
+<li>Az [NPU] éjszakai tesztek frissítése @Sugar920 által a https://github.com/sgl-project/sglang/pull/17952-ben</li>
+<li>Adja hozzá a Step-3.5-Flash modell támogatását a @yhyang201 által a https://github.com/sgl-project/sglang/pull/18084-ben</li>
+<li>[DeepSeek V3.2] [Hibajavítás] szeletindexelő és fa3 kitöltés, ha nem tudja futtatni a @xu-yfei cuda-gráfját a https://github.com/sgl-project/sglang/pull/17076-ben</li>
+<li>Az [NPU] támogatja a dsv32 radixcache-t a @khalil2ji3mp6 által a https://github.com/sgl-project/sglang/pull/17964-ben.</li>
+<li>[MiMoV2Flash] [feat]: a @TZHelloWorld két köteg átfedésének támogatása a https://github.com/sgl-project/sglang/pull/17634-ben</li>
+<li>[Fix] adatverseny a req_to_token poolban @cctry által a https://github.com/sgl-project/sglang/pull/17850-ben</li>
+<li>A test_mla_int8_deepseek_v3.py újbóli engedélyezése @alisonshao által a HF token javítása után a https://github.com/sgl-project/sglang/pull/18123-ben</li>
+<li>funkció: gpt-oss 120b éjszakai teszt hozzáadása @dougystertől a https://github.com/sgl-project/sglang/pull/18134-ben</li>
+<li>[Teljesítmény] A radix gyorsítótár kiürítési teljesítményének optimalizálása @YiXR segítségével a https://github.com/sgl-project/sglang/pull/14339-ben</li>
+<li>[Diffsuion &amp; JIT_kernel] QKNorm keresztfejű kernel, @BBuf, https://github.com/sgl-project/sglang/pull/18073</li>
+<li>[HiCache]: Támogassa a DeepSeek v32 cpu-letöltést @hzh0425 által a https://github.com/sgl-project/sglang/pull/17415-ben</li>
+<li>[diffúzió] UX: a naplózás javítása @mickqian által a https://github.com/sgl-project/sglang/pull/18122-ben</li>
+<li>[Sgl-kernel kernel áthelyezése a JIT-be] JIT koncat MLA kernel hozzáadása @celve segítségével a https://github.com/sgl-project/sglang/pull/17889-ben</li>
+<li>Adja hozzá a triton_fused_moe konfigurációt a GLM-4.7-FP8 tp8 H20 H20-3e számára @HanHan009527, https://github.com/sgl-project/sglang/pull/18091</li>
+<li>[Diffúziós] javítás: image_edit get input image bug @BBuf in https://github.com/sgl-project/sglang/pull/18109</li>
+<li>MoE Refaktor: Refaktor <code>modelopt_quant.py</code> -&gt; <code>flashinfer_trllm.py</code>, @b8zhong in https://github.com/sgl-project/sglang/pull/16685</li>
+<li>Támogassa a Markdown/Notebook-barát dokumentációexportálást a downstream integrációhoz a @klhhhhh által a https://github.com/sgl-project/sglang/pull/18131-ben</li>
+<li>A [TestFix] egységteszteket használ a @glenliu21 LoRA átfedési terhelési tesztjéhez a https://github.com/sgl-project/sglang/pull/18140-ben</li>
+<li>[NVIDIA] A --top-k argumentum hozzáadása a run_eval.py fájlhoz @kaixih, https://github.com/sgl-project/sglang/pull/18025</li>
+<li>Gigachat 3 eszközelemző és @ajpqs tesztjei a https://github.com/sgl-project/sglang/pull/14765-ben</li>
+<li>[HiCache] javítás: extra_backend_tag alkalmazása a Mooncake batch_exists-ben @00fish0 által a https://github.com/sgl-project/sglang/pull/17265-ben</li>
+<li>[Perf] Használja a <code>load_file</code> biztonsági rögzítőket a többszálas betöltőben @mmangkadtól a https://github.com/sgl-project/sglang/pull/18124-ben</li>
+<li>[Docker] Távolítsa el a keménykódolt <code>America/Los_Angeles</code> időzónát, az alapértelmezett UTC a @mmangkad által a https://github.com/sgl-project/sglang/pull/18121-ben</li>
+<li>AMD PD/D PR ci, @Lzy17, https://github.com/sgl-project/sglang/pull/17183</li>
+<li>Bemelegítés a profil előtöltési késleltetése előtt a dinamikus darabméretezéshez @xiaoweiw-nv által a https://github.com/sgl-project/sglang/pull/17198-ben</li>
+<li>[PD] bravúr: támogatja a mooncake csomóponton belüli nvlink kv átvitelét @TTThanos által a https://github.com/sgl-project/sglang/pull/17866-ben</li>
+<li>[Hibajavítás] Fix Mistral Large 3 NVFP4 TRTLLM MoE, @elvischenv, https://github.com/sgl-project/sglang/pull/18065</li>
+<li>javítás: cu13 dev tároló hozzáadása a @ishandhanani által készített kiadásunkhoz a https://github.com/sgl-project/sglang/pull/18192-ben</li>
+<li>Állítsa vissza a törött sgl_kernel-kizárási mintákat @Kangyan-Zhou útvonalszűrőjében a https://github.com/sgl-project/sglang/pull/18193-ben</li>
+<li>az xpu-eszközök ut-tesztjének engedélyezése a @DiweiSun által a https://github.com/sgl-project/sglang/pull/11712-ben</li>
+<li>[HiCache] bravúr: Részletes gyorsítótár-lekérési lebontás hozzáadása a HiCache-hez a <code>sglext</code>-ben és a Prometheus-metrikához @vladnosiv a https://github.com/sgl-project/sglang/pull/17648-ben</li>
+<li>[Diffúzió] Csak az sgl_kernelt importálja az egyéni op cuda útvonalba (SiluAndMul és RMSNorm) a @yeahdongcn által a https://github.com/sgl-project/sglang/pull/15592-ben</li>
+<li>[diffúziós] hardver: támogatja a diffúziós modelleket MTGPU-n (multi-GPU, 5/N), a @yeahdongcn a https://github.com/sgl-project/sglang/pull/17318-ben</li>
+<li>[diffúziós] hardver: a diffúziós modellek támogatása MTGPU-n (doc, 6/N), a @yeahdongcn a https://github.com/sgl-project/sglang/pull/17346-ben</li>
+<li>Adja hozzá a párhuzamos eszközhívási tesztesetet a @harvenstar által a https://github.com/sgl-project/sglang/pull/18097-ben</li>
+<li>Frissítse a Qwen3 beágyazások súlyátnevezési ellenőrzését @satyamk7054 által a https://github.com/sgl-project/sglang/pull/17535-ben</li>
+<li>javítás: annak biztosítása, hogy az éjszakai whl-eket a @dougyster legutóbbi véglegesítésével jelölje meg a https://github.com/sgl-project/sglang/pull/18204-ben</li>
+<li>[diffúzió] javítsa ki a szerver gyorsítótár-dit hibáját a @nono-Sang folyamatos dinamikus kérései alatt a https://github.com/sgl-project/sglang/pull/17140-ben</li>
+<li>[Dokumentumok] javítsa ki @kuafou readme elírását a https://github.com/sgl-project/sglang/pull/18207-ben</li>
+<li>Javítsa ki a Session-t multimodálishoz, és tegye közzé az Engine-en keresztül, @aurickq, https://github.com/sgl-project/sglang/pull/18152</li>
+<li>A qkvbfg lineáris biztosítékot egy gemm-be, és az f_b g_b-t kötegelt gemm-be fűzze. írta: @strgrb itt: https://github.com/sgl-project/sglang/pull/17801</li>
+<li>Javítás: @dougyster éjszakai whl verziója a https://github.com/sgl-project/sglang/pull/18212-ben</li>
+<li>Támogatja a Markdown/Notebook-barát dokumentációexportálást a downstream integrációhoz (az összes markdown és első fájl másolása) a @klhhhhh által a https://github.com/sgl-project/sglang/pull/18223-ben</li>
+<li>[diffúziós] kernelfúzió: kapuzott maradék rétegnorm skálaeltolás és rétegnorm skálaeltolás kernelfúzió a Qwen-Image, WAN és HunyuanVideo számára, készítette @jianyingzhu in https://github.com/sgl-project/sglang/pull/14717</li>
+<li>[DeepGemm] Jelölő hozzáadása a gyors bemelegítéshez @Fridge003 által a https://github.com/sgl-project/sglang/pull/18111-ben</li>
+<li>[RadixTree][5/N Refactor]: Elő- és utófeldolgozási módszerek bevezetése a kulcsegyeztetéshez @hzh0425 által a https://github.com/sgl-project/sglang/pull/18147-ben</li>
+<li>Az _alloc_extend_naive áthelyezése az npu allokátorból @ch-wan által a https://github.com/sgl-project/sglang/pull/18200-ben</li>
+<li>A [Diffusion] frissítési kód tulajdonosa @BBuf a https://github.com/sgl-project/sglang/pull/18247-ben</li>
+<li>[Diffúzió] A prompt napló visszaminősítése az információkról a hibakeresésre. írta @Evrard-Nil itt: https://github.com/sgl-project/sglang/pull/17813</li>
+<li>Győződjön meg róla, hogy mindig tiltsa le a symm memóriát dp kitöltés nélkül @nvcastet a https://github.com/sgl-project/sglang/pull/18129-ben</li>
+<li>A get_topk_ragged optimalizálása a get k és a k_scale triton kernel egyesítésével a @BJWang-ant által a https://github.com/sgl-project/sglang/pull/16043-ben</li>
+<li>[diffúzió][mova] a @CloudRipple kódjainak tisztítása a https://github.com/sgl-project/sglang/pull/18107-ben</li>
+<li>[diffúzió] javítsa ki a redundáns memóriahasználat hibáját a GPU-0-n @nono-Sang, https://github.com/sgl-project/sglang/pull/18221</li>
+<li>Támogassa a spaces_between_special_tokens átadását kérésenként @RunningLeon által a https://github.com/sgl-project/sglang/pull/17939-ben</li>
+<li>Az interns1-pro támogatása a @RunningLeon által a https://github.com/sgl-project/sglang/pull/18145-ben</li>
+<li>[diffúziós] refaktor: a model_stages áthelyezése a stages mappába @mickqian által a https://github.com/sgl-project/sglang/pull/18248-ben</li>
+<li>[AMD] Add hozzá a kimi mi35x éjszakai tesztet, a mappaszervezést és számos stabilitási javítást @michaelzhang-ai a https://github.com/sgl-project/sglang/pull/17895-ben</li>
+<li>Javítás: Javítsa ki a MockModelRunner-t a @zack041 figyelmi tesztjeiben a https://github.com/sgl-project/sglang/pull/18240-ben</li>
+<li>A H100 TP=2 Qwen3-Coder-Next-FP8 MoE-biztosított konfigurációjának hozzáadása @mmangkad által a https://github.com/sgl-project/sglang/pull/18195-ben</li>
+<li>[Hibajavítás] egy nyilvánvaló logikai hiba javítása @lingebeng által a https://github.com/sgl-project/sglang/pull/18254-ben</li>
+<li>javítás: SGLANG_IS_IN_CI env var hozzáadása a release-docs munkafolyamathoz @zwang86 által a https://github.com/sgl-project/sglang/pull/18225-ben</li>
+<li>Javítsa ki a kimi k2.5 moe gemm konfigurációs initjét @cicirori által a https://github.com/sgl-project/sglang/pull/18064-ben</li>
+<li>[diffúziós] házimunka: @mickqian kínai karakterek tiltása a https://github.com/sgl-project/sglang/pull/18249-ben</li>
+<li>[PD] javítja a kv-eltolás számítását a különböző tp méretű MHA modellekhez @Ch3ngY1-vel a https://github.com/sgl-project/sglang/pull/18163-ben</li>
+<li>[PD] dokumentum: SGLANG_MOONCAKE_CUSTOM_MEM_POOL dokumentum és @stmatengss által támogatott értékek a https://github.com/sgl-project/sglang/pull/18259-ben</li>
+<li>[docs] javítsa ki a @app/ helyesírási és elírási hibáit a https://github.com/sgl-project/sglang/pull/18276-ben</li>
+<li>Támogatja a Markdown/Notebook-barát dokumentációexportálást a downstream integrációhoz (patkányfájlok konvertálása md-fájlokká és mentés) a @klhhhhh által a https://github.com/sgl-project/sglang/pull/18278-ben</li>
+<li>Javítsa ki a test_return_routed_experts paramétert a @alisonshao által készített válaszszintű sglext használatához a https://github.com/sgl-project/sglang/pull/18274-ben</li>
+<li>[Diffúzió] Támogatja a @BBuf által készített mova rétegenkénti eltávolítását a https://github.com/sgl-project/sglang/pull/18272-ben</li>
+<li>[XPU] Integrálja a MoE-t és kisebb fejlesztéseket az XPU figyelmi háttérrendszerében az @airMeng által a https://github.com/sgl-project/sglang/pull/13561-ben</li>
+<li>[FIX] Mindig támogatja a TP &gt; 4-et az FP4 Gemm-hez @danielafrimi, https://github.com/sgl-project/sglang/pull/17300</li>
+<li>[darabonkénti grafikon]: a MiniMax-M2 támogatása a @hzh0425 által a https://github.com/sgl-project/sglang/pull/18217-ben</li>
+<li>[PD] Kisebb kódtisztítás a mooncake háttérprogramhoz @ShangmingCai által a https://github.com/sgl-project/sglang/pull/18279-ben</li>
+<li>docker: adjon hozzá javítást a GPU mélységi időtúllépésének növeléséhez @ishandhanani által a https://github.com/sgl-project/sglang/pull/18298-ben</li>
+<li>[diffúzió][hot fix] pontossági hiba javítása, amelyet a PR 14717 okoz, @yingluosanqian, https://github.com/sgl-project/sglang/pull/18296</li>
+<li>[Kernel] @pansicheng hozzáadása a JIT apply_rope_with_cos_sin_cache_inplace-hez a https://github.com/sgl-project/sglang/pull/18155-ben</li>
+<li>hibát dob, ha @glenliu21 hozzáadott_tokenekkel rendelkező adaptert kapott a https://github.com/sgl-project/sglang/pull/18046-ben</li>
+<li>[diffúziós] bravúr: lehetővé teszi a T5 TP csoportjának, hogy újra felhasználja a transzformátor SP csoportját @nono-Sang a https://github.com/sgl-project/sglang/pull/17818-ben</li>
+<li>NixlKVManager optimalizálás a @ovidiusm által a https://github.com/sgl-project/sglang/pull/17654-ben</li>
+<li>Javítsa ki a pelyhes teszt_gyakoriság_büntetés_reduces_word_repetition-t @alisonshao determinisztikus magjaival a https://github.com/sgl-project/sglang/pull/18285-ben</li>
+<li>A Refaktor(qwen3-vl) optimalizálja a pozíciókódolás interpolációját @aaaandychen által a https://github.com/sgl-project/sglang/pull/16781-ben</li>
+<li>[Doc] finomítsa a specifikációk dekódolását a SpecV2/STANDALONE/NGRAM-hoz @alphabetc1 segítségével a https://github.com/sgl-project/sglang/pull/18321-ben</li>
+<li>[Doc] adjon hozzá egy összefoglaló részt a @alphabetc1 által írt specifikációs dekódolási dokumentumhoz a https://github.com/sgl-project/sglang/pull/18323-ben</li>
+<li>[Kernel] GPTQ-Marlin GEMM kernel migrálása JIT-be @celve segítségével a https://github.com/sgl-project/sglang/pull/18067-ben</li>
+<li>javítsa ki az npu bevált gyakorlatát @amote-i által a https://github.com/sgl-project/sglang/pull/18330-ben</li>
+<li>[diffúzió][hot fix] torch.compile grafikontörés javítása, amelyet a torch._dynamo.disable @yingluosanqian a https://github.com/sgl-project/sglang/pull/18336-ben</li>
+<li>A @XucSh által készített hicache jit teszt hozzáadása a https://github.com/sgl-project/sglang/pull/17847-hez</li>
+<li>[diffúziós] javítás: a szövegkódoló modell letöltése képkódolási szakaszban @xiaoyewww által a https://github.com/sgl-project/sglang/pull/18317-ben</li>
+<li>Add hozzá a @shaharmor98 által készített Nemotron 3 Nano teszteket a https://github.com/sgl-project/sglang/pull/18119-hez</li>
+<li>CI-engedély hozzáadása a Shunkangz, dongjiyingdjy, samuellees számára a @Fridge003 által a https://github.com/sgl-project/sglang/pull/18377-ben</li>
+<li>[Dokumentumok] Adja hozzá a Falcon H1, Hunyuan-Large, Qwen3-Omni támogatást, és frissítse a diffúzióhasználatot @pokymono által a https://github.com/sgl-project/sglang/pull/17888-ben</li>
+<li>Adjon hozzá hibrid PD modellt a NIXL csatlakozóhoz @nealvaidya által a https://github.com/sgl-project/sglang/pull/16229-ben</li>
+<li>Egyesítse a stage-c-test-large-4-gpu csomagokat @alisonshao partícionált csomagjaiba a https://github.com/sgl-project/sglang/pull/18325-ben</li>
+<li>Visszaállítja a &quot;[Build] Teljes kernel engedélyezése az aarch64 kerékben&quot; parancsot @Fridge003 által a https://github.com/sgl-project/sglang/pull/18385-ben</li>
+<li>[Qwen3Next] A fused_sigmoid_gating_delta_rule_update_kernel optimalizálása @hlu1 által a https://github.com/sgl-project/sglang/pull/18271-ben</li>
+<li>Az execute_shell_command támogatása az env var támogatáshoz @zhaochenyang20 által a https://github.com/sgl-project/sglang/pull/18390-ben</li>
+<li>[NPU] npu-dokumentum frissítése @Hexq0210 által a https://github.com/sgl-project/sglang/pull/18344-ben</li>
+<li>[Diffúzió] Alkalmazza a fused_norm_scale_shift-et a MOVA-ra a @BBuf által a https://github.com/sgl-project/sglang/pull/18257-ben</li>
+<li>[Doc] Frissítse a CUDA 13 telepítési útmutatóját a zseblámpa első telepítéséhez @mmangkad által a https://github.com/sgl-project/sglang/pull/18404-ben</li>
+<li>Távolítsa el a szükségtelen norm_type argumentumot a GLM-kép ditjeiből @haojin2 által a https://github.com/sgl-project/sglang/pull/18382-ben</li>
+<li>[Dokumentum] Javítsa ki @mmangkad elavult <code>--fp4-gemm-backend</code> dokumentációját a https://github.com/sgl-project/sglang/pull/18350 dokumentumban</li>
+<li>[diffúziós] javítás: tartsa tiszteletben @mickqian dist_timeout beállítását a https://github.com/sgl-project/sglang/pull/18386-ben</li>
+<li>[diffúziós] bravúr: támogatja a videók közvetlenül a szerveren történő mentését, hogy elkerülje a @nono-Sang tenzorátvitelének túlterhelését a https://github.com/sgl-project/sglang/pull/18253-ben</li>
+<li>[Kimi-K2.5] Javítsa ki az NVFP4 Kimi-K2.5 súlyleképezést, és zárja ki @mmangkad listáját a https://github.com/sgl-project/sglang/pull/18370-ben</li>
+<li>[NPU][diffúziós] modell: támogatja a WAN/FLUX/Qwen-Image/Qwen-Image-edit Ascend funkciót @Makcum888e által a https://github.com/sgl-project/sglang/pull/13662-ben</li>
+<li>[Javítás] A háttér-kiválasztás javítása a flashinfer verzió frissítése után a @DarkSharpness által a https://github.com/sgl-project/sglang/pull/18364-ben</li>
+<li>javítás: szinkronizálja a server_args.kv_cache_dtype FP8 KV gyorsítótárat a @zack041 által a https://github.com/sgl-project/sglang/pull/18394-ben</li>
+<li>[diffúziós] bravúr: a @nono-Sang hatékony szekvenciaszilánk támogatása a https://github.com/sgl-project/sglang/pull/18161-ben</li>
+<li>[ModelOpt] Javítsa ki a hibás Qwen3-235B-A22B-Instruct-2507-NVFP4 indítást @vincentz, https://github.com/sgl-project/sglang/pull/18189</li>
+<li>[diffúziós] refaktor: csoportosítsa a komponensbetöltőket a component_loaders/ könyvtárban, készítette @mickqian a https://github.com/sgl-project/sglang/pull/18438-ben</li>
+<li>Javítsa ki a TRT-LLM MLA háttérrendszert a k_scale alkalmazásával a BMM1 BF16 KV gyorsítótárára a @debo3 által a https://github.com/sgl-project/sglang/pull/18396-ben</li>
+<li>[diffúziós] házimunka: a folyamat címének átdolgozása @mickqiantól a https://github.com/sgl-project/sglang/pull/18446-ben</li>
+<li>Adja hozzá a tenzor párhuzamosság támogatását az LFM2 ShortConv rétegekhez @tugot17 által a https://github.com/sgl-project/sglang/pull/17777-ben</li>
+<li>[Kimi-K2.5] A hiányzó <code>quant_config</code> javítása a <code>KimiK25</code>-ben, @mmangkad a https://github.com/sgl-project/sglang/pull/18440-ben</li>
+<li>Frissítse a szerzői információkat a pyproject.toml fájlban @merrymercy által a https://github.com/sgl-project/sglang/pull/18453 fájlban</li>
+<li>[ModelOPT] A Qwen 3 Next Coder NVFP4 támogatása, @vincentzed in https://github.com/sgl-project/sglang/pull/18224</li>
+<li>A Mooncake TE újrafaktorálása megosztott elosztott komponensként @ShangmingCai által a https://github.com/sgl-project/sglang/pull/17810-ben</li>
+<li>[Hibajavítás][PD]Javítsa ki a metadata_buffer_index szivárgást, amikor @ZhengWG megszakította a PD-ben a https://github.com/sgl-project/sglang/pull/17483-ben</li>
+<li>Javítás: javítsa ki a vázlatmodell futtatójának rossz visszatérési értékét a @acelyc111 által a https://github.com/sgl-project/sglang/pull/18105-ben</li>
+<li>javítás: használja a --no-build-isolation parancsot a @harvenstar human-eval telepítéséhez a https://github.com/sgl-project/sglang/pull/18455-ben</li>
+<li>[AMD] Frissítse az aitert a v0.1.10.post2-re @bingxche által a https://github.com/sgl-project/sglang/pull/18423-ben</li>
+<li>[AMD] CI – Az AMD napi képkibocsátásának és telepítésének függőségének javítása a @yctseng0211 által a https://github.com/sgl-project/sglang/pull/18452-ben</li>
+<li>[DLLM] JointThreshold algoritmus hozzáadása a közös M2T és T2T dekódolásához @edwardzjl által a https://github.com/sgl-project/sglang/pull/18171-ben</li>
+<li>Tegye a tömörített tenzoros MoE-k támogatását a figyelmen kívül hagyott rétegek @LHXuuu által a https://github.com/sgl-project/sglang/pull/17828-ben</li>
+<li>A &quot;get_topk_ragged optimalizálása a get k és a k_scale triton kernel egyesítésével&quot; visszaállítása @Fridge003 által a https://github.com/sgl-project/sglang/pull/18471-ben</li>
+<li>Feat: ModelScope támogatás hozzáadása a multimodal_gen modellekhez a @yrk111222 által a https://github.com/sgl-project/sglang/pull/17924-ben</li>
+<li>[diffúziós] házimunka: a tisztátalan leállás és az erőforrásszivárgások javítása @mickqian által a https://github.com/sgl-project/sglang/pull/18477-ben</li>
+<li>[Funkció] Kétirányú figyelem támogatása a Gemma-3 számára, @zzhbrr a https://github.com/sgl-project/sglang/pull/10707-ben</li>
+<li>@klshuster adja át a <code>quantize_config</code>-t <code>_initialize_model</code>-nek a https://github.com/sgl-project/sglang/pull/18273-ben</li>
+<li>Javítsa ki az MMLU benchmarkot az adatok automatikus letöltéséhez, és oldja meg az elérési út problémáját @JustinTong0323 a https://github.com/sgl-project/sglang/pull/18486-ben</li>
+<li>[MODEL] @zju-stu-lizheng támogatásának hozzáadása a Qwen3.5 modellekhez a https://github.com/sgl-project/sglang/pull/18489-ben</li>
+<li>[AMD] amd ci monitor hozzáadása @bingxche által a https://github.com/sgl-project/sglang/pull/17476-ben</li>
+<li>feat(kv-events): Közepes mező hozzáadása a KV eseménytípusokhoz a @ishandhanani által a tárolási szint követéséhez a https://github.com/sgl-project/sglang/pull/18205-ben</li>
+<li>docs: @zack041 modelopt dokumentációjának bővítése és frissítése a https://github.com/sgl-project/sglang/pull/18479-ben</li>
+<li>Add hozzá a cache_config_info mérőszámot. írta: @kartikx itt: https://github.com/sgl-project/sglang/pull/17273</li>
+<li>[HiCache][PP] adjon hozzá tesztesetet a kompatibilitáshoz @stmatengss által a https://github.com/sgl-project/sglang/pull/16395-ben</li>
+<li>Javítsa ki az üresjárati kötegelt előrejelzési dtype-t a v2-es specifikációban @Qiaolin-Yu által a https://github.com/sgl-project/sglang/pull/18379-ben</li>
+<li>Tegye kompatibilissé a bench_one_batch_servert további háttérrendszerekkel a @maocheng23 által a https://github.com/sgl-project/sglang/pull/18512-ben</li>
+<li>[EPD] Adjon hozzá értesítési mechanizmust a szerver leállásának javításához, és adja hozzá az időtúllépési env var-t @liusy58-tól a https://github.com/sgl-project/sglang/pull/18229-ben</li>
+<li>Deepseekv32 kompatibilitás a v5 transzformátorokkal, @JustinTong0323 in https://github.com/sgl-project/sglang/pull/18297</li>
+<li>@JustinTong0323 GlmMoeDsaForCausalLM támogatása a https://github.com/sgl-project/sglang/pull/18521-ben</li>
+<li>[AMD] Az aiter-prebuild bekapcsolása a @yctseng0211 által a https://github.com/sgl-project/sglang/pull/18425-ben</li>
+<li>[HiCache] javítás: A StorageMetricsCollector-t az @alphabetc1 kétszer inicializálta a https://github.com/sgl-project/sglang/pull/18354-ben</li>
+<li>[DLLM] Alapvető dLLM ütemezési stratégia és megvalósítás a @ClawSeven által a https://github.com/sgl-project/sglang/pull/17484-ben</li>
+<li>[diffúziós] bravúr: támogatja a @nono-Sang párhuzamos wan-vae dekódolását a https://github.com/sgl-project/sglang/pull/18179-ben</li>
+<li>[NPU] [CI] Engedélyezze a multimodális NPU CI futtatását, ha csak a multimodal_gen paramétert módosítja a @Makcum888e a https://github.com/sgl-project/sglang/pull/18523-ben</li>
+<li>[diffúziós] javítás: @mickqian fsdp javítása a https://github.com/sgl-project/sglang/pull/18187-ben</li>
+<li>[sgl-kernel] a deepgemm frissítése @BBuf által a https://github.com/sgl-project/sglang/pull/18362-ben</li>
+<li>Az [NPU][docs] javítja a dokumentumokat az Ascend NPU bevált gyakorlata érdekében @husf1130 által a https://github.com/sgl-project/sglang/pull/18360-ben</li>
+<li>[NPU] npu-dokumentum frissítése @Hexq0210 által a https://github.com/sgl-project/sglang/pull/18474-ben</li>
+<li>fix(config): A Mamba állapot dtype beállításának támogatása @zju-stu-lizheng konfigurációs fájlon keresztül a https://github.com/sgl-project/sglang/pull/18532-ben</li>
+<li>[NPU][docs]javítsa ki a hiperhivatkozással kapcsolatos hibát az ascend npu bevált gyakorlata érdekében, @husf1130, https://github.com/sgl-project/sglang/pull/18561</li>
+<li>Visszaállítja a @Fridge003 &quot;[sgl-kernel] upgrade deepgemm&quot; elemét a https://github.com/sgl-project/sglang/pull/18562-ben</li>
+<li>Tilelang ritka fwd dekódolása dsv32 mi355-höz @1am9trash által a https://github.com/sgl-project/sglang/pull/18488-ben</li>
+<li>Javítsa ki a radix gyorsítótár kulcsát, hogy a generált tokeneket több fordulatban (regresszióban) tartalmazza a @ycchen-tw a https://github.com/sgl-project/sglang/pull/16521-ben</li>
+<li>Javítsa ki a rossz előtöltési naplót. írta: @hnyls2002 itt: https://github.com/sgl-project/sglang/pull/18570</li>
+<li>[Doc] Átfogó útmutató: Navigálás a DP, DPA és SMG legjobb gyakorlatai között, @zhaohaidao, https://github.com/sgl-project/sglang/pull/18096</li>
+<li>A @zhaochenyang20 javítja az SMG-útmutatót az RL-kihelyezési rendszerek előnyeivel a https://github.com/sgl-project/sglang/pull/18588-ben</li>
+<li>A gyorsítótár találati arányának hozzáadása a @hnyls2002 által a https://github.com/sgl-project/sglang/pull/18566-ben</li>
+<li>[AMD] Javítsa ki a Janus-Pro összeomlását, és adja hozzá a Kimi-K2.5 éjszakai tesztjét @michaelzhang-ai a https://github.com/sgl-project/sglang/pull/18269-ben</li>
+<li>Hiba javítása a dsv3.2-n, @BourneSun0527, https://github.com/sgl-project/sglang/pull/18553</li>
+<li>Fp8 előretöltő attn kernel integráció @1am9trash által a https://github.com/sgl-project/sglang/pull/18528-ben</li>
+<li>Regisztráljon cp-atten-allgather puffereket symm memóriával a @wangfakang által a https://github.com/sgl-project/sglang/pull/17756-ben</li>
+<li>[NPU] támogatja a skywork-reward-gemma2-2-27B-v0.2 modellt @McZyWu, https://github.com/sgl-project/sglang/pull/16947</li>
+<li>[V3.2] Az alapértelmezett CP token felosztási módszer módosítása <code>--round-robin-split</code>-re @Fridge003 által a https://github.com/sgl-project/sglang/pull/18613-ben</li>
+<li>Támogatás hozzáadása a lora engedélyezéséhez a @vedantjh2 modellek beágyazásával a https://github.com/sgl-project/sglang/pull/17780-ben</li>
+<li>Javítsa ki a dllm előtöltési statisztikáit @ispobock a https://github.com/sgl-project/sglang/pull/18632-ben</li>
+<li>Adja hozzá az LMF2 MoE modellarchitektúrát @tugot17 által a https://github.com/sgl-project/sglang/pull/17997-ben</li>
+<li>Tisztítsa meg a zajos indítási naplóüzeneteket, és refaktorálja a loader.py-t a @merrymercy által a https://github.com/sgl-project/sglang/pull/18531-ben</li>
+<li>[diffúziós] dokumentumok: konszolidálja a diffúziós dokumentációt dokumentumokba @qianyue76 által a https://github.com/sgl-project/sglang/pull/18095-ben</li>
+<li>[PCG] GPT OSS Triton Kernel támogatás a @Oasis-Gittől a https://github.com/sgl-project/sglang/pull/18405-ben</li>
+<li>[Hibajavítás] javítsa ki a PR #18273 által okozott konfigurációs hibát, @1195343015, https://github.com/sgl-project/sglang/pull/18535</li>
+<li>Kerülje a kimi lineáris adatfolyam-szinkronizálást a @vincentzed által a https://github.com/sgl-project/sglang/pull/16186-ben</li>
+<li>CI-engedély hozzáadása a Chen-0210-hez @Chen-0210-től a https://github.com/sgl-project/sglang/pull/18494-ben</li>
+<li>glm5 md, @liupeng374 in https://github.com/sgl-project/sglang/pull/18655</li>
+<li>[diffúziós] javítás: a webui nem tudja megfelelően megjeleníteni a generált videót a @yeahdongcn wan2.2 használatával a https://github.com/sgl-project/sglang/pull/18473-ben</li>
+<li>Soroljon fel további CI-futtatásokat a <code>pr-test</code>-hez @hnyls2002-től a https://github.com/sgl-project/sglang/pull/18650-ben</li>
+<li>A glm5 readme frissítése az npu-n @xiaobaicxy által a https://github.com/sgl-project/sglang/pull/18657-ben</li>
+<li>a <code>/rerun-stage</code> max-párhuzamának javítása @hnyls2002 által a https://github.com/sgl-project/sglang/pull/18658-ben</li>
+<li>A modelopt kvantálási konfiguráció elemzésének frissítése @Edwardf0t1 által a https://github.com/sgl-project/sglang/pull/13919-ben</li>
+<li>[Mamba] A float16 támogatás hozzáadása az SSM gyorsítótár dtype-jához @danielafrimi által a https://github.com/sgl-project/sglang/pull/18444-ben</li>
+<li>Próbálja meg újra kijavítani a manuálisan kiváltott teszt maximális párhuzamosságát. írta: @hnyls2002 itt: https://github.com/sgl-project/sglang/pull/18686</li>
+<li>Frissítse a ci engedélyt @ispobock által a https://github.com/sgl-project/sglang/pull/18693-ben</li>
+<li>[AMD] rocm 7.2 képkiadás, PR-teszt, éjszakai teszt, @yctseng0211, https://github.com/sgl-project/sglang/pull/17799</li>
+<li>[Flashinfer Autotune] Javítsa ki a FlashInfer FP4 MoE automatikus hangolási összeomlását azáltal, hogy eltávolítja a helytelen simítást a hidden_states_scale-en @YAMY1234 a https://github.com/sgl-project/sglang/pull/18500-ben</li>
+<li>[Qwen3_5] Refaktor <code>Qwen3_5ForCausalLMMTP</code> osztály megvalósítása @zju-stu-lizheng által a https://github.com/sgl-project/sglang/pull/18538-ben</li>
+<li>Frissítse a README parancsokat, hogy a https://github.com/sgl-project/sglang/pull/18557-ben a @wplf model-path opciót is tartalmazza</li>
+<li>javítás: a /metrics végpont mindig jelenti a engine_type=&quot;unified&quot;-t PD-bontási módban @2JooYeon által a https://github.com/sgl-project/sglang/pull/18552-ben</li>
+<li>[Z-Image] Cserélje le a TextEncoderConfig-ot a Qwen3TextConfig-re (@rootonchair) a https://github.com/sgl-project/sglang/pull/18560-ben</li>
+<li>[AMD] A ROCm 7.2.0 kiadásának engedélyezése a @akao-amd által a https://github.com/sgl-project/sglang/pull/18698-ben</li>
+<li>[Ascend]A qwen3.5 támogatása, @chenxu214 in https://github.com/sgl-project/sglang/pull/18544</li>
+<li>Az [AMD] alaphelyzetbe állítja az AMD képmegjelenítési idejét, és csökkenti a CI várakozási időt @yctseng0211-gyel a https://github.com/sgl-project/sglang/pull/18707-ben</li>
+<li>[AMD] Javítsa ki a pontossági problémát, amikor TP4 dsv3 modellt futtat az mtp by @1am9trash segítségével a https://github.com/sgl-project/sglang/pull/18607-ben</li>
+<li>Add tool_choice=auto nightly teszteset, @harvenstar, https://github.com/sgl-project/sglang/pull/18302</li>
+<li>A PR-alapú docker és a pypi munkafolyamatok működőképessé tétele a villás PR-hoz @Kangyan-Zhou által a https://github.com/sgl-project/sglang/pull/18720-ben</li>
+<li>Javítsa ki a pelyhes büntetési teszteket magasabb hőmérséklet használatával a hatások összehasonlításához @alisonshao a https://github.com/sgl-project/sglang/pull/18380-ben</li>
+<li>@scottjlee <code>spec_accept_histogram</code> kérésstatisztikájának hozzáadása a https://github.com/sgl-project/sglang/pull/18332-ben</li>
+<li>Refaktor: cserélje le a helyi proto-összeállítást az smg-grpc-proto csomagra a @slin1237 által a https://github.com/sgl-project/sglang/pull/18682-ben</li>
+<li>[BUGFIX] hiba javítása a mamba radix gyorsítótár kezelőjében a server_args fájlban, @yizhang2077, https://github.com/sgl-project/sglang/pull/18723</li>
+<li>Javítsa ki a B200 telepítési problémáját @Kangyan-Zhou, https://github.com/sgl-project/sglang/pull/18725</li>
+<li>Refaktor: a gRPC client konszolidálása megosztott ládafüggőségbe @slin1237 által a https://github.com/sgl-project/sglang/pull/18730-ben</li>
+<li>gyorsítsa fel az sgl-kernel felépítését @BBuf által a https://github.com/sgl-project/sglang/pull/18586-ben</li>
+<li>javítás: képverzió a pypi pr munkafolyamatban, készítette: @dougyster in https://github.com/sgl-project/sglang/pull/18735</li>
+<li>Refaktor: távolítsa el a láda újraexportálási álneveit a lib.rs-ből @slin1237 által a https://github.com/sgl-project/sglang/pull/18737-ben</li>
+<li>Használja újra az inicializált átviteli motort a mooncake boltban, @ShangmingCai, https://github.com/sgl-project/sglang/pull/18460</li>
+<li>Készítsen ROCm7.2 képet @HaiShaw legújabb AITER v0.1.10.post3 segítségével a https://github.com/sgl-project/sglang/pull/18741-ben</li>
+<li>[Diffúzió] [BUG] Javítsa ki a GLM-Image szövegkódoló konfigurációjának @haojin2 általi hiányzó inicializálását a https://github.com/sgl-project/sglang/pull/18704-ben</li>
+<li>Javítsa ki az érvénytelen importálási útvonalakat a glm_image.py fájlban, @alisonshao, https://github.com/sgl-project/sglang/pull/18757</li>
+<li>A @merrymercy által végrehajtott módosítások visszaállítása a weight_utils.py fájlra a https://github.com/sgl-project/sglang/pull/18759-ben</li>
+<li>Feat: támogatja az @alphabetc1 kiadáskeresését a https://github.com/sgl-project/sglang/pull/18450-ben</li>
+<li>A glm5 readme módosítása az npu-n @BourneSun0527 által a https://github.com/sgl-project/sglang/pull/18768-ben</li>
+<li>[AMD] Fix Multimodális Test 1 GPU, @bingxche, https://github.com/sgl-project/sglang/pull/18716</li>
+<li>[diffúzió] Lehetővé teszi a generált képek/videók minőségének módosítását kéréseken keresztül. írta: @IPostYellow itt: https://github.com/sgl-project/sglang/pull/17937</li>
+<li>[BUG] javította a helyi modellbetöltési problémát a multimodális generálási tesztben, @blazingbhavneek, https://github.com/sgl-project/sglang/pull/18687</li>
+<li>[Kernel] JIT rotary_embedding_kernel hozzáadása @pansicheng által a https://github.com/sgl-project/sglang/pull/17934-ben</li>
+<li>[Spec] Időtúllépés előrelépés az ellenőrzés előtt az Eagle v1 szűrő eltérésének kijavításához @hnyls2002, https://github.com/sgl-project/sglang/pull/18760</li>
+<li>[diffúziós] bravúr: a tp támogatása a qwen-image-edit-2511-hez @xiaoyewww, https://github.com/sgl-project/sglang/pull/18619</li>
+<li>@hnyls2002 a várakozási/futási szakaszokhoz tartozó időkorlát env vars átnevezése a https://github.com/sgl-project/sglang/pull/18766-ben</li>
+<li>[Hibajavítás] Figyelmeztetések hozzáadása, ha az NSA indexelő gyorsítótár-indexei nem egyeznek a PD-modulban @ShangmingCai által a https://github.com/sgl-project/sglang/pull/18727-ben</li>
+<li>Támogassa a @ant-yy LingV2_5 modelljét a https://github.com/sgl-project/sglang/pull/18598-ben</li>
+<li>[diffúziós] bravúr: SparseVideoGen2 figyelemfelkeltő háttérrendszer támogatása a @tie-pilot-qxw által a https://github.com/sgl-project/sglang/pull/17507-ben</li>
+<li>[ütemezés] A customized_info streaming visszaküldésének javítása @yinghai által a https://github.com/sgl-project/sglang/pull/18654-ben</li>
+<li>Tisztítsa meg a fel nem használt újrafutási szakaszokat @ispobock által a https://github.com/sgl-project/sglang/pull/18788-ben</li>
+<li>Állítsa be a Mamba gyorsítótár kiosztását az @ispobock segítségével a https://github.com/sgl-project/sglang/pull/18786-ben</li>
+<li>A gsm8k teszt javítása a @ispobock által a https://github.com/sgl-project/sglang/pull/18791-ben</li>
+<li>Hibakeresési napló törlése a Ring modellhez @ispobock által a https://github.com/sgl-project/sglang/pull/18793-ben</li>
+<li>@mattteochen hozzáadta a cuda rendelkezésre állási őrt a https://github.com/sgl-project/sglang/pull/18480-hez</li>
+<li>[diffúziós] refaktor: a redundáns default_dtype és param_dtype paraméterek egyesítése az FSDP betöltőben @mickqian által a https://github.com/sgl-project/sglang/pull/18789-ben</li>
+<li>[diffúziós] javítás: webui task_type ellenőrzés @yeahdongcn által a https://github.com/sgl-project/sglang/pull/18462-ben</li>
+<li>[diffúziós] elírás javítása @triple-mu által a https://github.com/sgl-project/sglang/pull/18790-ben</li>
+<li>[diffúziós] házimunka: kötegelt P2P műveletek használata VAE párhuzamos dekódolásban @mickqian által a https://github.com/sgl-project/sglang/pull/18728-ben</li>
+<li>[Kernel Slimming] A GPTQ-Marlin újracsomagolása a kernelt JIT-be @celve segítségével a https://github.com/sgl-project/sglang/pull/18543-ben</li>
+<li>Refaktor kontextus párhuzamos állapota @dongjiyingdjy által a https://github.com/sgl-project/sglang/pull/17213-ben</li>
+<li>[Hibajavítás] Javítsa ki a mamba slot szivárgását, ha az ütemezés sikertelen radix gyorsítótárral (#15840) @kuafou in https://github.com/sgl-project/sglang/pull/16067</li>
+<li>javítsa ki a duplán szabad kv-gyorsítótárat azoknál a kéréseknél, amelyek már befejeződtek, és amelyeket a @JD-ETH elővásárlása során felszabadítottak a https://github.com/sgl-project/sglang/pull/18694-ben</li>
+<li>Az értesített felhasználó frissítése a post_ci_failures_to_slack.py fájlban @Kangyan-Zhou által a https://github.com/sgl-project/sglang/pull/18817-ben</li>
+<li>[FlashInfer] Bump FlashInfer verzió 0.6.2-ről 0.6.3-re, @mmangkad, https://github.com/sgl-project/sglang/pull/18448</li>
+<li>A teljesítmény-irányítópult frissítése az éjszakai tesztekhez @Kangyan-Zhou által a https://github.com/sgl-project/sglang/pull/18824-ben</li>
+<li>[Perf] refaktor részenkénti cuda gráf támogatása a Qwen3-Nexthez @zminglei által a https://github.com/sgl-project/sglang/pull/17613-ben</li>
+<li>feat: SGLANG_DISTRIBUTED_INIT_METHOD_OVERRIDE env var hozzáadása @YazhiGao által a https://github.com/sgl-project/sglang/pull/18743-ben</li>
+<li>[PD-Disagg] Dupla ingyenes javítás, ha az előre elkészített köteg megszakad. írta: @hnyls2002 itt: https://github.com/sgl-project/sglang/pull/18822</li>
+<li>Add timeout abort kits normál / sas. írta: @hnyls2002 itt: https://github.com/sgl-project/sglang/pull/18815</li>
+<li>[Env] a hicache vars központosítása az environ.py fájlban @alphabetc1 által a https://github.com/sgl-project/sglang/pull/17204 fájlban</li>
+<li>Kezelje a visszavont kérések megszakítását a disagg decode prealloc sorban a @qmzznbxhl által a https://github.com/sgl-project/sglang/pull/18705-ben</li>
+<li>[diffúziós][MUSA] javítás: A MUSA platform törése a PR #13662 miatt, @yeahdongcn, https://github.com/sgl-project/sglang/pull/18456</li>
+<li>A @JD-ETH által a https://github.com/sgl-project/sglang/pull/17610-ben lévő, várakozási sorból kihagyott metaadatok javítása/részleges generálása</li>
+<li>[VLM][LLM] A fused_moe triton kernel tma optimalizálása @yuan-luo által a https://github.com/sgl-project/sglang/pull/18782-ben</li>
+<li>[AMD] Az sgl-model-gateway összeépítési hibáinak javítása a ROCm Docker-ben, @bingxche kiadása a https://github.com/sgl-project/sglang/pull/18836-ben</li>
+<li>Kernel: optimalizálja a metaadatok dekódolását az NSA multi-spec háttérrendszerében @Johnsonms egyesített kerneleivel a https://github.com/sgl-project/sglang/pull/17554-ben</li>
+<li>A dsv32 encode_messages javítása a @whybeyoung által a https://github.com/sgl-project/sglang/pull/18126-ben</li>
+<li>Adjon hozzá ci-tesztet a gyűrűmodellhez @ispobocktól a https://github.com/sgl-project/sglang/pull/18829-ben</li>
+<li>Feat: A <code>mrope_section</code> támogatása a <code>rope_type: &quot;yarn&quot;</code>-vel, @raayandhar a https://github.com/sgl-project/sglang/pull/13313-ben</li>
+<li>Az SGLANG_ENABLE_SPEC_V2 engedélyezése @Kangyan-Zhou éjszakai spekulatív dekódolási tesztjéhez a https://github.com/sgl-project/sglang/pull/18719-ben</li>
+<li>[kernel karcsúsítás] A fast_hadamard_transform áthelyezése jit_kernelre @BBuf által a https://github.com/sgl-project/sglang/pull/18475-ben</li>
+<li>[Diffúziós] opt vae dekódolás a <code>channels_last_3d</code>-vel, @BBuf a https://github.com/sgl-project/sglang/pull/18540-ben</li>
+<li>CI-engedélyek hozzáadása @mmangkadtól a https://github.com/sgl-project/sglang/pull/18847-ben</li>
+<li>A DeepSeek-V3.2-AWQ modellbetöltésének javítása a @bingps által a https://github.com/sgl-project/sglang/pull/16907-ben</li>
+<li>[Doc] Konvertálja a spekulatív dekódoló jegyzetfüzetet markdow-ra @alphabetc1 segítségével a https://github.com/sgl-project/sglang/pull/18395-ben</li>
+<li>Modell: Támogassa az IBM Granitet (Dense/Mamba + MoE), készítette: @blazingbhavneek in https://github.com/sgl-project/sglang/pull/18040</li>
+<li>[FIX] Korrekt JIT kernel-összeállítás az elavult illesztőprogram-metaadatokkal rendelkező újabb GPU-kon. írta: @muse-coder itt: https://github.com/sgl-project/sglang/pull/18496</li>
+<li>[AMD] Fix/qwen3 5 amd rope cutedsl tartalék, @andyluo7 in https://github.com/sgl-project/sglang/pull/18753</li>
+<li>[Perf] Tune MiniMax M2 olvasztott moe kernel H100 GPU-n @zhendonghua, https://github.com/sgl-project/sglang/pull/18851</li>
+<li>perf: add hozzá a minimax-2.5 fused_moe tuning konfigurációt a h20-hoz @zhangxiaolei123456 a https://github.com/sgl-project/sglang/pull/18833-ben</li>
+<li>[diffúzió]: A torch.compile engedélyezése az UlyssesAttention számára @Ratish1 által a https://github.com/sgl-project/sglang/pull/18840-ben</li>
+<li>Javítsa ki a kimi2.5 hibáját, amikor a dp2 tp4 @haowen-han a https://github.com/sgl-project/sglang/pull/18604-ben</li>
+<li>A kihúzási dömper és az előtöltési késleltető teszteli a gyakori alkalmazásokat @fzyzcjy által a https://github.com/sgl-project/sglang/pull/18857-ben</li>
+<li>Adja hozzá a hiányzó dömperteszteket @fzyzcjy által a https://github.com/sgl-project/sglang/pull/18859-ben</li>
+<li>[AMD] Az 1-GPU éjszakai teszthibáinak és a bench_serving regressziójának javítása @michaelzhang-ai által a https://github.com/sgl-project/sglang/pull/18761-ben</li>
+<li>[diffúziós] quant: svdquant és nunchaku támogatás hozzáadása @mickqiantól a https://github.com/sgl-project/sglang/pull/18549-ben</li>
+<li>@chenxu214 által az npu.docker fájl módosítása a https://github.com/sgl-project/sglang/pull/18835 fájlban</li>
+<li>[diffúzió]: A @Ratish1 javítja a rétegenkénti tehermentesítő puffer újrafelhasználását és a megosztott tárolás kezelését a https://github.com/sgl-project/sglang/pull/18611-ben.</li>
+<li>jellemző: build commit hozzáadása az sgl kernel munkafolyamatához @dougyster a https://github.com/sgl-project/sglang/pull/18853-ben</li>
+<li>Engedélyezze a DeepGemm gyors bemelegítést a CI-ben, hogy megakadályozza a hideggyorsítótár időtúllépéseit @alisonshao a https://github.com/sgl-project/sglang/pull/18823-ben</li>
+<li>Frissítse a véglegesítés előtti konfigurációt @SoluMilken által a https://github.com/sgl-project/sglang/pull/18860-ben</li>
+<li>Javítás: frissítse a Blackwell napló-/hibaüzeneteit, hogy a https://github.com/sgl-project/sglang/pull/18751 tartalmazza az SM12x-et @blake-snc</li>
+<li>javítás: az SM110 (Jetson AGX Thor) hozzáadása a Blackwell képességellenőrzéséhez @WiwilZ által a https://github.com/sgl-project/sglang/pull/18787-ben</li>
+<li>teszt: teszt hozzáadása a Modelopt FP8-hoz az SM90-en, @zack041, https://github.com/sgl-project/sglang/pull/18463</li>
+<li>@tom-zju fix_get_quant_method_in_fused_moe_condition, https://github.com/sgl-project/sglang/pull/18459</li>
+<li>Használja az efemer nccl portot a get_free_port() segítségével @chanhtól a https://github.com/sgl-project/sglang/pull/18009-ben</li>
+<li>Feat: a konzisztens_hashing házirend feltárása a Python útválasztóban CLI args, @bledden in https://github.com/sgl-project/sglang/pull/17972</li>
+<li>A @akhilg-nv által a bench_serving profilkészítő beállításai javítása a https://github.com/sgl-project/sglang/pull/16991-ben</li>
+<li>Javítsa ki a libnuma.so fájlt, amely nem lép ki @QiuMike által a https://github.com/sgl-project/sglang/pull/15355-ben</li>
+<li>fix(sgl-kernel): támogatja a CUDA 13 futásidejű előtöltését a DGX Sparkhoz @blake-snc a https://github.com/sgl-project/sglang/pull/18747-ben</li>
+<li>fix(sgl-kernel): &gt;= 120 használata az SM12x CUDA kernel küldéséhez @blake-snc által a https://github.com/sgl-project/sglang/pull/18750-ben</li>
+<li>Az ascend_npu_qwen3_5_examples.md létrehozása @chenxu214 által a https://github.com/sgl-project/sglang/pull/18864-ben</li>
+<li>Az ascend_npu_support.rst frissítése @chenxu214 által a https://github.com/sgl-project/sglang/pull/18868-ben</li>
+<li>Claude képességek hozzáadása az sgl-kernelhez és a jit-kernelhez @BBuf által a https://github.com/sgl-project/sglang/pull/18855-ben</li>
+<li>Nsa trtllm mla ritka fp8 támogatás a Deepseek v3.2 NVFP4 segítségével, @rainj-me, https://github.com/sgl-project/sglang/pull/18389</li>
+<li>javítás: éjszakai whl fejlesztői dátum utótagja @dougyster a https://github.com/sgl-project/sglang/pull/18873-ben</li>
+<li>[VLM] Az Ernie4.5-VL forgó beágyazás optimalizálása olvasztott triton kernellel a @yuan-luo által a https://github.com/sgl-project/sglang/pull/18856-ben</li>
+<li>[diffúziós] javítás: kerülje a kimenet mentését @mickqian bemelegítési kéréseihez a https://github.com/sgl-project/sglang/pull/18867-ben</li>
+<li>[diffúziós] refactor: refaktor server_args beállítja és érvényesíti a logikákat @mickqian a https://github.com/sgl-project/sglang/pull/18863-ben</li>
+<li>[Különbség]: támogatja az SGLANG_TORCH_PROFILER_DIR környezeti változót @Johnsonms profilozó naplókönyvtárához a https://github.com/sgl-project/sglang/pull/18454-ben</li>
+<li>[AMD] MORI-EP kernel típusú kapcsoló, @Duyi-Wang, https://github.com/sgl-project/sglang/pull/18437</li>
+<li>Fordítsa meg a dömpert az alapértelmezett letiltáshoz, és a környezetkezelést @fzyzcjy visszaállítja a https://github.com/sgl-project/sglang/pull/18878-ben</li>
+<li>Módosítsa a dump kimeneti formátumát dict értékre és metaadatokra @fzyzcjy által a https://github.com/sgl-project/sglang/pull/18879-ben</li>
+<li>Gyűjtse össze a felső szintű metaadatokat a @fzyzcjy kimenetének kiíratásához a https://github.com/sgl-project/sglang/pull/18880-ben</li>
+<li>Támogatja a dömping gradienseket, paramétereket, lusta értékeket @fzyzcjy a https://github.com/sgl-project/sglang/pull/18881-ben</li>
+<li>javítás: a docker képalkotási folyamat egyesítése, @dougyster a https://github.com/sgl-project/sglang/pull/18814-ben</li>
+<li>javítás: teljesítménynaplózás hozzáadása az éjszakai terjesztéshez @dougyster által a https://github.com/sgl-project/sglang/pull/18023-ben</li>
+<li>Javítsa ki a test_lora_qwen3 éjszakai hibát: cserélje ki az adaptert a @alisonshao által hozzáadott_tokenekre a https://github.com/sgl-project/sglang/pull/18884-ben</li>
+<li>Az ascend_npu_qwen3_5_examples.md frissítése @realray808 által a https://github.com/sgl-project/sglang/pull/18888-ben</li>
+<li>[Diffúzió] Javítsa ki a LoRA súlyú pillanatkép aliasing-jét a @ChangyiYang által a https://github.com/sgl-project/sglang/pull/18883 fájlban lévő egyesítés megszüntetésekor</li>
+<li>Javítsa ki a GLM-4V processzor regisztrációját, ha a glm_ocr nem érhető el @alisonshao által a https://github.com/sgl-project/sglang/pull/18885-ben</li>
+<li>[JIT kernel] hd=512,1024 a JIT QK normában (cta alapú), @vincentzed, https://github.com/sgl-project/sglang/pull/17515</li>
+<li>[diffúziós] naplózás: a csúcs vram naplózás javítása @mickqian által a https://github.com/sgl-project/sglang/pull/18865-ben</li>
+<li>A „[diffúzió] visszaállítása: Javítsa a rétegenkénti tehermentesítő puffer újrafelhasználását és a megosztott tárolás kezelését” @mickqian a https://github.com/sgl-project/sglang/pull/18866-ben</li>
+<li>[Modell] Adja hozzá a Qwen3ForRewardModel-t, és javítsa ki a Qwen3ForSequenceClassification-t @shvmjndl által a https://github.com/sgl-project/sglang/pull/17992-ben</li>
+<li>[Perf] ~9,5x gyorsabb Blackwell MXFP4 MoE súlybetöltés @mmangkad által https://github.com/sgl-project/sglang/pull/18858-ben</li>
+<li>[diffúzió][Wan]: a @Ratish1 által a keresztfigyelésre alkalmazott ritka figyelmű háttérrendszerek javítása a https://github.com/sgl-project/sglang/pull/17596-ben</li>
+<li>Refaktorálja a FAKE átviteli háttérrendszert, és távolítsa el a --disaggregation-decode-enable-fake-auto paramétert @Estrella-xx által a https://github.com/sgl-project/sglang/pull/18345-ben</li>
+<li>[2/N] Kvantálási Refaktor: Tömörített tenzoros MoE sémák, @TamirBaydasov, https://github.com/sgl-project/sglang/pull/17503</li>
+<li>Javítsa meg a modelopt FP8 súlyok létrehozását @danielafrimi által a https://github.com/sgl-project/sglang/pull/18447-ben</li>
+<li>@FrankMinions GLM-5 olvadó megosztott szakértő javítása a https://github.com/sgl-project/sglang/pull/18804-ben</li>
+<li>[diffúzió]: Javítsa ki az ütemező összeomlását a ZMQ üzeneteknél váratlan képkockaszámlálás esetén @Ratish1 által a https://github.com/sgl-project/sglang/pull/17890-ben</li>
+<li>A Qwen2Model._update_causal_mask for transzformátorokhoz igazítása==4.57.1, @pansicheng in https://github.com/sgl-project/sglang/pull/18774</li>
+<li>[diffúziós] operátor: egyesítse a forgó beágyazás impl-jét @triple-mu-val a https://github.com/sgl-project/sglang/pull/18164-ben</li>
+<li>[egyéb] metaadatmező hozzáadása az UpdateWeightFromDiskReqInput-hoz @happierpig, https://github.com/sgl-project/sglang/pull/18821</li>
+<li>Hagyja ki a töredezett test_tool_choice_required_non_streaminget a Mistral-hoz @alisonshao in https://github.com/sgl-project/sglang/pull/18889</li>
+<li>[AMD] Javítsa ki a RotaryEmbedding összeomlását az AMD/ROCm-en (regresszió a #17934-ből) @michaelzhang-ai, https://github.com/sgl-project/sglang/pull/18903</li>
+<li>A [TBO] javított cuda gráfot időnként letiltja @billishyahao a https://github.com/sgl-project/sglang/pull/18320-ben</li>
+<li>[Diffúzió] [NPU] [Dokumentum] NPU-dokumentáció hozzáadása a szglang-diffúzióhoz @Makcum888e a https://github.com/sgl-project/sglang/pull/18894-ben</li>
+<li>Visszaállítja @HaiShaw &quot;[AMD] Fix RotaryEmbedding összeomlást az AMD/ROCm-en (regresszió a #17934-ből)&quot; a https://github.com/sgl-project/sglang/pull/18922-ben</li>
+<li>[diffúzió]: a ritka videó gen 2 háttérrendszer javítása, amelyet @Ratish1 alkalmaz a keresztfigyelésre a https://github.com/sgl-project/sglang/pull/18900-ben</li>
+<li>[Diffúzió] Javítsa ki a modellnév megszerzését, ha a modell helyi elérési útja &quot;/&quot;-vel végződik, @Makcum888e a https://github.com/sgl-project/sglang/pull/18918-ben</li>
+<li>A ROCm az sgl-kernel rotary_embedding-jét használja @HaiShaw-tól a https://github.com/sgl-project/sglang/pull/18920-ben</li>
+<li>[Diffúzió] [NPU] A @Makcum888e által futtatott CI javítása a https://github.com/sgl-project/sglang/pull/18921-ben</li>
+<li>A &quot;[diffúzió] operátor visszaállítása: unify rotary embedding impl&quot; @mickqian in https://github.com/sgl-project/sglang/pull/18929</li>
+<li>[PCG] támogatja a darabonkénti cuda gráfot @zminglei kimi-lineáris modelljéhez a https://github.com/sgl-project/sglang/pull/18849-ben</li>
+<li>[diffúzió]: MOVA torch.compile opt by @triple-mu in https://github.com/sgl-project/sglang/pull/18914</li>
+<li>[gRPC] A kontextus-párhuzamos faktor által megszakított ütemező indításának javítása a @slin1237 által a https://github.com/sgl-project/sglang/pull/18933-ben</li>
+<li>A [diffúziós] kód tulajdonosának frissítése a @ping1jing2 által a https://github.com/sgl-project/sglang/pull/18495-ben</li>
+<li>[3/N] Kvantálási faktor: ModelSlim MoE-sémák, @TamirBaydasov, https://github.com/sgl-project/sglang/pull/17993</li>
+<li>fix(glm-image): single-GPU T5 konfiguráció + SP támogatás a 4D látensekhez (#18… @Nickcp39 in https://github.com/sgl-project/sglang/pull/18739</li>
+<li>A @Qiaolin-Yu által generált-megosztott előtagú bench_serving javítása a https://github.com/sgl-project/sglang/pull/18769-ben</li>
+<li>A benchmark_sglang_fused_moe_triton.py javítása @satyamk7054 által a https://github.com/sgl-project/sglang/pull/18940-ben</li>
+<li>az előtöltési metrikák naplózásának tisztítása a dp-attn mérőszámok javításához @Ratish1 által a https://github.com/sgl-project/sglang/pull/18778-ben</li>
+<li>Feat: Cuda core dump CI warpper hozzáadása a @hnyls2002-től a https://github.com/sgl-project/sglang/pull/18909-ben</li>
+<li>Refaktor mintavevő: Használjon jobb hash függvényt a determinisztikus mintavételhez és a probs/logprobs/logits mintavételi útvonalak egyértelmű elosztását a @merrymercy a https://github.com/sgl-project/sglang/pull/18915-ben</li>
+<li>Javítsa ki az eval teszteket, amelyek nem rögzítik a szerverindítási hibákat @alisonshao a https://github.com/sgl-project/sglang/pull/18886-ben</li>
+<li>A prioritási paraméter megjelenítése az Engine.generate() és Engine.async_generate() paraméterekben @PeaBrane által a https://github.com/sgl-project/sglang/pull/18944-ben</li>
+<li>Feat: [Qwen3.5] Támogatja a blokkonkénti FP8 kvantálást és modelladaptációt @zju-stu-lizheng által a https://github.com/sgl-project/sglang/pull/18926-ben</li>
+<li>A @hnyls2002 által készített &quot;generált-megosztott-előtagú bench_serving javítása&quot; visszaállítása a https://github.com/sgl-project/sglang/pull/18956-ben</li>
+<li>Feat: nsa és swa disagg támogatás hozzáadása nixl-lel, @nealvaidya a https://github.com/sgl-project/sglang/pull/18939-ben</li>
+<li>[feat] Adja hozzá a return_routed_experts paramétert az async_generate paraméterhez a paritás érdekében az @Aphoh által generált paraméterrel a https://github.com/sgl-project/sglang/pull/18508-ben</li>
+<li>[Refactor] Javítsa ki a tesztet és tisztítsa meg a hicache kódot a @DarkSharpness segítségével a https://github.com/sgl-project/sglang/pull/18555-ben</li>
+<li>[diffúziós] refaktor: egységesítse a SamplingParams konstrukciót és javítsa a DiffGenerator visszatérési típusokat @mickqian által a https://github.com/sgl-project/sglang/pull/18928-ben</li>
+<li>Az érvelő modellek javítják a @HaiShaw dokumentumait a https://github.com/sgl-project/sglang/pull/18963-ben</li>
+<li>Távolítsa el a nem használt gyors-hadamard-transzformációs PyTorch-kiterjesztési forrásokat @BBuf által a https://github.com/sgl-project/sglang/pull/18927-ben</li>
+<li>[Apró javítás] Szuper apró javítás mul_add naiv előrevezető hiba, @BBuf a https://github.com/sgl-project/sglang/pull/18964-ben</li>
+<li>Engedélyezze a fa3 PDL-t a @Qiaolin-Yu megfelelő jelzőivel való fordításával a https://github.com/sgl-project/sglang/pull/18756-ben</li>
+<li>[AMD] ROCm7.2: /sgl-workspace/aiter hozzáadása a PYTHONPATH-hoz @HaiShaw által a https://github.com/sgl-project/sglang/pull/18972-ben</li>
+<li>[BUG] Refaktor feladatmegoldási logika a benchmark funkcióban a @zijiexia által a https://github.com/sgl-project/sglang/pull/18948 multimodális generálásához</li>
+<li>DP ViT támogatás hozzáadása a Kimi K2.5-höz @yhyang201-től a https://github.com/sgl-project/sglang/pull/18689-ben</li>
+<li>[Javítás] Adja hozzá a lora tied lm fejtámaszt (Qwen2.5, Gemma stb. modellhez) @yushengsu-thu a https://github.com/sgl-project/sglang/pull/18634-ben</li>
+<li>[4/N] Kvantálási Refaktor: Quark MoE sémák @TamirBaydasov, https://github.com/sgl-project/sglang/pull/18252</li>
+<li>[Funkció] Az update_weights_from_disk implementálása az SGLang-D-hez (Diffusion … by @dreamyang-liu in https://github.com/sgl-project/sglang/pull/18306</li>
+<li>[Dokumentum] <code>flashinfer_deepgemm</code> hozzáadása a <code>--fp8-gemm-backend</code> fájlhoz @mmangkad készítette: https://github.com/sgl-project/sglang/pull/18982</li>
+<li>Javítsa ki a széteső Qwen3-Next KL eltérésteszteket úgy, hogy visszaállítja a mamba slot kiadását @alisonshao által a https://github.com/sgl-project/sglang/pull/18910-ben</li>
+<li>[AMD] Mi35x dsv32 mtp javítás éjszaka, @bingxche, https://github.com/sgl-project/sglang/pull/18978</li>
+<li>Kötegelt nulla másolat hozzáadása a NIXL háttérrendszerhez @hxieustc által a https://github.com/sgl-project/sglang/pull/18850-ben</li>
+<li>[Qwen3.5] Az nvfp4 ellenőrzőpont engedélyezése @hlu1 által a https://github.com/sgl-project/sglang/pull/18937-ben</li>
+<li>Javítsa ki a @Oasis-Git PCG MoE hibáját a https://github.com/sgl-project/sglang/pull/17739-ben</li>
+<li>Feat/add fi szelektív állapotfrissítési kernelhívás @shaharmor98 által a https://github.com/sgl-project/sglang/pull/18070-ben</li>
+<li>[RadixTree][4/N Refactor]: A available_and_evictable_str áthelyezése az egyes radix gyorsítótár osztályokba @pansicheng által a https://github.com/sgl-project/sglang/pull/17852-ben</li>
+<li>[Diffúzió] Refaktor diffúziós triton kernelek, @BBuf, https://github.com/sgl-project/sglang/pull/18966</li>
+<li>[Javítás] Javítja a párhuzamos végrehajtóban használt rangot, ha az enable_cfg_parallel hamis a @Prozac614 által a https://github.com/sgl-project/sglang/pull/18975-ben</li>
+<li>[Diffúzió] [NPU] Profiler engedélyezése az NPU-n a @Makcum888e által a https://github.com/sgl-project/sglang/pull/17807-ben</li>
+<li>A lora kérés érvényesítésének áthelyezése a tokenizer_managerbe a szerverről @satyamk7054 által a https://github.com/sgl-project/sglang/pull/18962-ben</li>
+<li>[diffúziós] házimunka: a memóriahasználat javítása a fogyasztói szintű GPU-n @mickqian által a https://github.com/sgl-project/sglang/pull/18997-ben</li>
+<li>[diffúzió] CI: a bemelegítés engedélyezése alapértelmezettként @mickqian által a https://github.com/sgl-project/sglang/pull/19010-ben</li>
+<li>SDAR modell támogatás hozzáadása a @chengshuang18 által a https://github.com/sgl-project/sglang/pull/18318-ben</li>
+<li>[spec v2] Javítsa ki @hnyls2002 jövőbeli indexeinek torch gc-jét a https://github.com/sgl-project/sglang/pull/18958-ben</li>
+<li>@ch-wan &quot;SDAR modell támogatás hozzáadása&quot; visszaállítása a https://github.com/sgl-project/sglang/pull/19032-ben</li>
+<li>Regisztráljon tenzorokat szimmetrikus memóriával a qwen számára az @nvcastet által a https://github.com/sgl-project/sglang/pull/18643-ben</li>
+<li>Javítsa ki a hosszú prompt KV-kiosztást úgy, hogy vissza kell térnie a natív API-re, amikor a Triton tenzorhatárt @ch-wan túllépi a https://github.com/sgl-project/sglang/pull/18250-ben</li>
+<li>Javítsa ki a flashinfer autotune-t, hogy csak a run_once() tördelése legyen a @ch-wan által a https://github.com/sgl-project/sglang/pull/19004-ben</li>
+<li>Támogatja a dömperben lévő korábbi szemétlerakások megtisztítását @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19013-ben</li>
+<li>Tipp a felhasználóknak, ha helytelenül hajtják végre részleges rangokkal a dömperben @fzyzcjy a https://github.com/sgl-project/sglang/pull/19014-ben</li>
+<li>Támogatja a rögzített dump kimenetet és a konzol kimeneti vezérlését a dömperben a @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19017-ben</li>
+<li>Támogatja a dömperben lévő címkék szűrését a @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19018-ben</li>
+<li>Javítsa a konfigurálást és az env elemzést a dömperben @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19034-ben</li>
+<li>A dumper HTTP-végpontjainak visszaállításának és javításának támogatása a @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19046-ben</li>
+<li>Támogatja az SGLang port használatát a dömperben a @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19038-ben</li>
+<li>A @chengshuang18 funkció/sdar támogatása a https://github.com/sgl-project/sglang/pull/19044-ben</li>
+<li>[Javítás [Qwen3.5] A max_mamba_cache_size átadása a mamba poolnak a bontási dekódolási útvonalon @YAMY1234 által a https://github.com/sgl-project/sglang/pull/19002-ben</li>
+<li>[AMD] Cserélje ki az msgpack-et msgspec-re a MORI-IO-ban, @Duyi-Wang, https://github.com/sgl-project/sglang/pull/19007</li>
+<li>Javítsa ki a szöszöket a főoldalon @ch-wan által a https://github.com/sgl-project/sglang/pull/19052-ben</li>
+<li>jellemző: docker javítási munkafolyamat, @dougyster in https://github.com/sgl-project/sglang/pull/19025</li>
+<li>Javítsa ki a szöszöket a főoldalon @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19054-ben</li>
+<li>[diffúziós] naplózás: naplózza a rendelkezésre álló mem, amikor minden szakasz elindul a hibakeresési szinten @mickqian által a https://github.com/sgl-project/sglang/pull/18998-ben</li>
+<li>[jit kernel] A @yuan-luo per_token_group_quant_8bit jit kernel támogatása a https://github.com/sgl-project/sglang/pull/18905-ben</li>
+<li>[diffúziós] bravúr: támogatja a nunchaku-t a Z-Image-Turbo és a flux.1 (int4) számára, készítette @mickqian in https://github.com/sgl-project/sglang/pull/18959</li>
+<li>Javítsa ki az NSA FP8 KV gyorsítótár elérési útját a mind-trtllm MHA one-shothoz, @mmangkad a https://github.com/sgl-project/sglang/pull/18931-ben</li>
+<li>[Javítás] NE hagyja ki a save_kv_cache dllm-hez a @DarkSharpness által a https://github.com/sgl-project/sglang/pull/19020-ben</li>
+<li>[Javítás] Futtassa a FlashInfer automatikus hangolását nem alapértelmezett adatfolyamon az NCCL 2.29+ kompatibilitás érdekében @nvcastet a https://github.com/sgl-project/sglang/pull/18987-ben</li>
+<li>Javítsa ki a beállítás_num_token_non_padded_for_attn_tp visszatérő CPU tenzorát @ch-wan által a https://github.com/sgl-project/sglang/pull/19051-ben</li>
+<li>Az [AMD] két köteg átfedését támogatja a mori ep-hez, @billishyahao, https://github.com/sgl-project/sglang/pull/17953</li>
+<li>[feat] feat: swa támogatása trtllm_mha-ban @LuYanFCP által a https://github.com/sgl-project/sglang/pull/18970-ben</li>
+<li>Adjon hozzá generált-megosztott előtagú adatkészletet a bench_one_batch-hez @Qiaolin-Yu, https://github.com/sgl-project/sglang/pull/18986</li>
+<li>A [GPT-OSS] támogatja az fp8 online kvantálást a gpt-oss bf16-hoz @zminglei, https://github.com/sgl-project/sglang/pull/18988</li>
+<li>Refaktor gráf bemeneti puffereket @ch-wan a https://github.com/sgl-project/sglang/pull/18991-ben</li>
+<li>[DSv32] MTP- és CP-kompatibilitás javítása @vladnosiv által a https://github.com/sgl-project/sglang/pull/19062-ben</li>
+<li>Az @nvcastet által a https://github.com/sgl-project/sglang/pull/19082-ben található Symm Mem előzetes kiosztásának hibájának javítása</li>
+<li>Távolítsa el a dllm-hibát és a diffúziós dokumentumot a basic_useage-ből @zhaochenyang20, https://github.com/sgl-project/sglang/pull/19105</li>
+<li>[Kvantálás] Támogatja a config.json quantization_config formátumot, javítsa az exclude_modules egyezést, és javítsa ki a Nemotron KV gyorsítótár léptékbetöltését @danielafrimi, https://github.com/sgl-project/sglang/pull/18546</li>
+<li>[diffúziós] refaktor: csökkenti a redundanciát és javítja a api fokozatot @mickqiantól a https://github.com/sgl-project/sglang/pull/19060-ben</li>
+<li>[FEAT] Anthropic-kompatibilis API végpont hozzáadása @ JustinTong0323 által a https://github.com/sgl-project/sglang/pull/18630-ben</li>
+<li>[diffúziós] bravúr: támogatja a komponens elérési útjának átadását szerver args-en keresztül, @mickqian in https://github.com/sgl-project/sglang/pull/19108</li>
+<li>[Funkció] átírja a kötél kernelét; távolítsa el a flashinfer-függőségeket a @DarkSharpness segítségével a https://github.com/sgl-project/sglang/pull/18844-ben</li>
+<li>[Diffúzió] Regenerálja és tisztítsa meg a diffúziós forgó beágyazást a @BBuf által a https://github.com/sgl-project/sglang/pull/19064-ben</li>
+<li>Javítsa ki az eszközkezelést az OpenAIServingChat alkalmazásban, @JustinTong0323, https://github.com/sgl-project/sglang/pull/18996</li>
+<li>Javítsa ki a KimiK2Detector regex mintákat a re.DOTALL segítségével, @JustinTong0323, https://github.com/sgl-project/sglang/pull/19120</li>
+<li>Az [sgl] nézet túl sokáig tárolhatja a memóriát, ezért a @bixue2010 nagy memóriát vezetett be a https://github.com/sgl-project/sglang/pull/19109-ben</li>
+<li>[FlashInfer] Váltsa a FlashInfer allreduce fúziót egyesített API-re @mmangkad in https://github.com/sgl-project/sglang/pull/18341</li>
+<li>[Refactor] Benchmark 1. fázis: segédprogramok és adatkészletek kinyerése a bench_servingből @Ratish1 által a https://github.com/sgl-project/sglang/pull/19077-ben</li>
+<li>[Benchmark] Újraexportálás eltávolítása a bench_serving.py fájlból @hnyls2002 által, https://github.com/sgl-project/sglang/pull/19130</li>
+<li>@hnyls2002 &quot;[jit kernel] támogatás per_token_group_quant_8bit jit kernel&quot; visszaállítása a https://github.com/sgl-project/sglang/pull/19131-ben</li>
+<li>Javítsa ki a dev Docker build OOM-t ARM64 cu13-on úgy, hogy hozzáadja a docker rendszerszilvát @Kangyan-Zhou a https://github.com/sgl-project/sglang/pull/18947-ben</li>
+<li>[Javítás] Az int32 túlcsordulás gyorsjavítása a Mooncakes send_kvcache_slice-jében, @YAMY1234, https://github.com/sgl-project/sglang/pull/19076</li>
+<li>[diffúzió] Az FP8 lineáris adaptálása az sgld funkcióhoz (Rebase) a @fy1214 által a https://github.com/sgl-project/sglang/pull/17023-ben</li>
+<li>[BUG] [DLLM] Hiányzó max_running_requests érték @blazingbhavneek által a https://github.com/sgl-project/sglang/pull/18740-ben</li>
+<li>Javítsa ki a spec v2+dp figyelmet az nsa backendben a @Qiaolin-Yu által a https://github.com/sgl-project/sglang/pull/19134-ben</li>
+<li>[Qwen3-Next] A fused_qkvzba_split_reshape_cat engedélyezése a @YAMY1234 általi előtöltéshez is a https://github.com/sgl-project/sglang/pull/18917-ben</li>
+<li>[PD] A bootstrap_room metaadatok dtype módosítása int64-ről uint64-re @ShangmingCai által a https://github.com/sgl-project/sglang/pull/19141-ben</li>
+<li>Refaktor dömper és változtatás on_forward_pass_start API, @fzyzcjy in https://github.com/sgl-project/sglang/pull/19065</li>
+<li>Támogatja a nem tolakodó dömpinget a dömperben a @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19068-ben</li>
+<li>Támogatja a részleges, nem tolakodó dump engedélyezését a dömperben @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19069-ben</li>
+<li>A szövegkörnyezet automatikus megjegyzése a dömperben, @fzyzcjy, https://github.com/sgl-project/sglang/pull/19071</li>
+<li>A keretrendszer bővítményeinek kibontása a dumperben @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19072-ben</li>
+<li>Javítsa a horgos mechanizmust a dömperben a @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19073-ben</li>
+<li>Konfigurálja és hívja a dömpert a fő SGLang logikában @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19093-ben</li>
+<li>Támogatja a több helyű dömpert, az exp cleanup nevű, argparse konfigurációt @fzyzcjy készítette a https://github.com/sgl-project/sglang/pull/19094-ben</li>
+<li>A visszaállítás, állapotok, http javítása a dömperben @fzyzcjy által a https://github.com/sgl-project/sglang/pull/19095-ben</li>
+<li>Javítsa ki a helytelenül nagy méretű fájlt, és kezelje a nem tolakodó horog-visszaállítást a dömperben, @fzyzcjy a https://github.com/sgl-project/sglang/pull/19124-ben</li>
+<li>[DSv32] [GLM5] A modell minőségének javítása az FP32 precizitásvesztés elkerülésével a <code>weights_proj</code>-ben, @zianglih a https://github.com/sgl-project/sglang/pull/19041-ben</li>
+<li>Támogatja a kwargs és a megatron mag tenzor elemzését a dömperben, @fzyzcjy a https://github.com/sgl-project/sglang/pull/19138-ben</li>
+<li>[diffúziós] házimunka: kisebb takarítások @mickqian által a https://github.com/sgl-project/sglang/pull/19123-ben</li>
+<li>[diffúzió] CI: lazítsa meg a tökéletes ellenőrzési küszöböt @mickqian által a https://github.com/sgl-project/sglang/pull/19154-ben</li>
+<li>Javítsa ki a @talorabr egyidejű írása miatt sérült JSONL metrikafájlt a https://github.com/sgl-project/sglang/pull/19011-ben</li>
+<li>[diffúziós] refaktor: a kvantált modell elérési út szerver arg átnevezése @mickqian által a https://github.com/sgl-project/sglang/pull/19142-ben</li>
+<li>Az „[AMD] támogatásának két köteg átfedése a mori ep #17953-hoz” visszaállítása, @Fridge003, https://github.com/sgl-project/sglang/pull/19161</li>
+<li>fix(diffúzió): szigorú input_reference érvényesítés kényszerítése a T2V-re @Ratish1 által a https://github.com/sgl-project/sglang/pull/14825-ben</li>
+<li>A @Fridge003 által a https://github.com/sgl-project/sglang/pull/19173-ben található &quot;Refaktor graph input buffers (#18991)&quot; visszaállítása</li>
+<li>Frissítse a rocm7.2 Dockerfile fájlt az amdsmi telepítéséhez a QuickReduce inicializáláshoz a @clintg6 által a https://github.com/sgl-project/sglang/pull/19091 fájlban</li>
+<li>A bench_one_batch_server javítása @Qiaolin-Yu nyomtatási utasításainak áthelyezésével a https://github.com/sgl-project/sglang/pull/19175-ben</li>
+<li>[AMD] Az ENV Flags hangolása és tisztítása @HaiShaw által a https://github.com/sgl-project/sglang/pull/19176-ben</li>
+<li>[Diffúzió] Flux2 egyéni VAE-útvonal észlelése a komponens_útvonalakból @ChangyiYang által a https://github.com/sgl-project/sglang/pull/19170-ben</li>
+<li>[ROCm] Használja az unreg elérési utat az egyéni teljes redukcióhoz a @zyzshishui által a https://github.com/sgl-project/sglang/pull/19162-ben lévő CUDA-gráf rögzítésekor</li>
+<li>Szervezd át a topk logikát a kód megtisztításához és a logikai szakértők feltárásához @ocss884 a https://github.com/sgl-project/sglang/pull/16945-ben</li>
+<li>Használjon egyetlen mma vetemítési csoportot a rövid q_len-hez FA-ban, hogy optimalizálja a @Qiaolin-Yu dekódolási teljesítményét a https://github.com/sgl-project/sglang/pull/18985-ben</li>
+<li>[NPU] az sgl-kernel-npu-t a 2026.02.01.post2-re küldi @iforgetmyname a https://github.com/sgl-project/sglang/pull/19178-ben</li>
+<li>[Refactor] Ossza fel a rotary_embedding.py fájlt egy moduláris csomagba @BBuf, https://github.com/sgl-project/sglang/pull/19144</li>
+<li>[Diffúzió] Illessze a rotary_embedding modulnévstílust a @BBuf által a https://github.com/sgl-project/sglang/pull/19179-ben</li>
+<li>[Kernel Slimming] Az AWQ marlin újracsomagolása kernel áttelepítése JIT-be @celve segítségével a https://github.com/sgl-project/sglang/pull/18949-ben</li>
+<li>[PD-Disagg] Támogatja a dp rank lekérdezést a bootstrap szerverről. írta: @hnyls2002 itt: https://github.com/sgl-project/sglang/pull/19168</li>
+<li>@narutolhy új ci-felhasználó hozzáadása a https://github.com/sgl-project/sglang/pull/19133-ben</li>
+</ul>
+<h2>Új közreműködők</h2></section>  <p class="upstream-link"> <a href="https://github.com/sgl-project/sglang/releases/tag/v0.5.9" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/sglang/0.5.10"> <span class="k">← Következő</span> <span class="t">v0.5.10</span> </a> <a href="/releases/sglang/0.5.8"> <span class="k">Előző →</span> <span class="t">v0.5.8</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/sgl-project/sglang/releases/tag/v0.5.9" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener"> <span>sgl-project/sglang</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class>Új modell támogatás</a><a href="#" class>SGLang-diffúzió</a><a href="#" class>Teljesítmény</a><a href="#" class>Előtöltés-dekódolás szétbontás</a><a href="#" class>Diffúziós LLM (dLLM)</a><a href="#" class>Spekulatív dekódolás</a><a href="#" class>Függőségek</a><a href="#" class>AMD hardver</a><a href="#" class>NPU/Ascend</a><a href="#" class>CPU háttérrendszer</a><a href="#" class>Kernel karcsúsítás</a><a href="#" class>Dokumentáció</a><a href="#" class>Új közreműködők</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/sglang/0.5.23"> <span class="v">v0.5.23</span> <span class="d">26-11-02</span> </a> </li><li> <a href="/releases/sglang/0.5.22"> <span class="v">v0.5.22</span> <span class="d">26-10-19</span> </a> </li><li> <a href="/releases/sglang/0.5.21"> <span class="v">v0.5.21</span> <span class="d">26-10-02</span> </a> </li><li> <a href="/releases/sglang/0.5.20"> <span class="v">v0.5.20</span> <span class="d">26-09-18</span> </a> </li><li> <a href="/releases/sglang/0.5.19"> <span class="v">v0.5.19</span> <span class="d">26-09-05</span> </a> </li><li> <a href="/releases/sglang/0.5.18"> <span class="v">v0.5.18</span> <span class="d">26-08-22</span> </a> </li><li> <a href="/releases/sglang/0.5.17"> <span class="v">v0.5.17</span> <span class="d">26-08-08</span> </a> </li><li> <a href="/releases/sglang/0.5.16"> <span class="v">v0.5.16</span> <span class="d">26-07-25</span> </a> </li> </ul> <a href="/hu/releases/sglang" class="mono rail-all"> Az összes megtekintése 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

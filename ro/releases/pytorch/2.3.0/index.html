@@ -1,0 +1,1557 @@
+<!DOCTYPE html><html lang="ro" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>pytorch v2.3.0 Release review — STAGS NextStack</title><meta name="description" content="总体看：pytorch v2.3.0 是行为变更，升级前要逐项核对说明。[事实] 从可见条目看：修复感应器中视图突变失败的问题；修复与感应器中无支持的 SymInt 代码生成相关的几个错误；修复 ROCM 上 Flash Attention 的性能回归和内存存储处理。"><meta name="keywords" content="release note-uri cu sursă deschisă, instrument de urmărire a versiunilor, agregator changelog, modificări de ultimă oră, instrument de urmărire a deprecierii, versiuni Kafka, versiuni Spring Boot, versiuni Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ro/releases/pytorch/2.3.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ro/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="pytorch v2.3.0 Release review — STAGS NextStack"><meta property="og:description" content="总体看：pytorch v2.3.0 是行为变更，升级前要逐项核对说明。[事实] 从可见条目看：修复感应器中视图突变失败的问题；修复与感应器中无支持的 SymInt 代码生成相关的几个错误；修复 ROCM 上 Flash Attention 的性能回归和内存存储处理。"><meta property="og:url" content="https://www.stags.cn/ro/releases/pytorch/2.3.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ro"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ro","description":"STAGS indexează release note-urile din proiecte de infrastructură și AI — schimbări de ultimă oră, deprecieri și migrări — într-un singur flux în limba engleză.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ro/releases/pytorch/2.3.0/#article","headline":"pytorch v2.3.0 Release review","datePublished":"2024-04-24","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/pytorch/pytorch"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Treci la conținut</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ro/" class="brand" aria-label="STAGS NextStack — Informații despre lansări open-source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ro/releases">Lansări</a><a href="/ro/projects">Proiecte</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ro/releases" class="navmenu-item">Lansări</a><a href="/ro/projects" class="navmenu-item">Proiecte</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Căutați versiuni"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Căutare</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Limbă"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">RO</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Limbă"> <p class="langmenu-head">Limbă</p> <a class="langmenu-item" href="/releases/pytorch/2.3.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/pytorch/pytorch_v2.3.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/pytorch/2.3.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/pytorch/2.3.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/pytorch/2.3.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/pytorch/2.3.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/pytorch/2.3.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/pytorch/2.3.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/pytorch/2.3.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/pytorch/2.3.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/pytorch/2.3.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/pytorch/2.3.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/pytorch/2.3.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/pytorch/2.3.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/pytorch/2.3.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/pytorch/2.3.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/pytorch/2.3.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/pytorch/2.3.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/pytorch/2.3.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/pytorch/2.3.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/pytorch/2.3.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/pytorch/2.3.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/pytorch/2.3.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/pytorch/2.3.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/pytorch/2.3.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/pytorch/2.3.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/pytorch/2.3.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/pytorch/2.3.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/pytorch/2.3.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/pytorch/2.3.0/" hreflang="ro" lang="ro" aria-current="true" data-on="true"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/pytorch/2.3.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/pytorch/2.3.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/pytorch/2.3.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/pytorch/2.3.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/pytorch/2.3.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ro/">Acasă</a> <span class="sep">/</span> <a href="/ro/releases">Lansări</a> <span class="sep">/</span> <a href="/ro/releases/pytorch">pytorch</a> </nav> <h1 class="detail-title"> <span class="p">pytorch</span> v2.3.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Conținut din notele de lansare upstream, nemodificat. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener">pytorch/pytorch ↗</a>  <span class="sep" aria-hidden="true"></span> <span>9939 ce · 46 min citire</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">me</span> <span><span class="k">Publicat</span>Apr 24, 2024</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ro/releases/pytorch/2.3.0/">Copiați linkul</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Această pagină este tradusă automat. Textul original englezesc este referința.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Schimbați arhitectura</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：pytorch v2.3.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">pytorch v2.3.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-visible</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.compil</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">torch.compile </text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">torch.compile </text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#120233</text>
+<rect x="493.3" y="54" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">macOS torch.</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No 2.3-specifi</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">torch.compile </text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#124497</text>
+<rect x="804.7" y="54" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Getting Star</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Compilation </text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.compil</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Invoking torch</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">torch.compile </text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#123954</text>
+<rect x="493.3" y="186" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Asynchronous</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Checkpoint gen</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Prototype supp</text>
+<rect x="804.7" y="186" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Eager execut</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core compile</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">User-defi</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Custom Triton </text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Beta support f</text>
+<rect x="415.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tensor Pa</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Tensor paralle</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Beta tensor pa</text>
+<rect x="649.0" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch_fun</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Subclass resul</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Defining torch</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#120632</text>
+<rect x="882.5" y="318" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--amber)"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ProcessGr</text>
+<text x="896.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ProcessGroupNC</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="896.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Multi-device-p</text>
+<text x="1088.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#119099, #118674</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Checkpoint A</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--amber)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distribut</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">dcp.save/load </text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">no_dist and co</text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#121317</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--amber)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">paralleli</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">parallelize_mo</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">parallelize_mo</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#121432</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Inductor </text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Weight-only qu</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Weight-only qu</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">PyTorch 2.3 advances compile/distributed capabilities but requires migration for removed distributed-checkpoint and parallelism API options.</text>
+</svg></div> <figcaption>Desenat de STAGS Research</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>pytorch v2.3.0</h1>
+<h1>PyTorch 2.3 Release note</h1>
+<ul>
+<li>Repere</li>
+<li>Schimbări incompatibile înapoi</li>
+<li>Deprecieri</li>
+<li>Caracteristici noi</li>
+<li>Îmbunătățiri</li>
+<li>Erori remediate</li>
+<li>Performanță</li>
+<li>Documentatie</li>
+</ul>
+<h1>Repere</h1>
+<p>Suntem încântați să anunțăm lansarea PyTorch® 2.3! PyTorch 2.3 oferă suport pentru nucleele Triton definite de utilizator în torch.compile, permițând utilizatorilor să-și migreze propriile kernel-uri Triton din eager fără a experimenta complicații de performanță sau întreruperi de grafic. De asemenea, Tensor Parallelism îmbunătățește experiența de instruire a modelelor de limbaj mari folosind funcții native PyTorch, care a fost validată pe rulări de antrenament pentru modele cu parametri 100B.
+Această versiune este compusă din 3393 de comite și 426 de colaboratori de la PyTorch 2.2. Vrem să mulțumim sincer comunității noastre dedicate pentru contribuțiile dumneavoastră. Ca întotdeauna, vă încurajăm să le încercați și să raportați orice problemă pe măsură ce îmbunătățim 2.3. Mai multe informații despre cum să începeți cu seria PyTorch 2 pot fi găsite pe pagina noastră <a href="https://pytorch.org/get-started/pytorch-2.0/">Getting Started</a>.
+<tabel></p>
+  <tr>
+   <td>
+<strong>Stable</strong>
+   </td>
+   <td>
+<strong>Beta</strong>
+   </td>
+   <td>
+<strong>Prototip</strong>
+   </td>
+   <td>
+<strong>Îmbunătățiri ale performanței</strong>
+   </td>
+  </tr>
+  <tr>
+   <td>
+   </td>
+   <td>Nuezele Triton definite de utilizator în torch.compile
+   </td>
+   <td>torch.export adaugă noul API pentru a specifica formele_dinamice
+   </td>
+   <td>Cuantificarea numai cu greutate introdusă în backend-ul procesorului inductor
+   </td>
+  </tr>
+  <tr>
+   <td>
+   </td>
+   <td>Paralelismul tensorului în PyTorch Distributed
+   </td>
+   <td>Generarea punctelor de control asincrone
+   </td>
+   <td>
+   </td>
+  </tr>
+  <tr>
+   <td>
+   </td>
+   <td>Suport pentru sparsity semi-structurat
+   </td>
+   <td>
+   </td>
+   <td>
+   </td>
+  </tr>
+</tabel>
+*Pentru a vedea o listă completă a postărilor publice, click [aici](https://docs.google.com/spreadsheets/d/1TzGkWuUMF1yTe88adz1dt2mzbIsZLd3PBasy588VWgk/edit?usp=sharing).
+# Regresii urmărite
+### **torch.compile pe MacOS este considerat instabil pentru 2.3, deoarece există cazuri cunoscute în care se va bloca ([#124497](https://github.com/pytorch/pytorch/issues/124497))**
+### **torch.compile importă multe pachete fără legătură atunci când este invocat ([#123954](https://github.com/pytorch/pytorch/issues/123954))**
+Acest lucru poate provoca o încetinire semnificativă pentru prima dată și instabilitate atunci când aceste pachete nu sunt pe deplin compatibile cu PyTorch într-un singur proces.
+### **torch.compile nu este acceptat pe Python 3.12 ([#120233](https://github.com/pytorch/pytorch/issues/120233))**
+Suportul PyTorch pentru Python 3.12 în general este considerat experimental. Vă rugăm să utilizați versiunea Python între 3.8 și 3.11. Aceasta este o problemă existentă de la PyTorch 2.2.
+# Schimbări incompatibile înapoi
+### **Schimbați comportamentul prestabilit al funcției torchului pentru a fi dezactivat atunci când este definit torch_dispatch (#120632)**
+Definirea unei subclase cu o intrare **torch_dispatch** va seta acum automat ca **torch_function** să fie dezactivată. Acest lucru se aliniază mai bine cu toate cazurile de utilizare pe care le-am observat pentru subclase. Principala schimbare de comportament este că rezultatul handler-ului torch_dispatch nu va mai trece prin handler-ul implicit torch_function, încadrându-l în subclasa curentă. Acest lucru permite în special subclasei dvs. să returneze un Tensor simplu sau o altă subclasă din orice operațiune.
+Comportamentul inițial poate fi recuperat adăugând următoarele la subclasa Tensor:
+```python
+@classmethod
+def __torch_function__(cls, func, types, args=(), kwargs=None):
+      return super().__torch_function__(func, types, args, kwargs)
+```
+### **ProcessGroupNCCL elimină suportul pentru mai multe dispozitive pe thread de la nivelul C++ (#119099, #118674)**
+* Suportul de nivel Python a fost eliminat în 2.2.
+* Pentru a simplifica codul ProcessGroupNCCL, eliminăm suportul pentru mai multe dispozitive cuda per fir.  După cunoștințele noastre, acesta nu este un caz de utilizare activ, dar adaugă o povară mare bazei noastre de cod. Dacă vă bazați pe acest lucru, nu există o soluție diferită decât rescrierea programului dvs. pytorch pentru a utiliza un dispozitiv per proces sau un dispozitiv per fir (multi-thread-urile per proces sunt în continuare acceptate).
+### **Elimină `no_dist` și `coordinator_rank` din DCP-urile publice API (#121317)**
+Ca parte a unui efort general de simplificare a API-urilor noastre care se confruntă cu publicul pentru punctele de control distribuite, am decis să renunțăm la utilizarea parametrilor `coordinator_rank` și `no_dist` sub `torch.distributed.checkpoint`. În opinia noastră, acești parametri pot duce la confuzie în ceea ce privește efectul dorit în timpul utilizării API și au o valoare limitată pentru început. Un exemplu concret este aici, https://github.com/pytorch/pytorch/issues/118337,, unde există o ambiguitate în care grupul de proces este referit de rangul coordonatorului (context suplimentar: https://github.com/pytorch/pytorch/issues/118337). În cazul parametrului `no_dist`, considerăm că acesta este un detaliu de implementare care ar trebui să fie ascuns utilizatorului. Începând cu această ediție, `no_dist` este dedus din starea inițializată a grupului de procese, presupunând că intenția este de a folosi colective dacă un grup de proces este inițializat și presupunând contrariul în cazul în care nu este.
+<tabel>
+  <tr>
+   <td>
+<strong>2.2</strong>
+   </td>
+   <td>
+<strong>2.3</strong>
+   </td>
+  </tr>
+  <tr>
+   <td>
+```python
+# Version 2.2.2
+import torch.distributed.checkpoint as dcp
+<p>dcp.save(
+state_dict={&quot;model&quot;: model.state_dict()},
+checkpoint_id=&quot;path_to_model_checkpoint&quot;
+no_dist=True,
+coordinator_rank=0
+)</p>
+<h1>...</h1>
+<p>dcp.load(
+state_dict={&quot;model&quot;: model.state_dict()},
+checkpoint_id=&quot;path_to_model_checkpoint&quot;
+no_dist=True,
+coordinator_rank=0
+)</p>
+<pre><code>   &lt;/td&gt;
+   &lt;td&gt;
+```python
+# Version 2.2.3
+# no dist is assumed from pg state, and rank 0 is always coordinator.
+import torch.distributed.checkpoint as dcp
+
+dcp.save(
+	state_dict={&quot;model&quot;: model.state_dict()},
+       checkpoint_id=&quot;path_to_model_checkpoint&quot;
+) 
+# ...
+dcp.load(
+	state_dict={&quot;model&quot;: model.state_dict()},
+       checkpoint_id=&quot;path_to_model_checkpoint&quot;
+)
+</code></pre>
+   </td>
+  </tr>
+</tabel>
+### **Elimină tp_mesh_dim arg depreciat (#121432)**
+Pornind de la PyTorch 2.3, `parallelize_module` API acceptă doar un DeviceMesh (argumentul `tp_mesh_dim` a fost eliminat). Dacă aveți un N-D DeviceMesh pentru paralelism multidimensional, puteți utiliza `mesh_nd["tp"]` pentru a obține un DeviceMesh 1-D pentru paralelism tensor.
+## **torch.export**
+* Utilizatorii trebuie să treacă un nn.Module la torch.export.export. Motivul este că avem mai multe invariante ale ExportedProgram care sunt ambigue dacă obiectul de nivel superior urmărit este o funcție, cum ar fi modul în care garantăm că fiecare nod call_function are un nn_module_stack populat și oferim modalități de accesare state_dict/parameters/buffer-uri ale programului exportat. Ne-am dori ca torch.export să ofere invariante puternice — propunerea de valoare a exportului este că puteți schimba flexibilitatea pentru garanții mai puternice cu privire la modelul dvs. (#117528)
+* S-au eliminat constrângerile în favoarea formelor_dinamice (#117573, #117917, #117916, #120981, #120979)
+* ExportedProgram nu mai este apelabil. În schimb, utilizatorii vor trebui să folosească .module() pentru a apela ExportedProgram. Acest lucru este pentru a împiedica utilizatorii să trateze ExportedPrograms ca torch.nn.Module, deoarece nu intenționăm să acceptăm toate funcțiile pe care le au torch.nn.Modules, cum ar fi cârlige. În schimb, utilizatorii pot crea un torch.nn.Module adecvat prin exported_program.module() și îl pot folosi ca apelabil. (#120019, #118425, #119105)
+* Eliminați equality_constraints din ExportedProgram deoarece nu mai este folosit sau util. Dimensiunile cu constrângeri egale vor avea acum același simbol. (#116979)
+* Eliminați torch._export.export în favoarea torch.export.export (#119095)
+* Eliminați CallSpec (#117671)
+### **Activați fold_quantize în mod prestabilit în PT2 Export Quantization (#118701, #118605, #119425, #117797)**
+Anterior, fluxul de cuantizare de export PT2 nu a generat pondere cuantificată în mod implicit, ci a folosit ponderea fp32 în modelul cuantizat în acest model: `fp32 weight -> q -> dq -> linear`. Setarea `fold_quantize=True` produce un grafic cu greutăți cuantificate în modelul cuantizat în acest model în mod implicit după convert_pt2e, iar utilizatorii vor vedea o reducere a dimensiunii modelului: `int8 weight -> dq -> linear`.
+<tabel>
+  <tr>
+   <td>
+<strong>2.2</strong>
+   </td>
+   <td>
+<strong>2.3</strong>
+   </td>
+  </tr>
+  <tr>
+   <td>
+```python
+folded_model = convert_pt2e(model, fold_quantize=True)
+non_folded_model = convert_pt2e(model)
+```
+   </td>
+   <td>
+```python
+folded_model = convert_pt2e(model)
+non_folded_model = convert_pt2e(model, fold_quantize=False)
+```
+   </td>
+  </tr>
+</tabel>
+### **Elimină torch.jit.quantized API-uri depreciate (#118406)**
+Toate funcțiile și clasele din `torch.jit.quantized` vor genera acum o eroare dacă sunt apelate/instanțiate. Acest API a fost de mult depreciat în favoarea lui `torch.ao.nn.quantized`.
+<tabel>
+  <tr>
+   <td>
+<strong>2.2</strong>
+   </td>
+   <td>
+<strong>2.3</strong>
+   </td>
+  </tr>
+  <tr>
+   <td>
+```python
+# torch.jit.quantized APIs
+<p>torch.jit.quantized.quantize_rnn_cell_modules</p>
+<p>torch.jit.quantized.quantize_rnn_modules
+torch.jit.quantized.quantize_linear_modules</p>
+<p>torch.jit.quantized.QuantizedLinear
+torch.jit.QuantizedLinearFP16</p>
+<p>torch.jit.quantized.QuantizedGRU
+torch.jit.quantized.QuantizedGRUCell
+torch.jit.quantized.QuantizedLSTM
+torch.jit.quantized.QuantizedLSTMCell</p>
+<pre><code>   &lt;/td&gt;
+   &lt;td&gt;
+```python
+# Corresponding torch.ao.quantization APIs
+
+torch.ao.nn.quantized.dynamic.RNNCell
+
+torch.ao.quantization.quantize_dynamic APIs
+
+torch.ao.nn.quantized.dynamic.Linear
+
+torch.ao.nn.quantized.dynamic.GRU
+torch.ao.nn.quantized.dynamic.GRUCell
+torch.ao.nn.quantized.dynamic.LSTM
+</code></pre>
+   </td>
+  </tr>
+</tabel>
+### **Elimină operatorii fbgemm depreciați (#112153)**
+Modelele `TorchScript` care au fost exportate cu `torch.jit.quantized` API depreciat nu vor mai fi încărcate, deoarece operatorii interni necesari au fost eliminați. Vă rugăm să reexportați modelele dvs. folosind în schimb cel mai nou `torch.ao.quantization` API.
+## **Altele**
+* Faceți ca `List::get() const` să se potrivească cu `List::operator[]() const` (#117568)
+* Ștergeți `C10_IS_TRIVIALLY_COPYABLE` (#120120)
+* Remediați comportamentul de sincronizare pentru copiile cu modificarea tipului (#121341)
+# Deprecieri
+### **torch.autograd.Function: Utilizarea decoratorului torch.autograd.function.traceable și obținerea/setarea funcției is_traceable a torch.autograd.Function este acum depreciată (#121413)**
+Acești decoratori au fost marcați anterior doar pentru uz intern. Acestea vor fi eliminate în versiunea 2.4.
+### **torch.utils.checkpoint: nu se transmite use_reentrant în mod explicit punctului de control de activare și checkpoint_sequential este depreciat (#116710)**
+torch.utils.checkpoint: parametrul use_reentrant trebuie transmis explicit. În versiunea 2.4 vom ridica o excepție dacă use_reentrant nu este trecut. use_reentrant=False este recomandat, dar dacă trebuie să păstrați comportamentul implicit curent, puteți trece use_reentrant=True. Consultați documentele pentru mai multe detalii despre diferențele dintre cele două variante.
+(Rețineți că acest lucru a fost deja depreciat într-o versiune anterioară. În această versiune, îmbunătățim mesajul de depreciere.)
+### **<code>torch.backends.cuda.sdp_kernel</code> depreciat și înlocuit cu <code>torch.nn.attention.sdpa_kernel</code> (#114689)**
+Acest PR a depreciat `torch.backends.cuda.sdp_kernel`, utilizatorii pot folosi acum `torch.nn.attention.sdpa_kernel` în schimb. Codul vechi va genera următorul avertisment: `FutureWarning: torch.backends.cuda.sdp_kernel() is deprecated. In the future, this context manager will be removed. Please see, torch.nn.attention.sdpa_kernel() for the new context manager, with updated signature.`
+<tabel>
+  <tr>
+   <td>
+<strong>2.2</strong>
+   </td>
+   <td>
+<strong>2.3</strong>
+   </td>
+  </tr>
+  <tr>
+   <td>
+```python
+import torch
+from torch.backends.cuda import sdp_kernel
+<p>with sdp_kernel(enable_math=False, enable_flash=False, enable_mem_efficient=True):
+torch.nn.functional.scaled_dot_product_attention(...)</p>
+<pre><code>   &lt;/td&gt;
+   &lt;td&gt;
+```python
+import torch
+from torch.nn.attention import sdpa_kernel, SDPBackend
+
+with sdpa_kernel(backends=[SDPBackend.EFFICIENT_ATTENTION]):
+    torch.nn.functional.scaled_dot_product_attention(...)
+</code></pre>
+   </td>
+  </tr>
+</tabel>
+## Distribuit API
+* [c10d] Deprecate Work.result() (#117565)
+* Renunțați la torch.distributed.pipeline în favoarea bibliotecii [PiPPy](https://github.com/pytorch/PiPPy) (#121464)
+* Adăugați mesaj de depreciere pentru `NO_SHARD` (#119553)
+* Adăugați o avertizare de depreciere API `fully_shard` composabilă (#120929)
+* [DTensor] Schimbați distribute_module input/output_fn pentru a accepta modulul, depreciind input/output_fn care nu acceptă un modul (#120895)
+## Releng
+* Înlăturarea lucrărilor de compilare a binarelor macOS x86 după ce au fost depreciate în 2.2 (#116726)
+* CircleCI eliminat (#115701)
+# Caracteristici noi
+## Autograd API
+* Adăugați suport autograd de bază TORCH_LOGS. (#115438)
+* Autograd atașează cârlige de înregistrare numai la nivelul de depanare (#116522)
+* Actualizați înregistrarea torch.autograd.graph pentru a nu imprima grad_output (#116523)
+* S-a adăugat modul `"any"` la `register_multi_grad_hook` (#117984)
+## CUDA
+* Adăugați suport bfloat16 CUDA pentru smoothl1loss (#116933), RNN (#116927), funcții unare gamma (#116929), distribuție binomială (#116932) și multinomială (#116951)
+* Adăugați suport float16 la CUDA logaddexp2 (#116948)
+* Adăugați suport bfloat16 + fp16 la fractional_max_pool pentru CUDA și CPU (#116950)
+* Faceți din torch.cuda.has_magma o verificare a timpului de construcție (#116299)
+## Distribuit API
+* C10d:
+    * Instalați un excepthook care adnotă excepțiile cu informații de rang atunci când este inițializat distribuit (#118190)
+    * Flight recorder pentru depanarea colectivelor eșuate: (#119837, #116905, #114817, #118044, #115139, #118046, #119249, #118047, #118142, #115771, #115771, #112006, 3, #12006 #120544, #120262, #120724, #120270, #120893, #120502) 
+    * anulați explicit comunicatorii în apelul destroy_process_group (#119250) 
+    * ProcessGroupGloo::allgather_into_tensor_coalesced (#118910)
+    * ProcessGroupGloo::reduce_scatter_tensor_coalesced (#118911)
+    * Creați un python c10d API _set_pg_timeout pentru a seta timeout (#115453)
+    * Introduceți 3 algoritmi de reducere a tuturor nodurilor cu latență scăzută pentru mesajele mici către PyTorch (#114001) (#116125)
+    * Adăugați suport complex pentru P2P (#121240)
+    * 
+* Punct de control distribuit (DCP):
+    * Se adaugă Checkpointer Wrapper pentru DCP [3/N] (#114603)
+    * Adaugă salvarea asincronă, face punctul de control privat (#116293)
+    * Face public async_save (#121325)
+    * Adaugă clase de cititor de stocare și planificator pentru încărcarea/sharding online a modelelor în format torch.save (#119816)
+    * Adaugă suport pentru încărcarea meta tensorului pentru DCP.load_state_dict() (#113319)
+    * [state_dict] Implementați pin_memory și copiere shared_memory pentru _offload_state_dict_to_cpu (#120378)
+    * Adăugați teste pentru a demonstra conversia punctului de control DCP (#117773)
+    * Adaugă utilitate pentru conversia dcp în formatul de salvare a lanternei (#119814), pentru a converti salvarea lanternei în dcp (#119815)
+    * Adăugați suport pentru punctele de control distribuite pentru dispozitivul personalizat (#120201)
+    * Adăugați o funcție de profiler pentru salvarea și încărcarea benchmarkingului (#116007)
+    * Activează dublurile de echilibrare a sarcinii în DCP (#116469)
+    * Activați detectarea automată a sistemului de fișiere/fsspec (#118888) 
+* Dtensor:
+    * Adăugați suport pentru aten.gather.default (#118513)
+    * Adăugați suport operațional pentru nll_loss_backward (#119256)
+    * Implementați atenția produsă cu puncte scalate (atenție flash, numai înainte) (#120298)
+    * Adăugați opțiunea async_op la redistribute și unele refactor (#121477)
+    * [TP] adăugați suport pentru pierderi paralele (#119877)
+    * [TP] Introduceți stilul paralel al secvenței pentru Laynorm/RMSNorm/Dropout (#121295)
+    * permiteți OpStrategy să reprezinte operațiunile al căror tip de returnare este un tuplu (#115682)
+    * Adăugați suport operațional pentru nll_loss_forward (#118917)
+    * `foreach=False` acceptat pentru `clip_grad_norm_` (#120238)
+    * `foreach=True` acceptat pentru `clip_grad_norm_` (#120910)
+    * Adăugați suport înapoi pentru norma de strat (#115683)
+    * Adăugați suport operator Silu (#118702)
+    * Activați adadelta foreach optimizator (#115564)
+    * Activați optimizatorul pentru fiecare radam (#115566)
+    * Activați optimizatorul Adamax foreach (#119850)
+    * Faceți ca add_.Tensor/div_.Scalar să fie liniar punctual (#121294)
+    * [DeviceMesh] Permite o secțiune 1d din rețea 1d (#118895)
+    * Adăugați un indicator de replicare implicit (#115297)
+    * Adaugă instrument pentru a vizualiza fragmentarea (#114307)
+* Tracker RNG inițializat dacă este necesar (#121328)
+    * obțineți CommsDebugMode să funcționeze cu DTensor (#118769)
+    * [DTensor][XLA] acceptă backend XLA în distribute_module API (#121355)
+* DDP
+    * Utilizați compiled_autograd pentru a urmări DDP înapoi allreduce (#110662)
+* Colectivități funcționale
+    * Suport difuzare în funcol nativ (#119229)
+    * Permiteți utilizarea nativă a c10d_functional prin _functional_collectives (#113057)
+    * Implementează `permute_tensor` în colective funcționale (#115078)
+    * Suportă urmărirea colectivului funcțional nativ prin python API-uri (#119103)
+    * Importați direct DeviceMesh pentru a evita dependența circulară (#115649)
+    * Port all_to_all_single la nativ c10d_functional (#113438)
+    * Faceți operațiunile native c10d_functional să funcționeze cu AOTInductor (#113735)
+    * remediați o problemă în care mutația pe vederi eșuează în inductor (#118333)
+    * Rulați teste de rețea a dispozitivului cu funcția nativă activată (#118437)
+    * Schimbați .clone() în all_reduce ale funcolului nativ pentru a fi utilizat la::MemoryFormat::Contiguous (#120042 )
+    * Faceți teste folosind CommDebugMode să funcționeze atât pentru funcolul moștenit, cât și pentru cel nativ (#120070)
+    * Acceptă temporar rangurile + etichetă ca identificator pg în funcolul nativ (#120226)
+    * nu importați torchdynamo când rulați torchdeploy (#120900)
+    * DeviceMesh preliminară + integrare funcțională nativă c10d (#118423)
+    * Schimbați testele native ale inductorului funcol pentru a utiliza pg fals (#119104)
+    * Pregătiți test_inductor_collectives.py pentru migrarea funcolului nativ (#120025)
+    * Pregătiți test_dtensor.py pentru migrarea funcolului nativ (#120043)
+    * Dezactivează izolarea firelor de execuție a grupului în mod implicit (#121457)
+## FX
+* Mod experimental non-strict (#114658)
+* Adăugați _assert_scalar și învățați inductor să-l codegen (#114148)
+* Adăugați symbol_guard_limit_before_specialize (#119347)
+* Adăugați _assert_scalar și învățați inductor să-l codegen (#114148)
+## torch.compile
+### Dinamo
+* Trackere variabile modificabile - Trackerele variabile TorchDynamo sunt acum modificabile. Prin urmare, putem muta pur și simplu trackerul de variabile în timpul urmăririi simbolice, în loc să creăm un nou tracker de variabile. Acest lucru îmbunătățește timpul de compilare pentru modelele cu mutații frecvente.
+* (funcție beta) Ștergerea automată îmbunătățită a unităților de compilare - TorchDynamo memorează intern unitățile de compilare la fiecare eveniment de compilare. Anterior, acest cache nu a fost șters automat când modulul original nn a ieșit din domeniul de aplicare, păstrând memoria GPU. Prin urmare, utilizatorii trebuiau să apeleze `torch._dynamo.reset()` pentru a șterge memoria cache. Acum, ștergem automat memoria cache de îndată ce modulul nn iese din domeniul de aplicare.
+* (funcția beta) torch.compile funcționează cu nuclee triton definite de utilizator - Permite ca codul PyTorch care conține un nucleu triton să fie executat nativ folosind torch.compile. Acest lucru va permite utilizatorilor să migreze codul care conține nuclee triton de la PyTorch dornic la utilizarea torch.compile fără a avea complicații de performanță sau întreruperi de grafic. Un bun punct de intrare în modul în care funcționează este pe https://github.com/pytorch/pytorch/blob/main/torch/_higher_order_ops/triton_kernel_wrap.py
+* (funcție beta) Infrastructură îmbunătățită a regulilor de urmărire - S-a adăugat o infrastructură centrală pentru a controla dacă să fie integrată sau să omite urmărirea TorchDynamo.
+* Creați un fișier santinelă pentru fiecare test dinam omis (Partea 1) (#120500)
+* Verificare CI pentru eliminarea erorilor din Windows Dynamo (#115969)
+* Adăugați TORCHDYNAMO_EXTENDED_DEBUG_GUARD_ADDED (#118750)
+* feat: Adăugați intervale minime și maxime la mark_dynamic API (#119737)
+* Adăugați suport pentru forme dinamice în formă rotundă (#115259)
+* Adăugați suport pentru torch.cond în vmap (#114523)
+* S-a adăugat suport pentru forme dinamice pentru operațiunile trigo matematice: sin(h), cos(h), tan(h) ... (#114866)
+* Adăugați suport pentru dinamo pentru operator.abs (#117442)
+* Adăugați suport pentru `operator.truth` (#117463)
+* Adăugați suport pentru compilarea SDPAParams (#117207)
+* Adăugați mai multe dynamo call_methods și asistență pentru getattr sau plasare (#117733)
+* Adaugă size(), get_coordinate() suport pentru DeviceMesh în dynamo (#117710)
+* Suport inițial pentru legarea torței în PT2 (#117697)
+* Adăugați suport compilabil pentru fiecare RAdam (#117912)
+* [HigherOrderOp] suport while_loop în dinamo (#116913)
+* Adăugați suport pentru CausalBias la compilarea torță (#116071)
+* suportă dict.clear() (#119197)
+* Adăugați suport pentru etichete la analiza ttir (#119836)
+* Adăugați suport pentru jacrev în torch.compile (#121146)
+* Introduceți gărzi neînțelese de dimensiune (#118579)
+### Inductor
+* Câteva suporturi de bază pentru codegen uint{16,32,64} în inductorul CPU (#116810)
+* Activați pentru MacOS (#118076)
+* Adăugați suport torch.cond la JIT Inductor (#119759) și AOT Inductor (#121120)
+* tamponare dublă pentru greutăți (#114446)
+* Adăugați runtime constant-folding pentru AOTInductor (#118765)
+* Backend Intel GPU Upstream: generalizați codul de polarizare a dispozitivului în generarea codului (#116020), Înregistrați și adăugați backend Intel GPU Inductor (#116330)
+### torță.export
+* Introdus IR pre-dispecer prin `torch.export._trace._export(..., predispatch=True)`. Aceasta returnează un grafic care conține operatori ATen la un nivel superior (aten.linear.default nu va fi descompus) și sunt, de asemenea, siguri pentru antrenament (#117278)
+* Acceptă funcționalizarea operațională de ordin superior în predispatch IR (#115314)
+* Ignorați operațiunile de autograd pentru exportul predispatch (#116527)
+* Introdus [export non-strict](https://pytorch.org/docs/main/export.html#non-strict-export) (#118607, #118609, #119297, #119446, #119602)
+* Operatorii mutanți ai stării globale s-au transformat torch._C.set_grad_enabled într-un operator de ordin superior (#119732, #119736, #119810, #119913, #119915)
+* S-a adăugat suport while_loop (#116823)
+* A fost adăugat un suport foarte preliminar de urmărire a obiectelor cu torchbind. (#116985, #117978, #117979, #118158, #118684)
+## Linalg
+* Adăugați backend HIPSolver la linalg.eigh (#115177)
+* Adăugați backend MKLDNN la matmul pentru bfloat32 (#116015)
+* Sprijină torch.mm cu intrări transpuse conjugate (#117238)
+## MPS
+* Adăugați complex_out la backend-ul MPS (#110851)
+* Adăugați suport Conv3D pentru MPS (#114183)
+* Activați operațiuni de selectare/[difuzare] pentru tipurile de d-uri complexe (#115727)
+* Adăugați suport `torch.fft.` (#119670)
+* Adăugați suport pentru operațiuni de index pe 64 de biți (#116942)
+## torță.nn API
+* S-a adăugat calea `swap_tensors` la `nn.Module._apply` (#117167)
+* `swap_tensors` integrat în `nn.Module.load_state_dict` ((#117913)
+* S-a adăugat argumentul `assign` la `torch.Tensor.module_load` (#121158)
+* S-a adăugat o subclasă de părtinire a atenției pentru o mascare cauzală din dreapta jos (#114823)
+* S-a adăugat configurația pentru a dezactiva calea rapidă `TransformerEncoder`/`MultiHeadAttention` (#112212)
+## Profiler
+* Activați inițializarea profilerului pentru a activa profilarea la cerere pentru modul numai CPU (#118320)
+* Adăugați execution_trace_observer ca argument opțional la Profiler API (#119912)
+## Python API
+* Adăugați o nouă funcție torch.utils.swap_tensors care poate fi folosită pentru a schimba Tensor, păstrând în același timp referințele de la alte obiecte (#111747)
+* Adăugați tipuri de numere întregi nesemnate cu interoperabilitate completă cu o terță parte (#116594, #116805, #116806, #116807, #116808, #116803, #116804)
+* Adăugați {Untyped,Typed}Storage.resizable() pentru a verifica dacă un spațiu de stocare poate fi redimensionat (#119286)
+* adăugați suport pe jumătate pentru atenția flash (#119247)
+## Rară
+* Adăugați suport bfloat16 la torch.sparse.addmm pentru CPU (#115535)
+* Adăugați tune_bsr_dense_addmm ca API pentru a găsi parametrii optimi ai nucleului triton pentru bsr_dense_addmm (#115499)
+* Adaugă valori suport înapoi pentru tensorii CSR, CSC, BSR și BSC rari (#115586)
+* Adăugați în loturi CSR/CSC/BSR/BSC rare pentru a suporta conversia COO rare (#116206)
+* Adăugați suport pentru meta dispozitiv la tensorii comprimați rari (#120498)
+* Adăugați suport de metatensor comprimat rar (#120707)
+* Adăugați suport pentru tensor fals comprimat rar (#120920)
+* [semi-structurat] Activați suportul fp32, constrângeri separate și dense (#115550)
+* Suport `add(sparse_compressed, dense)` (#115432)
+* Suportă aspectul csc pentru a adăuga rar/dens. (#115433)
+* Adăugați suport out_dtype (i8i8->bf16, i32) pentru cusparselt (#119296)
+## Vulkan
+* S-a adăugat suport Vulkan pentru 1D pentru următoarele operațiuni: Convolution (#117780, #118660, #118833, #118834, #118835) Linear (#118690)
+## XPU
+* Intel GPU Runtime Upstreaming pentru dispozitiv (#116019, #116833, #116850, #116869, #117611, #117619), Eveniment (#117734), Device Allocator (#118091), Guard (#118523#1) și Generator (#118523#1) și 18582 (#1)
+## Altele
+* Activați Adam compilat în benchmark-uri (#116093)
+* [ROCm] TunableOp (#114894)
+* [pytree] Adăugați acces api (#117771)
+# Îmbunătățiri
+## Autograd API
+* Varianta în afara operațiunilor pentru care, de asemenea, autograd nu are o formulă acum produce un mesaj de eroare îmbunătățit atunci când argumentul out= este un tensor de frunze (#121089)
+* Acceptă funcția de autograd personalizat înainte AD return non-Tensor în înainte (#118234)
+* In-place foreach to returnează lista de intrare așa cum este în loc de Niciunul (#121405)
+## Componabilitate
+* FakeTensors și meta tensori sunt utilizați pentru a efectua propagarea formei atunci când trasează un grafic în torch.compile. Au existat o serie de îmbunătățiri ale acoperirii operaționale în această versiune:
+    * Metas noi
+        * _foreach_norm (#119927)
+        * _upsample_bicubic2d_aa (#117347)
+    * Remedieri la metas
+        * _efficient_attention_forward pentru intrări zimtate (#118657)
+        * _flash_attention_forward() (#119812)
+        * remediere eficient_attention_forward pentru intrările NT (#120594)
+* Avem descompoziții „de referință” python pentru mulți operatori aten. Acestea sunt folosite în timpul etapei de urmărire a torch.compile în câteva moduri: uneori sunt folosite pentru a descompune direct operatorii din graficul capturat. Alteori, ele sunt folosite ca o alternativă la o regulă de propagare a formei pentru un operator. Au existat mai multe îmbunătățiri ale acoperirii operatorului în această versiune
+    * Decompoziții noi
+        * reflection_pad{1, 2, 3}d (#115100)
+        * replication_pad (#115113)
+        * torch.block_diag (#115096)
+        * torch.take (#114813)
+        * rsub (#118288)
+        * rolă (#119857)
+        * frex (#119217)
+        * pad_sequence (#116285)
+        * linalg.cross (#119809)
+    * Remedieri la unele decompoziții:
+        * SDPA decomp: utilizați de fapt attn_mask (#117579)
+        * aten.diag_embed (#120549)
+        * Isin (#120821)
+        * norma linalg (#120993)
+        * Im2col: Eliminați opmath cast (#121363)
+        * Index_copy: remediați indexul 0-dim (#117065)
+        * Rrelu_with_noise: adăugați parametri impliciti (#117141)
+        * _refs.linalg.svd: nu verificați is_conj() (#117972)
+        * Decompunerea interfeței normei de greutate: remediați parametrul dim implicit lipsă (#118762)
+        * Descompunere SDPA: adăugați teste pentru diferite dtypes (#119239)
+        * Remediere _pentru_copiere (#119868)
+        * torch.Tensor decomp fix pentru a suporta secvențe de tensori (#120872)
+* Evitați operațiunile mkldnn care apar în grafic în unele cazuri (#115448)
+    * Decompoziții relevante pentru opsetul Core ATen definit [aici](https://pytorch.org/executorch/stable/ir-ops-set-definition.html).
+        * Adăugați decomp pixel_shuffle/unshuffle (#118239), (#118921), (#120092)
+        * Modificați descompunerea SDPA pentru a descompune _scaled_dot_product_flash_attention_for_cpu (#117097)
+Forme dinamice:
+* Asistență îmbunătățită pentru SymInt fără suport
+    * Suport minim/max simbolic pe SymInt nebacked (#118953)
+    * Rescrie maybe_reduce cu mai multă atenție pentru SymInt nebackup (#119562)
+    * Test de dimensiune neînsemnată pentru optimizarea secțiunilor (#119625)
+    * Dacă depinde de date, verificați dacă guard_size_oblivious ar rezolva problema și raportați dacă da (#121011)
+    * Preveniți realocarea simbolurilor fără suport forțând unificarea pentru site-urile de definire a simbolurilor fără suport (#114368)
+* Suport îmbunătățit pentru forme dinamice
+    * Acceptați întotdeauna tensori scalari 0-d ca int, chiar dacă **index** eșuează (#117451)
+    * SymIntify prod_backward (#120776)
+    * Adăugați is_integer la SymFloat (#114703)
+    * Deducăți forme simbolice în trasare (#116158)
+    * [Dinamic] Remediați eroarea de inspecție a dimensiunii formei dinamice (#120341)
+* Documente / instrumente de depanare
+    * Adăugați documentație de referință de bază pentru symbolic_shapes.py (#118997)
+    * Redenumiți prefixul SymInt fără suport la u (#117859)
+    * Creșteți create_symbol cu fragment de urmărire inversă utilizator/infra (#118215)
+## CPP API
+* Adăugați `TensorIteratorConfig::add_const_input` pentru a evita materializarea COW (#118053)
+* Rezervați dimensiuni în c10::VaryingShape::concrete_sizes(), c10::TensorType::computeStrideProps() (#119189)
+## CUDA
+* Actualizare gc_count mai rapidă pentru CUDACachingAllocator (și evitați nullptr de... (#117064)
+* Reduceți utilizarea registrului fuzionat adam(w) (#118361)
+* Îmbunătățiți disputa de blocare a CUDACachingAllocator (#118550)
+* Înapoi valoarea scalară în memoria fixată pentru .item() (#119202)
+* Evitați materializarea COW pentru TensorInfo cu tip const (#119502)
+* [Grafice CUDA] Argument de grup pentru make_graphed_callables (#121475)
+* [CUDA Caching Allocator] Exportați contorul sync-stream-and-free-HBM în memory_stats pentru depanarea performanței (#120050)
+## Distribuit API
+* c10d:
+    * Îmbunătățiri de înregistrare ProcessGroup/NCCL: (#115801, #116059, #116060, #116520, #117291, #117868, #118335, #113238, #118455, #118582, #118582, #18)
+    * Îmbunătățiri ale supravegherii NCCL ProcessGroup: (#115403, #115577, #116702, #116267, #116717, #116545, #117312, #117093, #117682, #117291, #117291, #117291, #117291, #117291, #117291, #117291 #116661, #118344, #117699, #117168, #117738, #121132 
+    * Utilizați TCPStore pentru a înregistra timeout NCCL și pentru a descărca informațiile de depanare (#115226)
+    * Extindeți împărțirea comunicatorului NCCL la mai multe cazuri de utilizare (#114916)
+    * Lăsați all_reduce_coalesced să accepte și un tensor (#115650)
+    * Adăugați informații despre flux în timpul apelului de anulare a comunicației nccl (#116076)
+    * Transmiteți informații despre clasarea globală a grupului către NCCL PG (#114736)
+    * Stocați informațiile despre clasarea globală PG în jurnalele de urmărire (#115730)
+    * Deschideți fișierul conductei de descărcare NCCL o singură dată pe proces (#115798)
+    * Dynamo + colective: allreduce remap (#115950), all_gather_into_tensor remap (#117224)
+    * Expune metoda de verificare la Python pentru stocare prin pybind (#116144)
+    * Refactorizați variantele all_reduce ca metode private (#120855)
+    * Pentru ca ProcessGroupNCCL să utilizeze globalStore pentru coordonare (#117075)
+    * Permite împachetarea fără blocare a ncclCommInitRankConfig (#118256) 
+    * Nu tipăriți NCCL_DEBUG înainte de NCCL init (#117328) 
+    * Actualizați periodic progresul lucrării PG (#120438)
+    * Adăugați numărul secvenței de lucru NCCL la informațiile de lucru (#120596)
+* [UCC] Păstrați contextul CUDA în progres_loop (#121446)
+    * Schimbați jurnalul watchdog din „NCCL” în „Grup de proces” (#118121)
+    * [IntraNodeComm] acceptă dimensiunea bufferului P2P ca argument constructor (#120856)
+* FSDP:
+    * [torch.compile] Modificări FSDP (#115497)
+    * Eliminați flat_param_part_view neutilizat (#117082)
+    * Înlocuiți conectarea acc_grad cu register_post_accumulate_grad_hook pe flat_param (#112184)
+    * Remediați avertismentul de depreciere pentru stocarea scrisă (#116714)
+    * Treceți forma/pasul DTensorului în timpul neplatirii tensoarelor în 2D (#117340)
+    * Sețiune de tensor fără fragmentare clonată în stare optimă de încărcare dict (#117261)
+    * Aruncă toate statisticile de colectare pentru a depana fără avertisment (#117669) 
+    * Reshard idempotent (#117997)
+    * S-a eliminat `.detach` din `clip_grad_norm_` (#120612)
+    * Încărcați FQN-urile _fsdp_wrapped_module nedorite (#120600)
+* Punct de control distribuit (DCP):
+    * Setați automat `no_dist` dacă distribuitul nu este disponibil (#119813)
+    * Lăsați distributed_state_dict să filtreze prefixul compilatorului (#119830)
+    * Așteptați pe AsyncCollectiveTensor numai după încărcarea dictului de stare bazată pe DTensor (#119716)
+    * Îmbunătățiți lizibilitatea sistemului de fișiere și a sistemului de fișiere fsspec (#116246)
+    * Utilizează Serial Loader pentru DCP.save atunci când este folosit mai mult de un fir. (#118114)
+    * Omiteți linia de jurnal dacă nu au fost deduplicați tensori (DCP) (#119742)
+    * Elimină prefixul înfășurat punct de control din fqns dict de stat (#118119)
+    * [DCP] S-a înlocuit `storage()` cu `untyped_storage()` (#121538)
+    * Lăsați _offload_state_dict_to_cpu să returneze companion_obj dacă există. (#121273)
+    * Afirmă backend-ul CPU pentru async_save (#120241)
+    * Permite utilizatorilor să salveze și să încarce fără a crea un cititor și un scriitor de stocare (#117772)
+    * Transmite grupul de proces la `_all_gather_keys` în `dcp.load` (#118301)
+* Dtensor:
+    * [DeviceMesh] Asigurați-vă că tensorul rețelei este un tensor al procesorului (#120046)
+    * Standardizați gestionarea strategiei tuplelor pentru operațiuni foreach (#120695)
+    * Adăugați mesh_dim_names la DeviceMesh __repr__ dacă există (#115579)
+    * Eliminați afirmația pentru a permite dimensiunea de fragmentare a tensorului < Shard(x).ndim (#115114)
+    * Refactorizarea modelului de cost de fragmentare pentru a conta pentru latență (#119897)
+    * Faceți tensor_flatten mai compatibil pentru dynamo getattr (#118209)
+    * DTensor: utilizați memory_format în hash pentru toate operațiunile aten care folosesc acel argument (de exemplu aten.clone) (#118667)
+    * [DeviceMesh] Imprimarea `self._dim_group_infos` a fost eliminată (#118527)
+    * Contează lista goală când apelezi la OpStrategy (#115298)
+    * [debug] au tipărit corect visualize_sharding pentru DTensor sub-mesh (#121216)
+    * comutați operațiunile inverse softmax la OpStrategy (#119255)
+    * Faceți DTensorului `from_local` înapoi parțial() pentru a replica() să treacă (#115967)
+    * Refactorizarea parțială a logicii de atribuire redis (#113334)
+    * Refactorizați redistribution și remediați fragmentarea neuniformă redistribution (#115525)
+    * Comutați operațiunile de redirecționare softmax la OpStrategy (#117723)
+    * Simplificați gestionarea ambalării ieșirilor (#120297)
+    * Avertizare relaxată `to_local` `requires_grad` (#118186)
+    * Faceți ca local_shard_size_on_dim să fie staticmethod (#118078)
+* TorchElastic:
+    * Suport pentru supraprovisionare în rendezvous bazat pe C10 (#117066)
+    * [rendezvous] Adăugați opțiunea pentru a activa libuv pentru backend-ul de întâlnire bazat pe TCPStore (#118944)  
+    * Creați directorul de jurnal rădăcină în mod implicit (#121257)
+    * Refactoring pentru a sprijini strategia de înregistrare în jurnal non-implicit (#120691)
+    * [Înregistrare] Specificații logs conectabile folosind punctele de intrare python și opțiunea de a specifica unul după nume. (#120942)
+* Refactorizarea SubprocessHandler pentru a separa modulul pentru o subclasă mai ușoară (#120373)
+## torch.compile
+### Dinamo
+* Mai puține pauze de grafic pentru dicts - ConstDictVariableTracker acceptă acum mult mai multe tipuri de chei, mai devreme era doar șir și int.
+* Fiabilitate TorchDynamo îmbunătățită prin remedierea multor erori, crescând rata de trecere a testelor PyTorch înfășurate cu TorchDynamo la 90%.
+* Îmbunătățiți TORCHDYNAMO_EXTENDED_DEBUG pentru GuardOnDataDependentSymNode (#119412)
+* Faceți ca torch._dynamo.mark_static să funcționeze în interiorul graficului (#118962)
+* Extindeți suportul pentru dims dinamic pentru subclasele urmăribile (#114311)
+* Extindeți auto_functionalized pentru a sprijini operațiunile care returnează tensori (#115135)
+* Îmbunătățiți suportul pentru formele dinamice str.format și _assert (#115203)
+* make __lookup_backend return Niciunul când lipsește memoria cache (#114766)
+* Faceți constante ale instanțelor de tip subclasă (cum ar fi UserDefinedClasses) (#115323)
+* [HigherOrderOp] face MapHigherOrder să utilizeze should_flatten_output=True (#115204)
+* Mutați cache-ul symint al formei într-un cache al simbolurilor, o rutare mai bună pentru falsificarea subclasei [re-pr 115227] (#115396)
+* Eliminați întotdeauna restaurarea (#115317)
+* Eliminați replace_all și faceți VT-urile mutabile (#113725)
+* Suportă obiectele utilizatorului funcției lanternă (#111765)
+* Verificați subclasa tensorului când utilizați torch.compile + SAC (#115960)
+* Asigurați-vă că împachetarea subclaselor cu `as_subclass` este acceptată (#116091)
+* Adăugați codul operațional CALL_FINALLY (#116159)
+* Adăugați un wrapper pentru a transforma o funcție NumPy într-o funcție PyTorch (#114610)
+* [HigherOrderOp] setează set_subgraph_inputs la flatten_manual pentru hartă (#115853)
+* Graphbreak la crearea unei hărți cu chei neacceptate (#116460)
+* Specializați SymNodeVariable atunci când este utilizat ca index de modul (#114377)
+* Impl. call_hasattr pentru BaseUserFunctionVariable (#116049)
+* [HigherOrderOp] modifică semnătura map_impl (#117161)
+* Eroare dacă este compilat nedeterminist înapoi apelat în modul determinist (#114780)
+* Adăugați suport hasattr pentru TupleVariable (#117694)
+* Întreruperea tastelor neacceptate pentru dicte / elemente pentru seturi (#117630)
+* Setul de implementare în termeni de dict (#110524)
+* Adăugați instrument de urmărire a variabilei DictView (#108420)
+* adăugați metode comune la DistributedVariable (#117590)
+* faceți ConstantSource să se propage prin operațiunile încorporate pentru TensorVariable (#117704)
+* Adăugați pentru fiecare adamax compilabil și capturabil cu teste (#117835)
+* Îmbunătățiți suportul torch.vmap din interiorul torch.compile (#116050)
+* Instalați module globale pe output_graph (#117998)
+* Eliminați corecția optimizer.step pentru cârligul profiler (#115772)
+* adăugați numele de utilizator în calea de depanare (#117820)
+* evitați ruptura de grafic pe tensor.element_size() (#118229)
+* evitați ruptura de grafic pe torch.backends.cuda.matmul.allow_tf32 (#118236)
+* mutați lanterna._C._get_cublas_allow_tf32 la constant_fold_functions (#118342)
+* inline torch.jit._unwrap_optional (#118434)
+* suportă inference_mode fără argumente (#118427)
+* pliere constantă torch.cuda.get_device_properties pentru a evita ruperea graficului (#118422)
+* LIST_LENGTH gard gol mai rapid (#118542)
+* Expuneți formele_dinamice api la mai multe niveluri (#118695)
+* pauză de grafic pentru apelurile isinstance dacă nu cunoaștem tipul (#118778)
+* Imprimați garda defectă când există o eroare de gardă. (#117982)
+* Utilizați SourcelesBuilder în BuiltinVariable (#118098)
+* [optim] Plasați paznici pe argumente înainte de a presupune că există (#117983)
+* Creați variabile în dict LazyTrackers (nu sunt încă păzite alene) și evitați utilizarea DICT_KEYS guard (#117625)
+* Asigurați-vă că paznicii dict se potrivesc cu permisul CSE (#118194)
+* Adăugați variabila de tastare la posibilele taste dict (#118003)
+* Nu presupuneți că toate subclasele BaseUserFunctionVariable au un atribut fn (#118208)
+* Adăugați functools.partial și UserDefinedFunction la tastele dict (#118199)
+* [optim] Utilizați sursele reale din parametri atunci când urmăriți „params” într-un optimizator (#118535)
+* Optimizați protecția tastelor dict atunci când toate tastele sunt constante (#118855)
+* ocoliți întreruperea graficului din cauza mascării dacă modul de inferență (#119056)
+* scăderea nivelului de înregistrare pentru pauză de grafic în opțiunea de ordin superior. (#119079)
+* Adăugați torch.backends.mha.get_fastpath_enabled la FUNC_INLINELIST (#118979)
+* suport pentru compararea fluxului cu constanta (#119199)
+* Reconstrucție parțială Functools (#118583)
+* Tipăriți valoarea constantelor în **str** (#119276)
+* alinierea în **iter** al obiectului definit de utilizator (#119243)
+* Suport kwargs pentru modulul lazy (#119445)
+* În urmărirea dinam pentru index() utilizați None ca indicator implicit pentru sfârșit și nu -1 (#119151)
+* Capturați untyped_storage().resize_() (#119647)
+* Respectați funcția autograd.+ multiple save_for_backward calls (#117667)
+* Acceptă accesul la atribute pe subclase de tensor fără surse (#117666)
+* [functional_collectives] Adăugați all_to_all_single, all_gather_list, reduce_scatter_list la remaparea dinamo (#119683)
+* [Optimus] Înregistrați transformarea graficului optimus în scuba (#119745)
+* Actualizați regulile de urmărire pentru noile funcții cudnn (#120268)
+* [guards-cpp-refactor] WEAKREF_ALIVE gard (#120344), DictGuardManager (#120359)
+* dim derivat (#118729)
+* Lăsați torch dynamo inline torch.func.grad (#118407)
+* Învățați dinam despre vjp (#119405)
+* Modul de suport cârlige înapoi (#120685)
+* DICT_CONTAINS gardian (#120673)
+* KeyValueDictGuardManager (#121147)
+* Retrimiteți `torch.Tensor.new` în metoda `torch.Tensor.new_empty`. (#121075)
+* garda pe absolvenți fiind `None` în optimizatorii compilați (#121291)
+* Folosiți verificarea tipului și pentru `is_not` (#113859)
+* Relaxați simbolurile care lipsesc anunțul de rulare (#121339)
+* Adăugați suport pentru indicații privind lungimea operatorului (#121495)
+* Îmbunătățiți suportul Dynamo pentru funcția torței și metodele de clasă în general (#121365)
+* Comutați backend cudagraph la arbori cudagraph (#121019)
+* Suport _unsafe_set_version_counter (#121086)
+### Inductor
+* [operațiuni personalizate] Adăugați etichetă la operațiunile personalizate pentru a păstra ordinele de pas în inductor (#117298)
+* Remediați avertismentul `argument unused during compilation` (#118077)
+* Adăugați o descompunere pentru isin() (#115390)
+* Adăugați versiunea fără modificare a greutății a fuse_parallel_linear (#115791)
+* Permiteți utilizatorului să specifice în mod explicit dispozitivul pe care să ruleze (#117413)
+* Adăugați torch._export.aot_load (#117610)
+* Acceptă .item() în modul compatibil ABI (#117989)
+* Adăugați _scaled_dot_product_efficient_attention la shim C (#118169)
+* Suportă scalar la tensor în modul compatibil ABI (#118024)
+* Replica split_cat de la torch IR la predispatch IR" (#118590)
+* Schimbați codul cpp wrapper-ului pentru sdpa (#120592)
+* Stocați OpOverload în ir.ExternKernel (#120629)
+* Utilizați torchgen pentru a genera funcții C shim (#120513)
+* Actualizați codul cpp wrapper pentru a utiliza shim v2 C (#120714)
+* Reutilizați nucleele generate între graficul constant și graficul principal (#121564)
+* Actualizați utilitarul AOTI Runner (#116971)
+* Eliminați memoria cache pentru model.so compilat (#117087)
+* Preluați FQN-urile originale pentru greutăți (#116157)
+* Activați Promoția Dequant atunci când dimensiunea dimensiunii de intrare liniară depășește 2 (#113912)
+* Activați preambalarea QLinear pentru greutate când dimensiunea de intrare depășește 2 (#113928)
+* Îmbunătățiți memorarea în cache a graficelor FX (#117888)
+* Siguranță paralelă liniară bazată pe pre grad aten IR (#114776)
+* Fuzionați operatorii punctual în post-grad (#114778)
+* Activați mkldnn op weight pre-ambalare pe aarch64 (#115037)
+* Adăugați operațiuni sub și div punctual la fuziunea postuniversitară (#115389)
+* [optimus] activați fuziunea inteligentă (#115471)
+* Parametrizați ir.Scan pe combine_fn (#109132)
+* Adăugați o aserție numerică de intrare pentru interfața de referință matrice minimă (#113577)
+* Eliminați ArrayRefTensor::dtype (#113578)
+* S-a adăugat suport pentru expr non-integer pentru floordiv în Triton Codegen (#115751)
+* Upsample_bilinear2d descompunere actualizată (#104182)
+* Consolidarea utilizării liniarelor fp8 pentru modelele de inferență (#115808)
+* Adăugați coborâri pentru reflection_pad{1, 3}d_backward (#115645)
+* Suportă funcționalizarea Predispatch (#113728)
+* Sprijină exprs sym în scăderea promovării constante (#116196)
+* Adăugați suport pentru forme simbolice în Register_replacement, potrivire model SDPA (#115441)
+* Gestionați mai multe cazuri de margine în slice și slice_scatter (#117377)
+* Adăugați utilitarul staticically_known_true pentru SymBool (#117359)
+* Permite închiderea explicită a pool-urilor de lucrători de compilare (#117664)
+* Adăugați verificarea numerică a timpului de execuție pentru pt2 Optimus în trecerea pre-grad (#115142)
+* Permite înlocuirea înaintea utilizatorilor numai meta (#117121)
+* Permite înlocuirea operațiunilor de dispersie funcționalizate (#116899)
+* Gestionați cum{sum,prod} pe tensori zero-dim (#117990)
+* Folosiți un contor de operațiuni pentru a decide când să realizați un nucleu (#117030)
+* Elimina follow_imports = skip from sympy (#118469)
+* Descompunere completă pentru aten.round (#118635)
+* Nu reutilizați niciodată tamponurile pentru gradienți acumulați (#119334)
+* Suport de vectorizare pentru int32/int64 (#119001)
+* Actualizați opțiunile de compilare pentru CppPythonBindingsCodeCache (#119415)
+* Adăugați înregistrarea CUDAEvent pentru a apărea plierea constantă. (#119216)
+* Descompuneți torch.ops.higher_order.auto_functionalized în Inductor (#118673)
+* Acceptă redimensionarea spațiului de stocare (#119749)
+* Folosiți torch.cuda.clock_rate în loc de triton.testing.nvsmi (#118662)
+* Gestionați corect aliasurile în foreach (#119508)
+* Adăugați funcția Runtime Constant-Folding a AOTInductor pentru modelele AOTInductor utilizate intern. (#119823)
+* Simplificați indexarea atunci când faceți ModularIndexing + propagarea indexului. (#119863)
+* Adăugați model de pisică divizată pentru a elimina nodurile de pisică (#115004)
+* Descompune memoria legată mm (#120047)
+* [cond] asigurați-vă că subgrafele din cond sunt descompuse conform tabelului de decompunere curent (#120366)
+* Utilizați o proprietate dtype în nodurile inductoare torță (#119227)
+* Adăugați normalizarea nodului de dezlegare (#120253)
+* Înlocuiți auto_funcționalizat (#120829)
+* Schimbați jurnalul de pisici împărțit la depanare (#120823)
+* Adăugați descompunere pentru mm în spate (#120933)
+* Nu utilizați warm_pool() dacă se folosește TorchTnT (#121047)
+* Trimiteți alternativele rămase (#121312)
+* Activați modul compatibil ABI pentru cpp-wrapper JIT (#121309)
+* Schimbați aruncarea aserției în mesaj de eroare pentru apelul const_run_impl. (#121396)
+* Împărțiți trecerea predispatch în mai multe treceri (#121592)
+* Port remove_split_ops la permisele de pre-grad PT2 (#121674)
+* Înlocuiți lld cu linker-ul implicit ld (#115478)
+* Emiteți static constexpr int matrice vars atunci când este posibil (#112174)
+* Evitați apelurile aoti_torch_data_ptr pentru constante la momentul inferenței (#112405)
+* Folosiți static_cast, nu dynamic_cast (#112798)
+* Adăugați o interfață minimă de referință de matrice (#112800)
+* Adăugați actualizarea tamponului constant la tamponul activ. (#116001)
+* Adăugați aoti_torch_view_dtype în C shim (#118705)
+* Sprijină _embedding_bag în shim C (#118706)
+* Omiteți lansarea nucleelor cu grilă zero în AOTInductor când utilizați symints susținute (#118654)
+* Acceptă copy_, _fft_c2c și view_as_real în C shim (#119125)
+* Migrați fuse_split_linear_add de la dper_pass la AOTI pe baza predispatch IR (#118983)
+* Adăugați C-shim pentru index_put (#116667)
+* Port fusible_parallel_linear (fără modificarea greutăților) la PT2 pre-grad (#121617)
+* [OAT] mutați Matmul Precision din informațiile de sistem (#115242)
+* Comutator [OAT] pentru forțarea potrivirii cu precizie matmul (#115326)
+* Eliminați hashingul datelor tensorului pentru constante (#115356)
+* [Triton] Înlocuiește triton.runtime.jit.get_cuda_stream cu torch.cuda.c… (#115397)
+* Deduplicați funcțiile de ajutor triton (#115546)
+* Nu tipăriți disable_cudagraphs_reason când cudagraphs este dezactivat (#115489)
+* Implementați o structură de date deduplist pentru urmărirea numelui utilizatorului (#115609)
+* SDPA extinde verificarea alinierii tensoarelor realizate înapoi la tensorii realizați înainte (#116069)
+* Serviți capturi de grafice multistream din grupul corect (#116199)
+* Adăugați verificarea formei de intrare pentru coborârea binară a conv. cuantificată (#115247)
+* Păstrați pașii de argumente personalizate ale nucleului Triton (#116219)
+* Adăugați funcția shim ABI pentru torch.scatter_reduce (#116700)
+* Folosiți ceasul maxim sm atunci când calculați tflops-ul dispozitivului (#116754)
+* Înlocuiți recursiv stable_topological_sort() cu iterativ. (#116761)
+* Eliminați restricția float16 pentru cpu cpp_wrapper (#116205)
+* Sortați simbolurile fără suport înainte de a le repeta (#116421)
+* Descompuneți bmm dacă ultima dimensiune dim a lotului2 este 1 și coordonate_descent_tuning este activată (#116582)
+* Controlați modul cpp_wrapper cu o variabilă env (#116615)
+* Adăugați verificări de formă la ExpandView (#113839)
+* Adăugați verificarea utilizatorului rămasă pentru fuziunea binară qconv (#115809)
+* adăugați predispatch_pass pentru a păstra funcțiile de trecere care să fie rulate atunci când config.is_predispatch este adevărat (#116788)
+* [ROCm] Adăugați opțiunea de înscriere pentru optimizarea aspectului inductorului pe ROCm (#116329)
+* Dezactivează pointwise_cat pe CPU (#116313)
+* Nu accesați cluster_dims pentru versiunea prea veche de triton (#117192)
+* Verificați nan/inf pentru intrările grafice (#117189)
+* Etichete percolate iterative (#117306)
+* Actualizați semnătura funcției de intrare JIT Inductor cpp wrapper (#119280)
+* Efectuați un back-up HOP auto_funcționalizat în inductor (#117084)
+* Realizați vizualizări non-ReinterpretView în argumentele personalizate ale nucleului Triton (#117468)
+* Adăugați torch.complex128 și torch.complex32 la dicționarul DTYPE_TO_ATEN. (#117929)
+* preluați corect atributul „partajat” dintr-un binar Triton (#120666)
+* Adăugați o reducere pentru adaptive_max_pool2d (#120254)
+* Urmăriți maparea original_fqn a constantei (#120524)
+* activați fp8 cast pentru procesorul inductor (#117737)
+* Exprimați grila y > 2^16 în termeni de grilă z (#121554)
+* Utilizați referința codegen pentru buffer în șir (#117838)
+* mutați dezactivarea disable_cudagraph_reason după accesarea codului cache (#117823)
+* Adăugați noi modele de potrivire pentru SDPA (#113004)
+* sympy.Symbol este o subclasă a sympy.Expr (#117857)
+* Pentru View.create(x, sizes) apelați realiza_input() în loc de realiza() atunci când gestionați symints nebacked (#117013)
+* [ac][pattern matcher] Nu percolați etichetele dincolo de intrările porțiunii potrivite (#118034)
+* Adăugați coborâre la special.bessel_j0 (a doua încercare) (#118565)
+* Nu combinați scrierea în citire dacă indexarea diferă (#118210)
+* Gestionați corect valorile speciale în codul ir.Scan (#118788)
+* Limitați reducerile în fuziunea punctuală a pisicilor (#118452)
+* Actualizați euristica concat punctual (#118453)
+* Adăugați coborâre la special.bessel_j1 (#118992)
+* Suportă argumentul ProxyExecutor codegen pentru sympy.Expr (#119166)
+* Implementarea metodelor magice lipsă pe valorile IR. (#118933)
+* Acceptă sympy.expr în grila nucleului Triton definită de utilizator (#119165)
+* Adăugați coborâre la special.modified_bessel_i0 (#118993)
+* Adăugați nucleu de scanare divizată (#117992)
+* Adăugați coborâri la funcțiile speciale (#119187)
+* Folosiți înțelegerea listei pentru a inițializa vizualizările neutilizate. (#119618)
+* Rescrie group_batch_fusion.find_independent_subset_greedy() pentru a fi iterativ. (#118324)
+* Unwrap_storage_for_input recursiv atunci când convertul_to_reinterpret_view eșuează (#119867)
+* Înlocuiți generatoarele cu harta. (#119818)
+* Reordonați dacă verificați pentru a evita verificarea mai scumpă. (#119817)
+* [programator] Utilizați setul pentru origine (#119861)
+* Permite umplutura mm/bmm/addmm în prezența unor dimări dinamice (#120073)
+* Îmbunătățiți funcția next_power_of_2 (#120153)
+* Permite întotdeauna 64 de biți în next_power_of_2 (#120164)
+* Utilizați reducerea cu două treceri pentru ordinea de reducere deterministă (#115620)
+* Eliminați to_dtype redundanți din nodurile planificate fuzionate (#118365)
+* Eliminați dependența de triton în timpul codegenului inductorului (#120193)
+* Treceți device_str pentru funcția async_compile.triton (#120202)
+* Îmbunătățiri de colorare pentru profilerul lățimii de bandă (#120343)
+* Dezactivează încărcarea mascata pentru tipurile de date non-fp (#120558)
+* Aplicați recursiv treceri fx subgrafelor imbricate (#120665)
+* Faceți ca triton_meta să facă parte din memoria cache a nucleului triton definită de utilizator (#120809)
+* Emit grid wrapper aliniat cu nucleul triton definit de utilizator (#120824)
+* Adăugați o reducere pentru fraction_max_pool2d (#120460)
+* Remediați erorile de precizie pentru câteva modele aflate sub îngheț (#121054)
+* Adăugați o descompunere pentru torch.put, 2. (#120179)
+* Omiteți pentru fiecare nucleu pentru fuziunea de referință (#121168)
+* Mutați cecul JK la cerere (#121182)
+* Citiți corect cheia cache pentru memoria cache la distanță (#121151)
+* Faceți hash de configurare parte a cheii cache la distanță (#121152)
+* Fuzionați nodurile cu dimensiunile (s0_s1_...,) și (s0, s1, s2, ...) (#120077)
+* Folosiți indici pentru constante în triton_meta (#121427)
+* Omiteți combina welford la prima iterație a buclei de reducere (#121488)
+* Modificări pentru a accepta un pin triton mai nou (#121267)
+### torță.export
+* S-a adăugat un simbol de efect pentru export (#121424)
+* Păstrați constant fqn (#120664)
+* Necesită pytree serialized_type_name (#120636)
+* S-au adăugat utilitare „is_lifted_tensor_constant” și „get_lifted_tensor_constant” (#120546)
+* Utilizați cârlige înainte pentru a captura semnăturile modulelor. (#120468)
+* Permite intrări str în urmărire non-strict (#120536)
+* Suportă tipuri de ieșiri care nu sunt tensori (#120804)
+* Permiteți Niciunul ca metavaloare pentru ieșirea tensorului. (#116664)
+* Faceți compararea specificațiilor indiferentă pentru colecțiile de fx (#118718)
+* Suportă ieșiri tuple hoo non-tensor (#119402)
+* Faceți operatorii fluxului de control să respecte tabelul global de decompunere (#120412)
+* Faceți ca balance_gradient să fie păstrat la export (#120332)
+* Asigurați-vă că câmpurile opționale din schemă au întotdeauna valoare implicită. (#121163)
+## FX
+* Ignorați soluția prost formată a reduce_inequalities (#117310)
+* Adăugați o opțiune pentru a nu reveni atunci când faceți op fusion (#118120)
+* [minimizer] Parcurs definit (#118889)
+* [pytree] Înregistrați corect colecțiile imuabile (#120036)
+* Omite mai puține înlocuiri (#119570)
+* Rafinați intervalele de valori pentru inegalități (#120800)
+* Eliminați get_shape_groups mort (#120813)
+* Simplificați paznicii folosind informații de la paznicii anteriori (#121463)
+* Inspectați nodurile get_attr pentru _decline_if_input_dtype (#118760)
+* Optimizează recursive_add_node în fx splitter (#117969)
+* Iterator grafic FX puțin mai rapid (#121611)
+* Codegen tip mai puternic pentru codul specializat parțial pe boolean (#117201)
+* Adăugați torch.fx.interpreter la uninteresting_files (#117460)
+* Raportați numele funcției în adnotări de urmărire a stivei (#117459)
+* Calea dfs în cache în proposition_partitions și reutilizați-o mai târziu când încercați să găsiți cicluri în grafic (#115943)
+* [pytree] actualizare treespec acces `num_children` (#116370)
+* [pytree] Permiteți tree_map_only să accepte funcția predicat ca filtru (#119974)
+* Înregistrați torch.return_types în torch.fx._pytree (#120027)
+* [pytree] Adăugați calea cheii api (#116786)
+* [pytree] Reutilizați `flatten_fn` în `flatten_with_keys_fn` pentru a asigura consistența (#117656)
+## JIT
+* Eliberați GIL în serializare când este sigur să faceți acest lucru (#120818)
+* Îmbunătățiți suportul pentru intrările booleene pentru operatori în TorchScript (#113835)
+## Tensori imbricați
+* Suport ragged_idx != 1 pe aten::is_same_size, aten::_to_copy (#118442)
+* vizualizare: suport de bază pentru ragged_idx != 1 și _unsafe_view (#118317)
+* Suportă tensor imbricat în check_trace (#121039)
+* Adăugați is_nested_int() (#119975)
+* Redenumiți singleton int în imbricat int (#119661)
+## Linalg
+* Evitați materializarea COW în `at::parallel_for/parallel_reduce` (#120455), TensorAccessors cu tip const (#119501) și materializarea introducerii în mai multe operațiuni înainte (#121070)
+* [executorch] Rulați llama în xplat (#118831)
+## MPS
+* Adăugați verificarea timpului de rulare pentru MacOS 14 (#115512)
+* Adăugați suport pentru `MPSDataTypeComplexFloat[16|32]` (#115513)
+* Remediați `sum` și `prod` pentru tipurile complexe (#115554)
+* Adăugați suport pentru `MPSDataTypeComplexFloat[16|32]` (#115513)
+* Remediați `sum` și `prod` pentru tipurile complexe (#115554)
+* Activați `torch.rand[n]` pentru tipurile complexe (#115514)
+* Implementați aten::upsample_linear1d pe mps (#115031)
+* Adăugați accelerare mm (#116548)
+* Activați suportul `bfloat16` pe MacOS 14 (#119641)
+* Adăugați implementare naivă std_mean (#119777)
+* Implementați aten::upsample_linear1d pe mps (#115031)
+* Folosiți expedierea cu rethrow pentru indexare (#116903)
+* Adăugați funcție pentru a materializa depozitele COW (#117053)
+* Faceți suport addmm gol matmul (#117223)
+## torță.nn API
+* Adăugați suport pentru python și C++ pentru `LPPool3d` (#114199)
+* Adăugați compatibilitate cu channels_last_3d pentru conv3d (#114790)
+* Adăugați suport jumătate pentru operatorii de interpolare pe CPU (#105648)
+* Adăugați sugestia `nn.Module.to_empty()` în mesajul de eroare (#119353)
+* Setați în mod explicit tipul de returnare `nn.Module.set_extra_state` la Niciunul (#120161)
+* `nn.Module._apply` a fost actualizat pentru a nu porni pe `should_use_set_data` când `swap_tensors` este setat (#120659)
+* Adaugă jumătate de suport pentru AvgPool2d pe CPU (#109578)
+* Remediați `AdaptiveAvgPool1D` pentru a ține cont de limita shmem pentru anumite dimensiuni de intrare (#115231)
+* Adăugați înapoi suportul inițial Flash Attention pe ROCM (#115981)
+* Adăugați indexare pe 64 de biți pentru CUDA `avg_pool_backward` (#114193)
+* Adăugați jumătate de suport pentru `layer_norm` pe procesor (#99590)
+* Adaugă jumătate de suport pentru atenția flash pe CPU (#118368)
+## ONNX
+* Introduceți salturile de descompunere folosind operatorul personalizat (#117314)
+* Aplicați modularizare la ExportedProgram în timpul exportului ONNX (#119498)
+* Dezactivează promovarea tip opmath pentru div (#119112)
+* Preveniți decompunerea instance_norm pentru export (#120866)
+* Permiteți ONNXProgram.save să folosească torch.load(..., mmap=True) pentru modelele mari (#117295)
+* Activați atenția lamei cu forme dinamice pentru backend onnxrt (#117009)
+* Adăugați suport bfloat16 pentru scaled_dot_product_attention (#117878)
+* Este necesar ca modulul să fie transmis pentru export (#117528)
+* Îmbunătățiți suportul pentru mmap pentru ONNXProgram.save (#117863)
+* Utilizați variabila de mediu ONNXRT_DUMP_PATH pentru a descărca modelele onnx create de backend onnxrt (#117551)
+* Eliminați monkey-patch pentru torch.utils._rebuild_tensor (#120446)
+* Activați transformările personalizate de model ONNX în backend dinam `onnxrt` (#120854)
+* Adăugați suport Float8 la exportatorul onnx (#121281)
+* Adăugați suport pentru a salva punctul de control al tensoarelor de siguranță direct în onnx (#121001)
+* Actualizați submodulul onnx==1.16.0 (#123125)
+## Optimizer
+* Permiteți scalari torch.float64 (în plus față de torch.float32) pentru implementările forloop + foreach (#115841)
+* Adăugați suport beta1 la CyclicLR impuls (#113548)
+* Adăugați balustrade care împiedică parametrii complexe în SparseAdam și adăugați suport complex pentru L-BFGS (#118161, #118184)
+* Adăugați API capturabil pentru implementarea forloop/single tensor (foreach=False) în Adamax, RAdam și ASGD (#121183, #121260, #121264)
+## Profiler
+* Curățați primul rând al textului elementului pentru a fi lizibil (#120245)
+* Adăugați memoria totală utilizată după alocare în Trace View (#120339)
+* Urmăriți contextul pentru SEGMENT_FREE și SEGMENT_UNMAP (#118055)
+* Adăugați detalii CUDAAllocatorConfig în metadatele instantanee (#119404)
+* Înregistrați informațiile de configurare a grupului de procese în câmpul DistributedInfo al urmăririi GPU (#119443)
+* Acceptă adnotări GPU pentru lucrări de urmărire automată, similare la cerere (#114638)
+* Înregistrați versiunea nccl în informațiile distribuite (#121044)
+* Adăugați o funcție pentru a permite adăugarea de metadate prestabilite definite de utilizator la urme (#121487)
+## Python API
+* Activați ochi pe CPU pentru bfloat16 dtype (#116616)
+## Cuantizare
+Flux de cuantizare export PT2:
+* Relaxați constrângerile pe dtype și qscheme pentru a permite personalizări (#116287)
+* Omiteți plierea conv-bn atunci când nu există operațiuni de normă de lot (#116440)
+* Adăugați `move_exported_model_to_train` (#113492)
+* Permite utilizatorilor să anuleze comportamentul de tren/eval (#119091)
+* Adăugați conversia apel invers la modulul Observer (#115001)
+* Remediați mesajul de eroare _disallow_eval_train (#119694)
+* Adăugați funcția util `model_is_exported` (#119726)
+* Relaxați intrarea `model_is_exported` (#120720)
+* Adăugați operatorul cantității false descompuse pe canal (#121297)
+* Adăugați verificarea erorilor pentru adnotarea input_edge în Quantizer (#121536)
+* Apelați transform_for_annotation pentru subcuantizatoare în ComposableQuantizer (#121548)
+XNNPACKQuantizer:
+* XNNPACKQuantizer omite inserarea observatorilor pentru tensori non-float (#114999)
+* Adăugați suport pentru linear_relu în XNNPACKQuantizer (#117052)
+* Acceptă qmin/qmax personalizat pentru activare și greutate pentru XNNPACKQuantizer (#117305)
+* Remediați filtrul de nume al modulului pentru litere de subliniere (#119344)
+Backend inductor CPU X86:
+* Activați intrarea QLinear cu dim-uri multiple în backend-ul inductor al procesorului x86 (#113733)
+* Adăugați int8 liniar op gelu pentru backend-ul x86 CPU Inductor (#114852)
+* Adăugați configurația de cuantizare dinamică pentru backend-ul inductor x86 (#115337)
+* Activați QConv2d cu hardswish post op (#117487)
+* Adăugați o adnotare unară Hardswish Conv2d (#117488)
+Tipuri D:
+* Adăugați uint1 la uint7 dtypes (#117208)
+* Adăugați tipuri float8 la tabelul dtypes (#117375)
+* Activați pisica pentru tipurile cuda torch.bits (#115044)
+Altele:
+* Omiteți verificarea ZeroPoints de privateuse1 (#114117)
+* Suportă coborâre pentru operator.matmul în cuantizarea modului grafic fx (#113954)
+* Adăugați gelu cuantizat (#119935)
+* Actualizați Quantizable LSTM pentru a suporta QAT (#121448)
+## Releng
+* Adăugarea testului CPU Linux pentru 3.12 (#117853)
+* Timeout pentru testele Bazel CUDA a crescut la 480s (#120443)
+* Actualizați codul de comitere al torchbench, adăugați benchmark sam_fast (#121420)
+* Declanșați o verificare a fuziunii pe ghstack prs (#115944)
+* Utilizați scriptul de generare a matricei pentru fluxurile de lucru pentru lansarea docker (#115949)
+* [CI] Adăugarea testului de fum inițial al procesorului inductor pentru performanță (#116456)
+* [CI] Adăugarea logicii de ignorare a testului python pentru XPU (#117621)
+* [ROCm] upgrade CI la 6.0 (#119495)
+* Confort îmbunătățit de testare Dynamo (#116173)
+* S-a îmbunătățit mesajul de eroare atunci când unui PR nu are aprobările necesare (#116161)
+* [CI] Adăugarea testului inițial de construcție ci pentru XPU (#116100)
+* Adăugarea regulii de îmbinare a inductorului CPU (#116679)
+## ROCm
+* Adăugați suport hipblaslt (#114329)
+* Suport inițial Flash Atention pe ROCM (#114309)
+* Faceți ATen-cpu cuda/rocm agnostic (#121082)
+* Asistență pentru Autocast RNN (#121539)
+* Adăugați suport Flash Atenție pe ROCM (#121561)
+* Suport inițial de reducere a ir.Scan/aten.cumsum pe ROCm (#119369)
+## Altele
+* Multiprocesare api pentru a utiliza sigkill dacă sigterm nu oprește procesul (#115219)
+* Eroare explicită dacă CuDNN mai vechi decât 8.5 (#118235)
+* Setați versiunea maximă acceptată pentru Python ca 3.12 (#119743)
+* Actualizați cslt la 0.5.2.1 (#115988)
+* Actualizați masca de la 3.3.0 la 3.4.1 (#120434)
+* Păstrați metadatele pentru `MutableMapping` și `MutableSequence` în `pin_memory` și `collate_fn` (#120553)
+* Adăugați suport pentru normele de informare pentru _foreach_norm (#118441)
+* Expune aggressive_recomputation ca o configurație a inductorului (#118943)
+* Dezactivează numerele flotante denormale pe CPU ARM (#115184)
+* Activați TORCH_TRACE în mod implicit în toate mediile de tipul Tupperware (#120915)
+* Actualizați submodulul oneDNN la v3.3.6 (#122164)
+* Fixați protobuf la 3.20.2 pe macOS (#121918)
+* Faceți PyTorch compilabil față de viitorul Numpy-2.0 (#121880)
+* Actualizați submodulul pybind la 2.12.0 (#122899)
+# Remedieri de erori
+## Autograd API
+* Eroare de verificare rapidă a gradului nu mai ignoră argumentul eps specificat atunci când se recalculează în modul lent pentru a produce mesajul de eroare (#115634)
+* Manevrați corect cârligul reteins_grad pe bază atunci când vizualizarea acestuia este mutată (#117552)
+## Componabilitate
+* S-a remediat problema hash în trecerea graficului `fx_graph_cse` (#119567)
+* Suport mai bun pentru falsificarea subclaselor de tensor torch_dispatch care sunt vizualizări (#118405)
+* Remediere erori pentru cazul în care ieșirea unui grafic compilat este o subclasă, dar este o vizualizare a intrării unui grafic (#118191)
+## CPP API
+* Adăugați cecul legat pentru aplatizare cu out_dim (#120894)
+* torță verifică împărțirea la zero în batch_norm_update_stats (#120882)
+* S-a remediat blocarea la apelarea pad_packed_tensor atunci când este împachetat cu tensori cuda și assure_sorted=false din cauza indexării cu tensori pe diferite dispozitive (#115028)
+* [Caffe2] Remediați eroarea în `str` pe tipurile largi (#117531)
+* Încercați să creați un tensor bf16 ca ultimă soluție pentru `is_bf16_supported()`. (#115924)
+* Remediați admm peste tensorii gol și intrarea difuzabilă (#118619)
+## Distribuit API
+* C10d:
+    * [c10d] Remediați starea de verificare a stocării în NCCL PG watchdog (#115475)
+    * [c10d] Remediați compilarea căii NCCL_EXP (#119805)
+    * Nu adăugați backend NCCL în mod implicit fără CUDA (#119149) 
+    * [IntraNodeComm] remediază o rupere hibridCubeMeshAllReduceKernel cauzată de un refactor recent (#121575)
+    * Adăugați testul de citire parțial pentru backend-ul libuv și remediați o eroare care se întâmplă numai când citiți parțial un buffer (#116141) 
+    * Remediați `get_rank` într-un grup care nu este implicit. (#120481)
+    * Remediați o eroare în care nn.functional._AllGather.backward produce gradienți greșiți (#120582)
+    * Remediați dimensiunea mondială implicită când rulați pe 1 sau 0 GPU (#119372)
+    * Remediați depanarea distribuită cu împărțire neegal (#115483)
+    * [AMD] Remediați versiunea pentru intra_node_comm (#116291)
+* Remediați suprapunerea căii de scriere a căii de descărcare de timeout atunci când există mai multe PG-uri (#116218) 
+    * Gestionați obiectele de lucru neașteptate la terminarea procesului (#119881)
+    * Garantați init cuda înainte de atașarea cârligelor (#120052) 
+    * Eliminați backend_id din pg_info (#120038)
+    * Remediați logica pentru grupul implicit=Niciuna în _set_pg_timeout (#120686)
+    * Faceți ca _set_pg_timeout să funcționeze cu DeviceMesh PG (#120850)
+    * Remediați „erori” fals pozitive din cauza șirului „motiv” (#120863)
+    * Remediați problema de blocare în store.check(TIMEOUT_DUMP) (#116297)
+* FSDP:
+    * Scaler grad fragmentat: copiați found_inf după așteptarea reduce_all asincron (#115710)
+    * Remediați dict de stare FSDP + TP în neplatirea parametrilor (#115105)
+    * Fix `device_mesh` și auto wrap (#119064)
+    * S-a adăugat un avertisment despre dublu neacceptat înapoi (#120926)
+* Punct de control distribuit (DCP):
+    * Apelați os.sync dacă os.fsync nu funcționează pentru fsspec (#119287) 
+    * Remediază comportamentul așteptat când `no_dist=True` în `state_dict_loader.load` (#115660)
+    * Remediați încărcarea dict al stării shard (#120367)
+* Dtensor:
+    * Forțați recalcularea fragmentării atunci când normalized_shape diferă în norma pentru stratul fwd (#115250)
+    * Remediați is_tensor_shardable pentru a gestiona corect plasarea replicată (#117726)
+    * Remediați redistribute inutil în new_factory_strategy (#118037)
+    * Faceți intrarea contiguă pentru DTensor reduce dispersia pentru a remedia valorile numerice incorecte (#115847)
+    * DTensor + dynamo: remediați is_shard/replicate întotdeauna aliniat la False (#118668)
+    * to_local backward grad placement passthrough (#121474)
+    * nn.Module: utilizați swap_tensors pentru subclasele Tensor (#122755)
+    * Remediați calea swap_tensors în _apply pentru modulele care moștenesc de la RNNBase (RNN, GRU, LSTM) (#122800)
+* DeviceMesh
+    * Remediați problema de dependență a rețelei dispozitivului fsdp (#121061)
+    * Memorați în cache și reutilizați rezultatul feliat (#122975)
+* DDP
+    * Treceți pașii inductorului înainte în optimizatorul ddp (#120523)
+    * Ignorați sincronizarea gradientului dacă gradientul nu este definit (#120419)
+    * DistributedDataParallel._post_forward, remediere returnare (#114678)
+    * Compilați leneș submodulele - pentru a propaga pași reali de tensor către compilatorul backend (#114154)
+    * Remediați comportamentul greșit al is_alias_of și c10d::reducer pe MTIA (#115553)
+* TorchElastic:
+    * Detectați corect SystemExit cu codul == 0 când utilizați –run-path #119697 
+* Diverse
+    * Remediați compensarea metadatelor ChunkShardingSpec pentru fragmentele goale (#121002)
+## torch.compile
+### Dinamo
+* Remediați eroarea F632 în dynamo (dacă declarația este întotdeauna falsă) (#116867)
+* Urmăriți corect în mark_static (#120232)
+* Gestionați guard_size_oblivious în codul utilizatorului (#120379)
+* Nu încercați să faceți inscriptibile matricele generate de nditer (#120868)
+* Remediați autograd.Function x intrare enum x torch.compile (#115206)
+* Remediați gestionarea one_hot (#116338)
+* Remediați funcția `functools.reduce()` cu `None` ca `initial` (#116398)
+* Remediați funcția `sum()` cu argumentul `start` (#116389)
+* Remediați funcția lanternă kwarg dispatch (#117083)
+* Remediați mai multe erori legate de codul SymInt nebacked în inductor (#117862)
+* Remediați funcționalizarea automată pentru a gestiona valorile implicite specificate (#118331)
+* Remediați `__name__` pe o Variabilă NestedUserFunctionVariable reconstruită (#118768)
+* [HigherOrderOp] remediați urmărirea stivei pentru a raporta stiva utilizatorului (#118826)
+* Remediați avertismentul depășit înșelat în exportul dinam (#120896)
+* Remediați suportul pentru constructorul nn.Parameter (partea 1) (#120163)
+* Remediați refcounturile de gradient în pybind și autograd compilat (#118817)
+### Inductor
+* Remediați tipul de returnare a descompoziției torch.bernoulli (#115699)
+* Fixați tipul de retur al descompunerii unghiului (#115700)
+* Permiteți expresiilor sympy să participe la promovarea tipului (#115676)
+* Efectuați calculul varianței în tipul opmath (#115181)
+* Tensorii unwrap_storage trimiși în mod corespunzător către DynamicScalar (#117444)
+* Obțineți câteva dependențe de simboluri lipsă (#117650)
+* Nu încercați să comparați direct simbolurile, nu va funcționa (#117674)
+* S-a schimbat tipul de returnare al randint64_cpu la int64_t pentru a preveni codegenul să fie... (#117443)
+* Realizați intrări în DynamicScalar înainte de a despacheta stocarea (#118125)
+* Preveniți SymInt fără suport DCE pentru ieșirile de vizualizare (#119552)
+* Excludeți operatorii care produc simboluri fără suport (#120917)
+* Remediați dispozitivele de protecție pentru obiectele cod (#120909)
+* Remediați o eroare în fuziunea liniară în lot în post-grad (#115061) (#115131)
+* Adăugați includerea lipsă la `model.h` (#118075)
+* Remediați o eroare în torch._export.aot_load API (#118039)
+* Remediați o problemă None ca index codegen (#118187)
+* Remediere înainte #117989 (#118291)
+* Remediați un avertisment de alias strict (#120628)
+* Remediați tensorii de difuzare cu simboluri fără suport atunci când validarea traducerii este dezactivată (#118066)
+* S-a rezolvat o problemă cu adevăratul div la intrarea întregului cu forme dinamice (#115920)
+* Remediați problema de aspect QConv Binary Inplace (#115613)
+* [Optimus] Remediați problema numerică layernorm batch (#117404)
+* Remediați o eroare în merge_splits (#117707)
+* [Optimus] Remediați o eroare în calculul gradienților pentru verificarea numerică în timpul rulării (#118105)
+* Remediați eroarea cheii în pre_grad fx_passes_numeric_check (#118325)
+* [Verificare numerică de execuție] Remediați problema de compatibilitate (#118578)
+* Remediați o eroare de dealocare prematură RAIIAtenTensorHandle (#118963)
+* Remediați comportamentul FallbackKernel pe operațiunile mutabile (#118649)
+* Remediați eroarea de compilare la scanare fără mască (#119555)
+* Remediați o eroare în merge_splits (#119956)
+* Remediați scamele după #105590 (#120461)
+* Remediați „example_value” absent pentru nodurile de stivă (#120655)
+* Remediați lipsa „example_value” pentru nodurile introduse de fuziunea loturilor de grup (#120974)
+* Remediați scamele înainte după 121202 (#121425)
+* Remediați mesajul de verificare cudagraph (#115664)
+* Remediați erorile de pliere constantă și de urmărire a mutațiilor nucleului extern (#115908)
+* Remediați nepotrivirea intrărilor cpp_wrapper (#116197), codegen pentru ir.ComplexView (#116481), cumsum codegen (#116171)
+* Remediați problema Conv Binary Inplace Fusion (#115153
+* S-a rezolvat o problemă în scăderea upsample_nearestnd cu scale (#117538)
+* Remediați eroarea de potrivire a modelului inductorului pentru qlinear cu bmm (#117633)
+* Remediați cpp backend relu codegen cu intrare inf (#117622)
+* Remediați codul de wrapper CPP pentru argumentele ExternKernel (#117931)
+* Remediați sympy_subs pentru a păstra proprietățile întregi și nenegative. (#118150)
+* Remediați codul Argmax cu intrare Nan (#118358)
+* Remediați eroarea de pliere constantă cu tensorul dimensiunii sym (#118411)
+* Remediați o greșeală de scriere în should_pad_bench (#118598)
+* Remediați eroarea codegen cu nucleele Native Triton cu Args ReinterpretView (#118569)
+* Remediați o problemă de testare internă (#118903)
+* Remediați o problemă de tip arg lipsă din nucleul cpp (#119021)
+* Remediați CSE inductor prin reduceri separate (#119410)
+* Remediați estimarea lățimii de bandă pentru StarDep (#120266)
+* Remediați erorile din jurul constexprs dezordonate în inductor (#120287)
+* Remediați verificarea compilatorului (#120492)
+* Remediați scăderea q/dq per canal cu qparams pe 64 de biți (#120984)
+* Remediați problema aspectului pentru nll_loss2d_backward (#121173)
+* Remediere pentru scăderea nucleului Wait în inductor care nu acceptă ieșiri multiple de la apeluri non-colective (#121428)
+* Propagarea corectă a indexului pentru % (#119864)
+* Remediați o declarație lipsă pentru rezultatul item() (#115175)
+* Asigurați-vă că intrarea bitcast și tipul țintă au aceeași lățime de biți (#115619)
+* Evitați instalarea pentru ComplexView (#115166)
+* SDPA extinde verificarea alinierii tensoarelor realizate înapoi la tensorii realizați înainte (#116069)
+* Ignorați SIGINT în lucrătorii codecache (#116380)
+* Adăugați mai multe alias și verificarea mutațiilor pentru alte intrări ale fuziunii Conv Binary Inplace (#117330)
+* Fail Conv Binary Inplace check atunci când act și accum sunt același tensor (#117331)
+* [CPU] Dezactivează contracția în virgulă mobilă la compilare (#116318)
+* Folosiți fluxul de așteptare în loc de sincronizare() în încălzirea cudagraph (#117578)
+* Plasați .lrodata mai târziu în binar (#117575)
+* Generați corect informații despre grilă pentru benchmark_kernel (#118202)
+* Nu reutilizați tampoanele în diferite domenii în planificarea mem-ului (#120777)
+* Remediați profiler (#119959)
+* Încheiați crearea memoriei cache la distanță cu un try-catch (#121340)
+* Înveliș cpp inductor: remediați tipul de tip ShapeAsConstantBuffer (#122297)
+### torță.export
+* Gestionați modelul de transpunere văzut în SDPA cu SymInts fără suport (#121005)
+* Remediați eroarea de eliminare a nodului din graficul greșit (#121574)
+* Remediați semnătura graficului pentru ieșirile primitive (#118818)
+* S-a remediat o eroare cu mutațiile introduse de utilizator (#118942)
+* Preveniți specializarea pe backend (#118683)
+* S-a rezolvat nn_module_stack în retracing (#121423)
+* S-a rezolvat specializarea accidentală cu verificări de intrare faketensor (#121460)
+* S-a rezolvat coliziunea de nume pe numele constant (#121145)
+* Nu eroați dacă nn_module_stack nu conține o clasă (#119753)
+* Retur de tuplu fix cu symints (#119829)
+* Canonizare fixată pentru mutațiile de intrare (#119533)
+* S-a rezolvat obținerea meta[„val”] (#117313)
+* Adăugați permis pentru a elimina hop-ul funcționalizat automat (#122246)
+* Remediați auto_functionalize (#121990)
+* Hack skip index_put_ în DCE (#122683)
+* Diverse remedieri la .module() (#118272)
+* Nu rescrieți dictul de stare când dezactivați (#118611)
+## FX
+* Remediați adnotarea tip pass_manager (#119499)
+* Remedieri sugerate pentru congruențe (#121418)
+* Remediere: setați codegen în partiționerul _SplitterBase (#120361)
+* Fixat constructorul de compatibilitate FxGraphDrawer (#119767)
+* [sigmoid] Remediere pentru modulele neaplatizate de urmărire FX (#115708)
+* Remediere pentru rescrierea subgrafelor (#119052)
+* Remediați eroarea F821 în torță/fx/experimental (#116587)
+* Acceptă stocarea de imprimare în timp ce FakeTensorMode este activat (#118780)
+* Nu vă paziți dacă există SymInts nebackup (#119312)
+* Evitați efectuarea de înlocuiri atunci când ar anula rafinarea intervalelor (#117356)
+* Remediați nicio comparație de tip (#116399)
+## JIT
+* Remediați erorile `RuntimeError: NYI: Named tensors are not supported with the tracer` când utilizați torch.jit.trace (#118393)
+* Remediați versiunea LLVM18 (#115652, #117086)
+* Remediați gestionarea intrărilor difuzate în Linear-BN Fusion (#119264)
+## Linalg
+* Remediați precizia mm în ROCm pentru unele intrări (#116537)
+* Actualizați euristica matmul în prezența gradienților (#117067) (#118617)
+* Soluționarea unei erori cusolver pe CUDA < 12.1 în triangular_solve (#117636)
+## MPS
+* Remediați addmm (#116547)
+* Remediați SegFault când torch.all/any este trimis către mps sau alte backend-uri (#116457)
+* Creșteți suportul pentru limbajul metal la 2.3 (#117472)
+* Remediați corectitudinea `torch.mm` pentru matrici mari (#117549)
+* Remediați lintear pentru tensorii 5D (#117837)
+* Remediați starea `use_metal_mm` (#118830)
+* Adăugați suport pentru scalari complexe (#119318)
+* Folosiți `dyspatch_sync_with_rethrow` în căutare sortată (#119646)
+* Remediați conversia cfloat->chalf pe MacOS13 (#119681)
+* Activați `conj` și `conj_physical` (#119669)
+* Remediați logica de redimensionare a `out` în `torch.where` (#121476)
+* Remediați CrossEntropyLoss pentru float16 (#116597)
+* Nu blocați dacă funcția Metal nu poate fi găsită (#116938)
+* Remediați eroarea float32 pe mps, în linalg.matrix_rank și linalg.pinv (#114771)
+* Tensorul substituent fix este gol pentru reluare în mps (#118965)
+* Remediați verificările limitelor în generateKernelOffsets (#116915)
+* Fixați torch.clamp în MPS pentru a manipula NaN corect (#121381)
+* Fwd-fix pentru regresia clemei (#122148)
+* Remediați matmul naiv pentru BFloat16 (#121731)
+* Remediere pentru regresia MPS în #122016 și #123178 (#123234)
+## torță.nn API
+* Avertisment numpy remediat la importarea lanternei fără numpy instalat (#115867)
+* Carcasă cu margine fixă pentru canale de dimensiunea 1 dim în `AdaptiveMaxPool` (#116482)
+* S-au corectat modulul pre bw cârlige atunci când intrarea nu necesită grad, dar gradienții sunt modificați de către utilizator (#116454)
+* Fix `TransformerEncoderLayer` pentru `bias=False` (#116760)
+* S-a remediat verificarea erorilor pentru `LSTM` cu formă de intrare greșită (#115542)
+* S-a eliminat o specificație de tip incorectă de la `AdaptiveMaxPool1d` (#118162)
+* S-a remediat un acces ilegal la memorie în pierderea de entropie încrucișată când se folosește un index care nu este o clasă validă (#117561)
+* S-a corectat afirmația de umplutură a piscinei pentru a ține cont de dilatare (#118897)
+* S-a remediat `flash_attn_bw` impl pentru a se potrivi cu implementarea meta atunci când `k` și `v` au pași diferite (#119500)
+* S-a remediat problema `nonlinearity` arg în RNN (#120234)
+* Conservare fixă `requires_grad` pentru `nn.Module.load_state_dict(assign=True)` (#121157)
+* S-a rezolvat verificarea last_dim stride pentru dimensiunile singleton (#117001)
+* Gradienți fixați pe cuda pentru interpolare::trilinear pe ieșire grad necontiguă (#117373)
+* S-a adăugat jumătate de suport pentru masked_softmax pe CPU (#117028)
+* S-a rezolvat o problemă în care nn.Linear ar provoca o depășire internă a int (#119221)
+* S-a remediat segfault în torch.native_channel_shuffle când intrarea este goală (#121199)
+## Tensori imbricați
+* Suport adecvat pentru vizualizare pentru aspectul zimțat NestedTensor (#113279)
+## ONNX
+* Adăugați descompunere pentru upsample_linear{1d, 3d} (#114774)
+* Remediați saltul de decompunere upsample_bilinear2d cu forma de ieșire (#118823)
+* Remediați funcționarea backend-ului ONNXRT torch.compile cu OrtValueVector (#116124)
+* Remediați problema de nepotrivire a ieșirii a repeat_interleave atunci când dim este None (#116689)
+* Actualizați calea de inițializare pentru ONNXProgram.save din cauza limitării onnx.checker (#117294)
+* Setați fqn adecvat în trecerea tensorului constant de ridicare (#115222)
+* Remediere tip de permis de promovare (#118246)
+* Efectuați turnarea implicită a constantelor pentru operatorul onnx::where (#118733) (#120619)
+* Remediați backend-urile onnxrt cu intrări pe dispozitivele de mixare (#121159)
+* Remediați modificările de neregulă pentru ONNX Runtime Training (#122000)
+* beartype pentru a emite avertisment în loc de eroare în mod implicit (#123205)
+## Optimizer
+* Remediați testarea capturabilă și remediați erorile load_state_dict cu capturable! (#118326)
+* Folosiți decoratorul torch.no_grad pentru clip_grad_norm API-uri față de detașările locale (#120638)
+* ReduceLROnPlateau permit get_last_lr să nu fie eroare (#119556)
+## Profiler
+* Opriți ștergerea istoricului când schimbați contextul (#120436)
+* Remediați conversia memoriei maxime alocate și rezervate din GB în GiB (#120172)
+* Remediați șirul de dispozitiv lipsă în _memory_profiler (#119751)
+* Înregistrați ID-ul grupului de proces în loc de ID-ul backend în urmele GPU (#120475)
+* Adăugați întârziere de inițiere kineto atunci când este utilizat în modul daemon (#120276)
+* Remediați numărul de pas al profilerului înregistrat (#121127)
+* [ET] Remediați blocajul în ExecutionTraceObserver (#119242) (#119398)
+## Python API
+* Remediați verificările intervalului de index când indexul este valoarea minimă int (#116062)
+* Remediați gestionarea sloturilor în torch.utils.swap_tensor (#116128)
+* Remediați eroarea NaN în torch.signal.windows.kaiser (#116470)
+* Remediați gestionarea intrărilor goale în torch.fft.fftn (#117368)
+* Remediați și/sau operațiuni pe tensorii torch.uint8 returnează numai 0x00 sau 0x01 (#117827)
+* Remediați manipularea inf în torch.nn.functional.scaled_dot_product_attention (#119577)
+* Remediați serializarea torch.complex32 dtype (#120388)
+* Remediați verificarea torch.gradient pentru lungimea listei arg spațiere (#115686)
+* Remediați indicii de tip pe torch.nn.attention.sdpa_kernel (#119140)
+* Remediați verificările dimensiunilor în torch.distributions.MixtureSameFamily (#118947)
+## Cuantizare
+* Faceți ca HistogramObserver să gestioneze valorile torch.inf și closeby (#103467)
+* Remediați equal_quantized_cpu pentru QUInt4x2 și QUInt2x4 (#116307)
+* Remediați problema XNNPACKQuantizer set_module_type (#115252)
+* Remediați o eroare de seg la apelarea topk pe un tensor scalar cuantificat. (#116337)
+* Remediați o problemă segfault la transmiterea unui nucleu gol către quantized_max_pool1d (#116342)
+* Remediați plierea batchnorm în cuantizarea pt2e (#118720)
+* Actualizați `PerChannelMinMaxObserver` implicit `_load_from_state_dict` (#118659)
+## Releng
+* Remediere pentru ferestre rare pe CPU cu MKL (#102604)
+* Remediere pentru eșecul actualizării de comitere fixat de ExecuTorch (#117518)
+## Rară
+* Remediați o blocare în verificarea invarianților tensorului comprimat rar când nnz == 0 (#115825)
+* Remediați verificări ale invarianților tensorilor comprimați rare când nnz==0 (#115826)
+* Remediați segfault atunci când încercați să permutați tensorul gol (#116335)
+## Altele
+* Eliminați capacitatea de calcul 3.5 pentru CUDA 12 (#114930)
+* VSX: Remediați depășirea în diviziune complexă (#116972)
+* VSX: Remediați funcția abs vectorizată pentru tensori complecși (#116859)
+* Adăugați suport complex la parametrizations.spectral_norm (#121452)
+* Remediați blocarea în minus unar SymInt (#116160)
+* Remediere pentru citirea în afara limitelor în interpretorul mobil INTERFACE_CALL opcode handler (#110301)
+* Remediere pentru accesul la registrele în afara limitelor_ în interpretul TorchScript mobil (#110300)
+# Performanță
+## Componabilitate
+* În torch.compile, evitați alocarea de buffer-uri suplimentare în mod inutil în cazurile în care funcția compilată returnează direct o intrare mutată (#120514)
+* Partiționerul min-cut salvează întotdeauna tensorii care sunt returnați așa cum sunt în spate (#114970)
+## CUDA
+* Accelerează triu_tril_kernel (#115013)
+## Inductor
+* Adăugați un cache de autotune pentru nucleele generate de inductor (#120963)
+* Adăugați ArrayRefTensor (#112115)
+* Înlocuiți thread_locals din cache cu alocarea stivei în AOTI (#112116)
+* Autotune cu matrix_instr_nonkdim pentru AMDGPU (#120742)
+* Activați scăderea qlinearului dinamic pentru X86Inductor (#120605)
+* [NFC][Autotune] Folosiți device_prop.regsPerMultiprocessor în loc de numărul de reg codificat. (#115094)
+* [Autotune] Activați logica de gestionare a presiunii registrului pentru H100. (#115295)
+* Acceptă vectorizarea pentru index_expr care depinde de tiling itervar sau cu indexare indirectă (#114545)
+* Încărcați ca scalar pentru invariantul indicelui în intervalul vectorial (#116387)
+* Inductor qlinear int8_fp32 cu bmm (#116599)
+* Inductor qlinear int8_bf16 cu bmm (#116604)
+* Activați fuziunea/preambalarea fp16 mkldnn în inductor (#117206)
+* Îmbunătățiți verificările învecinate vectoriale pentru FloorDiv și ModularIndexing (#117221)
+* Încărcați ca scalar pentru invariantul indicelui în intervalul vectorial (#116387)
+* Utilizați implementarea sleef pentru CPP backend acosh codegen (#118350)
+* Nu sări peste configurațiile de spargere a registrului în reglarea automată a nucleului Triton personalizat (#119634)
+* fii mai consrevativ până când regresia este depanată (#119583)
+* Verificați alinierea argumentelor ReinterpretView ale nucleelor Triton personalizate (#119649)
+* Aplicați simplify_index_in_vec_range în select_tiling_indices pentru a activa o încărcare vec mai contiguă (#117260)
+* Aplicați simplify_index_in_vec_range la stocarea vectorului și transpunerea vectorială (#117263)
+* Suport multi-kernel (#103469)
+* Activați coborârea inductorului QConv2d post op hardswish (#117489)
+* Schimbați CppWrapperCodeCache pentru a utiliza legarea python mai rapidă (#117693)
+* Alocarea memoriei puțin mai rapidă pe CPU (#118171)
+* Alocare de memorie puțin mai rapidă pe CUDA (#118255)
+* Adăugați instrumentul de verificare a numărului de fire în alternativa scatter_reduce_ pentru backend CPP (#118278)
+* Activați vectorizarea cu bool constant (#118380)
+* Suportă valoarea scalară în reducerea vec (#118511)
+* Utilizați la::detail::empty_strided_* în modul cpp_wraper (#118490)
+* Adăugați equal_to_1 la triton_meta pentru nucleele Triton scrise de utilizator (#120579)
+* Adăugați mask_convert_to_lp pentru a suporta conversia bool->fp16/bf16 (#117830)
+* Optimizați transpose_mxn cu tipul de date bf16 (#117958)
+* Adăugați tipul de date Int8 în generarea codului vectorizat backend CPP Inductor (#119179)
+* [Autotune] Precompilare cu mai multe fire (#119386)
+* Adăugați model SDPA pentru modelele HuggingFace BF16 (#121202)
+* Acceptă operațiuni PT personalizate reglate automat în modul compatibil abi (#120877)
+* Șabloane de referință (#118880)
+## MPS
+* Adăugați suport nativ pentru lerp (#119036)
+## Optimizer
+* Înlocuiți new().resize_as_() cu torch.full_like() în Rprop (#119978)
+* clip_grad_norm poate folosi calea foreach rapidă pentru norma inf (#120623)
+## Profiler
+* Profil numai când JIT este activat. (#121404)
+## Python API
+* Accelerați conversia fp16<->fp32 pe platformele ARMV8 (#120012)
+## ROCm
+* Îmbunătățirea performanței CatArrayBatchedCopy (#118685)
+* Remediați regresia performanței și gestionarea stocării în memorie a Flash Attention pe ROCM (#122857)
+## Altele
+* Adăugați nucleul torch.mv accelerat NEON (#119992)
+# Documentație
+## Autograd API
+* Curățare documente Autograd (#118500)
+* Deduplicați documentele între cârligele înapoi complete globale și non-globale (#119708)
+* Adăugați cuvintele care lipsesc în documentul torch.utils.checkpoint (#120196)
+## CUDA
+* Includeți o imprimare pentru _get_cuda_arch_flags (#118503)
+* Clarificați cum să obțineți semnale suplimentare de link atunci când construiți extensia CUDA/C++ (#118743)
+* Test seo torch cuda (#119324)
+## Distribuit API
+* C10d
+    * Adăugați documentație pentru parametrul `device_id` pentru `init_process_group` (#116222) 
+    * Adăugați documente și teste pentru src / dst (#118593)
+    * Adăugați dispozitiv pentru exemple distribuite (#118867)
+    * Adăugați lucrări la documentele distribuite (#115172)
+* DDP:
+    * Remediați erorile de docstring în model_averaging (#117038)
+    * Remediați erorile docstring în ddp_comm_hooks (#116866) 
+    * Actualizați documentele de depanare DDP dynamo (#118295) 
+* FSDP
+    * Remediați erorile de document optim_state_dict_to_load (#118195)
+* Punct de control distribuit (DCP):
+    * Remediați documentele pentru distributed_state_dict (#121276)
+    * Actualizați documentul distribuit state_dict (#121290)
+* Dtensor
+    * Actualizați README pentru a face toate exemplele rulabile (#115365)
+    * Adăugați torchrec chiar și exemplu de fragmentare pe rând
+    * Adăugați clarificări la document și îmbunătățiți exemplele TP (#121431, #117618)
+    * Adăugați suport de precizie torch.float64 la suita de testare a transformatorului în TP/SP (#116436)
+* Diverse:
+    * Adăugați document pentru torch.distributed.breakpoint (#115656)
+## FX
+* Reduceți nivelul de jurnal create_env la DEBUG (#120772)
+## torch.compile
+### Inductor
+* Documentați și introduceți torch._inductor.virtualized (#117658)
+* Protocolul Document OpsHandler (#117790)
+### torță.export
+* S-a adăugat TORCH_LOGS=export (#116993)
+* Actualizați _constrain_as_size docs (#120728)
+* S-au adăugat documente pentru lansarea 2.3 (#121466)
+* Documente actualizate pentru a nu exporta funcții brute (#121272)
+* Adăugați comentarii despre runtime_var_to_range. (#118539)
+## Linalg
+* Remediați eroarea din exemplele de torch.linalg.lu_factor (#120484)
+* Adăugați linkuri către variantele _ex în toate funcțiile linalg care le acceptă (#121451)
+## lanternă.nn API
+* Documentație actualizată pentru constrângerile `FractionalMaxPool2d` (#116261)
+* Documentație actualizată `BCEWithLogitsLoss` privind `pos_weight` (#117046)
+* S-a remediat o greșeală de tipar în documentul `register_state_dict_pre_hook` (#118571)
+* Schimbați tipul de parametru de la int la float în `torch.nn.Softplus` (#120183)
+* Caz special documentat în `AvgPool` (#120335)
+* S-a adăugat hyperlink la documentația `Transformer` în modulele legate de transformator (#120565)
+* S-au adăugat indicii de tip pentru `TransformerEncoder`/`Decoder` (#120550)
+* S-a adăugat o notă în `Transformer` despre diferența în mascarea semantică cu `torch.nn.functional.scaled_dot_product_attention` (#120668)
+* S-a rezolvat documentația pentru comportamentul de difuzare a măștilor în `torch.nn.functional.scaled_dot_product_attention` (#120859)
+* Afișare matematică fixă în documentația `ChannelShuffle` (#121247)
+* Constrângere documentată privind dimensiunea umpluturii în `nn.ReflectionPad2d` (#115995)
+* S-a rezolvat documentația `nn.functional.scaled_dot_product_attention` pentru a indica că scara este doar un cuvânt cheie arg (#119129)
+## Optimizer
+* Exemplu adăugat privind distincția weight_decay cu API per parametru (#117436)
+* Remediați exemplele optim.lr_scheduler în doc pentru a utiliza Optimizer vs self.opt (#119563)
+* Clarificați dezintegrarea vs înmulțirea cu un factor constant în documentul constantLR (#120852)
+* Clarificați răbdarea în ReduceLROnPlateau (#119872)
+## Altele
+* S-a rezolvat randarea `tensors` în `backward` (#117994)
+---
+> **Sursa** [pytorch/pytorch](https://github.com/pytorch/pytorch) · `v2.3.0` · 2024-04-24 · [lansare în amonte](https://github.com/pytorch/pytorch/releases/tag/v2.3.0)
+*Oglindă textual pentru indexare. Toate drepturile aparțin proiectului din amonte.*</section>  <p class="upstream-link"> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.3.0" target="_blank" rel="noopener"> Schimbați lista · Original pe GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/pytorch/2.3.1"> <span class="k">← Ue</span> <span class="t">v2.3.1</span> </a> <span></span> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sursă</div> <ul class="rail-list"> <li> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.3.0" target="_blank" rel="noopener"> <span>Original pe GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener"> <span>pytorch/pytorch</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pe această pagină</summary> <nav> <a href="#" class="lv3">torch.compile pe MacOS este considerat instabil pentru 2.3, deoarece există cazuri cunoscute în care se va bloca ([#124497](https://github.com/pytorch/pytorch/issues/124497))</a><a href="#" class="lv3">torch.compile importă multe pachete fără legătură atunci când este invocat ([#123954](https://github.com/pytorch/pytorch/issues/123954))</a><a href="#" class="lv3">torch.compile nu este acceptat pe Python 3.12 ([#120233](https://github.com/pytorch/pytorch/issues/120233))</a><a href="#" class="lv3">Schimbați comportamentul prestabilit al funcției torchului pentru a fi dezactivat atunci când este definit torchdispatch (#120632)</a><a href="#" class="lv3">ProcessGroupNCCL elimină suportul pentru mai multe dispozitive pe thread de la nivelul C++ (#119099, #118674)</a><a href="#" class="lv3">Elimină nodist și coordinatorrank din DCP-urile publice API (#121317)</a><a href="#" class="lv3">Elimină tpmeshdim arg depreciat (#121432)</a><a href="#" class>torch.export</a><a href="#" class="lv3">Activați foldquantize în mod prestabilit în PT2 Export Quantization (#118701, #118605, #119425, #117797)</a><a href="#" class="lv3">Elimină torch.jit.quantized API-uri depreciate (#118406)</a><a href="#" class="lv3">Elimină operatorii fbgemm depreciați (#112153)</a><a href="#" class>Altele</a><a href="#" class="lv3">torch.autograd.Function: Utilizarea decoratorului torch.autograd.function.traceable și obținerea/setarea funcției istraceable a torch.autograd.Function este acum depreciată (#121413)</a><a href="#" class="lv3">torch.utils.checkpoint: nu se transmite usereentrant în mod explicit punctului de control de activare și checkpointsequential este depreciat (#116710)</a><a href="#" class="lv3">&lt;code&gt;torch.backends.cuda.sdpkernel&lt;/code&gt; depreciat și înlocuit cu &lt;code&gt;torch.nn.attention.sdpakernel&lt;/code&gt; (#114689)</a><a href="#" class>Distribuit API</a><a href="#" class>Releng</a><a href="#" class>Autograd API</a><a href="#" class>CUDA</a><a href="#" class>Distribuit API</a><a href="#" class>FX</a><a href="#" class>torch.compile</a><a href="#" class="lv3">Dinamo</a><a href="#" class="lv3">Inductor</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Istoricul versiunilor</summary> <ul class="rail-list"> <li> <a href="/releases/pytorch/2.15.0"> <span class="v">v2.15.0</span> <span class="d">26-10-28</span> </a> </li><li> <a href="/releases/pytorch/2.14.1"> <span class="v">v2.14.1</span> <span class="d">26-09-30</span> </a> </li><li> <a href="/releases/pytorch/2.14.0"> <span class="v">v2.14.0</span> <span class="d">26-09-02</span> </a> </li><li> <a href="/releases/pytorch/2.13.0"> <span class="v">v2.13.0</span> <span class="d">26-07-08</span> </a> </li><li> <a href="/releases/pytorch/2.12.1"> <span class="v">v2.12.1</span> <span class="d">26-06-18</span> </a> </li><li> <a href="/releases/pytorch/2.12.0"> <span class="v">v2.12.0</span> <span class="d">26-05-13</span> </a> </li><li> <a href="/releases/pytorch/2.11.0"> <span class="v">v2.11.0</span> <span class="d">26-03-23</span> </a> </li><li> <a href="/releases/pytorch/2.10.0"> <span class="v">v2.10.0</span> <span class="d">26-01-21</span> </a> </li> </ul> <a href="/ro/releases/pytorch" class="mono rail-all"> Vezi toate 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ro/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Informații despre lansări open-source, publicate zilnic.</p> </div> <div class="footer-col"> <h3>Urmări</h3> <ul> <li><a href="/ro/releases">Lansări</a></li> <li><a href="/ro/projects">Proiecte</a></li> <li><a href="/ro/releases.xml">Flux RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arhivă</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arhiva chineză</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Note tehnice</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Me</h3> <ul> <li><a href="/privacy">Politica de confidențialitate</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note-urile aparțin proiectelor lor din amonte.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Căutați versiuni"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Căutați versiuni, proiecte, versiuni..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

@@ -1,0 +1,477 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ray 2.60.0 Release review — STAGS NextStack</title><meta name="description" content="Ray Data shuffle and Parquet reads: In this Ray release, shuffle v2 is the default shuffle strategy for joins, aggregations (\\#66260)."><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/ray/2.60.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="ray 2.60.0 Release review — STAGS NextStack"><meta property="og:description" content="Ray Data shuffle and Parquet reads: In this Ray release, shuffle v2 is the default shuffle strategy for joins, aggregations (\\#66260)."><meta property="og:url" content="https://www.stags.cn/hu/releases/ray/2.60.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/ray/2.60.0/#article","headline":"ray 2.60.0 Release review","datePublished":"2026-11-04","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/ray-project/ray"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/ray/2.60.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/ray/ray_2.60.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/ray/2.60.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/ray/2.60.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/ray/2.60.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/ray/2.60.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/ray/2.60.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/ray/2.60.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/ray/2.60.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/ray/2.60.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/ray/2.60.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/ray/2.60.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/ray/2.60.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/ray/2.60.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/ray/2.60.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/ray/2.60.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/ray/2.60.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/ray/2.60.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/ray/2.60.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/ray/2.60.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/ray/2.60.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/ray/2.60.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/ray/2.60.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/ray/2.60.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/ray/2.60.0/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/ray/2.60.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/ray/2.60.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/ray/2.60.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/ray/2.60.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/ray/2.60.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/ray/2.60.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/ray/2.60.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/ray/2.60.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/ray/2.60.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/ray/2.60.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/ray">ray</a> </nav> <h1 class="detail-title"> <span class="p">ray</span> 2.60.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> A tartalom a kiadási jegyzetekből származik, szerkesztés nélkül. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/ray-project/ray" target="_blank" rel="noopener">ray-project/ray ↗</a>  <span class="sep" aria-hidden="true"></span> <span>3531 szavak · 17 min olvasni</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">kiskorú</span> <span><span class="k">Közzétett</span>Nov 4, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/ray/2.60.0/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Változtassa meg az architektúrát</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：ray ray-2.60.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">ray ray-2.60.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI/UI/docs/</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dataset.w</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not available</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Dataset.write_</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65453</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">unnest() </text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not available</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">unnest() expre</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65241</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">min_bytes</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not present in</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">min_bytes_per_</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65636</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">list_stat</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not available</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">ray.data.list_</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#66294</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Fix write</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Add commu</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Rate-base</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous actor</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">rate-based clu</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65954</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backlog-a</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">default actor-</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">backlog-aware </text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#66035</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fixed checkpoi</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">checkpoint res</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65676</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Track aut</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not tracked pe</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">autoscaling co</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#66001, #66370</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Break ds.</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Warn oper</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Shuffle v</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">external shuff</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">shuffle v2 is </text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#66260, #64875, #66367</text>
+<rect x="337.7" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Read Parq</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">estimate read </text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">size read task</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65596, #65806, #65821</text>
+<rect x="493.3" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Polars st</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous join </text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Polars streami</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#66075, #66341, #66269</text>
+<rect x="649.0" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Default G</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no default CPU</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">default GPU ma</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#66202</text>
+<rect x="804.7" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Speed up </text>
+<text x="818.7" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Fix doubl</text>
+<text x="974.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">storage, ind</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Nested sc</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">limited schema</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">support nested</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65858</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Append su</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">could not appe</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">support append</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#64474</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Groundwor</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no lineage tra</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">groundwork for</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65642, #66136</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Reorganiz</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">DataSourceV2 i</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reorganized Da</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#65908, #66244, #66066, #66312, #66357, #66390, #66398, #66450, #66478, #66497</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Keep pand</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Security </text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Shuffle v2 default, security hardening, new I/O capabilities, and DataSourceV2 reorganization</text>
+</svg></div> <figcaption>A STAGS Research készítette</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>ray ray-2.60.0</h1>
+<h1>Kiemelések</h1>
+<ul>
+<li><strong>Ray Data shuffle and Parquet olvassa el:</strong> Ebben a Ray-kiadásban a shuffle v2 az alapértelmezett keverési stratégia az összekapcsolásokhoz, aggregációkhoz (#66260). A Parquet most beolvassa a méretolvasási feladatokat az egyes fájlok láblécében található sorcsoport-metaadatokból, ahelyett, hogy a fájlméret alapján becsülné meg, így az olvasási feladatok pontos bájt-költségvetésbe vannak csomagolva (#65596, #65806, #65821).</li>
+<li><strong>Ray Serve gördülő frissítései:</strong> Hozzáadtuk a <code>max_surge_percent</code>-t, amely elindítja a cserereplikákat, mielőtt leállítaná a régieket, így a folyamatos frissítés nem csökkenti a kiszolgálási kapacitást (#66267). Az a folyamatos frissítés, amelynek új replikái folyamatosan meghibásodnak, most megáll a <code>DEPLOY_FAILED</code>-nél, és a fennmaradó régi replikákat átirányíthatóvá teszi, ahelyett, hogy minden egészséges replikát lecserélne (#66252, #66290).</li>
+<li><strong>Biztonság:</strong> A Ray Data most már minden olvasóban elutasítja a pácolt objektum oszlopokat, amelyek a külső bemenetről származó Arrow adatokat deszerializálják, ezzel lezárva a távoli kódvégrehajtási útvonalat a LeRobot, Databricks, Iceberg, Hugging Face, ClickHouse, BigQuery és Delta Sharing olvasókban0 (2, 6\6#6). Az eMudhra CA-kompromisszum után a sugárképek és a kerék összeállítja a <code>certifi</code> 2026.10.19 és a 26.2.2 pip jelet, a <code>aiohttp</code> pedig átvált a 3.14.4-re a CVE-2026-111064 és CVE-2026-111066 és CVE-2026-111066 esetén (5, 7, #6,#2). #67301, #67304, #67305, #67350).</li>
+</ul>
+<h1>Ray Data</h1>
+<h3>🎉 Új funkciók</h3>
+<ul>
+<li>Adja hozzá a <code>Dataset.write_orc()</code>-t az ORC-fájlok írásához (#65453)</li>
+<li>Adjon hozzá egy <code>unnest()</code> kifejezést, amely mezőnként egy oszlopba bontja ki a struct értékű kifejezést vagy oszlopot (#65241)</li>
+<li>Adja hozzá a <code>min_bytes_per_file</code>-t a <code>write_parquet</code>-hez, hogy kis blokkokat kombináljon egy cél kimeneti fájlmérethez (#65636)</li>
+<li>Támogatja a beágyazott séma evolúcióját a <code>write_delta</code> és <code>schema_mode</code> között (#65858)</li>
+<li>Támogatja az oszlopok egy részhalmazának hozzáfűzését egy meglévő Lance-adatkészlethez (#64474)</li>
+<li>Adjon hozzá egy sebesség-alapú fürt automatikus skálázót, amely a mért operátori teljesítmény alapján skáláz, immár az alapértelmezett (#65954)</li>
+<li>A lemaradást felismerő actor-pool automatikus skálázó hozzáadása, most az alapértelmezett; A <code>RAY_DATA_ACTOR_AUTOSCALER=DEFAULT</code> visszaállítja a régit (#66035)</li>
+<li>Tegye csatlakoztathatóvá az ellenőrzőpont-visszaállítást a <code>CheckpointConfig.checkpoint_manager_cls</code> és <code>checkpoint_filter_cls</code> segítségével (#65676)</li>
+<li>Adja hozzá a <code>ray.data.list_stats_summaries()</code> fejlesztőt, a API-t az elkészült adatkészletek végrehajtási statisztikáihoz (#66294)</li>
+<li>Logikai memóriahasználati diagram hozzáadása a Ray Data műszerfalhoz (#66044)</li>
+</ul>
+<h3>💫 Továbbfejlesztések</h3>
+<ul>
+<li>A pandák metaadatainak megőrzése a nyílblokkokon pandák által értelmezhetően (#67576)<br />
+Tegye a shuffle v2-t alapértelmezettként, adja hozzá a feladatalapú v2-t a <code>sort</code>-hez, és nevezze át a külső keverést lemezkeverésnek (#66260, #64875, #66367)</li>
+<li>Olvassa el a Parquet lábléceket az olvasási feladatok sorcsoportonkénti összecsomagolásához, és töredékenként egy olvasószálat használjon (#65596, #65806, #65821, #65169)</li>
+<li>Használja a Polars streaming join-okat a partíción belüli csatlakozásokhoz szűkítőnként egy Polars szálal, illetve a Polars-t a <code>hash_partitions</code>-ben (#66075, #66341, #66269)</li>
+<li>A színészkészletek csomópont-figyelmeztetése: a szereplők kihagyása a leürítő csomópontokon, és újraindítás után frissítse a szereplők helyét (#66109)</li>
+<li>Számolja a leszármazási rekonstrukciós feladatokat a feladatkészlet erőforrás-használatában, hogy az adatok ne kerüljenek túlzottan elküldésre objektumvesztés esetén (#66217)</li>
+<li>A GPU alapértelmezett leképezése a <code>num_cpus=1</code>-re, ha a <code>num_cpus</code> nincs megadva; állítsa be a <code>num_cpus=0</code> leiratkozást (#66202)</li>
+<li>Felgyorsíthatja az összesítést, rendezést, sorelérést és tenzorból pandává való konvertálást a soronkénti munka és a másolatok kivágásával (#66194, #66120, #66246, #66254, #66116, #66219, #66219, #66116, #66219, #64961 6, #6496 1, 2 # 6</li>
+<li>A <code>ds.stats()</code> UDF idejét bontsa fel bemeneti előkészítésre, funkciótörzsre és kimenetre, opcionálisan egyesített szakaszonként (#65807, #65810)</li>
+<li>Figyelmeztetés, ha a kezelő által konfigurált <code>memory</code> a megfigyelt maximális USS 1,25-szöröse alatt van (#65512)</li>
+<li>Adjon hozzá egy operátoronkénti engedélyezési időszakot a <code>OutputBackpressureGuard</code> számára (#65202)</li>
+<li>Az automatikus skálázási koordinátor-foglalások nyomon követése csomópontonként (#66001, #66370)</li>
+<li>A <code>pyarrow.dataset</code> betöltésének elhalasztása a <code>import ray.data</code>-n (#66463)</li>
+<li>Csak az egyes olvasási feladatok gyökércsomagjainak lekérése a <code>read_lerobot</code>-ben (#65284)</li>
+<li>Egyértelműbb hibák az S3 <code>ACCESS_DENIED</code> írásánál, a partícióérték átadásánál és a V1 olvasásakor, amelyek nem találnak fájlokat (#66033, #66078, #65256)</li>
+<li>Elavult a <code>RandomAccessDataset</code> (#61287)</li>
+<li>Az adathibatűrés alapjai: vonalkövetés a ki- és befúvó feladatokhoz (#65642, #66136)</li>
+<li>Rendezze át a DataSourceV2-t, hogy a nem Parquet és katalógussal támogatott források, például az Iceberg építhessenek rá (#65908, #66244, #66066, #66312, #66357, #66390, #66398, #6\6,45 #66497)</li>
+</ul>
+<h3>🔨 Javítások</h3>
+<ul>
+<li>Javítsa ki a csendes adatvesztést, amikor a fájl olvasása újra megpróbálkozik egy fájlon keresztül (#66011)</li>
+<li>Javítsa ki a <code>ResourceBudget</code> ellennyomást, amely határozatlan időre elakadt egy csővezetékben (#64601)</li>
+<li>Ne tolja tovább a szűrőket a <code>limit()</code> után, amely megváltoztatta a <code>limit().filter()</code> által visszaadott sorokat (#66143)</li>
+<li>Javítsa meg a partíció metszését: tartsa helyesen a lenyomott határértékeket, emelje meg az értékelhetetlen szűrőket, kezelje a teljesen lemetszett jegyzékeket (#66010, #65990, #65955)</li>
+<li>Üres adathalmazra vonatkozó globális összesítések eredményének visszaadása, és az ismétlődő összesítési oszlopnevek javítása (#66218)</li>
+<li>Megőrzi a csatlakozást gátló sorokat, ha a másik oldal üres és a séma ismeretlen (#66126)</li>
+<li>Kivonat-keverés javítása, miután a dolgozók nullára skáláztak (#66043)</li>
+<li>Ne olvasztson össze egy <code>MapOperator</code>-t nem nulla egyidejűséggel egy következő <code>AllToAllOperator</code>-be (#66350)</li>
+<li>Tartsa tiszteletben a <code>target_max_block_size=None</code>-t a véletlenszerű lejátszás csökkentésében (#66451)</li>
+<li>A duplán számolt UDF-idő javítása az egyesített térképoperátorokban (#65776)</li>
+<li>Javítsa ki azokat az előfeldolgozókat, amelyek a hiányzó értékek miatt tönkrementek az Arrow-backed panda kötegekben (#65272)</li>
+<li>A beágyazott <code>TorchInference</code> kimenetek megőrzése az eszköz és a gazdagép közötti átvitel során (#65997)</li>
+<li>Az ismeretlen LeRobot <code>delta_timestamps</code> kulcsok és a nulla magasság vagy szélesség elutasítása a <code>read_images</code>-ben (#65857, #65967)</li>
+</ul>
+<h3>📖 Dokumentáció</h3>
+<ul>
+<li>Dokumentumlemez-alapú keverés a Ray Data belső útmutatójában (#66488)</li>
+<li>Javítsa ki a <code>write_webdataset</code> dokumentumokat és a kódoló gépelést, valamint a meghibásodott PyArrow hivatkozást a <code>write_parquet</code>-ben (#65278, #66154)</li>
+<li>Adjon hozzá közösségi csatlakozókat az Apache Doris és a Kinetica számára (#65844)</li>
+<li>A Ray Data-dokumentumok átalakítása MyST Markdown-ba stílus- és nyelvtani átírással (#66352, #66375, #66381, #66412, #66413)</li>
+</ul>
+<h1>Ray Serve</h1>
+<h3>🎉 Új funkciók</h3>
+<ul>
+<li><strong>Oszlopos automatikus skálázási metrikák.</strong> A forgalomirányítók alapértelmezés szerint sima numerikus tömbként küldik a leírómetria jelentéseket, a pácolt Python objektumok helyett, a vezérlő pedig egy vektorizált menetben egyesíti őket, így 2,8-13,5-szeresére csökkenti a vezérlőhurok költségét 64-4096 replikánként; állítsa vissza a <code>RAY_SERVE_COLUMNAR_AUTOSCALING_METRICS=0</code>-t (<a href="https://github.com/ray-project/ray/pull/64281">#64281</a>, <a href="https://github.com/ray-project/ray/pull/66104">#66104</a>, <a href="https://github.com/ray-project/ray/pull/66105">#66105</a>, <a href="https://github.com/ray-project/ray/pull/66070">#66070</a>, [#ZZ)PH1]0). A vezérlőállapot-séma azt is jelenti, hogy az egyes vezérlőhurkok mekkora része jut el a metrikák feldolgozásához (<a href="https://github.com/ray-project/ray/pull/66106">#66106</a>).</li>
+<li><strong>Gördülő frissítések felfutása.</strong> Az új <code>max_surge_percent</code> telepítési lehetőség elindítja az új replikákat, mielőtt leállítaná a régieket, így a folyamatos frissítés során a célhelyen tartja a kapacitást; a <code>0</code> alapértelmezett értéke megtartja a meglévő stop-majd start viselkedést (<a href="https://github.com/ray-project/ray/pull/66267">#66267</a>).</li>
+<li><strong>Csomópont-tömörítés a csomagütemezéshez.</strong> A <code>RAY_SERVE_USE_PACK_SCHEDULING_STRATEGY=1</code> esetén, ha minden üzembe helyezés stabil, a vezérlő áttelepíti a replikákat egy részben használt csomópontról, hogy az automatikus skálázó felszabadíthassa azt, és megkezdje a cseréket az eredetik leállítása előtt, így a kapacitás soha nem csökken; hangolja be a <code>RAY_SERVE_NODE_COMPACTION_DELAY_S</code>-vel és a kapcsolódó beállításokkal (<a href="https://github.com/ray-project/ray/pull/66108">#66108</a>).</li>
+<li><strong>gRPC szerverreflexió.</strong> Az olyan eszközök, mint a <code>grpcurl</code>, <code>grpcui</code> és Postman mostantól helyi protofájlok nélkül is felfedezhetik és hívhatják a Serve gRPC szolgáltatásokat a gRPC proxyn keresztül; A tükrözés alapértelmezés szerint be van kapcsolva, és a <code>gRPCOptions(enable_reflection=False)</code> vagy <code>--grpc-disable-reflection</code> (<a href="https://github.com/ray-project/ray/pull/65854">#65854</a>) használatával letiltható.</li>
+<li><strong>Modell multiplexelés a közvetlen belépéshez és a <code>RoundRobinRouter</code>.</strong> A közvetlen belépésű telepítések elfogadják a multiplexelt modellazonosítókat HTTP-n és gRPC-n is (<a href="https://github.com/ray-project/ray/pull/65678">#65678</a>), a <code>RoundRobinRouter</code> pedig azokat a replikákat részesíti előnyben, amelyek már üzemeltetik a kért modellt (<a href="ZZ">\6</a>1).</li>
+<li><strong>Az egyéni automatikus skálázási házirendek elérik a béta verziót.</strong> A funkció átlép a kísérleti (<a href="https://github.com/ray-project/ray/pull/66058">#66058</a>), és az új alfa <code>PrometheusQueryMixin</code> lehetővé teszi a házirendek skálázását a Prometheus metrikákon azáltal, hogy a PromQL lekérdezési eredményeit frissen tartja egy háttérszálban, így a hívások soha nem blokkolják a hálózaton (<a href="https://github.com/ray-project/ray/pull/65884">#65884</a>).</li>
+</ul>
+<h3>💫 Továbbfejlesztések</h3>
+<ul>
+<li><strong>A szinkronizálási metódusok alapértelmezés szerint szálkészletben futnak.</strong> A szinkron I/O blokkolása a szinkronizálási telepítési módszerekben már nem akadályozza meg a replika eseményhurkát; azok a központi telepítések, amelyek megosztott állapota nem szálbiztos, visszaállíthatja a régi viselkedést a <code>RAY_SERVE_RUN_SYNC_IN_THREADPOOL=0</code> (<a href="https://github.com/ray-project/ray/pull/66436">#66436</a>) segítségével.</li>
+<li><strong>Nem blokkoló <code>_to_object_ref()</code>.</strong> A <code>DeploymentResponse._to_object_ref()</code> mostantól azonnal visszatér, amint a kérést a replikához rendelték, ahelyett, hogy a replika eredményére várna (<a href="https://github.com/ray-project/ray/pull/65243">#65243</a>).</li>
+<li><strong>Biztonságosabb, sikertelen gördülő frissítések.</strong> Ha egy gördülő frissítés meghiúsul, a fennmaradt régi replikák továbbra is forgalmat szolgálnak ki (<a href="https://github.com/ray-project/ray/pull/66252">#66252</a>), és a frissítés leáll az indítási hiba küszöbértékénél, és <code>DEPLOY_FAILED</code> marad (beleértve a vezérlők közötti minden egészséges újraindítást is) a csere helyett; leiratkozás a <code>RAY_SERVE_STOP_FAILED_ROLLING_UPDATES=0</code> (<a href="https://github.com/ray-project/ray/pull/66290">#66290</a>) használatával.</li>
+<li><strong>A gyártási HAProxy alapértelmezett beállításai.</strong> A kapcsolódási kísérletek mostantól 5 másodpercre korlátozódnak, és az élő forgalom az állapotfelmérés megvárása nélkül jelzi a halott replikákat, így az újrapróbálkozások hamarabb elérik az egészséges replikát (<a href="https://github.com/ray-project/ray/pull/65729">#65729</a>). A bemeneti puffer 256 KiB-ról 8 MiB-ra növekszik, így a test-tudatos LLM-útválasztás teljes millió token-kérelmet lát, a <code>maxconn</code> értékét pedig 20 000-ről 4096-ra csökkentették a puffermemória felső határáig (<a href="https://github.com/ray-project/ray/pull/66360">#66360</a>).</li>
+<li><strong>Egyszerű HAProxy-replika leürítés.</strong> A regisztráció törlése után a HAProxy mögötti közvetlen behatolású replika bezárja a HTTP-figyelőjét, így a rendszer elutasítja az elavult HAProxy-munkásoktól érkező késői kéréseket, és újrapróbálkozik egy másik replikán, ahelyett, hogy félbeszakadna. ez eltávolította a ~40 client hibát spot-megszakítási eseményenként egy átmeneti flottában (<a href="https://github.com/ray-project/ray/pull/65698">#65698</a>).</li>
+<li><strong>Egyszerű leürítés a csomópontok elővásárlásakor.</strong> A vezérlő most már látja azokat a csomópontokat, amelyeket a Ray ürítésként jelölt meg (például amikor a <code>ray start --block</code> megkapja a SIGTERM-et), így a Serve meglévő logikája migrálja a replikákat és proxykolja őket a sikertelen futás közbeni kérések helyett (<a href="ZZ">#65502</a>).</li>
+<li><strong>Csak vezérlők mérőszámainak összesítése.</strong> Az automatikus skálázási metrikák mostantól mindig a vezérlőnél vannak összesítve, ami a források között és a <code>max</code>/<code>min</code> összesítésnél is helyes; a <code>RAY_SERVE_AGGREGATE_METRICS_AT_CONTROLLER</code> jelző eltávolítva, és mivel alapértelmezés szerint ki volt kapcsolva, ez megváltoztatja az alapértelmezett viselkedést (<a href="https://github.com/ray-project/ray/pull/65714">#65714</a>). A vezérlő ezentúl nem összesíti újra a kéréseket pusztán a skálázási naplósor (<a href="https://github.com/ray-project/ray/pull/64654">#64654</a>) írásához.</li>
+</ul>
+<h3>🔨 Javítások</h3>
+<ul>
+<li><strong>ASGI-kompatibilis <code>root_path</code> (törés).</strong> A <code>root_path</code> mostantól minden bemeneti módban követi az ASGI specifikációt, rögzíti a közvetlen behatolást, amely 404-et tér vissza minden kéréshez (beleértve a <code>/-/healthz</code>-t is), és a HAProxy kétszer eltávolítja az előtagot; Az uvicorn 0.53-re (minimum 0.26) lett frissítve. Azok a kérések, amelyek továbbra is tartalmazzák a <code>root_path</code> előtagot, most 404-et adnak vissza, ezért törölje azt a belépéskor, vagy törölje a <code>root_path</code> (<a href="https://github.com/ray-project/ray/pull/66446">#66446</a>) beállítását.</li>
+<li><strong><code>jinja2</code> importálási regresszió.</strong> A <code>from ray import serve</code> már nem hibázik a <code>jinja2</code> (2.57 regresszió) nélküli vékony képeken; A jinja2-t most lustán importálják, és a <code>serve</code> extrában deklarálják (<a href="https://github.com/ray-project/ray/pull/65542">#65542</a>).</li>
+<li><strong>Elakadt kérések az útválasztásban.</strong> Az útválasztási feladatok mindaddig életben maradnak, amíg hozzá nem rendelik a saját kérést; korábban egy korai kilépés örökre várakoztathatta a kéréseket a pontos egyezésű útválasztókkal, mint például a <code>KVAwareRouter</code> (<a href="https://github.com/ray-project/ray/pull/66325">#66325</a>).</li>
+<li><strong>Javítások a multiplexelt útválasztáson.</strong> A bemeneti kérés útválasztón keresztül történő útválasztás most újra próbálkozik a HTTP 503 visszaadása helyett, miközben a modell-hely metaadatai terjednek (<a href="https://github.com/ray-project/ray/pull/66170">#66170</a>), és az elhalt replikák kikerülnek a multiplexelt modelltérképről, megakadályozva, hogy a <code>KeyError</code> csendben sodrott kérések (<a href="https://github.com/ray-project/ray/pull/66358">#66358</a>).</li>
+<li><strong>Javítások a banda ütemezésében.</strong> A banda megosztott elhelyezési csoportja csak akkor távolítható el, ha az utolsó tagja leáll, ahelyett, hogy megölnék a még szolgáló testvéreket (<a href="https://github.com/ray-project/ray/pull/66221">#66221</a>), és a vezérlő már nem omlik össze helyreállításkor, ha a API Ray állapot az elhelyezés észlelése során nem érhető el. (<a href="https://github.com/ray-project/ray/pull/66149">#66149</a>).</li>
+<li><strong>Proxy-csomópont-kiadás nullára skálázáshoz.</strong> A belépéskérés-útválasztó replikák már nem tartják életben a proxycsomópontjukat, miután az alkalmazás replikái leállnak, így a nullára skálázó alkalmazások felszabadíthatják a csomópontot (<a href="https://github.com/ray-project/ray/pull/65824">#65824</a>).</li>
+<li><strong>Újratelepítési és telepítési-eltávolítási javítások.</strong> A központi telepítés újratelepítése, miközben az előző verziót még lebontják, többé nem vált ki hamis <code>DeploymentUnavailableError</code>-elutasításokat (<a href="https://github.com/ray-project/ray/pull/66323">#66323</a>), és a telepítés eltávolítása olyan alkalmazásból, amely már nem emeli fel az alkalmazásszintű alkalmazásszintű automatikus skálázást. (<a href="https://github.com/ray-project/ray/pull/66438">#66438</a>).</li>
+<li><strong>Konfig. felülbírálás eltávolítása.</strong> Ha eltávolít egy beállítást a központi telepítés konfigurációjából, akkor a régi felülírás megőrzése helyett a kódban meghatározott érték áll vissza (<a href="https://github.com/ray-project/ray/pull/66266">#66266</a>).</li>
+<li><strong>Az óra elferdítését biztosító fogantyúmérők.</strong> A fogantyúmérők elavultságát a rendszer mostantól attól kezdve méri, hogy a vezérlő megkapta a jelentést, így a csomópontok közötti óraeltolódás többé nem dobja ki korán a friss mutatókat, és nem tartja életben az elavult fogantyúkat (<a href="https://github.com/ray-project/ray/pull/66307">#66307</a>).</li>
+<li><strong>Proxyleállási mérőszám.</strong> A proxy leállási időtartamának mutatója mostantól minden leállított proxy esetében rögzítésre kerül, és a teljes leállást méri, nem pedig egyetlen vezérlőhurok iterációját (<a href="https://github.com/ray-project/ray/pull/66151">#66151</a>).</li>
+<li><strong>grpcio regisztrált metóduskezelők.</strong> A gRPC proxy mostantól a grpcio újabb, API regisztrált metóduskezelőjén keresztül regisztrált szolgáltatásokat irányít, amely korábban megkerülte a Serve kérés-útválasztását (<a href="ZZPH17">#66502</a>.</li>
+</ul>
+<h3>📖 Dokumentáció</h3>
+<ul>
+<li><strong>Önálló szolgáltatás CLI oldal.</strong> A <code>serve</code> CLI hivatkozás átkerült a saját oldalára, ami megfelel a többi könyvtár API hivatkozásainak elrendezésének (<a href="https://github.com/ray-project/ray/pull/65943">#65943</a>).</li>
+<li><strong><code>metrics_interval_s</code> figyelmeztetés.</strong> Az automatikus skálázási útmutató most arra figyelmeztet, hogy a nagyon alacsony értékek túlterhelhetik a vezérlőt, és a példák az alapértelmezett értékeket használják (<a href="https://github.com/ray-project/ray/pull/65972">#65972</a>).</li>
+<li><strong>KubeRay példák a <code>ray.io/v1</code>-n.</strong> A példák, köztük a Serve hibatűrési útmutatója, átkerültek a <code>ray.io/v1alpha1</code>-ből, és egy RayService-példa, amely a nem támogatott <code>serveConfig</code> mezőt használta (és így nulla alkalmazásokat telepített), javítva lett ([#65336]ZZPH17).</li>
+</ul>
+<h3>🏗 Építészeti átalakítás:</h3>
+<ul>
+<li><strong>Az aszinkron következtetési sor figyelője eltávolítva.</strong> Ezzel eltávolítja a nem használt <code>QueueMonitorActor</code>-t, annak vezérlőoldali mérőszámát és a <code>AutoscalingContext.total_pending_async_requests</code>-t (ami mindig 0 volt); A <code>AsyncInferenceAutoscalingPolicy</code> már közvetlenül megkérdezi a brókert (<a href="https://github.com/ray-project/ray/pull/66405">#66405</a>).</li>
+<li><strong>Teljes <code>serve/_private</code> típusellenőrzés.</strong> A mypy és a pyrefly most a teljes <code>serve/_private</code> fát vizsgálja a kézzel karbantartott fájllista helyett, így az új modulok alapértelmezés szerint le vannak fedve (<a href="https://github.com/ray-project/ray/pull/65653">#65653</a>).</li>
+<li><strong>Teszt deflaking.</strong> Javítja a hatótávolság-útválasztást, a mérőszámokat, a csoport ütemezését, a közvetlen behatolást és a telepítési teszteket (<a href="https://github.com/ray-project/ray/pull/65654">#65654</a>, <a href="https://github.com/ray-project/ray/pull/65725">#65725</a>, <a href="ZZPH%5DZZ">#65995</a>, [#180ZZ,18 <a href="https://github.com/ray-project/ray/pull/65836">#65836</a>, <a href="https://github.com/ray-project/ray/pull/66000">#66000</a>, <a href="https://github.com/ray-project/ray/pull/66037">#66037</a>, <a href="https://github.com/ray-project/ray/pull/65664">#65664</a>, <a href="https://github.com/ray-project/ray/pull/65822">#65822</a>, <a href="https://github.com/ray-project/ray/pull/65822">PH97</a>, [PH9] [' <a href="https://github.com/ray-project/ray/pull/66071">#66071</a>, <a href="https://github.com/ray-project/ray/pull/66395">#66395</a>, <a href="https://github.com/ray-project/ray/pull/66206">#66206</a>, <a href="https://github.com/ray-project/ray/pull/66455">#66455</a>, <a href="https://github.com/ray-project/ray/pull/66482">#66482</a>, [PH5\Z#6ZZ), [99] <a href="https://github.com/ray-project/ray/pull/66492">#66492</a>, <a href="https://github.com/ray-project/ray/pull/67165">#67165</a>); a vezérlő benchmark ezentúl replikánkénti memóriát is lefoglal, így a 8192 replikát tartalmazó ellenőrzőpont többé nem éri el az OOM-kiütéseket (<a href="https://github.com/ray-project/ray/pull/65847">#65847</a>).</li>
+</ul>
+<h1>Ray Train</h1>
+<h3>🎉 Új funkciók</h3>
+<ul>
+<li>Adjon hozzá egy választható NCCL RAS állapot-visszahívást, amely észleli a lefagyott csoportokat, RAS-előzményekkel a lefagyás diagnosztikában (#64928, #66228)</li>
+<li>A TorchTPU többszeletű, elosztott képzésének támogatása <code>TorchTrainer</code>-ben (#66055)</li>
+</ul>
+<h3>💫 Továbbfejlesztések</h3>
+<ul>
+<li>Lazítsa meg a Ray Train csapatait elővásárlással, hogy a túlélő sorok végrehajthassanak egy &quot;just-in-time&quot; ellenőrzőpontot (#66225)</li>
+<li>Hagyja elavult a V1 keretrendszer <code>TorchCheckpoint</code>, <code>TensorflowCheckpoint</code> és <code>XGBoostCheckpoint</code> ellenőrzőpont osztályait (#66179)</li>
+</ul>
+<h3>🔨 Javítások</h3>
+<ul>
+<li>A <code>record_stream</code> hívása a <code>_WrappedDataLoader</code> beágyazott tenzorain (#66344)</li>
+<li>Az egyfájlos feltöltések javítása a <code>_upload_to_fs_path</code>-ben (#65959)</li>
+<li>Hagyja abba a wandb eltávolított <code>RunDisabled</code> osztályának használatát, hogy az integráció működjön a következő wandb-kiadásokkal (#65736)</li>
+</ul>
+<h3>📖 Dokumentáció</h3>
+<ul>
+<li>Dokumentumkereső adatbetöltési szűk keresztmetszetek a Grafana adatfeldolgozó panelekkel (#66034)</li>
+<li>Mentse el az egyéni Lightning ellenőrzőpontokat az összes rangra, és telepítse a <code>evaluate</code> és <code>scikit-learn</code> alkalmazásokat az őket használó példákban (#65838, #65849)</li>
+</ul>
+<h1>Ray Tune</h1>
+<h3>🔨 Javítások</h3>
+<ul>
+<li>Egyenletesen vegyen mintát <code>qrandint</code> és <code>qlograndint</code>, és kvantálja, ha a <code>q</code> 1 (#65864, #65535)</li>
+<li>PBT: kerekíts a perturbált egész számok csonkolása helyett, és válasszon nem próbálkozást, ha a <code>quantile_fraction</code> 0 (#65747, #65790)</li>
+<li>A <code>Repeater</code> összeomlásának kijavítása a keresés végén (#65960)</li>
+<li>Ne számítson <code>MedianStoppingRule</code>-mintának a használható futó átlag nélküli próbaverziót (#65957)</li>
+<li>Adjon meg minden rácsváltozatnak saját <code>resolved_vars</code> (#65991)</li>
+<li>Törölje le a Windows által fenntartott karaktereket a próbakönyvtárak nevéből (#65286)</li>
+<li>Javítsa ki a <code>set_search_properties</code> tartalék egyéni ütemezőket a Python 3.10+ készüléken (#65250)</li>
+<li>Javítsa ki a <code>flatten_dict</code> emelését <code>UnboundLocalError</code> a <code>prevent_delimiter=True</code> listákhoz (#65621)</li>
+</ul>
+<h1>Ray LLM</h1>
+<h3>🎉 Új funkciók</h3>
+<ul>
+<li>Engedélyezze a LoRA-t az összesített és előre kitöltött/dekódolt deaggregált telepítések közvetlen streameléséhez (#65680)</li>
+</ul>
+<h3>💫 Továbbfejlesztések</h3>
+<ul>
+<li>Frissítés a vLLM 0.29.0 verzióra (#65756)</li>
+</ul>
+<h3>📖 Dokumentáció</h3>
+<ul>
+<li>Frissítse a vLLM dokumentációs hivatkozásait az aktuális URL-ekre (#65726)</li>
+</ul>
+<h1>Ray RLlib</h1>
+<h3>💫 Továbbfejlesztések</h3>
+<ul>
+<li>Távolítsa el az elavult <code>mujoco-py</code> motort, és helyezze át a MuJoCo környezeteket v4-re és v5-re (#65616)</li>
+</ul>
+<h3>🔨 Javítások</h3>
+<ul>
+<li>Eszközeltérés javítása a DQN-felderítésben (#66198)</li>
+<li>Adja át a megfelelő argumentumokat <code>_update_add_metrics</code>-nek a visszajátszási pufferekben (#66102)</li>
+</ul>
+<h3>📖 Dokumentáció</h3>
+<ul>
+<li>Konvertálja az RLlib dokumentumokat MyST Markdown formátumba, dobja el a <code>rllib-</code> fájl előtagot, alkalmazzon stílusjegyet, és javítsa ki a hibás hivatkozásokat (#66062, #66060, #66214, #66239, #66338, #66234)</li>
+</ul>
+<h1>Ray Core</h1>
+<h3>🎉 Új funkciók</h3>
+<ul>
+<li>Ray Sandbox (kísérleti): adjon hozzá egy HTTP API szolgáltatást és egy token hitelesítésű gRPC homlokzatot a külső clients számára (#65633, #65839, #66675)</li>
+<li>Adjon hozzá olyan <code>local://</code> futásidejű_env URI-kat, amelyek már a csomóponton lévő kódot használják feltöltés nélkül (#65245, #66302)</li>
+<li>Adjon hozzá egy kísérleti feladatonkénti beállítást a Ray Core vonal-rekonstrukció letiltásához (#65487)</li>
+<li>Támogatja a <code>.tar.xz</code> futásidejű_env archívumokat, az archívum érvényesítésének egységesítése a feltöltési és letöltési útvonalakon (#65742)</li>
+<li>Bővítse ki a <code>$VAR</code> és <code>${VAR}</code> elemeket az UV-csomag bemeneteiben, valamint a <code>uv_pip_install_options</code>-t (#65767)</li>
+<li>Exportálja a Redis hasznos terhelés bájt mérőszámait paranccsal és GCS táblával (#65554)</li>
+<li>TPU: fizikai chipmaszkok lefordítása több eszköz chipjein, explicit határok megőrzése, <code>dispatch</code> átnevezése <code>run_on_slice</code>-re (#65723, #66400, #65442)</li>
+<li>Autoscaler: adja hozzá a Spark csomópont-szolgáltatót a V2-hez és a csomópont-azonosítókat SSH-proxycélként a <code>auth.ssh_proxy_use_node_id</code>-n keresztül (#65579, #65797)</li>
+<li>KubeRay: támogatja a <code>idleTerminationOptions</code>-t, és adja hozzá a <code>--gcs-address</code>-t a <code>ray kuberay-autoscaler</code>-hez (#65763, #65894)</li>
+<li>Az Autoscaler V2 képes kicsinyíteni a függőben lévő csomópontokat, nincs szükség erőforrásigényre; alapértelmezés szerint le van tiltva (#67102)</li>
+<li>A korábbi dolgozói azonosítók megtartása a <code>ActorTableData</code>-n az újraindítások során, hogy a korábbi naplók elérhetők maradjanak (#64497)</li>
+<li>GCS aktív-passzív (alapértelmezés szerint ki): vezetőválasztási RPC kapuzás és a passzív fej életciklusa (#65711, #66222)</li>
+</ul>
+<h3>💫 Továbbfejlesztések</h3>
+<ul>
+<li>Ray Sandbox: EROFS képgyorsítótár, korlátos LRU képgyorsítótár, Docker hub tükör, homokozónkénti hálózati névterek (#65992, #66407, #66468, #65748, #65745, #65745, #65820, 4)</li>
+<li>Ray Sandbox: végrehajtásonkénti felhasználó, írások hozzáfűzése, valamint Docker-paritású <code>/etc/hosts</code> és <code>/tmp</code> kezelés (#65942, #65744)</li>
+<li>RDT: adjon hozzá egy küldőoldali NIXL memóriakészletet, amely csak a kért nézeteket másolja, és összecsukja az átviteli leírókat (#65205, #66772)</li>
+<li>Véletlenszerűsítse a dolgozói portok kiosztását, hogy a hálózati névteret megosztó rayletek ne ütközzenek (#65448)</li>
+<li>Gyorsítsa fel az Autoscaler V2 ütemezési hurkát nagy fürtök esetén (#65282, #65171)</li>
+<li>Állítsa le az elhelyezéscsoport formázott erőforrások írását a GCS-fürt erőforrás nézetébe (#66061)</li>
+<li>Az objektumok helyének közzétételének kihagyása olyan objektumoknál, amelyeknek soha nem volt előfizetője (#66112)</li>
+<li>Öblítse ki a OpenTelemetry mutatókat a folyamat kilépése előtt (#66180)</li>
+<li>Figyelmeztetés a 16-nál több CPU-val rendelkező csomópontok gRPC munkaszálaira és érvénytelen numerikus környezeti változókra (#65637, #65889)</li>
+</ul>
+<h3>🔨 Javítások</h3>
+<ul>
+<li>Javítson ki egy helyezési csoportos kötelezettségvállalási versenyt, amely egy köteget egy halott csomóponton hagyott (#66769)</li>
+<li>Ingyenes objektumok, amelyek helyjelentése a hivatkozás eldobása után érkezik (#66383)</li>
+<li>Javítsa ki a vonal-rekonstrukciót, amely nem indul el a kiömlött objektumok miatt egy elavult kiömlési értesítés után (#65660)</li>
+<li>Ne álljon össze a GCS inicializálása, ha egy szereplőnek hiányzik a feladatspecifikációja (#66073)</li>
+<li>Engedje fel a futásidejű env ügynök feladatonkénti naplófájl-kezelőit, amelyek kimerítették a fájlleírókat (#65452)</li>
+<li>Token hitelesítés engedélyezése a saját helyi fürtöt elindító C++ és Java illesztőprogramokban (#66778)</li>
+<li>Ray Client: átugorja a teljesített kérések ismételt darabjait az újracsatlakozás után (#66476)</li>
+<li>Javítsa ki azokat a hisztogram-gyűjtőséma-ütközéseket, amelyek elvesztették a mutatókat (#65893)</li>
+<li>Használja a dolgozó helyi GCS clientjét a <code>JobSupervisor</code>-ben (#65686)</li>
+<li>Javítsa ki a fantom KubeRay dolgozó csomópontokat, amikor elérte a <code>maxReplicas</code> felső határt (#65705)</li>
+<li>A <code>file://</code> runtime_env URI-k javítása Windows rendszeren (#66365)</li>
+</ul>
+<h3>📖 Dokumentáció</h3>
+<ul>
+<li>Adjon hozzá egy ütemezési áttekintést az alapértelmezett értékekkel, és adja meg az alapértelmezett objektumtároló memóriaméretezését (#65264, #66022)</li>
+<li>Dokumentálja, hogy a dolgozói csomópontoknak <code>RAY_AUTH_MODE=token</code>-re van szükségük ahhoz, hogy csatlakozzanak egy token-hitelesítési fejhez (#67096)</li>
+<li>Tisztázza a generátor API beállításait, és dokumentálja a JVM jelütközést a PyArrow HDFS-szel (#65127, #65445)</li>
+<li>Dokumentálja a helyi szolgáltató fürt konfigurációját (#65980)</li>
+<li>A <code>network=&quot;none&quot;</code> ajánlása az untrusted sandbox kódhoz, és adjon hozzá egy ügynök-sandbox felfüggesztési példát (#65876, #65863, #65779)</li>
+</ul>
+<h1>Irányítópult</h1>
+<h3>🎉 Új funkciók</h3>
+<ul>
+<li>Használja a Kubernetes EventSeries számokat és időbélyegeket a platformeseményekben (#66076)</li>
+</ul>
+<h3>💫 Továbbfejlesztések</h3>
+<ul>
+<li>Az állapotellenőrzések érzékenyek maradnak az OTLP mutatóexportálása során (#65915)</li>
+<li>Térjen vissza a API lekérdezéshez a Prometheus állapotellenőrzéséhez a felügyelt szolgáltatásokon (#63428)</li>
+<li>Mutassa meg a feladat saját időtartományát a Job Detail csomópontok száma panelen (#65926)</li>
+<li>Tisztázza az el nem számolt feladatra vonatkozó tippet (#65761)</li>
+</ul>
+<h3>🔨 Javítások</h3>
+<ul>
+<li>A fehér képernyő összeomlásának kijavítása, amikor a GPU-mutatók nullák (#65591)</li>
+<li>Hagyja ki a API GPU-használati folyamatot az NVML-kompatibilis könyvtárakon, amelyek összeomlanak rajta (#65417)</li>
+</ul>
+<h1>Ray kerekek és képek</h1>
+<h3>🎉 Új funkciók</h3>
+<ul>
+<li>A <code>ray-torch</code> kép létrehozása a Python 3.11 számára (#65774)</li>
+</ul>
+<h3>💫 Továbbfejlesztések</h3>
+<ul>
+<li>Pin <code>certifi</code> 2026.10.19, pip 26.2.2, uv 0.13.4 és virtualenv 21.14.12 az eMudhra CA kompromisszumhoz (#67295, #67298, #67301, #6,#7, #5 #67256)</li>
+<li>A <code>aiohttp</code> és a 3.14.4 közötti ütközés a CVE-2026-111064, CVE-2026-111066 és GHSA-2g87-pp6c-29x5 (#67304) esetén</li>
+<li>A Ray képek Anyscale CLI-jét a 0.26.110-re (#67011) helyezze</li>
+<li>A <code>torch-scatter</code> forrása az Astral GPU indexéből, és javítsa ki a DeepSpeed cu128 indexet a 2.9 zseblámpához (#65899, #66713, #65936)</li>
+<li>Tegye a Bazel-verzió kapuját padlóvá a pontos csap helyett, és távolítsa el a <code>rules_python</code> 0.9.0 (#66160, #66207)</li>
+<li>Adja meg a <code>--skip-existing</code>-t, amikor kerekeket tölt fel PyPI-be és TestPyPI-be (#67254)</li>
+</ul>
+<h1>Dokumentáció</h1>
+<h3>📖 Dokumentáció</h3>
+<ul>
+<li>Adja hozzá a Python 3.13 és 3.14 éjszakai kerekeket Linuxhoz, macOS-hez és Windowshoz a telepítési oldalhoz (#66099, #66100)</li>
+<li>Távolítsa el az Apple Silicon telepítési utasításait (#65813)</li>
+<li>KubeRay: útmutatók hozzáadása az mTLS és GCS hibatűréshez nulla állásidő-frissítésekkel (#65107, #66057)</li>
+<li>KubeRay: dokumentálja az operátor által kezelt <code>rayStartParams</code>-t, helyezze át a példákat a <code>ray.io/v1</code>-be, és szinkronizálja a CRD hivatkozást (#65710, #65336, #65932, #66347, #65708)</li>
+<li>A dokumentumelőzmények szerver élő fürt hozzáférése (#65845)</li>
+<li>Új elkötelezettek hozzáadása az irányítási oldalhoz (#66163)</li>
+</ul>
+<h3>💫 Továbbfejlesztések</h3>
+<ul>
+<li>Konvertálja a Ray Core felhasználói útmutatót és a doctest-vezetékes oldalakat MyST Markdown formátumba (#66430, #66461)</li>
+<li>A Jobs API specifikációjának megjelenítése a <code>sphinxcontrib-openapi</code> segítségével a ReDoc helyett (#65460, #65456)</li>
+<li>Alkalmazza a docs.ray.io átirányításokat automatikusan, és irányítsa át a sablon URL-eket, amelyek 404-es (#66024, #66427, #66459)</li>
+<li>Stílusútmutató- és fejlécjavítások, megszakadt linkekre vonatkozó figyelmeztetések és a dokumentumok összeállításának függőségi frissítései (#65526, #65568, #65468, #65869, #65728, #65758, #65944, #659)</li>
+</ul>
+<h1>Építés és függőségek</h1>
+<ul>
+<li>A Ray 2.60.0 az utolsó kiadás, amely Python 3.10 (-py310) képeket tesz közzé.</li>
+</ul>
+<h1>Köszi</h1>
+<h2>Nagyon köszönöm mindazoknak, akik hozzájárultak ehhez a kiadáshoz!
+@1fanwang, @NightWing1998, @abhishekverma-ray, @chipspeak, @klueska, @XuQianJin-Stars, @zhjwpku, @justinyeh1995, @bveeramani, @richabanker, @eicherseiji, @catamartins, @ntay,-,1 @ttlor,-jo @jackylee-ch, @lonexreb, @lindicaphxag-tech, @GNITOAHC, @ankushbbbr, @HuyTran28, @vineethsaivs, @viiccwen, @ps2181, @CrossManger, @celinaky, @Sanskarzz, @ShockYoungCHye, @d, @d. @XFDG, @machero, @machichima, @yuhuan130, @qadeptrai123, @sampan-s-nayak, @xuxiaoqiang666, @ryanaoleary, @dmitryduev, @Arnavsharma2, @JasonLi1909, @hungle123-dev, @rue123-dev @pseudo-rnd-thoughts, @ayushk7102, @wingkitlee0, @nataliekung, @YashwanthRanjanSingaravel, @michaelloewenstein, @xyuzh, @owenowenisme, @nikitagrover19, @ArturNiederfahren-23, @P09-23, @win09-23 @goutamvenkat-anyscale, @pcmoritz, @roshaninfordham, @abligail, @elliot-barn, @justinvyu, @mguida22, @marwan116, @martinlhw, @iamjustinhsu, @AarryaSaraf, @Jade07-1, @mottopansikeiku, @mitlineef,7, @mitlineef @laysfire, @harshit-anyscale, @dstrodtman, @qishengxhe, @manhld0206, @TingXuanChen, @OneSizeFitsQuorum, @Sparks0219, @moiz-naeem, @spencer-p, @MortalHappiness, Tustant @richardliaw,-8, @ richardliaw,2 @dragongu, @YoyinZyc, @limarkdcunha, @prasad-anyscale, @Whning0513, @Kunchd, @Hyunoh-Yeo, @zupengwang, @Yicheng-Lu-llll, @kevin85421, @sai-miduthuri, @ai-miduthuri, @maithilijoshi2, @hai, @maithilijoshi20, @liulehui, @ramannanda9, @jeffreywang88</h2>
+<blockquote>
+<p><strong>Forrás</strong> [sugár-projekt/sugár] (https://github.com/ray-project/ray) · <code>ray-2.60.0</code> · 2026-11-04 · [felfelé irányuló kiadás] (https://github.com/ray-project/ray/releases/tag/ray-2.60.0)
+<em>Szó szerint tükrözve az indexeléshez. Minden jog az upstream projektet illeti.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/ray-project/ray/releases/tag/2.60.0" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <span></span> <a href="/releases/ray/2.59.1"> <span class="k">Előző →</span> <span class="t">2.59.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/ray-project/ray/releases/tag/2.60.0" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/ray-project/ray" target="_blank" rel="noopener"> <span>ray-project/ray</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class="lv3">🎉 Új funkciók</a><a href="#" class="lv3">💫 Továbbfejlesztések</a><a href="#" class="lv3">🔨 Javítások</a><a href="#" class="lv3">📖 Dokumentáció</a><a href="#" class="lv3">🎉 Új funkciók</a><a href="#" class="lv3">💫 Továbbfejlesztések</a><a href="#" class="lv3">🔨 Javítások</a><a href="#" class="lv3">📖 Dokumentáció</a><a href="#" class="lv3">🏗 Építészeti átalakítás:</a><a href="#" class="lv3">🎉 Új funkciók</a><a href="#" class="lv3">💫 Továbbfejlesztések</a><a href="#" class="lv3">🔨 Javítások</a><a href="#" class="lv3">📖 Dokumentáció</a><a href="#" class="lv3">🔨 Javítások</a><a href="#" class="lv3">🎉 Új funkciók</a><a href="#" class="lv3">💫 Továbbfejlesztések</a><a href="#" class="lv3">📖 Dokumentáció</a><a href="#" class="lv3">💫 Továbbfejlesztések</a><a href="#" class="lv3">🔨 Javítások</a><a href="#" class="lv3">📖 Dokumentáció</a><a href="#" class="lv3">🎉 Új funkciók</a><a href="#" class="lv3">💫 Továbbfejlesztések</a><a href="#" class="lv3">🔨 Javítások</a><a href="#" class="lv3">📖 Dokumentáció</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/ray/2.60.0" aria-current="true"> <span class="v">2.60.0</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/ray/2.59.1"> <span class="v">2.59.1</span> <span class="d">26-11-04</span> </a> </li><li> <a href="/releases/ray/2.58.1"> <span class="v">2.58.1</span> <span class="d">26-10-21</span> </a> </li> </ul> <a href="/hu/releases/ray" class="mono rail-all"> Az összes megtekintése 3 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

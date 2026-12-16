@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>airflow 2.6.0 Release review — STAGS NextStack</title><meta name="description" content="Default setting handles case where impersonation is needed and both users (airflow and the impersonated user) have the same group set as main group."><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/airflow/2.6.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="airflow 2.6.0 Release review — STAGS NextStack"><meta property="og:description" content="Default setting handles case where impersonation is needed and both users (airflow and the impersonated user) have the same group set as main group."><meta property="og:url" content="https://www.stags.cn/hu/releases/airflow/2.6.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/airflow/2.6.0/#article","headline":"airflow 2.6.0 Release review","datePublished":"2023-04-30","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/airflow"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/airflow/2.6.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/releases" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/airflow/2.6.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/airflow/2.6.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/airflow/2.6.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/airflow/2.6.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/airflow/2.6.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/airflow/2.6.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/airflow/2.6.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/airflow/2.6.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/airflow/2.6.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/airflow/2.6.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/airflow/2.6.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/airflow/2.6.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/airflow/2.6.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/airflow/2.6.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/airflow/2.6.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/airflow/2.6.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/airflow/2.6.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/airflow/2.6.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/airflow/2.6.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/airflow/2.6.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/airflow/2.6.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/airflow/2.6.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/airflow/2.6.0/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/airflow/2.6.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/airflow/2.6.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/airflow/2.6.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/airflow/2.6.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/airflow/2.6.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/airflow/2.6.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/airflow/2.6.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/airflow/2.6.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/airflow/2.6.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/airflow/2.6.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/airflow">airflow</a> </nav> <h1 class="detail-title"> <span class="p">airflow</span> 2.6.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> A tartalom a kiadási jegyzetekből származik, szerkesztés nélkül. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/apache/airflow" target="_blank" rel="noopener">apache/airflow ↗</a>  <span class="sep" aria-hidden="true"></span> <span>2487 szavak · 12 min olvasni</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--minor">kiskorú</span> <span><span class="k">Közzétett</span>Apr 30, 2023</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/airflow/2.6.0/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>      <section data-strength="weak" class="prose analysis-body"><h1>légáramlás 2.6.0</h1>
+<h2>Fénypontok</h2>
+<ul>
+<li><strong>Breaking: egyéni trigger-tisztítás</strong> — A <code>BaseTrigger.cleanup()</code> mostantól aszinkron. Az ezt felülbíráló egyéni triggereknek át kell költözniük a <code>async def cleanup()</code>-re, és várniuk kell az aszinkron munkára; a szinkron tisztítás korábban a trigger eseményhurokban futott, és késleltetheti a többi triggert (#30152).</li>
+<li><strong>Migráció: sorba állított feladatok időtúllépései</strong> — A továbbiakban a <code>[scheduler] task_queued_timeout</code> parancsot használja. A <code>[kubernetes] worker_pods_pending_timeout</code>, a <code>[celery] stalled_task_timeout</code> és a <code>[celery] task_adoption_timeout</code> elavult, és bele vannak vonva. Míg a régi beállítások megmaradnak, a leghosszabb időtúllépés nyer – például az 1200 másodperc felülbírálja a 600-at –, ezért állítsa be és ellenőrizze az új értéket az áttelepítés során (#30375).</li>
+<li><strong>Ütemező megbízhatóság és naplózás biztonsága</strong> – Az SLA-visszahívások többé nem árasztják el a DAG-processzorok sorát, csökkentve a CPU-használatot, és lehetővé teszik a DAG-fájlok változásainak észlelését; sormutatók kerültek hozzáadásra. A nem működő <code>scheduler.tasks.running</code> mérőeszközt eltávolították. A <code>FileTaskHandler</code> könyvtárak és fájlok alapértelmezés szerint írható tulajdonos+csoport, nem pedig másként írható; konfigurálja a <code>file_task_handler_new_folder_permissions</code>-t és a <code>file_task_handler_new_file_permissions</code>-t, ha világszerte írható naplókra van szükség (#30076, #30374, #29506).</li>
+<li><strong>Egyéb áttelepítések és megszüntetések</strong> — A <code>hive.max_partition</code> és <code>hive.closest_ds_partition</code> Hive-makrókhoz most a Hive Provider &gt; 5.1.0 szolgáltatásra van szükség. A <code>BashOperator.skip_exit_code</code> elavult, a többkódos <code>skip_on_exit_code</code> helyett, amely a <code>ExternalPythonOperator</code> rendszeren is elérhető. A nem dokumentált <code>/configuration?raw=true</code> végpont elavult; használja helyette a REST API <code>/config</code>-t (#28538, #30692, #30738, #28892).</li>
+<li><strong>Új képességek és frissítési tanácsok</strong> — A dinamikus feladatleképezés növeli a <code>max_active_tis_per_dagrun</code>-t, a folyamatos ütemezés a <code>ContinuousTimetable</code> és a <code>@continuous</code>, a <code>TriggerDagRunOperator</code> pedig halaszthatóvá válik. Frissítsen, ha szüksége van ezekre a képességekre, megtapasztalja az SLA/DAG-feldolgozás éhezését, vagy szigorúbb naplózási engedélyeket szeretne; a változások által nem érintett stabil telepítések kimaradhatnak.</li>
+</ul>
+<h2>Jelentős változások</h2>
+<h3>A fájlfeladatkezelő naplókönyvtárainak és fájljainak alapértelmezett engedélyei „tulajdonos + csoport” írhatóra módosultak (#29506).</h3>
+<p>Az alapértelmezett beállítás kezeli az eseteket, amikor szükség van megszemélyesítésre, és mindkét felhasználót (a légáramlást és a megszemélyesített felhasználót)
+ugyanaz a csoport van beállítva, mint a főcsoport. Korábban az alapértelmezett is másként írható volt, és a felhasználó választhatott
+hogy a <code>file_task_handler_new_folder_permissions</code> konfigurálásával használhassák az egyéb írható beállítást
+és &quot;<code>file_task_handler_new_file_permissions`` in ``logging</code>&quot; szakasz.</p>
+<h3>Az SLA visszahívások már nem adnak hozzá fájlokat a dag processzorkezelő sorához (#30076)</h3>
+<p>Ez megakadályozza, hogy az SLA visszahívások folyamatosan lefoglalják a dag processzorkezelőt. Ez csökkentett CPU-t jelent,
+és kijavítja azokat a problémákat, amelyek miatt az SLA-k miatt a rendszer nem láthatja a meglévő dag-fájlok változásait. További mutatók hozzáadva a sor állapotának nyomon követéséhez.</p>
+<h3>A BaseTrigger <code>cleanup()</code> metódusa mostantól aszinkron (az async/await mintát követi) (#30152) mintaként van definiálva.</h3>
+<p>Ez potenciálisan törést jelent minden olyan egyéni aktiválási implementációnál, amely felülírja a &quot;<code>cleanup()</code>&quot;
+módszert és szinkron kódot használ, azonban a szinkron műveletek tisztítása technikailag hibás volt,
+mert a metódus a trigger fő hurkában futott, és szükségtelen késleltetéseket vezetett be
+más triggerekre is hatással van. A változás valószínűleg nem érinti a meglévő aktiválási szabályok megvalósítását.</p>
+<h3>A <code>scheduler.tasks.running</code> mérőműszer már nem létezik (#30374)</h3>
+<p>A mérőműszer soha nem működött, értéke mindig 0 volt. Pontos
+ennek a mutatónak az értéke összetett, ezért úgy döntöttünk, hogy ennek a mérőeszköznek az eltávolítása miatt
+értelmesebb, mint megjavítani anélkül, hogy az érték helyességét megbizonyosodnánk.</p>
+<h3>Az új „<code>task_queued_timeout</code>” konfiguráció alatt a sorban elakadt feladatok kezelésének konszolidálása (#30375)</h3>
+<p>A sorban állásban elakadt feladatok kezelésének logikája konszolidálva lett, és az összes konfiguráció
+Az elakadt sorban álló feladatok időzítéséért felelősek elavultak, és egyesültek
+&quot;<code>[scheduler] task_queued_timeout</code>&quot;. Az elavult konfigurációk:
+&quot;<code>[kubernetes] worker_pods_pending_timeout``, ``[celery] stalled_task_timeout</code>&quot;, és
+&quot;<code>[celery] task_adoption_timeout</code>&quot;. Ha ezen konfigurációk bármelyike be van állítva, a leghosszabb időtúllépés lesz
+tiszteletben tartva. Például, ha &quot;<code>[celery] stalled_task_timeout`` is 1200, and ``[scheduler] task_queued_timeout</code>&quot;
+600, az Airflow a &quot;<code>[scheduler] task_queued_timeout</code>&quot; értéket 1200-ra állítja.</p>
+<h2>Fejlesztési változások</h2>
+<h3>Csak a futó konfiguráció megjelenítése a konfigurációs nézetben (#28892)</h3>
+<p>A konfigurációs nézet most csak a futó konfigurációt jeleníti meg. Korábban az alapértelmezett konfiguráció
+felül jelenik meg, de nem volt nyilvánvaló, hogy ez az alapértelmezett konfiguráció felül lett-e írva vagy sem.
+Ezt követően a „<code>/configuration?raw=true</code>” nem dokumentált végpont elavult, és eltávolításra kerül
+Légáramlás 3.0. A HTTP-válasz most egy további &quot;<code>Deprecation`` header. The ``/config</code>&quot; végpontot ad vissza
+a REST API az Airflow konfiguráció programozott lekérésének szabványos módja.</p>
+<h3>Explicit kihagyott állapotok listája az ExternalTaskSensorhoz (#29933)</h3>
+<p>Az ExternalTaskSensornak van egy explicit &quot;<code>skipped_states</code>&quot; listája</p>
+<h2>Vegyes változtatások</h2>
+<h3>Túlcsordulási hiba kezelése exponenciális visszalépéskor a next_run_calculation programban (#28172)</h3>
+<p>Az újrapróbálkozási feladat maximális késleltetése alapértelmezés szerint 24 óra (86400 mp). Globálisan módosíthatja a <code>core.max_task_retry_delay</code> segítségével
+paramétert.</p>
+<h3>Hive makrók áthelyezése a szolgáltatóhoz (#28538)</h3>
+<p>A Hive makrók (<code>hive.max_partition</code>, <code>hive.closest_ds_partition</code>) csak akkor érhetők el, ha a Hive Provider
+telepítve. E makrók használatakor telepítse a Hive Provider &gt; 5.1.0 elemet.</p>
+<h2>Új funkciók</h2>
+<ul>
+<li>A PythonVirtualenvOperator feladat kihagyása, amikor az megadott kilépési kódot ad vissza (#30690)</li>
+<li>nevezze át a skip_exit_code kódot skip_on_exit_code-ra, és engedélyezze több kód megadását (#30692)</li>
+<li>Adja hozzá a skip_on_exit_code kódot az ExternalPythonOperatorhoz is (#30738)</li>
+<li>Adja hozzá a „<code>max_active_tis_per_dagrun</code>” elemet a dinamikus feladatleképezéshez (#29094)</li>
+<li>Sorosító hozzáadása a pandák adatkeretéhez (#30390)</li>
+<li>Halasztott &quot;<code>TriggerDagRunOperator</code>&quot; (#30292)</li>
+<li>Parancs hozzáadása a DAG-részletek lekéréséhez a CLI-n keresztül (#30432)</li>
+<li>ContinuousTimetable hozzáadása és a @continuous schedule_interval támogatása (#29909)</li>
+<li>Testreszabott szabályok engedélyezése annak ellenőrzésére, hogy egy fájl rendelkezik-e dag (#30104)</li>
+<li>Adjon hozzá egy új Airflow conf-ot az SSL ca-tanúsítvány megadásához a Kubernetes clienthez (#30048)</li>
+<li>A Bash érzékelő kifejezett újrapróbálkozási kóddal rendelkezik (#30080)</li>
+<li>Adjon hozzá szűrőfeladatot felfelé/lefelé a rácsnézethez (#29885)</li>
+<li>Csatlakozás tesztelésének hozzáadása az Airflow CLI-n keresztül (#29892)</li>
+<li>Távoli naplózás használatakor a helyi naplófájlok törlésének támogatása (#29772)</li>
+<li>&quot;<code>Blocklist</code>&quot; adott metrikacímkék vagy metrikanevek letiltásához (#29881)</li>
+<li>Új grafikon hozzáadása a rácsnézethez (#29413)</li>
+<li>Adja hozzá a &quot;<code>check_migrations</code>&quot; adatbázis konfigurációját (#29714)</li>
+<li>adjon hozzá kimeneti formátum arg-ot a <code>cli.dags.trigger</code>-hez (#29224)</li>
+<li>A json és a yaml elérhetővé tétele sablonokban (#28930)</li>
+<li>Engedélyezze a címkézett metrikaneveket a meglévő Statsd metrika közzétételi eseményekhez | influxdb-statsd támogatás (#29093)</li>
+<li>Adja hozzá az arg --yes értéket a <code>db export-archived</code> parancshoz. (#29485)</li>
+<li>Tegye csatlakoztathatóvá a házirend-funkciókat (#28558)</li>
+<li>Adja hozzá a &quot;<code>airflow db drop-archived</code>&quot; parancsot (#29309)</li>
+<li>Egyedi triggernaplózás engedélyezése (#27758)</li>
+<li>Új szűrési beállítások alkalmazása grafikon nézetben (#29226)</li>
+<li>Triggerek hozzáadása az ExternalTask számára (#29313)</li>
+<li>Parancs hozzáadása a törölt rekordok CSV-fájlokba exportálásához (#29058)</li>
+<li>&quot;<code>FileTrigger</code>&quot; hozzáadása (#29265)</li>
+<li>DataDog statsd metrikák kibocsátása metaadat címkékkel (#28961)</li>
+<li>Adjon hozzá néhány statsd-mutatót az adatkészlethez (#28907)</li>
+<li>Adja hozzá a --overwrite opciót a <code>connections import</code> CLI parancshoz (#28738)</li>
+<li>Az általános célú „bejelentő” koncepció hozzáadása a DAG-okhoz (#28569)</li>
+<li>Adjon hozzá egy új conf-ot, hogy megvárja a past_deps-t, mielőtt kihagyna egy feladatot (#27710)</li>
+<li>Flink hozzáadása a K8s Operatorhoz (#28512)</li>
+<li>A felhasználók letilthatják a SwaggerUI-t a konfiguráción keresztül (#28354)</li>
+<li>Leképezett feladatcsoportok megjelenítése grafikonon (#28392)</li>
+<li>A FileTaskHandler naplózása a KubernetesEexecutor multi_namespace_mode (#28436) funkciójával való együttműködéshez</li>
+<li>Adjon hozzá egy új konfigurációt a maszkolt titkok adaptálásához, hogy megkönnyítse a naplók titkos szivárgásának megelőzését (#28239)</li>
+<li>Sorolja fel az adott konfigurációs részt és értékeit a cli (#28334) segítségével</li>
+<li>A KubernetesEexecutor multi_namespace_mode használhatja a névterek listáját, hogy elkerülje a fürt szerepkörét (#28047)</li>
+<li>A legutóbbi DAG futtatási konfigurációk automatikus mentése és visszaállításának engedélyezése (#27805)</li>
+<li>Exclude_microseconds hozzáadva a cli-hez (#27640)</li>
+</ul>
+<h2>Fejlesztések</h2>
+<ul>
+<li>Nevezze át a legtöbb pod_id használatát pod_name-re a KubernetesEexecutorban (#29147)</li>
+<li>Frissítse a hibaüzenetet a csak bökkenő érzékelők érvénytelen használatára vonatkozóan (#30821)</li>
+<li>Naplószint frissítése az ütemező kritikus szakaszának szélén (#30694)</li>
+<li>AIP-51 végrehajtó csatolás eltávolítása a légáramlásból (<code>AIP-51 &lt;https://github.com/apache/airflow/pulls?q=is%3Apr+is%3Amerged+label%3AAIP-51+milestone%3A%22Airflow+2.6.0%22&gt;</code>_)</li>
+<li>Több kilépési kód kezelésének hozzáadása a BashOperator kihagyási logikájához (#30739)</li>
+<li>Frissített alkalmazás, amely támogatja a FIPS v2 gyorsítótárazási hash módszerének konfigurálását (#30675)</li>
+<li>Időmegtakarítás érdekében töltse be a légáramlás importját a nap elemzése előtt (#30495)</li>
+<li>Javítsa a feladatokat és futtasson műveleteket <code>UX</code> rácsnézetben (#30373)</li>
+<li>Gyorsítsa fel a TaskGroups-ot a group_id gyorsítótárazási tulajdonságával (#30284)</li>
+<li>Használja a munkamenetben biztosított motort (#29804)</li>
+<li>Típushoz kapcsolódó importoptimalizálás végrehajtók számára (#30361)</li>
+<li>További típusú tippek hozzáadása a kódbázishoz (#30503)</li>
+<li>Mindig használja a self.appbuilder.get_session fájlt a biztonsági menedzserekben (#30233)</li>
+<li>Az SQLAlchemy <code>select()</code> frissítése új stílusra (#30515)</li>
+<li>Refaktorálja ki az xcom állandókat a modellekből (#30180)</li>
+<li>Kivételosztálynév hozzáadása a DAG-elemzési hibaüzenethez (#30105)</li>
+<li>A statsd_allow_list és statsd_block_list átnevezése a következőre: &quot;<code>metrics_*_list</code>&quot; (#30174)</li>
+<li>A sorok és készletek szerializálásának javítása (#29019)</li>
+<li>Tegye a takarítási módszert a triggerben egy aszinkront (#30152)</li>
+<li>Lazy load serialization moduls (#30094)</li>
+<li>Az SLA visszahívások már nem adnak hozzá fájlokat a dag_processing manager sorhoz (#30076)</li>
+<li>Task.trigger szabály hozzáadása a grid_data fájlhoz (#30130)</li>
+<li>Gyorsítsa fel a naplósablonok szinkronizálását az ORM elkerülésével (#30119)</li>
+<li>Válasszuk szét a cli_parser.py fájlt két modulra (#29962)</li>
+<li>Explicit kihagyott állapotok listája az ExternalTaskSensorhoz (#29933)</li>
+<li>Feladatállapot-kiemelés hozzáadása az új grafikonhoz (#30100)</li>
+<li>A rácslapok tárolása URL-paraméterekben (#29904)</li>
+<li>Használjon egyéni Connexion-feloldót a lusta betöltéshez (#29992)</li>
+<li>Kubernetes importálás késleltetése titkos maszkolóban (#29993)</li>
+<li>A ConnectionModelView init késleltetése a hozzáférésig (#29946)</li>
+<li>Ütemező, tegye konfigurálhatóvá az elavult DAG deaktiválási küszöböt a dag feldolgozási időtúllépés használata helyett (#29446)</li>
+<li>A rácsnézet magasságának számításainak javítása (#29563)</li>
+<li>Kerülje a végrehajtó importálását a konf érvényesítés során (#29569)</li>
+<li>Tegye a FileTaskHandler engedélyeit csoportosan írhatóvá és konfigurálhatóvá (#29506)</li>
+<li>Színek hozzáadása az Airflow CLI #28789 (#29116) parancsainak súgókimenetéhez</li>
+<li>Adjon hozzá egy paramétert a get_dags végponthoz, hogy csak a nem szüneteltetett napokat jelenítse meg (#28713)</li>
+<li>Az updated_at szűrő közzététele a dag futtatás és a feladatpéldány végpontjaihoz (#28636)</li>
+<li>A felhasználói azonosító oszlopok hosszának növelése (#29061)</li>
+<li>Frissítse a Gantt-diagram felhasználói felületét a feladatok sorba rendezett állapotának megjelenítéséhez (#28686)</li>
+<li>Index hozzáadása a log.dttm fájlhoz (#28944)</li>
+<li>Csak a futó konfigurációt jelenítse meg a konfigurációs nézetben (#28892)</li>
+<li>A legördülő menü mérete dinamikusan (#28736)</li>
+<li>Hozzáadtuk a JSON lintert a csatlakozás szerkesztéséhez / felhasználói felület hozzáadása a mező extra érdekében. A kapcsolatszerkesztő képernyőn a meglévő extra adatok behúzva jelennek meg (#28583)</li>
+<li>Használjon címkéket a pod név helyett a pod naplóhoz a k8s execben (#28546)</li>
+<li>Használja az időt, ne próbálja meg a sorban állást és a futó újraellenőrzéseket. (#28586)</li>
+<li>A CustomTTYColoredFormatternek örökölnie kell a TimezoneAware formázót (#28439)</li>
+<li>A múltfüggő kezelés javítása az Airflow CLI task.run parancsban (#28113)</li>
+<li>Támogatás a visszahívások listájának használatában a <code>on_*_callback/sla_miss_callbacks</code>-ben (#28469)</li>
+<li>Jobb táblanév-ellenőrzés a db tiszta számára (#28246)</li>
+<li>Használjon objektumot a tömb helyett a config.yml fájlban a konfigurációs sablonhoz (#28417)</li>
+<li>Leértékelés hozzáadása a feladatmegjegyzésekhez. (#28245)</li>
+<li>Leképezett feladatcsoportok megjelenítése rácsnézetben (#28208)</li>
+<li>Adja hozzá a &quot;<code>renamed`` and ``previous_name</code>&quot; karakterláncot a konfigurációs szakaszokhoz (#28324)</li>
+<li>A legtöbb felhasználó/szerep CLI parancs felgyorsítása (#28259)</li>
+<li>Levegőáramlás felgyorsítása szereplista parancs (#28244)</li>
+<li>Refaktoros sorozatosítás (#28067, #30819, #30823)</li>
+<li>Hosszabb podnevek engedélyezése a k8s végrehajtó / KPO számára (#27736)</li>
+<li>Frissíti az állapotellenőrzési végpontot, hogy tartalmazza a &quot;<code>triggerer</code>&quot; állapotot (#27755)</li>
+</ul>
+<h2>Hibajavítások</h2>
+<ul>
+<li>A static_folder javítása a cli alkalmazáshoz (#30952)</li>
+<li>Beépülő modulok inicializálása a cli alkalmazáskészítőhöz (#30934)</li>
+<li>Javítsa ki a dag fájlprocesszor szívverését, hogy csak szükség esetén futhasson (#30899)</li>
+<li>Javítsa ki a KubernetesEexecutor küldési állapotát az ütemezőnek (#30872)</li>
+<li>Csak akkor számolja a feltérképezést, ha minden kész (#30641)</li>
+<li>ExternalTaskSensor: külső_feladatcsoport_azonosító hozzáadása a template_fields-hez (#30401)</li>
+<li>Az URL-észlelés javítása a feladatpéldány részleteinél (#30779)</li>
+<li>Használjon anyagikonokat a dag importálási hiba szalaghirdetéséhez (#30771)</li>
+<li>Javítsa ki a különböző rács-/grafikonnézeti felhasználói felületi hibákat (#30752)</li>
+<li>Rács összecsukása gomb hozzáadása (#30711)</li>
+<li>d3 függőségek javítása (#30702)</li>
+<li>Egyszerűsítse a logikát a sorban elakadt feladatok megoldásához a stalled_task_timeout ellenére (#30375)</li>
+<li>A feladatpéldányok törlésekor próbálja meg lekérni a társított DAG-okat az adatbázisból (#29065)</li>
+<li>Javítsa ki a leképezett feladatok részleges argumentumait, ha DAG alapértelmezett argumentumok vannak megadva (#29913)</li>
+<li>A zip-fájlokból törölt DAG-ok deaktiválása (#30608)</li>
+<li>Helyreállítás <code>too old resource version exception</code> by retrieving the latest <code>resource_version</code> (#30425)</li>
+<li>Javítsa ki a lehetséges versenyfeltételeket a DAG-ok frissítésekor (#30392)</li>
+<li>Egyéni érvényesítő használata az OpenAPI kérés törzséhez (#30596)</li>
+<li>Javítsa ki a &quot;<code>TriggerDagRunOperator</code>&quot; hibát halasztható paraméterrel (#30406)</li>
+<li>A törlés felgyorsítása (#30330)</li>
+<li>Ne használjon sablonliterálokat html-elemek létrehozásához (#30447)</li>
+<li>Az elavulási figyelmeztetés javítása a „<code>example_sensor_decorator</code>” DAG-ban (#30513)</li>
+<li>Kerülje az érzékeny információk naplózását az indító munkanaplóban (#30110)</li>
+<li>Adjon hozzá egy új paramétert az alapérzékelőhöz a poke módszer kivételeinek észleléséhez (#30293)</li>
+<li>Javítsa ki a dag run conf kódolást nem JSON szerializálható értékekkel (#28777)</li>
+<li>Hozzáadott javítások az Airflow számára, hogy használható legyen a Windows Dask-Workers rendszeren (#30249)</li>
+<li>A DAG utolsó módosítási idejének kényszerítése UTC-re (#30243)</li>
+<li>Az EmptySkipOperator javítása a példa dagban (#30269)</li>
+<li>A webszerver indításakor ügyeljen az update_fab_perms (#30246)</li>
+<li>Figyelmen kívül hagyja a hibát a naplómappa engedélyeinek módosításakor (#30123)</li>
+<li>A DagRuns jegyzet alapján történő megrendelésének letiltása (#30043)</li>
+<li>Olvasási naplók javítása a kész KubernetesEexecutor worker podból (#28817)</li>
+<li>A nem hozzáférési bitek maszkolása a fájlmódok összehasonlításakor (#29886)</li>
+<li>Távolítsa el a Feladat futtatása műveletet a felhasználói felületről (#29706)</li>
+<li>Javítsa ki a naplózási problémákat a régi naplónézetben (#29496)</li>
+<li>Javítások a DebugExecutor érzékelők kezelésében (#28528)</li>
+<li>Győződjön meg arról, hogy a pod_mutation_hook meghívásra kerül, mielőtt naplózza a pod nevét (#28534)</li>
+<li>Túlcsordulási hiba kezelése exponenciális visszalépéskor a next_run_calculation-ban (#28172)</li>
+</ul>
+<h2>Egyéb/belső</h2>
+<ul>
+<li>Legyen opcionális a buzgó frissítés további függőségek (#30811)</li>
+<li>Frissítés a pip 23.1.1-re (#30808)</li>
+<li>Távolítsa el a protobuf korlátozást a buzgó frissítésből (#30182)</li>
+<li>Távolítsa el a protobuf korlátozást a buzgó frissítésből (#30182)</li>
+<li>Elavult <code>skip_exit_code</code> in <code>BashOperator</code> (#30734)</li>
+<li>Távolítsa el a „<code>scheduler.tasks.running</code>” mérőt (#30374)</li>
+<li>A json5 ütköztetése 1.0.2-be, és eslint-plugin-importálás a 2.27.5-be a &quot;<code>/airflow/www</code>&quot;-ben (#30568)</li>
+<li>Tesztek hozzáadása a PythonOperatorhoz (#30362)</li>
+<li>Adja hozzá az asgirefet alapvető függőségként (#30527)</li>
+<li>Felfedezés csökkentett módú kapcsoló megjegyzés tisztázása (#30459)</li>
+<li>Frissítse a pillanatnyi időzóna csomagot a Tehran tz javításához (#30455)</li>
+<li>Ütközős rakodószerszámok 2.0.0-től 2.0.4-ig <code>/airflow/www</code>-ben (#30319)</li>
+<li>Ütköző babel-rakodó 8.1.0-ről 9.1.0-re a ``/airflow/www`-ben (#30316)</li>
+<li>DagBag: Használja a „<code>dag.fileloc`` instead of ``dag.full_filepath</code>” kódot a kivételüzenetben (#30610)</li>
+<li>Változtassa meg a naplózási szintet a sorozatosítási információkban (#30239)</li>
+<li>Kisebb DagRun helper módszer tisztítás (#30092)</li>
+<li>Javítsa a típusra vonatkozó tippeket a stats.py fájlban (#30024)</li>
+<li>A &quot;<code>importlib-metadata</code>&quot; backport korlátozása &lt; 5.0.0 (#29924) értékre</li>
+<li>Igazítsa a cncf-szolgáltató fájlneveit az AIP-21-hez (#29905)</li>
+<li>FAB frissítése 4.3.0-re (#29766)</li>
+<li>Törölje az ExecutorLoader gyorsítótárát a tesztekben (#29849)</li>
+<li>A feladatpéldánynaplók késleltetése a felhasználói felületen (#29827)</li>
+<li>Figyelmeztetési napló hozzáadva a api hívások maximális oldalkorlátozására (#29788)</li>
+<li>A folyamatban lévő belépési pontok agresszív gyorsítótárazása (#29625)</li>
+<li>Ne használja a &quot;<code>importlib.metadata</code>&quot;-t a sebességhez szükséges verzió lekéréséhez (#29723)</li>
+<li>Frissítse a Mypy-t 1.0-re (#29468)</li>
+<li>Nevezze át a következőt: <code>db export-cleaned</code> to <code>db export-archived</code> (#29450)</li>
+<li>Figyelő: egyszerűsítse a API-t az SQLAlchemy eseményfigyelő közvetlen hívásokkal való helyettesítésével (#29289)</li>
+<li>Nincs többsoros naplóbejegyzés a bash env vars-hoz (#28881)</li>
+<li>Váltson ruffra a gyorsabb statikus ellenőrzés érdekében (#28893)</li>
+<li>Távolítsa el a vízszintes vonalakat a TI-naplókból (#28876)</li>
+<li>Tegye intuitívabbá az engedélyezett_deserializációs_osztályokat (#28829)</li>
+<li>A naplók terjesztése az stdoutba, ha a k8s végrehajtó podban (#28440, #30860)</li>
+<li>A kód olvashatóságának javítása, docstringek hozzáadása a json_clienthez (#28619)</li>
+<li>AIP-51 - Egyéb Kompatibilitási ellenőrzések (#28375)</li>
+<li>Fix is_local for LocalKubernetesEexecutor (#28288)</li>
+<li>Hive makrók áthelyezése a szolgáltatóhoz (#28538)</li>
+<li>Futtassa újra a pelyhes PinotDB integrációs tesztet (#28562)</li>
+<li>Adja hozzá a véglegesítés előtti horgot a munkamenet alapértelmezett értékének ellenőrzéséhez (#28007)</li>
+<li>Refaktor get_mapped_group_summaries webes felhasználói felülethez (#28374)</li>
+<li>Támogatás hozzáadása a k8s 1.26 (#28320) számára</li>
+<li>Cserélje ki a <code>freezegun</code>-t időgépre (#28193)</li>
+<li>Elkészült D400 a &quot;<code>airflow/kubernetes/*</code>&quot; számára (#28212)</li>
+<li>Kész D400 több mappához (#27969)</li>
+<li>Drop k8s 1.21 és 1.22 támogatás (#28168)</li>
+<li>Távolítsa el a nem használt task_queue attr-t a k8s ütemező osztályból (#28049)</li>
+<li>Elkészült D400 több mappához (#27767, #27768)</li>
+</ul>
+<h2>Csak a dokumentum változik</h2>
+<ul>
+<li>Adjon hozzá utasításokat a légáramlás véletlenszerű frissítésének/csökkentésének elkerülésére (#30813)</li>
+<li>Adjon hozzá egyértelmű információkat a feladatnaplók írásáról (#30732)</li>
+<li>Jobb magyarázat a feladatokból való bejelentkezéshez (#30746)</li>
+<li>Használjon megfelelő importálási útvonalat az adatkészlethez (#30617)</li>
+<li>&quot;<code>audit_logs.rst</code>&quot; létrehozása (#30405)</li>
+<li>Taskflow API példa hozzáadása érzékelőkhöz (#30344)</li>
+<li>Adjon hozzá pontosítást az időzóna-figyelő napokról (#30467)</li>
+<li>Clarity paraméterek dokumentációja (#30345)</li>
+<li>Egység javítása a feladat időtartamának mutatójához (#30273)</li>
+<li>Frissítse a dag-run.rst fájlt a cli parancsok holt hivatkozásaihoz (#30254)</li>
+<li>Adja hozzá a hatékony Python kód írási szakaszát a DAG összetettségének csökkentése (#30158) részhez</li>
+<li>A <code>*_lookup_pattern</code> paraméterek segítségével megadhatja, hogy melyik kapcsolat, változó vagy konfiguráció keresse meg a háttérben (#29580)</li>
+<li>Dokumentáció hozzáadása az értesítési funkció kiterjesztéséhez (#29191)</li>
+<li>Tisztázza, hogy a végrehajtó felület nyilvános, de a példányok nem (#29200)</li>
+<li>Nyilvános felület leírásának hozzáadása az Airflow dokumentációhoz (#28300)</li>
+<li>Dokumentáció hozzáadása a feladatcsoport-leképezéshez (#28001)</li>
+<li>Néhány javítás a mérőszámok dokumentumában (#30290)</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Forrás</strong> <a href="https://github.com/apache/airflow">apache/airflow</a> · <code>2.6.0</code> · 2023-04-30 · [felfelé irányuló kiadás] (https://github.com/apache/airflow/releases/tag/2.6.0)
+<em>Szó szerint tükrözve az indexeléshez. Minden jog az upstream projektet illeti.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/apache/airflow/releases/tag/2.6.0" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/airflow/2.6.1"> <span class="k">← Következő</span> <span class="t">2.6.1</span> </a> <a href="/releases/airflow/1.9.0"> <span class="k">Előző →</span> <span class="t">1.9.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/airflow/releases/tag/2.6.0" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/airflow" target="_blank" rel="noopener"> <span>apache/airflow</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class>Fénypontok</a><a href="#" class>Jelentős változások</a><a href="#" class="lv3">A fájlfeladatkezelő naplókönyvtárainak és fájljainak alapértelmezett engedélyei „tulajdonos + csoport” írhatóra módosultak (#29506).</a><a href="#" class="lv3">Az SLA visszahívások már nem adnak hozzá fájlokat a dag processzorkezelő sorához (#30076)</a><a href="#" class="lv3">A BaseTrigger cleanup() metódusa mostantól aszinkron (az async/await mintát követi) (#30152) mintaként van definiálva.</a><a href="#" class="lv3">A scheduler.tasks.running mérőműszer már nem létezik (#30374)</a><a href="#" class="lv3">Az új „taskqueuedtimeout” konfiguráció alatt a sorban elakadt feladatok kezelésének konszolidálása (#30375)</a><a href="#" class>Fejlesztési változások</a><a href="#" class="lv3">Csak a futó konfiguráció megjelenítése a konfigurációs nézetben (#28892)</a><a href="#" class="lv3">Explicit kihagyott állapotok listája az ExternalTaskSensorhoz (#29933)</a><a href="#" class>Vegyes változtatások</a><a href="#" class="lv3">Túlcsordulási hiba kezelése exponenciális visszalépéskor a nextruncalculation programban (#28172)</a><a href="#" class="lv3">Hive makrók áthelyezése a szolgáltatóhoz (#28538)</a><a href="#" class>Új funkciók</a><a href="#" class>Fejlesztések</a><a href="#" class>Hibajavítások</a><a href="#" class>Egyéb/belső</a><a href="#" class>Csak a dokumentum változik</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/airflow/1.0.0"> <span class="v">v1.0.0</span> <span class="d">26-11-13</span> </a> </li><li> <a href="/releases/airflow/3.4.0"> <span class="v">3.4.0</span> <span class="d">26-11-06</span> </a> </li><li> <a href="/releases/airflow/3.3.2"> <span class="v">3.3.2</span> <span class="d">26-09-17</span> </a> </li><li> <a href="/releases/airflow/3.3.1"> <span class="v">3.3.1</span> <span class="d">26-08-12</span> </a> </li><li> <a href="/releases/airflow/3.3.0"> <span class="v">3.3.0</span> <span class="d">26-07-06</span> </a> </li><li> <a href="/releases/airflow/1.22.0"> <span class="v">1.22.0</span> <span class="d">26-06-13</span> </a> </li><li> <a href="/releases/airflow/0.1.5"> <span class="v">0.1.5</span> <span class="d">26-06-03</span> </a> </li><li> <a href="/releases/airflow/3.2.2"> <span class="v">3.2.2</span> <span class="d">26-05-29</span> </a> </li> </ul> <a href="/hu/releases/airflow" class="mono rail-all"> Az összes megtekintése 79 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

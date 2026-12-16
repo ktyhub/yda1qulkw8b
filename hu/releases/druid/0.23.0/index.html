@@ -1,0 +1,402 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 0.23.0 Performance — STAGS NextStack</title><meta name="description" content="Apache Druid 0.23.0 contains over 450 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 81 c"><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/druid/0.23.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 0.23.0 Performance — STAGS NextStack"><meta property="og:description" content="Apache Druid 0.23.0 contains over 450 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 81 c"><meta property="og:url" content="https://www.stags.cn/hu/releases/druid/0.23.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/druid/0.23.0/#article","headline":"druid 0.23.0 Performance","datePublished":"2022-06-23","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/druid/0.23.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-0.23.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/druid/0.23.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/druid/0.23.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/druid/0.23.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/druid/0.23.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/druid/0.23.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/druid/0.23.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/druid/0.23.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/druid/0.23.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/druid/0.23.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/druid/0.23.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/druid/0.23.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/druid/0.23.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/druid/0.23.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/druid/0.23.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/druid/0.23.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/druid/0.23.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/druid/0.23.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/druid/0.23.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/druid/0.23.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/druid/0.23.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/druid/0.23.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/druid/0.23.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/druid/0.23.0/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/druid/0.23.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/druid/0.23.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/druid/0.23.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/druid/0.23.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/druid/0.23.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/druid/0.23.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/druid/0.23.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/druid/0.23.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/druid/0.23.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/druid/0.23.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/druid">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 0.23.0 </h1> <div class="byline" role="group" aria-label="文章信息">  <span class="by-author"> <span>STAGS 研究组</span> </span> <span class="by-role">Szerkesztőségi</span>  <span class="sep" aria-hidden="true"></span> <span>3134 szavak · 15 min olvasni</span>  <span class="by-mode mode-analysis">STAGS elemzés</span> </div> <div class="detail-meta"> <span class="chip chip--minor">kiskorú</span> <span><span class="k">Közzétett</span>Jun 23, 2022</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/druid/0.23.0/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS ELEMZÉS</p> <div class="verdict-hd"> <h2 id="verdict-h">Frissítési döntés</h2> <span class="verdict-level level-upgrade">Ajánlott frissítés</span> </div>    <div class="verdict-row verdict-evidence"> <span class="verdict-k">Bizonyíték</span> <span class="verdict-links"> <a href="https://github.com/apache/druid/pull/12078" target="_blank" rel="noopener">Bizonyíték 1 ↗</a><a href="https://github.com/apache/druid/pull/12253" target="_blank" rel="noopener">Bizonyíték 2 ↗</a><a href="https://github.com/apache/druid/pull/11949" target="_blank" rel="noopener">Bizonyíték 3 ↗</a> </span> </div> <p class="verdict-neutral">3 bizonyíték</p> </section>    <section data-strength="strong" class="prose analysis-body"><h1>druida druida-0.23.0</h1>
+<h2>Fénypontok</h2>
+<ul>
+<li><strong>Lekérdezés és SQL felület</strong> — A GroupBy mostantól tömbként csoportosíthat egy többértékű dimenziót a <code>mv_to_array(...)</code> / <code>ARRAY&lt;STRING&gt;</code> segítségével, ahelyett, hogy felrobbantná (#12078, #12253); új <code>MV_FILTER_ONLY</code>/<code>MV_FILTER_NONE</code>, <code>ARRAY_CONCAT_AGG</code> és egy biztonságos elosztási függvény csatlakozik a <code>LATEST_BY</code>/<code>EARLIEST_BY</code>-hez, amely lehetővé teszi a <code>*first</code>/<code>*last</code> összehasonlítását a <code>__time</code>-től eltérő oszlopon (#11949, #12145). Gyakorlati nyeremények: a hibák most pontosan meghatározzák a nem támogatott SQL-részletet (#11911), a valódi SQL-törlés API leállítja a lekérdezést, ahelyett, hogy csak bezárná a client kapcsolatot (#11643, #11738, #11710), a JDBC ZZ-nek már nincs szüksége a PH137Z3-ra, és # A <code>useNativeQueryExplain</code> visszaadja a teljes natív tervet (#11908). Vegye figyelembe a két viselkedési kapcsolót: A <code>druid.expressions.useStrictBooleans</code> SQL-kompatibilissá teszi a kifejezéseket, de alapértelmezés szerint ki van kapcsolva (#11184), míg a vektorizált virtuális oszlopos feldolgozás alapértelmezés szerint be van kapcsolva (#12520) – gyorsabb lekérdezésekre számítson, de ellenőrizze újra az éles kis- és nagybetűs kifejezéseket.</li>
+<li><strong>Felvétel és tömörítés</strong> – Az adatfolyam Kafka bemeneti formátumot kap, amely feldolgozza az eseménykulcsot, a fejléceket, a Kafka-időbélyeget és a hasznos adatot (#11630); A Kinesis figyelmen kívül hagyhatja a közbenső üres szilánkokat a <code>skipIgnorableShards</code>-vel (#12235), és lecserélheti az elavult <code>DescribeStream</code>-t a <code>useListShards</code>-n keresztül (#12161), de ehhez az útvonalhoz <code>listShards</code> API hozzáférés szükséges az adatfolyamon. A Batch többdimenziós tartomány-particionálást (#11848, #11973) és <code>includeAllDimensions</code>-t (#12276) kap, a <code>dropExisting: true</code> pedig mostantól üres idődarabokra ír sírköveket az elavult adatok megőrzése helyett (#12137) – ez egy igazi változás a szemantika helyett. Az automatikus tömörítés sokkal hatékonyabb: összetett dimenziók (#11924), átfedő intervallumok (#12062), valamint a lekérdezés részletességének, dimenziósémának, szűrőknek, mutatóknak és összesítésnek a módosítása; alapértelmezett <code>inputSegmentSizeBytes</code> ~100 TB-ra ugrik (#12534).</li>
+<li><strong>Megtörő módosítások – migráció szükséges</strong> – Legnagyobb kockázat: a nem használt szegmensek automatikus törlése alapértelmezés szerint engedélyezve van (#12187), a 90 napnál régebbi szegmensek azonnali törlése azután, hogy használaton kívül lettek jelölve; kifejezetten tiltsa le, ha ez elfogadhatatlan, és ügyeljen arra, hogy a karbantartók megjelölik, hogy a következő kiadásban valószínűleg visszaállítják vagy módosítják (#12693). A bővítmények készítőinek át kell térniük a nem karbantartott <code>io.airlift:airline</code>-ről az Airline 2-re (#12270) – ez visszafelé nem kompatibilis az egyéni <code>CliCommandCreator</code>-megvalósításokkal – és a <code>ResponseContext</code> kulcsok enum-alapúról objektumalapúra (#11828) változnak. HTTP clienteknek alkalmazkodniuk kell a 404-hez a 400 helyett az ismeretlen felügyelők/feladatok esetén (#11724), és a 400-hoz az 500 helyett a nem tervezhető SQL-ekhez (#12033). Továbbá: a <code>SingleServerInventoryView</code> eltávolítva (#11770), a <code>LocalInputSource</code> többé nem dolgozza fel ugyanazt a fájlt kétszer (#11965), a <code>PostAggregator.getType()</code> megszűnt a <code>getType(ColumnInspector)</code> javára (#11818), a <code>percentOfSegmentsToConsiderPerMove</code> elavult a <code>useBatchedSegmentSampler</code>ZZ javára, és a Kabraries #1196ZZ frissítve a 3.0.0-re (#11735).</li>
+<li><strong>Biztonság és működőképesség</strong> — A Log4j2 frissítésre került a 2.17.1 (#12106) verzióra, ami önmagában is erős ok arra, hogy ezt a kiadást előnyben részesítsük. A lekérdezési kontextus paraméterei felhasználói szerepkörönként korlátozhatók a <code>Druid.auth.authorizeQueryContextParams</code> (#12396) segítségével, és a Druid rendszertáblázatok opcionálisan engedélyezhetők (#11720); mindkettőt be lehet állítani, így a frissítések zökkenőmentesek maradnak. Működési szempontból a Prometheus kibocsátó alapértelmezés szerint kerül kiszállításra (#11812), a lekérdezési metrikák <code>vectorized</code> dimenziót kapnak (#12464), az automatikus tömörítés a kötelességcsoport-dimenzióval (#12352) jelenti a terhelési mutatókat, a <code>druid.global.http.eagerInitialization=false</code> pedig csökkenti a TLS-kapcsolat túlterhelését.</li>
+<li><strong>Frissítési ítélet</strong> – Ez egy lényeges szolgáltatáskiadás (450+ változás, 68+ hibajavítás, 81 közreműködő), nem újracímkézés vagy csak metaadatokat tartalmazó, no-op. Frissítsen, ha az SQL/tömb lekérdezés javítását, gazdagabb feldolgozást és tömörítést, vagy a Log4j2 javítást szeretné; költségvetési idő kifejezetten az automatikus törlés alapértelmezéséhez és a bővítmény/API szünetekhez. Ésszerűen elhalaszthatja a 0.22.x alkalmazást, ha stabil állapotban van, nincs Log4j2 expozíciója, egyéni <code>CliCommandCreator</code>/<code>ResponseContext</code> bővítményektől függ, amelyeket nem lehet újrafordítani, vagy futtassa a Kinesist <code>listShards</code> engedélyek nélkül – először törölje a blokkolókat, majd frissítse.
+Az Apache Druid 0.23.0 több mint 450 új funkciót, hibajavítást, teljesítményjavítást, dokumentációjavítást és további tesztlefedettséget tartalmaz 81 közreműködőtől. [További részletekért lásd a változtatások teljes készletét] (https://github.com/apache/druid/milestone/45?closed=1).</li>
+</ul>
+<h1><a name="0.23.0-new-features" href="#0.23.0-new-features">#</a> Új funkciók</h1>
+<h2><a name="0.23.0-new-features-query-engine" href="#0.23.0-new-features-query-engine">#</a> Lekérdező motor</h2>
+<h3><a name="0.23.0-new-features-query-engine-grouping-on-arrays-without-exploding-the-arrays" href="#0.23.0-new-features-query-engine-grouping-on-arrays-without-exploding-the-arrays">#</a> Csoportosítás tömbökön a tömbök felrobbanása nélkül</h3>
+<p>Mostantól csoportosíthat egy többértékű dimenziót tömbként. A &quot;teszt&quot; nevű adatforrás esetén:</p>
+<pre><code>{&quot;timestamp&quot;: &quot;2011-01-12T00:00:00.000Z&quot;, &quot;tags&quot;: [&quot;t1&quot;,&quot;t2&quot;,&quot;t3&quot;]}  #row1
+{&quot;timestamp&quot;: &quot;2011-01-13T00:00:00.000Z&quot;, &quot;tags&quot;: [&quot;t3&quot;,&quot;t4&quot;,&quot;t5&quot;]}  #row2
+{&quot;timestamp&quot;: &quot;2011-01-14T00:00:00.000Z&quot;, &quot;tags&quot;: [&quot;t5&quot;,&quot;t6&quot;,&quot;t7&quot;]}  #row3
+{&quot;timestamp&quot;: &quot;2011-01-14T00:00:00.000Z&quot;, &quot;tags&quot;: []}                #row4
+</code></pre>
+<p>A következő lekérdezés:</p>
+<pre><code class="language-json">{
+  &quot;queryType&quot;: &quot;groupBy&quot;,
+  &quot;dataSource&quot;: &quot;test&quot;,
+  &quot;intervals&quot;: [
+    &quot;1970-01-01T00:00:00.000Z/3000-01-01T00:00:00.000Z&quot;
+  ],
+  &quot;granularity&quot;: {
+    &quot;type&quot;: &quot;all&quot;
+  },
+  &quot;virtualColumns&quot; : [ {
+    &quot;type&quot; : &quot;expression&quot;,
+    &quot;name&quot; : &quot;v0&quot;,
+    &quot;expression&quot; : &quot;mv_to_array(\&quot;tags\&quot;)&quot;,
+    &quot;outputType&quot; : &quot;ARRAY&lt;STRING&gt;&quot;
+  } ],
+  &quot;dimensions&quot;: [
+    {
+      &quot;type&quot;: &quot;default&quot;,
+      &quot;dimension&quot;: &quot;v0&quot;,
+      &quot;outputName&quot;: &quot;tags&quot;
+      &quot;outputType&quot;:&quot;ARRAY&lt;STRING&gt;&quot;
+    }
+  ],
+  &quot;aggregations&quot;: [
+    {
+      &quot;type&quot;: &quot;count&quot;,
+      &quot;name&quot;: &quot;count&quot;
+    }
+  ]
+}
+</code></pre>
+<p>A következőket adja vissza:</p>
+<pre><code>[
+ {
+    &quot;timestamp&quot;: &quot;1970-01-01T00:00:00.000Z&quot;,
+    &quot;event&quot;: {
+      &quot;count&quot;: 1,
+      &quot;tags&quot;: &quot;[]&quot;
+    }
+  },
+  {
+    &quot;timestamp&quot;: &quot;1970-01-01T00:00:00.000Z&quot;,
+    &quot;event&quot;: {
+      &quot;count&quot;: 1,
+      &quot;tags&quot;: &quot;[&quot;t1&quot;,&quot;t2&quot;,&quot;t3&quot;]&quot;
+    }
+  },
+  {
+    &quot;timestamp&quot;: &quot;1970-01-01T00:00:00.000Z&quot;,
+    &quot;event&quot;: {
+      &quot;count&quot;: 1,
+      &quot;tags&quot;: &quot;[t3&quot;,&quot;t4&quot;,&quot;t5&quot;]&quot;
+    }
+  },
+  {
+    &quot;timestamp&quot;: &quot;1970-01-01T00:00:00.000Z&quot;,
+    &quot;event&quot;: {
+      &quot;count&quot;: 2,
+      &quot;tags&quot;: &quot;[&quot;t5&quot;,&quot;t6&quot;,&quot;t7&quot;]&quot;
+    }
+  }
+]
+</code></pre>
+<p>(#12078)
+(#12253)</p>
+<h3>&lt;a name=&quot;0.23.0-new-features-query-engine-specify-a-column-other-than-__time-column-for-row-comparison-in-first%2Flast-aggregators&quot; href=&quot;#0.23.0-new-features-query-engine-specify-a-column-other-than-__time-column-for-row-comparison-in-first%2Flast-aggregators&quot;</a> # Adjon meg egy sor_időbeli oszlopban eltérő összehasonlítást az oszlopban/</h3>
+<p>A <code>*first</code>/<code>*last</code> aggregátorokban a <code>LATEST_BY</code> / <code>EARLIEST_BY</code> SQL függvények használatával átadhatja az időoszlopot. Ez támogatást nyújt azokra az esetekre, amikor az időt a „__time” oszloptól eltérő oszlop részeként tárolják. Megadhat egy másik logikai időoszlopot is.
+(#11949)
+(#12145)</p>
+<h3><a name="0.23.0-new-features-query-engine-improvements-to-querying-user-experience" href="#0.23.0-new-features-query-engine-improvements-to-querying-user-experience">#</a> A lekérdezés felhasználói élményének fejlesztése</h3>
+<p>Ez a kiadás számos fejlesztést tartalmaz a lekérdezéshez:</p>
+<ul>
+<li>Az SQL lekérdezés azonosítója hozzáadva a sikertelen SQL-lekérdezés válaszfejlécéhez, hogy segítse a hibaüzenetek megtalálását (#11756)</li>
+<li>Bemeneti típus-ellenőrzés hozzáadva a DataSketches HLL-hez (#12131)</li>
+<li>Továbbfejlesztett JDBC naplózás (#11676)</li>
+<li>Az MV_FILTER_ONLY és az MV_FILTER_NONE SQL-függvények hozzáadása a többértékű karakterlánc-dimenziók sorainak szűréséhez, hogy csak a megadott értéklistát tartalmazza, vagy egyiket sem (#11650)</li>
+<li>ARRAY_CONCAT_AGG hozzáadva a tömbbemenetek egyetlen tömbbé történő összesítéséhez (#12226)</li>
+<li>Hozzáadtuk a lekérdezési kontextusparaméterek használatának engedélyezését (#12396)</li>
+<li>Továbbfejlesztett lekérdezésazonosítók, amelyek megkönnyítik a lekérdezések és allekérdezések összekapcsolását a lekérdezések végpontok közötti láthatósága érdekében (#11809)</li>
+<li>Biztonságos osztás funkció hozzáadva a 0-val való osztás elleni védelemhez (#11904)</li>
+<li>Most már hozzáadhat egy lekérdezési kontextust a belsőleg generált <code>SegmentMetadata</code> lekérdezéshez (#11429)</li>
+<li>Hozzáadtuk a Druid komplex típusok támogatását a natív kifejezés-feldolgozó rendszerhez, hogy az összes Druid adat használható legyen a kifejezésekben (#11853, #12016)</li>
+<li>Az on-heap szegmensszintű szótár méretét a <code>druid.query.groupBy.maxSelectorDictionarySize</code> segítségével szabályozhatja, ha olyan karakterlánc- vagy tömbértékű kifejezésekre csoportosít, amelyek nem rendelkeznek előzetesen szótárral.</li>
+<li>Jobb védelem a szűrőrobbanás ellen a CNF átalakítás során (#12314) (#12324)</li>
+<li>A teljes natív lekérdezést megkaphatja az SQL lekérdezés magyarázatához, ha a <code>useNativeQueryExplain</code> értéket igazra állítja a lekérdezés kontextusában (#11908)</li>
+<li>Megadhatja, hogy a bróker figyelmen kívül hagyja a valós idejű csomópontokat vagy bizonyos történelmi szinteket. (#11766) (#11732)</li>
+</ul>
+<h2><a name="0.23.0-new-features-streaming-ingestion" href="#0.23.0-new-features-streaming-ingestion">#</a> Streaming feldolgozás</h2>
+<h3><a name="0.23.0-new-features-streaming-ingestion-kafka-input-format-for-parsing-headers-and-key" href="#0.23.0-new-features-streaming-ingestion-kafka-input-format-for-parsing-headers-and-key">#</a> Kafka beviteli formátum a fejlécek és a kulcs elemzéséhez</h3>
+<p>Bevezettük a Kafka beviteli formátumot, hogy az üzenet tartalmán kívül fejlécadatokat is be lehessen tölteni. Például:</p>
+<ul>
+<li>az eseménykulcs mező</li>
+<li>eseményfejlécek</li>
+<li>a Kafka esemény időbélyege</li>
+<li>a Kafka esemény értéke, amely a hasznos terhet tárolja.
+(#11630)</li>
+</ul>
+<h3><a name="0.23.0-new-features-streaming-ingestion-kinesis-ingestion---improvements" href="#0.23.0-new-features-streaming-ingestion-kinesis-ingestion---fejlesztések">#</a> Kinézis lenyelés – Fejlesztések</h3>
+<p>A következő fejlesztéseket hajtottuk végre a kinézis lenyelés terén</p>
+<ul>
+<li>Az újrafelosztás befolyásolhatja és lelassíthatja a feldolgozást, mivel sok köztes üres szilánk keletkezik. Ezek a szilánkok olyan feladatokhoz vannak hozzárendelve, amelyek kiegyensúlyozatlanságot okoznak a terhelés hozzárendelésében. Beállíthatja a <code>skipIgnorableShards</code> értéket <code>true</code> értékre a kinesis bevitel hangolási konfigurációjában, hogy figyelmen kívül hagyja az ilyen szilánkokat. (#12235)</li>
+<li>Jelenleg a kinesis bevitel a <code>DescribeStream</code>-t használja a szilánkok listájának lekéréséhez. Ez a hívás elavult és lassabb. Ebben a kiadásban átválthat egy újabb API <code>listShards</code>-re, ha a <code>useListShards</code> értéket <code>true</code> értékre állítja a kinezis bevitel hangolási konfigurációjában. (#12161)</li>
+</ul>
+<h2><a name="0.23.0-new-features-native-batch-ingestion" href="#0.23.0-new-features-native-batch-ingestion">#</a> Natív kötegelt feldolgozás</h2>
+<h3><a name="0.23.0-new-features-native-batch-ingestion-multi-dimension-range-partitioning" href="#0.23.0-new-features-native-batch-ingestion-multi-dimension-range-partitioning">#</a> Többdimenziós tartomány felosztása</h3>
+<p>A többdimenziós tartomány felosztása lehetővé teszi a felhasználók számára, hogy adataikat tetszőleges számú dimenzió tartományára particionálják. Továbbfejleszti az &quot;egy dim&quot; particionálás mögött meghúzódó koncepciókat, és most már vitathatatlanul a legelőnyösebb másodlagos particionálás, mind a lekérdezési teljesítmény, mind a tárolás hatékonysága szempontjából.
+(#11848)
+(#11973)</p>
+<h3><a name="0.23.0-new-features-native-batch-ingestion-improved-replace-data-behavior" href="#0.23.0-new-features-native-batch-ingestion-improved-replace-data-behavior">#</a> Továbbfejlesztett adatcsere viselkedés</h3>
+<p>A Druid korábbi verzióiban, ha az adatokat <code>dropExisting</code> jelzővel töltötte be az adatok cseréje érdekében, a Druid megőrizte a meglévő adatokat egy ideig, ha nem lennének új adatok, amelyek lecserélnék azokat. Most, ha a <code>dropExisting</code> értéket <code>true</code> értékre állítja be a <code>ioSpec</code>-ben, és olyan időintervallumban tölti be az adatokat, amely egy adat nélküli idődarabot tartalmaz, a Druid egy sírkövet használ, hogy beárnyékolja a meglévő adatokat az üres idődarabban.
+(#12137)
+Ez a kiadás számos fejlesztést tartalmaz a natív kötegelt feldolgozáshoz:</p>
+<ul>
+<li>A Druid most új mérőszámot bocsát ki, amikor egy kötegelt feladat befejezi a szegmens elérhetőségére való várakozást. (#11090)</li>
+<li>A <code>segmentAvailabilityWaitTimeMs</code> hozzáadásával ez az időtartam ezredmásodpercben, ameddig egy feladat várt, amíg a szegmenseit átadja a történelmi csomópontoknak, a <code>IngestionStatsAndErrorsTaskReportData</code> (#11090) fájlhoz.</li>
+<li>Hozzáadott funkcionalitás a meglévő mutatók feldolgozás közbeni megőrzéséhez (#12185)</li>
+<li>A párhuzamos natív kötegelt feladat mostantól feladatjelentéseket tud nyújtani a szekvenciális és egyfázisú módhoz (például dinamikus particionálással használt), valamint egyfázisú módú részfeladatokhoz (#11688)</li>
+<li>A <code>RowStats</code> támogatása a <code>druid/indexer/v1/task/{task_id}/reports</code> API-ben többfázisú párhuzamos indexelési feladathoz (#12280)</li>
+<li>Kijavítottuk az OOM hibákat a párhuzamos indexelés dimenzióelosztási fázisában (#12331)</li>
+<li>Támogatás hozzáadva a nulldimenziós értékek kezeléséhez partícióhatárok létrehozása közben (#11973)</li>
+</ul>
+<h2><a name="0.23.0-new-features-improvements-to-ingestion-in-general" href="#0.23.0-new-features-improvements-to-ingestion-in-general">#</a> A feldolgozás általános fejlesztései</h2>
+<p>Ez a kiadás általánosságban számos fejlesztést tartalmaz az adatfelvételre vonatkozóan:</p>
+<ul>
+<li>Eltávolította a sablonmódosítót a <code>IncrementalIndex&lt;AggregatorType&gt;</code>-ből, mert már nincs rá szükség</li>
+<li>Mostantól használhatja a <code>JsonPath</code> függvényeket a <code>JsonPath</code> kifejezésekben feldolgozás közben (#11722)</li>
+<li>A Druid már nem hoz létre materializált listát a szegmensfájlokból, és megszünteti a fájlok közötti hurkot az OOM-problémák csökkentése érdekében (#11903)</li>
+<li>A <code>IndexMerger</code> (#11940) fő &quot;egyesítési&quot; metódusához hozzáadtunk egy köztes perzisztenciájú <code>IndexSpec</code>-t.</li>
+<li>A <code>Granularity.granularitiesFinerThan</code> most az ÖSSZES értéket adja vissza, ha az ÖSSZES megfelel (#12003)</li>
+<li>Hozzáadott egy konfigurációs paramétert a feladatok hozzáfűzéséhez, hogy lehetővé tegye számukra a MEGOSZTOTT zárolás használatát (#12041)</li>
+<li>A <code>SchemaRegistryBasedAvroBytesDecoder</code> mostantól <code>ParseException</code>-t dob RE helyett, ha nem sikerül lekérni egy sémát (#12080)</li>
+<li>A <code>includeAllDimensions</code> hozzáadva a <code>dimensionsSpec</code>-hez, hogy minden explicit dimenziót először a <code>InputRow</code>-ben, majd a bemeneti adatokban talált egyéb dimenziókat helyezze el (#12276)</li>
+<li>Hozzáadtuk a null oszlopok szegmensekben történő tárolásának lehetőségét (#12279)</li>
+</ul>
+<h2><a name="0.23.0-new-features-compaction" href="#0.23.0-new-features-compaction">#</a> Tömörítés</h2>
+<p>Ez a kiadás számos fejlesztést tartalmaz a tömörítéshez:</p>
+<ul>
+<li>Az automatikus tömörítés mostantól támogatja az összetett méreteket (#11924)</li>
+<li>Az automatikus tömörítés mostantól támogatja az átfedő szegmensintervallumokat (#12062)</li>
+<li>Mostantól beállíthatja az automatikus tömörítést, hogy kiszámítsa a tömörítési feladatokhoz rendelkezésre álló rések arányát a maximális résekből, beleértve az automatikus skálázó maximális dolgozó csomópontjait (#12263)</li>
+<li>Mostantól a Koordinátor automatikus tömörítési időszakát a többi indexelési feladattól elkülönítve konfigurálhatja (#12263)</li>
+<li>Az alapértelmezett inputSegmentSizeBytes értéke ~ 100 TB (#12534)</li>
+<li>Módosíthatja a lekérdezés részletességét, módosíthatja a dimenziósémát, szűrheti az adatokat, és mérőszámokat adhat hozzá az automatikus tömörítéssel (#11856) (#11874) (#11922) (#12125)</li>
+<li>A roll-up vezérlése automatikus és kézi tömörítés esetén is lehetséges (#11850)</li>
+</ul>
+<h2><a name="0.23.0-new-features-sql" href="#0.23.0-new-features-sql">#</a> SQL</h2>
+<h3><a name="0.23.0-new-features-sql-human-readable-and-actionable-sql-error-messages" href="#0.23.0-new-features-sql-human-readable-and-actionable-sql-error-messages">#</a> Ember által olvasható és használható SQL hibaüzenetek</h3>
+<p>A 0.22.1 verzióig, ha nem támogatott SQL-lekérdezést adott ki, a Druid nagyon rejtélyes és haszontalan hibaüzeneteket dobott ki. Ezzel a változtatással a hibaüzenetek pontosan az SQL-lekérdezés azon részét tartalmazzák, amelyet a Druid nem támogat. Például, ha olyan vizsgálati lekérdezést futtat, amely az időoszloptól eltérő dimenzióba van rendezve.
+(#11911)</p>
+<h3><a name="0.23.0-new-features-sql-cancel-api-for-sql-queries" href="#0.23.0-new-features-sql-cancel-api-for-sql-queries">#</a> A API visszavonása SQL-lekérdezések esetén</h3>
+<p>Hozzáadtunk egy új API-t az SQL-lekérdezések törléséhez, így mostantól ugyanúgy törölheti az SQL-lekérdezéseket, mint a natív lekérdezéseket. Használhatja a API-t a webkonzolról. A korábbi verziókban a konzolról történő lemondás csak a client kapcsolatot zárta le, miközben az SQL lekérdezés továbbra is futott a Druidon.
+(#11643)
+(#11738)
+(#11710)</p>
+<h3><a name="0.23.0-new-features-sql-improved-sql-compatibility" href="#0.23.0-new-features-sql-improved-sql-compatibility">#</a> Továbbfejlesztett SQL-kompatibilitás</h3>
+<p>Változtattunk a kifejezéseken, amelyek a kifejezések kiértékelését SQL-kompatibilisbbá teszik. Ez az új viselkedés alapértelmezés szerint le van tiltva. A <code>druid.expressions.useStrictBooleans</code> <code>true</code> beállításával engedélyezhető. Javasoljuk ennek a viselkedésnek az engedélyezését, mivel bizonyos esetekben hatékonyabb is.
+(#11184)</p>
+<h3><a name="0.23.0-new-features-sql-improvements-to-sql-user-experience" href="#0.23.0-new-features-sql-improvements-to-sql-user-experience">#</a> Az SQL felhasználói élmény javítása</h3>
+<p>Ez a kiadás számos további fejlesztést tartalmaz az SQL-hez:</p>
+<ul>
+<li>Többé nem kell beillesztenie a <code>/</code> perjelet a JDBC-kapcsolatokhoz a Druidhoz (#11737)</li>
+<li>Mostantól a vizsgálatokat külső lekérdezésként is használhatja (#11831)</li>
+<li>Hozzáadott egy osztályt a JDBC kivételek megtisztítására és naplózására (#11843)</li>
+<li>Típusfejlécek hozzáadva a válaszformátumhoz, hogy a clients könnyebben értelmezze az SQL lekérdezések eredményeit (#11914)</li>
+<li>Javítottuk a <code>DruidRexExecutor</code> numerikus tömbök kezelési módját (#11968)</li>
+<li>A Druid most üres eredményt ad vissza, miután egy GROUP BY lekérdezést idősoros lekérdezésre optimalizált (#12065)</li>
+<li>Rendszergazdaként most beállíthatja a APPROX_COUNT_DISTINCT és COUNT(DISTINCT expr) megvalósítását hozzávetőleges módban (#11181)</li>
+</ul>
+<h2><a name="0.23.0-new-features-coordinator%2Foverlord" href="#0.23.0-new-features-coordinator%2Foverlord">#</a> Koordinátor/Overlord</h2>
+<ul>
+<li>A koordinátort túlterhelhetik a többi druida szolgáltatásból származó kapcsolatok, különösen, ha a TLS engedélyezve van. Ezt enyhítheti, ha a <code>druid.global.http.eagerInitialization</code> értéket <code>false</code> értékre állítja a közös futásidejű tulajdonságokban.</li>
+</ul>
+<h2><a name="0.23.0-new-features-web-console" href="#0.23.0-new-features-web-console">#</a> Webkonzol</h2>
+<ul>
+<li>A Lekérdezés nézet mostantól törölheti az ebből kiadott összes lekérdezést (#11738)</li>
+<li>Az automatikus frissítési funkciók mostantól csak az előtérben futnak (#11750), ami megakadályozza, hogy az elfelejtett háttérkonzollapok bármilyen terhelést okozzanak a fürtnek.</li>
+<li>Adjon hozzá egy <code>Segment size</code> (bájtban) oszlopot az Adatforrások nézethez (#11797)
+<img width="264" alt="kép" src="https://user-images.githubusercontent.com/177816/167921423-b6ca2a24-4af7-4b48-bff7-3c16e3e9c398.png"></li>
+<li>A számok formázása vesszővel a lekérdezési nézetben (#12031)</li>
+<li>Adjon hozzá egy JSON Diff nézetet a felügyelői specifikációkhoz (#12085)
+<img src="https://user-images.githubusercontent.com/177816/167922122-32466a67-0364-4f7e-93d0-0675abc29158.png" alt="image" /></li>
+<li>Javítsa az automatikus kódjavaslatok dokumentumainak formázását és információtartalmát (#12085)
+<img src="https://user-images.githubusercontent.com/177816/167922311-99c79f49-0aa1-4ae4-903d-097fae7ee3f4.png" alt="image" /></li>
+<li>Szilánkos részletek oszlop hozzáadása a szegmensnézethez (#12212)
+<img src="https://user-images.githubusercontent.com/177816/167922493-8e621a41-631c-4eae-9005-359c5aab7473.png" alt="image" /></li>
+<li>Kerülje az asztalok frissítését, ha nyitva van egy menü (#12435)</li>
+<li>Egyéb hibajavítások és használhatósági fejlesztések</li>
+</ul>
+<h2><a name="0.23.0-new-features-metrics" href="#0.23.0-new-features-metrics">#</a> Mutatók</h2>
+<h3><a name="0.23.0-new-features-metrics-query-metrics-now-also-set-the-%60vectorized%60-dimension-by-default.-this-can-be-helpful-in-understanding-performance-profile-of-queries." href="#0.23.0-new-features-metrics-query-metrics-now-also-set-the-%60vectorized%60-dimension-by-default.-this-can-be-helpful-in-understanding-performance-profile-of-queries.">#</a> A lekérdezési mutatók ezentúl alapértelmezés szerint a <code>vectorized</code> dimenziót is beállítják. Ez hasznos lehet a lekérdezések teljesítményprofiljának megértésében.</h3>
+<p><a href="https://github.com/apache/druid/pull/12464">12464</a></p>
+<h3><a name="0.23.0-new-features-metrics-auto-compaction-duty-also-report-duty-metrics-now.-a-dimenzió-jelzi-a-feladatcsoport-is-hozzáadva." href="#0.23.0-new-features-metrics-auto-compaction-duty-also-report-duty-metrics-now.-a-dimension-to-indicate-the-duty-group-has-also-been-added.">#</a> Az automatikus tömörítési szolgálat most a szolgálati mutatókat is jelenti. A feladatcsoportot jelző dimenzió is hozzáadásra került.</h3>
+<p><a href="https://github.com/apache/druid/pull/12352">12352</a>
+Ez a kiadás számos további fejlesztést tartalmaz a mutatók tekintetében:</p>
+<ul>
+<li>A Druid defult módon tartalmazza a Prometheus emittert (#11812)</li>
+<li>Javítva a hiányzó <code>conversionFactor</code> a Prometheus emitterben (12338)</li>
+<li>Kijavítottuk a <code>ingest/events/messageGap</code> mérőszámmal kapcsolatos hibát (#12337)</li>
+<li>Hozzáadott mutatók a Shenandoah GC-hez (#12369)</li>
+<li>A következő mutatók hozzáadva: <code>Cpu</code> és <code>CpuSet</code> a <code>java.util.metrics.cgroups</code>-hez, <code>ProcFsUtil</code> a <code>procfs</code> információkhoz, valamint <code>CgroupCpuMonitor</code> és <code>CgroupCpuSetMonitor</code> (#11763)</li>
+<li>Támogatás hozzáadva az adatok HTTP-proxyn keresztül történő továbbításához (#11891)</li>
+<li>További mutatók hozzáadva a Jetty-kiszolgáló szálkészletének használatához (#11113)</li>
+<li>Dolgozói kategória hozzáadva az indexelő szolgáltatás TaskSlot mérőszámaként (#11554)</li>
+<li><code>partitioningType</code> dimenzió hozzáadása a <code>segment/added/bytes</code> metrikához a különböző particionálási sémák használatának nyomon követéséhez (#11902)</li>
+<li>Lekérdezési sávos mutatók hozzáadva a sávkiosztás megjelenítéséhez (#12111)</li>
+</ul>
+<h2><a name="0.23.0-new-features-cloud-integrations" href="#0.23.0-new-features-cloud-integrations">#</a> Felhőintegráció</h2>
+<h3><a name="0.23.0-new-features-cloud-integrations-allow-authenticating-via-shared-access-resource-for-azure-storage" href="#0.23.0-new-features-cloud-integrations-allow-authenticating-via-shared-access-resource-for-azure-storage">#</a> Hitelesítés engedélyezése megosztott hozzáférési erőforráson keresztül az Azure Storage számára</h3>
+<p><a href="https://github.com/apache/druid/pull/12266">12266</a></p>
+<h2><a name="0.23.0-new-features-other-changes" href="#0.23.0-new-features-other-changes">#</a> Egyéb változtatások</h2>
+<ul>
+<li>A Druid mostantól gyorsabban dolgozza fel a keresési betöltési hibákat (#12397)</li>
+<li>A <code>BalanceSegments#balanceServers</code> most korán kilép, amikor nincs kiegyensúlyozási munka (#11768)</li>
+<li>A <code>DimensionHandler</code> mostantól lehetővé teszi a kezelni kívánt méret típusának megfelelő <code>DimensionSpec</code> meghatározását (#11873)</li>
+<li>Hozzáadott egy felületet a külső sémaszolgáltatók számára a Druid SQL-hez (#12043)</li>
+</ul>
+<h1><a name="0.23.0-security-fixes" href="#0.23.0-security-fixes">#</a> Biztonsági javítások</h1>
+<h2><a name="0.23.0-security-fixes-support-for-access-control-on-setting-query-contexts" href="#0.23.0-security-fixes-support-for-access-control-on-setting-query-contexts">#</a> Hozzáférés-vezérlés támogatása a lekérdezési kontextusok beállításához</h2>
+<p>Ma minden kontextusparaméter engedélyezett a felhasználók számára. Ez 1) rossz felhasználói élményt okozhat, ha a kontextusparaméter még nem érett, vagy 2) akár lekérdezési hibát vagy rendszerhibát is okozhat a legrosszabb esetben, ha egy érzékeny paraméterrel visszaélnek, például) maxSubqueryRows. A Druid mostantól képes felhasználói szerepkörönként korlátozni a környezeti paramétereket. Ez azt jelenti, hogy a lekérdezés sikertelen lesz, ha olyan kontextusparamétert ad meg a lekérdezésben, amely nem engedélyezett az Ön számára.
+A környezeti paraméterek engedélyezése a Druid.<code>auth.authorizeQueryContextParam</code>s használatával engedélyezhető. Ez alapértelmezés szerint le van tiltva a simább frissítési élmény érdekében.
+(#12396)</p>
+<h2><a name="0.23.0-security-fixes-other-security-improvements" href="#0.23.0-security-fixes-other-security-improvements">#</a> Egyéb biztonsági fejlesztések</h2>
+<p>Ez a kiadás számos további biztonsági fejlesztést tartalmaz:</p>
+<ul>
+<li>Mostantól opcionálisan engedélyezheti az engedélyezést a Druid rendszertáblákon (#11720)</li>
+<li>A Log4j2 frissítve lett 2.17.1-re (#12106)</li>
+</ul>
+<h1><a name="0.23.0-security-fixes-performance-improvements" href="#0.23.0-security-fixes-performance-improvements">#</a> Teljesítményfejlesztések</h1>
+<h3><a name="0.23.0-security-fixes-performance-improvements-ingestion" href="#0.23.0-security-fixes-performance-improvements-ingestion">#</a> Lenyelés</h3>
+<ul>
+<li>Pontosabb memóriabecslések a halmon belüli növekményes index felépítése közben. Ahelyett, hogy a lehető legnagyobb összesített sorméretet használná, a Druid mostantól (a feladatkörnyezet jelzője alapján) közelebbi becslést tud használni egy összesített sor tényleges halomlábnyomára vonatkozóan. Ez lehetővé teszi az indexelő számára, hogy több sort helyezzen el a memóriában, mielőtt közbülső törlést hajtana végre. (#12073)</li>
+</ul>
+<h3><a name="0.23.0-security-fixes-performance-improvements-sql" href="#0.23.0-security-fixes-performance-improvements-sql">#</a> SQL</h3>
+<ul>
+<li>A vektorizált virtuális oszlopok feldolgozása alapértelmezés szerint engedélyezve van. Ez javítja a legtöbb lekérdezés teljesítményét. (#12520)</li>
+<li>Nagyobb IN-szűrőkkel rendelkező SQL-lekérdezések teljesítménye. Jobb teljesítményt érhet el, ha csökkenti a <code>inSubQueryThreshold</code> SQL-lekérdezési kontextusban. (#12357)</li>
+<li>A <code>time_shift</code> most vektorizált (#12254)</li>
+</ul>
+<h1><a name="0.23.0-bug-fixes" href="#0.23.0-bug-fixes">#</a> Hibajavítások</h1>
+<p>A Druid 0.23.0 több mint 68 hibajavítást tartalmaz. A teljes listát [itt] találja (https://github.com/apache/druid/issues?q=milestone%3A0.23.0+label%3ABug)</p>
+<h1><a name="0.23.0-upgrading-to-0.23.0" href="#0.23.0-upgrading-to-0.23.0">#</a> Frissítés a 0.23.0 verzióra</h1>
+<p>Vegye figyelembe a következő változtatásokat és frissítéseket, amikor Druid 0.22.x-ről 0.23.0-re frissít. Ha a 0.22.1-nél korábbi verzióról frissít, tekintse meg a megfelelő köztes verziók release note-eit.</p>
+<h2><a name="0.23.0-upgrading-to-0.23.0-autokill" href="#0.23.0-upgrading-to-0.23.0-autokill">#</a> Szegmensek automatikus leállítása</h2>
+<p>A <code>0.23.0</code>-ben a szegmensek automatikus leállítása alapértelmezés szerint engedélyezve van (#12187). Az új alapértelmezéseknek meg kell semmisíteniük az összes 90 napnál régebbi, nem használt szegmenst. Ha a felhasználók nem akarják ezt a viselkedést a frissítés során, akkor kifejezetten le kell tiltaniuk a viselkedést. Ez kockázatos változás, mivel az intervallumtól függően a szegmensek azonnal megsemmisülnek, miután használaton kívül lettek jelölve. ez a viselkedés visszaáll vagy megváltozik a következő druida kiadásban. További részletekért lásd: (#12693).</p>
+<h2><a name="0.23.0-upgrading-to-0.23.0-other-changes" href="#0.23.0-upgrading-to-0.23.0-other-changes">#</a> Egyéb változtatások</h2>
+<ul>
+<li>A kinesis bevitelhez <code>listShards</code> API hozzáférés szükséges az adatfolyamon.</li>
+<li>A Kafka clients könyvtárakat frissítettük <code>3.0.0</code>-re (#11735)</li>
+<li>A százalékOfSegmentsToConsiderPerMove dinamikus koordinátor konfiguráció elavult, és a Druid egy jövőbeli kiadásában eltávolítjuk. Ezt a (#11257)-ben bevezetett új szegmenskiválasztási stratégia váltja fel. Ez az új stratégia jelenleg alapértelmezés szerint ki van kapcsolva, de akkor kapcsolható be, ha a dinamikus koordinátor konfigurációját a useBatchedSegmentSampler igaz értékre állítja. Ennek beállítása letiltja az elavult percentOfSegmentsToConsiderPerMove használatát. Egy jövőbeli kiadásban a useBatchedSegmentSampler véglegesen igaz lesz. (#11960)</li>
+</ul>
+<h1><a name="0.23.0-developer-notices" href="#0.23.0-developer-notices">#</a> Fejlesztői megjegyzések</h1>
+<h2><a name="0.23.0-developer-notices-updated-airline-dependency-to-2.x" href="#0.23.0-developer-notices-updated-airline-dependency-to-2.x">#</a> frissítette a légitársaság függőségét 2.x-re</h2>
+<p>A https://github.com/airlift/airline már nincs karbantartva, ezért a druid frissített https://github.com/rvesse/airline-re (Légitársaság 2), hogy aktívan használhassa
+karbantartott verzió, miközben minimálisra csökkenti a törési változásokat.
+Ez egy visszafelé nem kompatibilis változás, és a CliCommandCreator bővítményre támaszkodó egyéni bővítményeket is frissíteni kell.
+<a href="https://github.com/apache/druid/pull/12270">12270</a></p>
+<h2><a name="0.23.0-developer-notices-return-404-instead-of-400-for-unknown-supervisors-or-tasks" href="#0.23.0-developer-notices-return-404-instead-of-400-for-unknown-supervisors-or-tasks">#</a> Adja vissza a 404-et 400 helyett ismeretlen felügyelők vagy feladatok esetén</h2>
+<p>A korábbi felügyelő/feladat végpont 400-at ad vissza, ha nem található felügyelő vagy feladat. Ez az állapotkód nem barátságos és zavaró a 3. rendszer számára. És a HTTP állapotkód definíciója szerint a 404 a megfelelő kód ilyen esetekre. Így az állapotkódot 400-ról 404-re változtattuk, hogy kiküszöböljük a kétértelműséget. Ezeknek a végpontoknak a clientseinek megfelelően módosítania kell a válaszkód kezelését.
+<a href="https://github.com/apache/druid/pull/11724">11724</a></p>
+<h2><a name="0.23.0-developer-notices-return-400-instead-of-500-when-sql-query-cannot-be-planned" href="#0.23.0-developer-notices-return-400-instead-of-500-when-sql-query-cannot-be-planned">#</a> 500 helyett 400-at ad vissza, ha az SQL-lekérdezés nem tervezhető</h2>
+<p>Minden olyan SQL lekérdezés, amelyet a Druid nem tud megtervezni, nem tekinthető rossz kérésnek. Az ilyen lekérdezéseknél most 400-at adunk vissza. Az SQL API-t használó fejlesztőknek szükség esetén módosítaniuk kell a válaszkód kezelését.
+<a href="https://github.com/apache/druid/pull/12033">12033</a></p>
+<h2><a name="0.23.0-developer-notices-responsecontext-refactoring" href="#0.23.0-developer-notices-responsecontext-refactoring">#</a> ResponseContext refaktoring</h2>
+<p>A <code>0.23.0</code> törékenyen megváltoztatja a <code>ResponseContext</code>-t és a kulcsait. A válaszkörnyezet korábbi verziója azt javasolta, hogy a kulcsokat enumban határozzák meg, majd regisztrálják. Ez a verzió azt javasolja, hogy a kulcsokat objektumként határozzák meg, majd regisztrálják. A részletekért lásd magát a <code>ResponseContext</code> osztályt.
+(#11828)</p>
+<h2><a name="0.23.0-developer-notices-other-changes" href="#0.23.0-developer-notices-other-changes">#</a> Egyéb változtatások</h2>
+<ul>
+<li><code>SingleServerInventoryView</code> eltávolítva. (#11770)</li>
+<li>A <code>LocalInputSource</code> nem teszi lehetővé ugyanazon fájl többszöri feldolgozását. (#11965)</li>
+<li>A <code>getType()</code> a <code>PostAggregator</code>-ben elavult, a <code>getType(ColumnInspector)</code> javára (#11818)</li>
+</ul>
+<h1><a name="0.23.0-known-issues" href="#0.23.0-known-issues">#</a> Ismert problémák</h1>
+<p>A nyitott problémák teljes listáját a <a href="https://github.com/apache/druid/labels/Bug">Bug</a> részben találja.</p>
+<h1><a name="0.23.0-credits" href="#0.23.0-credits">#</a> Kredit</h1>
+<h2>Köszönjük mindenkinek, aki hozzájárult ehhez a kiadáshoz!
+@2bethere
+@317brian
+@a2l007
+@abhishekagarwal87
+@adarshsanjeev
+@aggarwalakshay
+@AlexanderSaydakov
+@AmatyaAvadhanula
+@andreacyc
+@ApoorvGuptaAi
+@arunramani
+@asdf2014
+@AshishKapoor
+@benkrug
+@capistrant
+@Caroline1000
+@cheddar
+@chenhuiyeh
+@churromorales
+@clintropolis
+@cryptoe
+@davidferlay
+@dbardbar
+@dependabot[bot]
+@didip
+@dkoepke
+@dungdm93
+@ektravel
+@emirot
+@FrankChen021
+@gianm
+@hqx871
+@iMichka
+@imply-cheddar
+@isandeep41
+@IvanVan
+@jacobtolar
+@jasonk000
+@jgoz
+@jihoonson
+@jon-wei
+@josephglanville
+@joyking7
+@kfaraz
+@klarose
+@LakshSingla
+@liran-funaro
+@lokesh-lingarajan
+@loquisgon
+@mark-imply
+@maytasm
+@mchades
+@nikhil-ddu
+@paul-rogers
+@petermarshallio
+@pjain1
+@pjfanning
+@rohangarg
+@samarthjain
+@sergioferragut
+@sallada
+@somu-imply
+@sthetland
+@suneet-s
+@syacobovitz
+@Tassatux
+@techdocsmith
+@tejaswini – utal
+@themarcelor
+@TSFenwick
+@uschindler
+@v-vishwa
+@Vespira
+@vogievetsky
+@vtlim
+@wangxiaobaidu11
+@williamhyun
+@wjhypo
+@xvrl
+@yuanlihan
+@zachjsh</h2>
+<blockquote>
+<p><strong>Forrás</strong> <a href="https://github.com/apache/druid">apache/druid</a> · <code>druid-0.23.0</code> · 2022-06-23 · [upstream kiadás] (https://github.com/apache/druid/releases/tag/druid-0.23.0)
+<em>Szó szerint tükrözve az indexeléshez. Minden jog az upstream projektet illeti.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/0.23.0" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/24.0.0"> <span class="k">← Következő</span> <span class="t">24.0.0</span> </a> <a href="/releases/druid/0.22.1"> <span class="k">Előző →</span> <span class="t">0.22.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/0.23.0" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d">↗</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d">↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class>Fénypontok</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-query-engine&quot; href=&quot;#0.23.0-new-features-query-engine&quot;&gt;#&lt;/a&gt; Lekérdező motor</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-query-engine-grouping-on-arrays-without-exploding-the-arrays&quot; href=&quot;#0.23.0-new-features-query-engine-grouping-on-arrays-without-exploding-the-arrays&quot;&gt;#&lt;/a&gt; Csoportosítás tömbökön a tömbök felrobbanása nélkül</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-query-engine-specify-a-column-other-than-time-column-for-row-comparison-in-first%2Flast-aggregators&quot; href=&quot;#0.23.0-new-features-query-engine-specify-a-column-other-than-time-column-for-row-comparison-in-first%2Flast-aggregators&quot;&lt;/a&gt; # Adjon meg egy soridőbeli oszlopban eltérő összehasonlítást az oszlopban/</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-query-engine-improvements-to-querying-user-experience&quot; href=&quot;#0.23.0-new-features-query-engine-improvements-to-querying-user-experience&quot;&gt;#&lt;/a&gt; A lekérdezés felhasználói élményének fejlesztése</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-streaming-ingestion&quot; href=&quot;#0.23.0-new-features-streaming-ingestion&quot;&gt;#&lt;/a&gt; Streaming feldolgozás</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-streaming-ingestion-kafka-input-format-for-parsing-headers-and-key&quot; href=&quot;#0.23.0-new-features-streaming-ingestion-kafka-input-format-for-parsing-headers-and-key&quot;&gt;#&lt;/a&gt; Kafka beviteli formátum a fejlécek és a kulcs elemzéséhez</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-streaming-ingestion-kinesis-ingestion---improvements&quot; href=&quot;#0.23.0-new-features-streaming-ingestion-kinesis-ingestion---fejlesztések&quot;&gt;#&lt;/a&gt; Kinézis lenyelés – Fejlesztések</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-native-batch-ingestion&quot; href=&quot;#0.23.0-new-features-native-batch-ingestion&quot;&gt;#&lt;/a&gt; Natív kötegelt feldolgozás</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-native-batch-ingestion-multi-dimension-range-partitioning&quot; href=&quot;#0.23.0-new-features-native-batch-ingestion-multi-dimension-range-partitioning&quot;&gt;#&lt;/a&gt; Többdimenziós tartomány felosztása</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-native-batch-ingestion-improved-replace-data-behavior&quot; href=&quot;#0.23.0-new-features-native-batch-ingestion-improved-replace-data-behavior&quot;&gt;#&lt;/a&gt; Továbbfejlesztett adatcsere viselkedés</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-improvements-to-ingestion-in-general&quot; href=&quot;#0.23.0-new-features-improvements-to-ingestion-in-general&quot;&gt;#&lt;/a&gt; A feldolgozás általános fejlesztései</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-compaction&quot; href=&quot;#0.23.0-new-features-compaction&quot;&gt;#&lt;/a&gt; Tömörítés</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-sql&quot; href=&quot;#0.23.0-new-features-sql&quot;&gt;#&lt;/a&gt; SQL</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-sql-human-readable-and-actionable-sql-error-messages&quot; href=&quot;#0.23.0-new-features-sql-human-readable-and-actionable-sql-error-messages&quot;&gt;#&lt;/a&gt; Ember által olvasható és használható SQL hibaüzenetek</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-sql-cancel-api-for-sql-queries&quot; href=&quot;#0.23.0-new-features-sql-cancel-api-for-sql-queries&quot;&gt;#&lt;/a&gt; A API visszavonása SQL-lekérdezések esetén</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-sql-improved-sql-compatibility&quot; href=&quot;#0.23.0-new-features-sql-improved-sql-compatibility&quot;&gt;#&lt;/a&gt; Továbbfejlesztett SQL-kompatibilitás</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-sql-improvements-to-sql-user-experience&quot; href=&quot;#0.23.0-new-features-sql-improvements-to-sql-user-experience&quot;&gt;#&lt;/a&gt; Az SQL felhasználói élmény javítása</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-coordinator%2Foverlord&quot; href=&quot;#0.23.0-new-features-coordinator%2Foverlord&quot;&gt;#&lt;/a&gt; Koordinátor/Overlord</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-web-console&quot; href=&quot;#0.23.0-new-features-web-console&quot;&gt;#&lt;/a&gt; Webkonzol</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-metrics&quot; href=&quot;#0.23.0-new-features-metrics&quot;&gt;#&lt;/a&gt; Mutatók</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-metrics-query-metrics-now-also-set-the-%60vectorized%60-dimension-by-default.-this-can-be-helpful-in-understanding-performance-profile-of-queries.&quot; href=&quot;#0.23.0-new-features-metrics-query-metrics-now-also-set-the-%60vectorized%60-dimension-by-default.-this-can-be-helpful-in-understanding-performance-profile-of-queries.&quot;&gt;#&lt;/a&gt; A lekérdezési mutatók ezentúl alapértelmezés szerint a vectorized dimenziót is beállítják. Ez hasznos lehet a lekérdezések teljesítményprofiljának megértésében.</a><a href="#" class="lv3">&lt;a name=&quot;0.23.0-new-features-metrics-auto-compaction-duty-also-report-duty-metrics-now.-a-dimenzió-jelzi-a-feladatcsoport-is-hozzáadva.&quot; href=&quot;#0.23.0-new-features-metrics-auto-compaction-duty-also-report-duty-metrics-now.-a-dimension-to-indicate-the-duty-group-has-also-been-added.&quot;&gt;#&lt;/a&gt; Az automatikus tömörítési szolgálat most a szolgálati mutatókat is jelenti. A feladatcsoportot jelző dimenzió is hozzáadásra került.</a><a href="#" class>&lt;a name=&quot;0.23.0-new-features-cloud-integrations&quot; href=&quot;#0.23.0-new-features-cloud-integrations&quot;&gt;#&lt;/a&gt; Felhőintegráció</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/hu/releases/druid" class="mono rail-all"> Az összes megtekintése 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

@@ -1,0 +1,408 @@
+<!DOCTYPE html><html lang="ro" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 25.0.0 Performance — STAGS NextStack</title><meta name="description" content="Apache Druid 25.0.0 contains over 300 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 51 c"><meta name="keywords" content="release note-uri cu sursă deschisă, instrument de urmărire a versiunilor, agregator changelog, modificări de ultimă oră, instrument de urmărire a deprecierii, versiuni Kafka, versiuni Spring Boot, versiuni Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ro/releases/druid/25.0.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ro/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 25.0.0 Performance — STAGS NextStack"><meta property="og:description" content="Apache Druid 25.0.0 contains over 300 new features, bug fixes, performance enhancements, documentation improvements, and additional test coverage from 51 c"><meta property="og:url" content="https://www.stags.cn/ro/releases/druid/25.0.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ro"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ro","description":"STAGS indexează release note-urile din proiecte de infrastructură și AI — schimbări de ultimă oră, deprecieri și migrări — într-un singur flux în limba engleză.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ro/releases/druid/25.0.0/#article","headline":"druid 25.0.0 Performance","datePublished":"2023-01-04","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Treci la conținut</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ro/" class="brand" aria-label="STAGS NextStack — Informații despre lansări open-source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ro/releases">Lansări</a><a href="/ro/projects">Proiecte</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ro/releases" class="navmenu-item">Lansări</a><a href="/ro/projects" class="navmenu-item">Proiecte</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Căutați versiuni"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Căutare</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Limbă"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">RO</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Limbă"> <p class="langmenu-head">Limbă</p> <a class="langmenu-item" href="/releases/druid/25.0.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_Druid 25.0.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/druid/25.0.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/druid/25.0.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/druid/25.0.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/druid/25.0.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/druid/25.0.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/druid/25.0.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/druid/25.0.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/druid/25.0.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/druid/25.0.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/druid/25.0.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/druid/25.0.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/druid/25.0.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/druid/25.0.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/druid/25.0.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/druid/25.0.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/druid/25.0.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/druid/25.0.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/druid/25.0.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/druid/25.0.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/druid/25.0.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/druid/25.0.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/druid/25.0.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/druid/25.0.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/druid/25.0.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/druid/25.0.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/druid/25.0.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/druid/25.0.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/druid/25.0.0/" hreflang="ro" lang="ro" aria-current="true" data-on="true"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/druid/25.0.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/druid/25.0.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/druid/25.0.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/druid/25.0.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/druid/25.0.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ro/">Acasă</a> <span class="sep">/</span> <a href="/ro/releases">Lansări</a> <span class="sep">/</span> <a href="/ro/releases/druid">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 25.0.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> Conținut din notele de lansare upstream, nemodificat. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid ↗</a>  <span class="sep" aria-hidden="true"></span> <span>4400 ce · 20 min citire</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--major">major</span> <span><span class="k">Publicat</span>Jan 4, 2023</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ro/releases/druid/25.0.0/">Copiați linkul</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Această pagină este tradusă automat. Textul original englezesc este referința.</p>      <section data-strength="weak" class="prose analysis-body"><h1>druid druid-25.0.0</h1>
+<h2>Repere</h2>
+<ul>
+<li><strong>Motorul de activități MSQ este pregătit pentru producție — motivul principal pentru a face upgrade</strong> — Asimilarea bazată pe SQL prin intermediul motorului de interogare în mai multe etape este acum acceptată pentru orice sarcină de lucru și activată implicit pe Docker (PR #13069). Obține, de asemenea, suport pentru dicționar de șiruri de caractere codate frontal pentru <code>INSERT</code>/<code>REPLACE</code> prin <code>indexSpec</code> în contextul interogării (PR #13275), <code>clusterStatisticsMergeMode</code> configurabil (<code>PARALLEL</code>/<code>SEQUENTIAL</code>/<code>AUTO</code>, PR #13205), o limită de 1500 de coloane pe <code>CLUSTERED BY</code> (PR #13322), mascare secretă în jurnalele (PR #13332), Câmpurile <code>pendingTasks</code>/<code>runningTasks</code> din rapoartele lucrătorilor (PR #13263). Dacă ați renunțat la absorbția SQL, acum este viabil; dacă nu utilizați MSQ, cele mai multe dintre acestea sunt irelevante pentru dvs.</li>
+<li><strong>RUMPERE / migrare: dicționarele cu șiruri codificate frontal creează segmente mai vechi. Druid nu poate citi</strong> — Setarea <code>IndexSpec.stringDictionaryEncoding</code> la <code>{&quot;type&quot;:&quot;frontCoded&quot;, &quot;bucketSize&quot;: 4}</code> (bucketSize orice putere de 2 ≤ 128, PR #12277) micșorează coloanele de șiruri cu doar penalități minore de interogare, dar orice segment este scris cu o versiune de dicționar vechi de compresie nereauabilă. ușă fără derulare în loc a acelor segmente. Tratează-l ca pe o decizie explicită, ireversibilă; Utilizatorii MSQ îl activează prin <code>indexSpec</code> în contextul interogării (PR #13275). Aceasta este singura capcană de compatibilitate adevărată din versiune.</li>
+<li><strong>Implementare și operațiuni: noi sarcini native <code>start-druid</code>, Kubernetes, binar Hadoop-3</strong> — <code>./start-druid</code> lansează un cluster complet cu un singur server din configurații pre-ambalate, permițând în același timp proprietatea de rulare completă și controlul argumentului JVM, dar depreciază și ZZPH16 va fi eliminat în viitor, <code>start-nano-quickstart</code> poate fi eliminat în viitor migrați de pe acele profiluri acum. Sarcinile native Kubernetes prin <code>druid-kubernetes-overlord-extensions</code> (PR #13156) vă permit să renunțați în totalitate la managerii de mijloc, iar un binar dedicat Hadoop-3 livrează borcane compatibile, în timp ce binarul clasic rămâne pentru toți ceilalți. Carcasă de upgrade puternică pentru operatorii cu un singur server și Kubernetes; în caz contrar opțional.</li>
+<li><strong>Securitatea interogărilor și o schimbare a comportamentului valorii care merită auditată</strong> — <code>druid.auth.authorizeQueryContextParams</code> este rafinat de noile liste <code>druid.auth.unsecuredContextKeys</code> și <code>druid.auth.securedContextKeys</code> JSON, unde <code>unsecuredContextKeys</code> acționează ca excepții de la <code>securedContextKeys</code> (PR #13071). Urmărește valoarea <code>jvm/gc/cpu</code>: acum raportează nanosecunde în loc de milisecunde (PR #13383), astfel încât tablourile de bord și alertele vor fi dezactivate cu 1000× până la actualizare. De asemenea, avantajos: citirile JDBC asincrone previn expirarea timpului la interogările lungi (PR #13196), un algoritm de îmbinare sortată accelerează filtrele mari <code>IN</code> și filtrele de îmbinare cu apăsare în jos (PR #13133), iar interogările SQL setează acum anteturi de răspuns HTTP precum interogările native (PR #13052).</li>
+<li><strong>Ingestie și câștiguri de coloană imbricată; cine poate sări peste</strong> — Coloanele imbricate se serializează mai repede (PR #13101) și acum acceptă Avro, ORC și Parquet (PR #13325, PR #13375); ingerarea adaugă filtrarea subfolderului glob în <code>ioConfig.inputSource.filter</code> (PR #13027), <code>chatAsync</code> asincron supervizor↔comunicarea sarcinilor în <code>tuningConfig</code> (PR #13354) și noi valori Kafka/Kinesis privind întârzierea partiției, timpul de pauză și timpul de transfer. Merită să faceți upgrade dacă vă bazați pe date imbricate sau pe asimilarea de streaming, doriți implementare K8s/un singur server sau aveți nevoie de remedieri de securitate/metrice; clusterele care nu utilizează niciunul dintre MSQ, coloanele imbricate sau noile moduri de implementare nu pot sări în mod rezonabil. Aceasta este o versiune substanțială de peste 300 de modificări – nu o actualizare fără operațiuni, reetichetare sau doar cu metadate.
+Apache Druid 25.0.0 conține peste 300 de funcții noi, remedieri de erori, îmbunătățiri ale performanței, îmbunătățiri ale documentației și acoperire suplimentară a testelor de la 51 de colaboratori.
+<a href="https://github.com/apache/druid/milestone/48">Consultați setul complet de modificări pentru detalii suplimentare</a>.</li>
+</ul>
+<h1><a name="25-highlights" href="#25-highlights">#</a> Repere</h1>
+<h2><a name="25-highlights-msq" href="#25-highlights-msq-">#</a> Motorul de activități MSQ este acum gata de producție</h2>
+<p>Motorul de activități de interogare în mai multe etape (MSQ) utilizat pentru asimilarea bazată pe SQL este acum gata de producție. Utilizați-l pentru orice încărcătură de lucru acceptată. Pentru mai multe informații, consultați următoarele pagini:</p>
+<ul>
+<li><a href="https://druid.apache.org/docs/latest/ingestion/index.html">Ingestie</a></li>
+<li><a href="https://druid.apache.org/docs/latest/multi-stage-query/index.html">Ingestie bazată pe SQL</a></li>
+</ul>
+<h2><a name="25-highlights-deploying-druid" href="#25-highlights-deploying-druid">#</a> Implementări simplificate de druide</h2>
+<p>Noul script <code>start-druid</code> simplifică foarte mult implementarea oricărei combinații de servicii Druid pe un singur server. Vine pre-ambalat cu configurațiile necesare și poate fi folosit pentru a lansa un cluster Druid complet funcțional prin simpla invocare a <code>./start-druid</code>. Pentru druidii cu experiență, oferă, de asemenea, control complet asupra proprietăților de rulare și argumentelor JVM pentru a avea un cluster care se potrivește exact nevoilor dumneavoastră.
+Scriptul <code>start-druid</code> depreciază profilurile existente, cum ar fi <code>start-micro-quickstart</code> și <code>start-nano-quickstart</code>. Aceste profiluri pot fi eliminate în versiunile viitoare. Pentru mai multe informații, consultați <a href="https://druid.apache.org/docs/latest/operations/single-server.html">Implementarea unui singur server</a>.</p>
+<h2><a name="25-highlights-string-dictionary-compression" href="#25-highlights-string-dictionary-compression">#</a> Comprimarea dicționarului de șiruri (experimental)</h2>
+<p>S-a adăugat suport pentru dicționarele cu șiruri de caractere codificate frontal pentru coloanele de șiruri mai mici, ceea ce duce la dimensiuni reduse ale segmentelor, cu doar penalizări minore de performanță pentru majoritatea interogărilor Druid.
+Acest lucru poate fi activat prin setarea <code>IndexSpec.stringDictionaryEncoding</code> la <code>{&quot;type&quot;:&quot;frontCoded&quot;, &quot;bucketSize&quot;: 4}</code> , unde <code>bucketSize</code> este orice putere de 2 mai mică sau egală cu 128. Setarea acestei proprietăți indică sarcinilor de indexare să scrie segmente folosind dicționare comprimate cu dimensiunea specificată.</p>
+<blockquote>
+<p>Orice segment scris folosind compresia dicționarului de șiruri nu este citit de versiunile mai vechi de Druid.
+Pentru mai multe informații, consultați <a href="https://druid.apache.org/docs/latest/ingestion/ingestion-spec.html#front-coding">Codificare frontală</a>.
+https://github.com/apache/druid/pull/12277</p>
+</blockquote>
+<h2><a name="25-highlights-kubernetes-native-tasks" href="#25-highlights-kubernetes-native-tasks">#</a> Kubernetes-sarcini native</h2>
+<p>Druid poate folosi acum Kubernetes pentru a lansa și gestiona sarcini, eliminând nevoia de manageri de mijloc.
+Pentru a utiliza această caracteristică, activați <a href="../extensions.md#loading-extensions">druid-kubernetes-overlord-extensions</a> în lista de încărcare a extensiilor pentru procesul dvs. Overlord.
+https://github.com/apache/druid/pull/13156</p>
+<h2><a name="25-highlights-hadoop-3-compatible-binary" href="#25-highlights-hadoop-3-compatible-binary">#</a> Binar compatibil Hadoop-3</h2>
+<p>Druid vine acum împachetat ca un binar dedicat pentru utilizatorii Hadoop-3, care conține borcane compatibile Hadoop-3. Dacă nu utilizați Hadoop-3 cu clusterul dvs. Druid, puteți continua să utilizați binarul clasic.</p>
+<h1><a name="25-multi-stage-query-task-engine" href="#25-multi-stage-query-task-engine">#</a> Motor de activități de interogare în mai multe etape (MSQ)</h1>
+<h2><a name="25-msq-docker-enabled" href="#25-msq-docker-enabled">#</a> MSQ activat pentru Docker</h2>
+<p>Motorul de interogare a sarcinilor MSQ este acum activat pentru Docker în mod implicit.
+https://github.com/apache/druid/pull/13069</p>
+<h2><a name="25-msq-query-history" href="#25-msq-query-history">#</a> Istoricul interogărilor</h2>
+<p>Interogările în mai multe etape nu mai apar în caseta de dialog Istoricul interogărilor. Sunt încă disponibile în panoul <strong>Activități de interogare recente</strong>.</p>
+<h2><a name="25-msq-clustered-by-limit" href="#25-msq-clustered-by-limit">#</a> Limită de coloane CLUSTERED BY</h2>
+<p>Când utilizați motorul de activități MSQ pentru a ingera date, numărul de coloane care pot fi transmise în clauza CLUSTERED BY este acum limitat la 1500.
+https://github.com/apache/druid/pull/13352</p>
+<h2><a name="25-msq-string-dict" href="#25-msq-string-dict">#</a> Suport pentru compresia dicționarului de șiruri</h2>
+<p>Motorul de activități MSQ acceptă codificarea frontală a dicționarelor String pentru o compresie mai bună. Acest lucru poate fi activat pentru instrucțiunile INSERT sau REPLACE prin setarea <code>indexSpec</code> la un șir valid json în contextul interogării.
+https://github.com/apache/druid/pull/13275</p>
+<h2><a name="25-msq-sketch-merging-mode" href="#25-msq-sketch-merging-mode">#</a> Modul de îmbinare schiță</h2>
+<p>Lucrătorii pot acum aduna statistici cheie, folosite pentru a genera granițele partițiilor, fie secvențial, fie în paralel. Setați <code>clusterStatisticsMergeMode</code> la <code>PARALLEL</code>, <code>SEQUENTIAL</code> sau <code>AUTO</code> în contextul interogării pentru a utiliza modul de îmbinare a schiței corespunzător. Pentru mai multe informații, consultați <a href="https://druid.apache.org/docs/latest/multi-stage-query/reference.html#sketch-merging-mode">Modul de îmbinare schiță</a>.
+https://github.com/apache/druid/pull/13205</p>
+<h2><a name="25-msq-op-improvements" href="#25-msq-op-improvements">#</a> Îmbunătățiri de performanță și operaționale</h2>
+<ul>
+<li><strong>Mesaje de eroare</strong>: pentru avertismente MSQ nepermise de anumite tipuri, avertizarea apare acum ca eroare. https://github.com/apache/druid/pull/13198</li>
+<li><strong>Secrete</strong>: Pentru sarcinile care conțin SQL cu chei sensibile, Druid maschează acum cheile în timp ce se înregistrează cu expresiile regulate de ajutor. https://github.com/apache/druid/pull/13231</li>
+<li><strong>Precizia reducerii eșantionării</strong>: motorul de activități MSQ utilizează acum numărul de octeți în loc de numărul de chei atunci când eșantionează datele. https://github.com/apache/druid/pull/12998</li>
+<li><strong>Utilizarea memoriei</strong>: Când se determină limitele partițiilor, amprenta heap a schițelor interne utilizate de MSQ este acum limitată la 10% din memoria disponibilă sau 300 MB, oricare dintre acestea este mai mică. Anterior, limita era strict de 300 MB. https://github.com/apache/druid/pull/13274</li>
+<li><strong>Rapoarte sarcini</strong>: S-au adăugat câmpurile <code>pendingTasks</code> și <code>runningTasks</code> la raportul lucrătorului. Consultați <a href="#query-task-status-information">Informații despre starea activității de interogare</a> pentru modificările conexe ale consolei web. https://github.com/apache/druid/pull/13263</li>
+</ul>
+<h1><a name="25-querying" href="#25-querying">#</a> Interogare</h1>
+<h2><a name="25-querying-enabled-async-reads-for-jdbc" href="#25-querying-enabled-async-reads-for-jdbc">#</a> Citiri asincrone pentru JDBC</h2>
+<p>A prevenit expirarea timpului JDBC pentru interogări lungi prin returnarea de loturi goale atunci când preluarea unui lot durează prea mult. Utilizează un model asincron pentru a rula preluarea rezultatelor concomitent cu cererile JDBC.
+https://github.com/apache/druid/pull/13196</p>
+<h2><a name="25-querying-in-filter" href="#25-querying-in-filter">#</a> Algoritm îmbunătățit pentru verificarea valorilor unui filtru IN</h2>
+<p>Pentru a găzdui seturi mari de valori care decurg din filtre IN mari sau din îmbinări împinse în jos ca filtre IN, Druid folosește acum un algoritm de îmbinare sortat pentru a îmbina setul și dicționarul pentru valori mai mari.
+https://github.com/apache/druid/pull/13133</p>
+<h2><a name="25-querying-context-security" href="#25-querying-context-security">#</a> Securitate îmbunătățită a contextului de interogare</h2>
+<p>S-au adăugat următoarele proprietăți de configurare care rafinează modelul de securitate a contextului de interogare controlat de <code>druid.auth.authorizeQueryContextParams</code>:</p>
+<ul>
+<li><code>druid.auth.unsecuredContextKeys</code>: O listă JSON de chei de context de interogare care nu necesită o verificare de securitate.</li>
+<li><code>druid.auth.securedContextKeys</code>: O listă JSON de chei de context de interogare care necesită o verificare de securitate.
+Dacă ambele sunt setate, <code>unsecuredContextKeys</code> acționează ca excepții de la <code>securedContextKeys</code>.
+https://github.com/apache/druid/pull/13071</li>
+</ul>
+<h2><a name="25-querying-http-response-headers" href="#25-querying-http-response-headers">#</a> Anteturi de răspuns HTTP</h2>
+<p>Răspunsul HTTP pentru o interogare SQL setează acum corect anteturile de răspuns, la fel ca o interogare nativă.
+https://github.com/apache/druid/pull/13052</p>
+<h1><a name="25-metrics" href="#25-metrics">#</a> Valori</h1>
+<h2><a name="25-metrics-new-metrics" href="#25-metrics-new-metrics">#</a> Valori noi</h2>
+<p>Următoarele valori au fost adăugate recent. Pentru mai multe detalii, consultați <a href="https://druid.apache.org/docs/latest/operations/metrics.html">lista completă a valorilor Druid</a>.</p>
+<h3><a name="25-metrics-new-metrics-batch-alloc" href="#25-metrics-new-metrics-batch-alloc">#</a> Alocarea segmentelor în loturi</h3>
+<p>Aceste valori se referă la <a href="#25-operations-batch-allocation">alocarea segmentelor în loturi</a>.
+| Metric | Descriere | Dimensiuni |
+|-|-|-|
+|<code>task/action/batch/runTime</code> | Milisecunde necesare pentru a executa un lot de acțiuni de sarcină. Momentan este emis numai pentru <a href="#25-operations-batch-allocation">acțiuni <code>segmentAllocate</code> în loturi</a> | <code>dataSource</code>, <code>taskActionType=segmentAllocate</code> |
+|<code>task/action/batch/queueTime</code> | Milisecunde petrecute de un lot de acțiuni de activitate în coadă. Momentan este emis numai pentru <a href="#25-operations-batch-allocation">acțiuni <code>segmentAllocate</code> în loturi</a> | <code>dataSource</code>, <code>taskActionType=segmentAllocate</code> |
+|<code>task/action/batch/size</code> | Numărul de acțiuni de sarcină dintr-un lot care a fost executat în perioada de emisie. Momentan este emis numai pentru <a href="#25-operations-batch-allocation">acțiuni <code>segmentAllocate</code> în loturi</a> | <code>dataSource</code>, <code>taskActionType=segmentAllocate</code> |
+|<code>task/action/batch/attempts</code> | Numărul de încercări de execuție pentru un singur lot de acțiuni de activitate. Momentan este emis doar pentru <a href="#25-operations-batch-allocation">acțiuni <code>segmentAllocate</code> în loturi</a> | <code>dataSource</code>, <code>taskActionType=segmentAllocate</code> |
+|<code>task/action/success/count</code> | Numărul de acțiuni de sarcină care au fost executate cu succes în perioada de emisie. Momentan este emis numai pentru <a href="#25-operations-batch-allocation">acțiuni <code>segmentAllocate</code> în loturi</a> | <code>dataSource</code>, <code>taskId</code>, <code>taskType</code>, <code>taskActionType=segmentAllocate</code> |
+|<code>task/action/failed/count</code> | Numărul de acțiuni de sarcină care au eșuat în timpul perioadei de emisie. Momentan este emis numai pentru <a href="#25-operations-batch-allocation">acțiuni <code>segmentAllocate</code> în loturi</a> | <code>dataSource</code>, <code>taskId</code>, <code>taskType</code>, <code>taskActionType=segmentAllocate</code> |</p>
+<h3><a name="25-metrics-new-metrics-streaming-ingest" href="#25-metrics-new-metrics-streaming-ingest">#</a> Asimilare în flux</h3>
+<p>| Metric | Descriere | Dimensiuni |
+|-|-|-|
+|<code>ingest/kafka/partitionLag</code> | Decalaj la nivel de partiție între compensațiile consumate de sarcinile de indexare Kafka și cele mai recente compensații din brokerii Kafka. Perioada minimă de emisie pentru această valoare este de un minut. | <code>dataSource</code>, <code>stream</code>, <code>partition</code> |
+|<code>ingest/kinesis/partitionLag/time</code> | Timp de decalaj în funcție de partiție, în milisecunde, între numărul de secvență curent al mesajului consumat de sarcinile de indexare Kinesis și cel mai recent număr de secvență din Kinesis. Perioada minimă de emisie pentru această valoare este de un minut. | <code>dataSource</code>, <code>stream</code>, <code>partition</code> |
+|<code>ingest/pause/time</code> | Milisecunde petrecute de o sarcină într-o stare întreruptă fără a fi ingerată. | <code>dataSource</code>, <code>taskId</code>, <code>taskType</code> |
+|<code>ingest/handoff/time</code> | Timpul total necesar în milisecunde pentru predarea unui anumit set de segmente publicate. | <code>dataSource</code>, <code>taskId</code>, <code>taskType</code> |
+https://github.com/apache/druid/pull/13238
+https://github.com/apache/druid/pull/13331
+https://github.com/apache/druid/pull/13313</p>
+<h2><a name="25-metrics-improvements" href="#25-metrics-improvements">#</a> Alte îmbunătățiri</h2>
+<ul>
+<li>Parametrul nou <code>taskActionType</code>, care poate lua valori precum <code>segmentAllocate</code>, <code>segmentTransactionalInsert</code> etc. Acest parametru este raportat pentru <code>task/action/run/time</code> și noile valori <a href="#25-opera%C8%9Biuni-alocare-loc">alocare grupată de segmente</a>. https://github.com/apache/druid/pull/13333</li>
+<li>Valoarea <code>namespace/cache/heapSizeInBytes</code> pentru căutări globale în cache reprezintă acum supraîncărcarea obiectului <code>String</code> de 40 de octeți. https://github.com/apache/druid/pull/13219</li>
+<li><code>jvm/gc/cpu</code> a fost remediat pentru a raporta nanosecunde în loc de milisecunde. https://github.com/apache/druid/pull/13383</li>
+</ul>
+<h1><a name="25-nested-columns" href="#25-nested-columns">#</a> coloane imbricate</h1>
+<h2><a name="25-nested-columns-nested-columns-performance-improvement" href="#25-nested-columns-nested-columns-performance-improvement">#</a> Îmbunătățirea performanței coloanelor imbricate</h2>
+<p>S-a îmbunătățit <code>NestedDataColumnSerializer</code> pentru a nu mai scrie în mod explicit valori nule în scriitorii de câmpuri pentru valorile lipsă din fiecare rând. În schimb, trecerea contorului de rânduri este mutată către scriitoarele de câmp, astfel încât acestea să poată completa valorile nule în bloc.
+https://github.com/apache/druid/pull/13101</p>
+<h2><a name="25-nested-columns-support-for-more-formats" href="#25-nested-columns-support-for-more-formats">#</a> Compatibilitate pentru mai multe formate</h2>
+<p>Coloanele imbricate Druid și funcțiile de transformare asociate JSON acceptă acum Avro, ORC și Parquet.
+https://github.com/apache/druid/pull/13325
+https://github.com/apache/druid/pull/13375</p>
+<h2><a name="25-nested-columns-refactored-a-datasource-before-unnest-" href="#25-nested-columns-refactored-a-datasource-before-unnest-">#</a> Refactorizat o sursă de date înainte de unnest</h2>
+<p>Când datele necesită „aplatizare” în timpul procesării, operatorul preia acum o matrice și apoi aplatizează matricea în N (N=număr de elemente din matrice) rânduri în care fiecare rând are una dintre valorile din matrice.
+https://github.com/apache/druid/pull/13085</p>
+<h1><a name="25-ingestion" href="#25-ingestion">#</a> Ingestie</h1>
+<h2><a name="25-ingestion-improved-filtering-for-cloud-objects" href="#25-ingestion-improved-filtering-for-cloud-objects">#</a> Filtrare îmbunătățită pentru obiectele cloud</h2>
+<p>Acum vă puteți opri la subfolderele arbitrare folosind sintaxa glob în câmpul <code>ioConfig.inputSource.filter</code> pentru asimilarea loturilor native din stocarea în cloud, cum ar fi S3.
+https://github.com/apache/druid/pull/13027</p>
+<h2><a name="25-ingestion-async-task-client-for-streaming-ingestion" href="#25-ingestion-async-task-client-for-streaming-ingestion">#</a> Sarcină asincronă client pentru asimilarea în flux</h2>
+<p>Acum puteți activa comunicarea asincronă între supervizorul fluxului și sarcinile de indexare setând <code>chatAsync</code> la true în <code>tuningConfig</code>. Sarcina asincronă client utilizează propriul pool de fire interne și, prin urmare, ignoră proprietatea <code>chatThreads</code>.
+https://github.com/apache/druid/pull/13354</p>
+<h2><a name="25-ingestion-improved-control-for-how-druid-reads-json-data-for-streaming-ingestion" href="#25-ingestion-improved-control-for-how-druid-reads-json-data-for-streaming-ingestion">#</a> Gestionare îmbunătățită a ingestiei de date cu streaming ZZPH291</h2>
+<p>Acum puteți controla mai bine modul în care Druid citește datele JSON pentru asimilarea în flux prin setarea următoarelor câmpuri în specificația formatului de intrare:</p>
+<ul>
+<li><code>assumedNewlineDelimited</code> pentru a analiza liniile lui JSON în mod independent.</li>
+<li><code>useJsonNodeReader</code> pentru a păstra evenimentele JSON valide atunci când parsează evenimente JSON cu mai multe linii atunci când apare o excepție de parsare.
+Consola web a fost actualizată pentru a include aceste opțiuni.
+https://github.com/apache/druid/pull/13089</li>
+</ul>
+<h2><a name="25-ingestion-idle-supervisor" href="#25-ingestion-idle-supervisor">#</a> Ingerare dintr-un flux Kafka inactiv</h2>
+<p>Când un flux Kafka devine inactiv, supervizorul care ingerează din acesta poate fi configurat pentru a opri crearea de noi sarcini de indexare. Supervizorul reia automat crearea de noi sarcini de indexare odată ce fluxul devine din nou activ. Setați proprietatea <code>dataSchema.ioConfig.idleConfig.enabled</code> la true în specificația supervizorului respectiv sau setați <code>druid.supervisor.idleConfig.enabled</code> pe overlord pentru a activa acest comportament. Vă rugăm să consultați următoarele pentru detalii:</p>
+<ul>
+<li><a href="https://druid.apache.org/docs/latest/configuration/index.html#supervisors">Configurație Overlord</a></li>
+<li><a href="https://druid.apache.org/docs/latest/development/extensions-core/kafka-supervisor-reference.html#kafkasupervisorioconfig">Specificație supervizor</a>
+https://github.com/apache/druid/pull/13144</li>
+</ul>
+<h2><a name="25-ingestion-kafka-consumer-improvement" href="#25-ingestion-kafka-consumer-improvement">#</a> Îmbunătățirea Kafka Consumer</h2>
+<p>Acum puteți configura deserializatorul personalizat al consumatorului Kafka după instanțierea acestuia.
+https://github.com/apache/druid/pull/13097</p>
+<h2><a name="25-ingestion-kafka-supervisor-logging" href="#25-ingestion-kafka-supervisor-logging">#</a> Kafka înregistrare supervisor</h2>
+<p>Jurnalele de supraveghere Kafka sunt acum mai puțin zgomotoase. Supraveghetorii înregistrează acum evenimente la nivelul DEBUG în loc de INFO.
+https://github.com/apache/druid/pull/13392</p>
+<h2><a name="25-ingestion-fixed-overlord-leader-election" href="#25-ingestion-fixed-overlord-leader-election">#</a> Alegerea liderului Overlord fix</h2>
+<p>S-a rezolvat o problemă în care alegerea liderului Overlord a eșuat din cauza problemelor de redobândire a blocării. Druid nu reușește acum aceste sarcini și șterge toate blocajele, astfel încât alegerea liderului Overlord să nu fie blocată.
+https://github.com/apache/druid/pull/13172</p>
+<h2><a name="25-ingestion-support-for-inline-protobuf-descriptor" href="#25-ingestion-support-for-inline-protobuf-descriptor">#</a> Compatibilitate pentru descriptorul inline protobuf</h2>
+<p>S-a adăugat un nou tip <code>inline</code> <code>protoBytesDecoder</code> care permite unui utilizator să treacă în linie conținutul unui fișier descriptor Protobuf, codificat ca șir Base64.
+https://github.com/apache/druid/pull/13192</p>
+<h2><a name="25-ingestion-duplicate-notices" href="#25-ingestion-duplicate-notices">#</a> Notificări duplicate</h2>
+<p>Pentru asimilarea în flux, notificările care sunt identice cu cele aflate deja în coadă nu vor fi puse în coadă. Acest lucru va ajuta la reducerea dimensiunii cozii de notificări.
+https://github.com/apache/druid/pull/13334</p>
+<h2><a name="25-ingestion-sampling-from-stream-input-now-respects-the-configured-timeout" href="#25-ingestion-sampling-from-stream-input-now-respects-the-configured-timeout">#</a> Eșantionarea din fluxul de intrare respectă acum timpul de expirare configurat</h2>
+<p>S-a rezolvat o problemă în care eșantionarea dintr-o intrare de flux, cum ar fi Kafka sau Kinesis, nu a respectat timpul de expirare configurat atunci când fluxul nu avea înregistrări disponibile. Acum puteți seta perioada maximă de timp în care iteratorul de intrare va returna rezultate.
+https://github.com/apache/druid/pull/13296</p>
+<h2><a name="25-ingestion-streaming-tasks-resume-on-overlord-switch" href="#25-ingestion-streaming-tasks-resume-on-overlord-switch">#</a> Sarcinile de streaming se reiau pe comutatorul Overlord</h2>
+<p>S-a rezolvat o problemă în care sarcinile de asimilare în flux continuau să ruleze până la expirarea duratei lor după ce liderul Overlord a emis o pauză a sarcinilor. Acum, când comutarea Overlord are loc imediat după ce a emis o pauză sarcinii, sarcina rămâne într-o stare întreruptă chiar și după realegerea Overlord.
+https://github.com/apache/druid/pull/13223</p>
+<h2><a name="25-ingestion-fixed-parquet-list-conversion" href="#25-ingestion-fixed-parquet-list-conversion">#</a> Conversie fixă a listei de parchet</h2>
+<p>S-a rezolvat o problemă cu conversia listei Parquet, în care listele de obiecte complexe puteau fi înfășurate în mod neașteptat într-un obiect suplimentar, apărând ca <code>[{&quot;element&quot;:&lt;actual_list_element&gt;},{&quot;element&quot;:&lt;another_one&gt;}...]</code> în loc de lista directă. Acest lucru modifică comportamentul cititorului de parchet pentru listele de obiecte structurate pentru a fi în concordanță cu alte conversii de liste logice de parchet. Datele sunt acum preluate direct, potrivindu-se mai bine cu structura așteptată.
+https://github.com/apache/druid/pull/13294</p>
+<h2><a name="25-ingestion-introduced-a-tree-type-to-flattenspec" href="#25-ingestion-introduced-a-tree-type-to-flattenspec">#</a> S-a introdus un tip de arbore la flattenSpec</h2>
+<p>A introdus un tip <code>tree</code> la <code>flattenSpec</code>. În cazul în care este necesară o căutare ierarhică simplă, tipul <code>tree</code> permite o analiză mai rapidă a JSON decât tipurile de parsare <code>jq</code> și <code>path</code>.
+https://github.com/apache/druid/pull/12177</p>
+<h1><a name="25-operations" href="#25-operations">#</a> Operații</h1>
+<h2><a name="25-operations-compaction" href="#25-operations-compaction">#</a> Compactare</h2>
+<p>Comportamentul de compactare s-a schimbat pentru a îmbunătăți timpul necesar și spațiul pe disc necesar:</p>
+<ul>
+<li>Când trebuie preluate segmentele, descărcați-le pe rând și ștergeți-le când Druid termină cu ele. Acest lucru necesită încă timp, dar minimizează spațiul necesar pe disc.</li>
+<li>Nu preluați segmente de pe sarcina principală compactă când nu sunt necesare. Dacă utilizatorul oferă un <code>granularitySpec</code>, <code>dimensionsSpec</code> și <code>metricsSpec</code> complet, Druid omite preluarea segmentelor.
+Pentru mai multe informații, consultați documentația despre <a href="https://druid.apache.org/docs/latest/data-management/compaction.html">Compact</a> și <a href="https://druid.apache.org/docs/latest/data-management/automatic-compaction.html">Compactare automată</a>.
+https://github.com/apache/druid/pull/13280</li>
+</ul>
+<h2><a name="25-operations-idle-configs-for-the-supervisor" href="#25-operations-idle-configs-for-the-supervisor">#</a> Configurații inactive pentru supervizor</h2>
+<p>Acum puteți seta Supervizorul la inactiv, ceea ce este util în cazurile în care eliberarea sloturilor, astfel încât scalarea automată să fie mai eficientă.
+Pentru a configura comportamentul inactiv, utilizați următoarele proprietăți:
+| Proprietate | Descriere | Implicit |
+| - | - | -|
+|<code>druid.supervisor.idleConfig.enabled</code>| (La nivelul grupului) Dacă <code>true</code>, supervizorul poate deveni inactiv dacă nu există date despre fluxul de intrare/subiect de ceva timp.|fals|
+|<code>druid.supervisor.idleConfig.inactiveAfterMillis</code>| (La nivelul grupului) Supervizorul este marcat ca inactiv dacă toate datele existente au fost citite din subiectul de intrare și nu au fost publicate date noi pentru <code>inactiveAfterMillis</code> milisecunde.|<code>600_000</code>|
+| <code>inactiveAfterMillis</code> | (Supervizor individual) Supervizorul este marcat ca inactiv dacă toate datele existente au fost citite din subiectul de intrare și nu au fost publicate date noi pentru <code>inactiveAfterMillis</code> milisecunde. | nu (implicit == <code>600_000</code>) |
+https://github.com/apache/druid/pull/13311</p>
+<h2><a name="25-operations-improved-supervisor-termination" href="#25-operations-improved-supervisor-termination">#</a> Terminare îmbunătățită a supervizorului</h2>
+<p>S-au rezolvat problemele legate de terminarea întârziată a supervizorului în timpul anumitor stări tranzitorii.
+https://github.com/apache/druid/pull/13072</p>
+<h2><a name="25-operations-backoff-for-httppostemitter" href="#25-operations-backoff-for-httppostemitter">#</a> Backoff pentru HttpPostEmitter</h2>
+<p>Opțiunea <code>HttpPostEmitter</code> are acum un backoff. Aceasta înseamnă că ar trebui să existe mai puțin zgomot în jurnalele și o utilizare mai mică a procesorului dacă utilizați această opțiune pentru înregistrare.
+https://github.com/apache/druid/pull/12102</p>
+<h2><a name="25-operations-dumpsegment-tool-for-nested-columns" href="#25-operations-dumpsegment-tool-for-nested-columns">#</a> Instrument DumpSegment pentru coloane imbricate</h2>
+<p>Instrumentul DumpSegment poate fi folosit acum pe coloane imbricate cu opțiunea <code>--dump nested</code>.
+Pentru mai multe informații, consultați <a href="https://druid.apache.org/docs/latest/operations/dump-segment">instrument de dump-segment</a>.
+https://github.com/apache/druid/pull/13356</p>
+<h2><a name="25-operations-segment-loading-and-balancing" href="#25-operations-segment-loading-and-balancing">#</a> Încărcarea și echilibrarea segmentelor</h2>
+<h3><a name="25-operations-batch-allocation" href="#25-operations-batch-allocation">#</a> Alocarea segmentelor în loturi</h3>
+<p>Alocarea segmentelor pe Overlord poate dura ceva timp până la finalizare, ceea ce poate cauza întârziere de asimilare în timp ce o sarcină așteaptă ca segmentele să fie alocate.  Efectuarea alocării segmentelor în loturi poate ajuta la îmbunătățirea performanței.
+Există două proprietăți noi care afectează modul în care Druid efectuează alocarea segmentelor:
+| Proprietate | Descriere | Implicit |
+| - | - | - |
+|<code>druid.indexer.tasklock.batchSegmentAllocation</code>| Dacă se setează la true, Druid efectuează acțiuni de alocare a segmentelor în loturi pentru a îmbunătăți debitul și a reduce media <code>task/action/run/time</code>. Consultați <a href="https://druid.apache.org/docs/latest/ingestion/tasks.html#batching-segmentallocate-actions">acțiuni de grupare <code>segmentAllocate</code></a> pentru detalii.|false|
+|<code>druid.indexer.tasklock.batchAllocationWaitTime</code>|Numărul de milisecunde după ce Druid adaugă prima acțiune de alocare a segmentului unui lot, până când execută lotul. Permite lotului să adauge mai multe solicitări și să îmbunătățească durata medie de rulare a alocării segmentelor. Această configurație are efect numai dacă <code>batchSegmentAllocation</code> este activat.|500|
+Pe lângă aceste proprietăți, există noi valori pentru a urmări alocarea segmentelor de lot. Pentru mai multe informații, consultați <a href="#new-metrics-for-segment-allocation">Valori noi pentru alocare de segmente</a>.
+Pentru mai multe informații, consultați următoarele:</p>
+<ul>
+<li><a href="https://druid.apache.org/docs/latest/configuration/index.html#overlord-operations">Operațiuni Overlord</a></li>
+<li><a href="https://druid.apache.org/docs/latest/ingestion/tasks.html#task-actions">Acțiuni de sarcină și acțiuni de loturi <code>segmentAllocate</code></a>
+https://github.com/apache/druid/pull/13369
+https://github.com/apache/druid/pull/13503</li>
+</ul>
+<h3><a name="25-operations-segment-loading-and-balancing-cachingcost-balancer-strategy" href="#25-operations-segment-loading-and-balancing-cachingcost-balancer-strategy">#</a> Strategie îmbunătățită de cachingCost balancer</h3>
+<p>Strategia de echilibrare <code>cachingCost</code> se comportă acum mai similar cu strategia de cost. Când se calculează costul mutării unui segment pe un server, se efectuează următoarele calcule:</p>
+<ul>
+<li>Scădeți costul propriu al unui segment dacă acesta este deservit de serverul țintă</li>
+<li>Scădeți costul segmentelor care sunt marcate pentru a fi eliminate
+https://github.com/apache/druid/pull/13321</li>
+</ul>
+<h3><a name="25-operations-segment-loading-and-balancing-segment-assignment" href="#25-operations-segment-loading-and-balancing-segment-assignment">#</a> Atribuire mai rapidă a segmentului</h3>
+<p>Acum puteți utiliza o strategie de segmente de tip round-robin pentru a accelera alocarea inițială a segmentelor. Setați <code>useRoundRobinSegmentAssigment</code> la <code>true</code> în configurația dinamică a coordonatorului pentru a activa această caracteristică.
+https://github.com/apache/druid/pull/13367</p>
+<h3><a name="25-operations-segment-batch-sampling" href="#25-operations-segment-batch-sampling">#</a> Eșantionarea prestabilită în lot pentru segmentele de echilibrare</h3>
+<p>Eșantionarea în loturi este acum metoda implicită pentru eșantionarea segmentelor în timpul echilibrării, deoarece are performanțe semnificativ mai bune decât alternativa atunci când există un număr mare de segmente utilizate în cluster.
+Ca parte a acestei modificări, următoarele au fost depreciate și vor fi eliminate în versiunile viitoare:</p>
+<ul>
+<li>coordonator config dinamică <code>useBatchedSegmentSampler</code></li>
+<li>coordonator config dinamică <code>percentOfSegmentsToConsiderPerMove</code></li>
+<li>metoda veche non-batch de prelevare a segmentelor</li>
+</ul>
+<h3><a name="25-operations-segment-unused-property" href="#25-operations-segment-unused-property">#</a> Eliminați proprietatea nefolosită</h3>
+<p>Proprietatea de coordonator neutilizată <code>druid.coordinator.loadqueuepeon.repeatDelay</code> a fost eliminată. Utilizați numai <code>druid.coordinator.loadqueuepeon.http.repeatDelay</code> pentru a configura întârzierea repetată pentru coada de încărcare a segmentelor bazată pe HTTP.
+https://github.com/apache/druid/pull/13391</p>
+<h3><a name="25-operations-segment-replication" href="#25-operations-segment-replication">#</a> Evitați suprareplicarea segmentului</h3>
+<p>S-a îmbunătățit procesul de verificare a inventarului serverului pentru a preveni supra-replicarea segmentelor în timpul echilibrării segmentelor.
+https://github.com/apache/druid/pull/13114</p>
+<h2><a name="25-operations-provided-service-specific-log4j-overrides-in-containerized-deployments" href="#25-operations-provided-service-specific-log4j-overrides-in-containerized-deployments">#</a> Înlocuiri log4j specifice serviciului furnizat în implementările containerizate</h2>
+<p>S-a oferit o opțiune de a suprascrie configurarea log4j în directoarele la nivel de serviciu, astfel încât să funcționeze cu implementări bazate pe operator Druid.
+https://github.com/apache/druid/pull/13020</p>
+<h2><a name="25-operations-various-docker-improvements" href="#25-operations-various-docker-improvements">#</a> Diverse îmbunătățiri ale Docker</h2>
+<ul>
+<li>Actualizat Docker pentru a rula cu JRE 11 în mod implicit.</li>
+<li>Docker a fost actualizat pentru a utiliza imaginea <a href="https://github.com/GoogleContainerTools/distroless"><code>gcr.io/distroless/java11-debian11</code></a> ca bază în mod implicit.</li>
+<li>S-a activat Docker buildkit cache pentru a accelera construirea.</li>
+<li>S-a descărcat <a href="https://github.com/robxu9/bash-static"><code>bash-static</code></a> în imaginea Docker, astfel încât scripturile care necesită bash să poată fi executate.</li>
+<li>Imagine a constructorului de la <code>3.8.4-jdk-11-slim</code> la <code>3.8.6-jdk-11-slim</code>.</li>
+<li>S-a schimbat busybox de la <code>amd64/busybox:1.30.0-glibc</code> la <code>busybox:1.35.0-glibc</code>.</li>
+<li>S-a adăugat suport pentru construirea unei imagini bazate pe arm64.
+https://github.com/apache/druid/pull/13059</li>
+</ul>
+<h2><a name="25-operations-enabled-cleaner-json-for-various-input-sources-and-formats" href="#25-operations-enabled-cleaner-json-for-various-input-sources-and-formats">#</a> Surse de intrare activate și formate ZZPH306 de curățare</h2>
+<p>S-a adăugat <code>JsonInclude</code> la diferite proprietăți, pentru a evita popularea valorilor implicite în JSON serializat.
+https://github.com/apache/druid/pull/13064</p>
+<h2><a name="25-operations-improved-direct-memory-check-on-startup" href="#25-operations-improved-direct-memory-check-on-startup">#</a> Verificare îmbunătățită a memoriei directe la pornire</h2>
+<p>Verificare directă a memoriei îmbunătățită la pornire, oferind un suport mai bun pentru Java 9+ în <code>RuntimeInfo</code> și mesaje de jurnal mai clare în cazul în care validarea eșuează.
+https://github.com/apache/druid/pull/13207</p>
+<h2><a name="25-operations-improved-the-run-time-of-the-markasunusedovershadowedsegments-duty" href="#25-operations-improved-the-run-time-of-the-markasunusedovershadowedsegments-duty">#</a> S-a îmbunătățit timpul de rulare al MarkAsunusedovershadowedsegments-duty</h2>
+<p>S-a îmbunătățit timpul de funcționare al serviciului <code>MarkAsUnusedOvershadowedSegments</code> prin iterarea peste toate segmentele umbrite și marcarea segmentelor ca neutilizate în loturi.
+https://github.com/apache/druid/pull/13287</p>
+<h1><a name="25-web-console" href="#25-web-console">#</a> Consolă web</h1>
+<h2><a name="25-web-console-delete-an-interval" href="#25-web-console-delete-an-interval">#</a> Ștergeți un interval</h2>
+<p>Acum puteți alege un interval de șters dintr-un meniu drop-down din dialogul de ucidere a sarcinii.<br />
+https://github.com/apache/druid/pull/13431</p>
+<h2><a name="25-web-console-removed-the-old-query-view" href="#25-web-console-removed-the-old-query-view">#</a> A eliminat vechea vizualizare de interogare</h2>
+<p>Vechea vizualizare de interogare este eliminată. Utilizați noua vizualizare de interogare cu file.
+Pentru mai multe informații, consultați <a href="https://druid.apache.org/docs/latest/operations/web-console.html#query">Consola web</a>.
+https://github.com/apache/druid/pull/13169</p>
+<h2><a name="25-web-console-filter-column-values-in-query-results" href="#25-web-console-filter-column-values-in-query-results">#</a> Filtrați valorile coloanelor în rezultatele interogării</h2>
+<p>Consola web vă permite acum să adăugați la filtrele existente pentru o coloană selectată.
+https://github.com/apache/druid/pull/13169</p>
+<h2><a name="25-web-console-support-for-kafka-lookups" href="#25-web-console-support-for-kafka-lookups">#</a> Compatibilitate pentru căutări Kafka în consola web</h2>
+<p>S-a adăugat suport pentru randarea și introducerea căutărilor bazate pe Kafka în consola web.
+https://github.com/apache/druid/pull/13098</p>
+<h2><a name="25-web-console-query-task-status-information" href="#25-web-console-query-task-status-information">#</a> Interogați informații despre starea sarcinii</h2>
+<p>Consola web expune acum o indicație textuală despre sarcinile în curs și în așteptare atunci când o interogare este blocată din cauza lipsei de spații pentru activități.
+https://github.com/apache/druid/pull/13291</p>
+<h1><a name="25-extensions" href="#25-extensions">#</a> Extensii</h1>
+<h2><a name="25-extensions-extension-optimization" href="#25-extensions-extension-optimization">#</a> Optimizarea extensiilor</h2>
+<p>A optimizat funcția <code>compareTo</code> în <code>CompressedBigDecimal</code>.
+https://github.com/apache/druid/pull/13086</p>
+<h2><a name="25-extensions-compressedbigdecimal-cleanup-and-extension" href="#25-extensions-compressedbigdecimal-cleanup-and-extension">#</a> CompresedBigDecimal curățare și extensie</h2>
+<p>S-a eliminat tipul generic inutil din CompressedBigDecimal, a adăugat suport pentru tipurile de introducere a numerelor, a adăugat suport pentru citirea directă a tipurilor de intrare agregatoare (date neingerate) și a remediat o eroare de scalare în agregatorul de buffer.
+https://github.com/apache/druid/pull/13048</p>
+<h2><a name="25-extensions-support-for-kubernetes-discovery" href="#25-extensions-support-for-kubernetes-discovery">#</a> Suport pentru descoperirea Kubernetes</h2>
+<p>S-au adăugat variabilele <code>POD_NAME</code> și <code>POD_NAMESPACE</code> env la toate implementările și StatefulSets Kubernetes.
+Instalarea cârmei este acum compatibilă cu <code>druid-kubernetes-extension</code>.
+https://github.com/apache/druid/pull/13262</p>
+<h1><a name="25-docs" href="#25-docs">#</a> Documente</h1>
+<h2><a name="25-docs-jupyter-notebook-tutorials" href="#25-docs-jupyter-notebook-tutorials">#</a> Tutoriale Jupyter Notebook</h2>
+<p>Am lansat primul nostru tutorial bazat pe Jupyter Notebook pentru a afla elementele de bază ale Druid API. Descărcați blocnotesul și urmați tutorialul pentru a afla cum să obțineți informații de bază despre cluster, cum să asimilați date și să interogați datele.
+Pentru mai multe informații, consultați <a href="https://druid.apache.org/docs/latest/tutorials/tutorial-jupyter-index.html">tutoriale Jupyter Notebook</a>.
+https://github.com/apache/druid/pull/13342<br />
+https://github.com/apache/druid/pull/13345</p>
+<h1><a name="25-dependency-updates" href="#25-dependency-updates">#</a> Actualizări ale dependențelor</h1>
+<h2><a name="25-dependency-updates-updated-kafka-version" href="#25-dependency-updates-updated-kafka-version">#</a> Versiune Kafka actualizată</h2>
+<p>S-a actualizat dependența de bază Apache Kafka la versiunea 3.3.1.
+https://github.com/apache/druid/pull/13176</p>
+<h2><a name="25-dependency-updates-docker-improvements" href="#25-dependency-updates-docker-improvements">#</a> Îmbunătățiri ale Docker</h2>
+<p>Dependențe actualizate pentru imaginea Druid pentru Docker, inclusiv JRE 11. Cache-ul Docker BuildKit este activat pentru a accelera construirea.
+https://github.com/apache/druid/pull/13059</p>
+<h1><a name="25-upgrade" href="#25-upgrade">#</a> Se face upgrade la 25.0.0</h1>
+<p>Luați în considerare următoarele modificări și actualizări atunci când faceți upgrade de la Druid 24.0.x la 25.0.0. Dacă actualizați de la o versiune anterioară, consultați release note-urile versiunilor intermediare relevante.</p>
+<h2><a name="25-upgrade-segment-discovery" href="#25-upgrade-segment-discovery">#</a> Descoperire implicită de segmente bazată pe HTTP și gestionarea sarcinilor</h2>
+<p>Metoda implicită de descoperire a segmentelor folosește acum HTTP în loc de ZooKeeper.
+Această actualizare modifică valorile implicite pentru următoarele proprietăți:
+| Proprietate | Implicit nou | Implicit anterioară |
+| - | - | - |
+| <code>druid.serverview.type</code> pentru managementul segmentului | http | lot |
+| <code>druid.coordinator.loadqueuepeon.type</code> pentru managementul segmentului | http | curator |
+| <code>druid.indexer.runner.type</code> pentru Overlord | httpRemote | local |
+Pentru a utiliza ZooKeeper în loc de HTTP, modificați valorile proprietăților înapoi la valorile implicite anterioare. Implementările bazate pe ZooKeeper pentru aceste proprietăți sunt depreciate și vor fi eliminate într-o ediție ulterioară.
+https://github.com/apache/druid/pull/13092</p>
+<h2><a name="25-upgrade-hll-and-quantiles-sketches" href="#25-upgrade-hll-and-quantiles-sketches">#</a> Finalizarea agregatelor de schiță HLL și quantiles</h2>
+<p>Funcțiile de agregare pentru schițele HLL și cuantile au returnat schițe sau numere atunci când sunt finalizate, în funcție de locul în care se aflau în planul de interogare nativ.
+Druid nu mai finalizează agregatoarele în următoarele două cazuri:</p>
+<ul>
+<li>agregatorii apar la nivelul exterior al unei interogări</li>
+<li>agregatoarele sunt folosite ca intrare la o expresie sau post-agregator de acces la câmp de finalizare
+Această modificare aliniază comportamentul HLL și schițele cuantile cu schițele theta.
+Pentru a restabili comportamentul vechi, puteți seta <code>sqlFinalizeOuterSketches=true</code> în contextul interogării.
+https://github.com/apache/druid/pull/13247</li>
+</ul>
+<h2><a name="25-upgrade-kill-tasks-mark-unused" href="#25-upgrade-kill-tasks-mark-unused">#</a> Sarcinile Kill marchează segmentele ca neutilizate numai dacă sunt specificate</h2>
+<p>Când lansați o sarcină de ucidere, Druid marchează segmentele subiacente ca neutilizate numai dacă sunt specificate în mod explicit. Pentru mai multe informații, consultați <a href="https://druid.apache.org/docs/latest/operations/api-reference.html#coordinator">referința API</a>
+https://github.com/apache/druid/pull/13104</p>
+<h2><a name='25-upgrade-incompatible' href='#25-upgrade-incompatible'>#</a> Modificări incompatibile</h2>
+<h3><a name='25-upgrade-incompatible-curator' href='#25-upgrade-incompatible-curator'>#</a> Actualizați curatorul la 5.3.0</h3>
+<p>Apache Curator a fost actualizat la cea mai recentă versiune, 5.3.0. Această versiune renunță la suportul pentru ZooKeeper 3.4, dar Druid a renunțat deja oficial la suportul pentru 0.22. În 5.3.0, Curator a eliminat suportul pentru Exhibitor, astfel încât toate configurațiile și testele aferente au fost eliminate.
+https://github.com/apache/druid/pull/12939</p>
+<h3><a name="25-upgrade-incompatible-parquet" href="#25-upgrade-incompatible-parquet">#</a> S-a rezolvat conversia listei de parchet</h3>
+<p>Comportamentul cititorului de parchet pentru listele de obiecte structurate a fost modificat pentru a fi în concordanță cu alte conversii de liste logice de parchet. Datele sunt acum preluate direct, potrivindu-se mai bine cu structura așteptată. Consultați <a href="#25-ingestion-fixed-parquet-list-conversion">conversie liste de parchet</a> pentru mai multe detalii.
+https://github.com/apache/druid/pull/13294</p>
+<h1><a name="25-credits" href="#25-credits">#</a> credite</h1>
+<h2>Mulțumim tuturor celor care au contribuit la această lansare!
+@317brian
+@599166320
+@a2l007
+@abhagraw
+@abhishekagarwal87
+@adarshsanjeev
+@adelcast
+@AlexanderSaydakov
+@amaechler
+@AmatyaAvadhanula
+@ApoorvGuptaAi
+@arvindanugula
+@asdf2014
+@churromorales
+@clintropolis
+@cloventt
+@cristian-popa
+@cryptoe
+@dampcake
+@dependabot[bot]
+@didip
+@ektravel
+@eshengit
+@findingrish
+@FrankChen021
+@gianm
+@hnakamor
+@hosswald
+@imply-cheddar
+@jasonk000
+@jon-wei
+@Junge-401
+@kfaraz
+@LakshSingla
+@mcbrewster
+@paul-rogers
+@petermarshallio
+@rash67
+@rohangarg
+@sachidananda007
+@santosh-d3vpl3x
+@senthilkv
+@somu-imply
+@techdocsmith
+@tejaswini-imply
+@vogievetsky
+@vtlim
+@wcc526
+@writer-jill
+@xvrl
+@zachjsh</h2>
+<blockquote>
+<p><strong>Sursa</strong> <a href="https://github.com/apache/druid">apache/druid</a> · <code>druid-25.0.0</code> · 2023-01-04 · <a href="https://github.com/apache/druid/releases/tag/druid-25.0.0">lansare în amonte</a>
+<em>Oglindă textual pentru indexare. Toate drepturile aparțin proiectului din amonte.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/25.0.0" target="_blank" rel="noopener"> Schimbați lista · Original pe GitHub <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/26.0.0"> <span class="k">← Ue</span> <span class="t">26.0.0</span> </a> <a href="/releases/druid/24.0.2"> <span class="k">Anterior →</span> <span class="t">24.0.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Sursă</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/25.0.0" target="_blank" rel="noopener"> <span>Original pe GitHub</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d">↗</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d">↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Pe această pagină</summary> <nav> <a href="#" class>Repere</a><a href="#" class>&lt;a name=&quot;25-highlights-msq&quot; href=&quot;#25-highlights-msq-&quot;&gt;#&lt;/a&gt; Motorul de activități MSQ este acum gata de producție</a><a href="#" class>&lt;a name=&quot;25-highlights-deploying-druid&quot; href=&quot;#25-highlights-deploying-druid&quot;&gt;#&lt;/a&gt; Implementări simplificate de druide</a><a href="#" class>&lt;a name=&quot;25-highlights-string-dictionary-compression&quot; href=&quot;#25-highlights-string-dictionary-compression&quot;&gt;#&lt;/a&gt; Comprimarea dicționarului de șiruri (experimental)</a><a href="#" class>&lt;a name=&quot;25-highlights-kubernetes-native-tasks&quot; href=&quot;#25-highlights-kubernetes-native-tasks&quot;&gt;#&lt;/a&gt; Kubernetes-sarcini native</a><a href="#" class>&lt;a name=&quot;25-highlights-hadoop-3-compatible-binary&quot; href=&quot;#25-highlights-hadoop-3-compatible-binary&quot;&gt;#&lt;/a&gt; Binar compatibil Hadoop-3</a><a href="#" class>&lt;a name=&quot;25-msq-docker-enabled&quot; href=&quot;#25-msq-docker-enabled&quot;&gt;#&lt;/a&gt; MSQ activat pentru Docker</a><a href="#" class>&lt;a name=&quot;25-msq-query-history&quot; href=&quot;#25-msq-query-history&quot;&gt;#&lt;/a&gt; Istoricul interogărilor</a><a href="#" class>&lt;a name=&quot;25-msq-clustered-by-limit&quot; href=&quot;#25-msq-clustered-by-limit&quot;&gt;#&lt;/a&gt; Limită de coloane CLUSTERED BY</a><a href="#" class>&lt;a name=&quot;25-msq-string-dict&quot; href=&quot;#25-msq-string-dict&quot;&gt;#&lt;/a&gt; Suport pentru compresia dicționarului de șiruri</a><a href="#" class>&lt;a name=&quot;25-msq-sketch-merging-mode&quot; href=&quot;#25-msq-sketch-merging-mode&quot;&gt;#&lt;/a&gt; Modul de îmbinare schiță</a><a href="#" class>&lt;a name=&quot;25-msq-op-improvements&quot; href=&quot;#25-msq-op-improvements&quot;&gt;#&lt;/a&gt; Îmbunătățiri de performanță și operaționale</a><a href="#" class>&lt;a name=&quot;25-querying-enabled-async-reads-for-jdbc&quot; href=&quot;#25-querying-enabled-async-reads-for-jdbc&quot;&gt;#&lt;/a&gt; Citiri asincrone pentru JDBC</a><a href="#" class>&lt;a name=&quot;25-querying-in-filter&quot; href=&quot;#25-querying-in-filter&quot;&gt;#&lt;/a&gt; Algoritm îmbunătățit pentru verificarea valorilor unui filtru IN</a><a href="#" class>&lt;a name=&quot;25-querying-context-security&quot; href=&quot;#25-querying-context-security&quot;&gt;#&lt;/a&gt; Securitate îmbunătățită a contextului de interogare</a><a href="#" class>&lt;a name=&quot;25-querying-http-response-headers&quot; href=&quot;#25-querying-http-response-headers&quot;&gt;#&lt;/a&gt; Anteturi de răspuns HTTP</a><a href="#" class>&lt;a name=&quot;25-metrics-new-metrics&quot; href=&quot;#25-metrics-new-metrics&quot;&gt;#&lt;/a&gt; Valori noi</a><a href="#" class="lv3">&lt;a name=&quot;25-metrics-new-metrics-batch-alloc&quot; href=&quot;#25-metrics-new-metrics-batch-alloc&quot;&gt;#&lt;/a&gt; Alocarea segmentelor în loturi</a><a href="#" class="lv3">&lt;a name=&quot;25-metrics-new-metrics-streaming-ingest&quot; href=&quot;#25-metrics-new-metrics-streaming-ingest&quot;&gt;#&lt;/a&gt; Asimilare în flux</a><a href="#" class>&lt;a name=&quot;25-metrics-improvements&quot; href=&quot;#25-metrics-improvements&quot;&gt;#&lt;/a&gt; Alte îmbunătățiri</a><a href="#" class>&lt;a name=&quot;25-nested-columns-nested-columns-performance-improvement&quot; href=&quot;#25-nested-columns-nested-columns-performance-improvement&quot;&gt;#&lt;/a&gt; Îmbunătățirea performanței coloanelor imbricate</a><a href="#" class>&lt;a name=&quot;25-nested-columns-support-for-more-formats&quot; href=&quot;#25-nested-columns-support-for-more-formats&quot;&gt;#&lt;/a&gt; Compatibilitate pentru mai multe formate</a><a href="#" class>&lt;a name=&quot;25-nested-columns-refactored-a-datasource-before-unnest-&quot; href=&quot;#25-nested-columns-refactored-a-datasource-before-unnest-&quot;&gt;#&lt;/a&gt; Refactorizat o sursă de date înainte de unnest</a><a href="#" class>&lt;a name=&quot;25-ingestion-improved-filtering-for-cloud-objects&quot; href=&quot;#25-ingestion-improved-filtering-for-cloud-objects&quot;&gt;#&lt;/a&gt; Filtrare îmbunătățită pentru obiectele cloud</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Istoricul versiunilor</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/ro/releases/druid" class="mono rail-all"> Vezi toate 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ro/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Informații despre lansări open-source, publicate zilnic.</p> </div> <div class="footer-col"> <h3>Urmări</h3> <ul> <li><a href="/ro/releases">Lansări</a></li> <li><a href="/ro/projects">Proiecte</a></li> <li><a href="/ro/releases.xml">Flux RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arhivă</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">arhiva chineză</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Note tehnice</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Me</h3> <ul> <li><a href="/privacy">Politica de confidențialitate</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note-urile aparțin proiectelor lor din amonte.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Căutați versiuni"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Căutați versiuni, proiecte, versiuni..." autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

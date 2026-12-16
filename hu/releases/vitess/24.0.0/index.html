@@ -1,0 +1,521 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>vitess v24.0.0 Release review — STAGS NextStack</title><meta name="description" content="判断：vitess v24.0.0 是行为变更，升级前要逐项核对说明。[事实] 原始清单里有：MySQL 协议：Clients 可以使用标准 MySQL COMBINLOGDUMP_GTID 复制协议命令进行连接 — 无需特殊的 VStream 感知适配器或直接"><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/vitess/24.0.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="vitess v24.0.0 Release review — STAGS NextStack"><meta property="og:description" content="判断：vitess v24.0.0 是行为变更，升级前要逐项核对说明。[事实] 原始清单里有：MySQL 协议：Clients 可以使用标准 MySQL COMBINLOGDUMP_GTID 复制协议命令进行连接 — 无需特殊的 VStream 感知适配器或直接"><meta property="og:url" content="https://www.stags.cn/hu/releases/vitess/24.0.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/vitess/24.0.0/#article","headline":"vitess v24.0.0 Release review","datePublished":"2026-04-30","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/vitessio/vitess"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/vitess/24.0.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/vitess/vitess_v24.0.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/vitess/24.0.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/vitess/24.0.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/vitess/24.0.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/vitess/24.0.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/vitess/24.0.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/vitess/24.0.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/vitess/24.0.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/vitess/24.0.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/vitess/24.0.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/vitess/24.0.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/vitess/24.0.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/vitess/24.0.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/vitess/24.0.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/vitess/24.0.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/vitess/24.0.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/vitess/24.0.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/vitess/24.0.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/vitess/24.0.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/vitess/24.0.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/vitess/24.0.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/vitess/24.0.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/vitess/24.0.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/vitess/24.0.0/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/vitess/24.0.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/vitess/24.0.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/vitess/24.0.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/vitess/24.0.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/vitess/24.0.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/vitess/24.0.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/vitess/24.0.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/vitess/24.0.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/vitess/24.0.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/vitess/24.0.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/vitess">vitess</a> </nav> <h1 class="detail-title"> <span class="p">vitess</span> v24.0.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> A tartalom a kiadási jegyzetekből származik, szerkesztés nélkül. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/vitessio/vitess" target="_blank" rel="noopener">vitessio/vitess ↗</a>  <span class="sep" aria-hidden="true"></span> <span>3086 szavak · 15 min olvasni</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--major">őrnagy</span> <span><span class="k">Közzétett</span>Apr 30, 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/vitess/24.0.0/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Változtassa meg az architektúrát</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：vitess v24.0.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">vitess v24.0.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI flags, S</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Window fu</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Window functio</text>
+<text x="270.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Window functio</text>
+<rect x="298.8" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--live)"/>
+<text x="312.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tablet ta</text>
+<text x="312.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Only keyspace/</text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">USE keyspace:s</text>
+<rect x="415.5" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="70" r="5" fill="var(--live)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vtctldcli</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Routing rules </text>
+<text x="504.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Routing rules </text>
+<rect x="532.2" y="54" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="546.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTGate CL</text>
+<text x="546.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">--grpc-send-se</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="546.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Removed --grpc</text>
+<rect x="649.0" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTTablet </text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No --init-tabl</text>
+<text x="737.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New experiment</text>
+<rect x="765.8" y="54" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="779.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTOrc CLI</text>
+<text x="779.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No --cell flag</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="779.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">New --cell fla</text>
+<rect x="882.5" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="969.2" cy="70" r="5" fill="var(--live)"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VReplicat</text>
+<text x="896.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Start/stop ope</text>
+<text x="971.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New --shards f</text>
+<rect x="999.2" y="54" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="1013.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backup MA</text>
+<text x="1013.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">External decom</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="1013.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">External decom</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTGate se</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Session routin</text>
+<text x="287.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Session-scoped</text>
+<rect x="315.4" y="186" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="202" r="5" fill="var(--accent)"/>
+<text x="329.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTOrc rec</text>
+<text x="329.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Recoveries exe</text>
+<text x="420.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Ordered recove</text>
+<rect x="448.9" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="202" r="5" fill="var(--live)"/>
+<text x="462.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VReplicat</text>
+<text x="462.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Tablet-specifi</text>
+<text x="554.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Automatic tabl</text>
+<rect x="582.3" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="202" r="5" fill="var(--live)"/>
+<text x="596.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Restore h</text>
+<text x="596.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Limited backup</text>
+<text x="687.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Restore hook i</text>
+<rect x="715.7" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="202" r="5" fill="var(--live)"/>
+<text x="729.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Replica p</text>
+<text x="729.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Provisioning w</text>
+<text x="821.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MySQL CLONE su</text>
+<rect x="849.1" y="186" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTOrc top</text>
+<text x="863.1" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="186" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MoveTable</text>
+<text x="996.6" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTGate qu</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No view routin</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">View routing r</text>
+<rect x="298.8" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Query ser</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">JSON_EXTRACT w</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">JSON_EXTRACT s</text>
+<rect x="415.5" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tracing b</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">OpenTracing-ba</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">OpenTelemetry </text>
+<rect x="532.2" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">QueryThro</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Static config,</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Observability </text>
+<rect x="649.0" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VTTablet </text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unbounded wait</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Connection poo</text>
+<rect x="765.8" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backup/re</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">External decom</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">External decom</text>
+<rect x="882.5" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VReplicat</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vindex ro</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, ind</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Schema tr</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Schema tracker</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Schema tracker</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Prometheu</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Limited Go run</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Extended Go ru</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">QueryThro</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Static throttl</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Event-driven c</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backup MA</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MANIFEST carri</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">External decom</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Routing r</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Session s</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A feature-rich upgrade adding window-function pushdown, view routing, tablet targeting and binlog streaming, with notable breaking changes around backup decompression and removed VTOrc APIs that require migration review.</text>
+</svg></div> <figcaption>A STAGS Research készítette</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>vitess v24.0.0</h1>
+<h1>Vitess v24.0.0 kiadása</h1>
+<h2>Összegzés</h2>
+<h3>Tartalomjegyzék</h3>
+<ul>
+<li><strong><a href="#major-changes">Főbb változások</a></strong>
+<ul>
+<li><strong><a href="#new-support">Új támogatás</a></strong>
+<ul>
+<li><a href="#window-function-pushdown">Ablakfunkció lenyomása szilánkos billentyűközökhöz</a></li>
+<li><a href="#view-routing-rules">Útválasztási szabályok megtekintése</a></li>
+<li><a href="#tablet-targeting">Táblagép célzása USE utasításon keresztül</a></li>
+<li><a href="#vtgate-binlog-dump">VTGate Binlog Streaming támogatás</a></li>
+<li><a href="#structured-logging">Strukturált naplózás</a></li>
+</ul>
+</li>
+<li><strong><a href="#breaking-changes">Breaking Changes</a></strong>
+<ul>
+<li>[A külső kicsomagoló alapértelmezés szerint már nem olvasható a biztonsági másolatból] (#vttablet-external-decompressor-manifest)</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>[Kisebb változtatások](#kisebb változtatások)</strong>
+<ul>
+<li><strong><a href="#minor-changes-vreplication">VRreplication</a></strong>
+<ul>
+<li><a href="#vreplication-shards-flag-start-stop"><code>--shards</code> jelző a MoveTables/Reshard indításához és leállításához</a></li>
+<li><a href="#vreplication-tablet-error-retry">Automatikus táblagép-újrapróbálkozás táblagép-specifikus hibák esetén</a></li>
+</ul>
+</li>
+<li><strong><a href="#minor-changes-vtgate">VTGate</a></strong>
+<ul>
+<li><a href="#vtgate-removed-grpc-send-session-in-streaming"><code>--grpc-send-session-in-streaming</code> jelző eltávolítva</a></li>
+<li><a href="#vtgate-new-default-legacy-replication-lag-algoritm">Új alapértelmezett a <code>--legacy-replication-lag-algorithm</code> jelzőhöz</a></li>
+<li><a href="#vtgate-session-balancer-mode">Új &quot;munkamenet&quot; mód a <code>--vtgate-balancer-mode</code> jelzőhöz</a></li>
+</ul>
+</li>
+<li><strong><a href="#minor-changes-query-serving">Lekérdezés kiszolgálása</a></strong>
+<ul>
+<li><a href="#query-serving-json-extract-dynamic-args">A JSON_EXTRACT mostantól támogatja a dinamikus elérési út argumentumokat</a></li>
+</ul>
+</li>
+<li><strong><a href="#minor-changes-vttablet">VTTtablet</a></strong>
+<ul>
+<li><a href="#vttablet-init-tablet-type-lookup">Új kísérleti jelző <code>--init-tablet-type-lookup</code></a></li>
+<li>[QueryThrottler megfigyelhetőségi metrikák] (#vttablet-querythrottler-metrics)</li>
+<li>[A QueryThrottler eseményvezérelt konfigurációs frissítései] (#vttablet-querythrottler-config-watch)</li>
+<li><a href="#vttablet-conn-pool-waiter-cap">Connection Pool Waiter Cap</a></li>
+</ul>
+</li>
+<li><strong><a href="#minor-changes-tracing">Tracing</a></strong>
+<ul>
+<li><a href="#tracing-opentelemetry">OpenTelemetry nyomkövetés támogatása</a></li>
+<li><a href="#tracing-opentracing-deprecation">Az OpenTracing-alapú nyomkövetési háttérrendszerek elavulása</a></li>
+</ul>
+</li>
+<li><strong><a href="#minor-changes-vtorc">VTORc</a></strong>
+<ul>
+<li>[Új <code>--cell</code> zászló] (#vtorc-cell-flag)</li>
+<li><a href="#vtorc-ordered-recovery-semi-sync">Ordered Recovery Execution and Semi-Sync Rollout</a></li>
+<li><a href="#vtorc-deprecated-metric-removed">Elavult VTORc metrika eltávolítva</a></li>
+<li><a href="#vtorc-snapshot-topology-deprecation">A pillanatkép-topológia funkció megszüntetése</a></li>
+<li><a href="#vtorc-replication-analysis-api-removed">Elavult <code>/api/replication-analysis</code> végpont eltávolítva</a></li>
+</ul>
+</li>
+<li><strong><a href="#minor-changes-metrics">Mutatók</a></strong>
+<ul>
+<li><a href="#metrics-extended-go-runtime">Extended Go Runtime Metrics a Prometheus-n keresztül</a></li>
+</ul>
+</li>
+<li><strong><a href="#minor-changes-backup-restore">Biztonsági mentés és visszaállítás</a></strong>
+<ul>
+<li>[MySQL CLONE támogatás a replika kiépítéséhez] (#mysql-clone-support)</li>
+<li><a href="#restore-hook-backup-engine-env">Restore Hook Improvements</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h2><a id="major-changes"/>Főbb módosítások</a></h2>
+<h3><a id="new-support"/>Új támogatás</a></h3>
+<h4><a id="window-function-pushdown"/>Ablakfunkció lenyomása szilánkos billentyűközökhöz</a></h4>
+<p>Ez a kiadás olyan optimalizálást vezet be, amely lehetővé teszi az ablakfüggvények egyedi szilánkokra való lenyomását, ha azokat egy egyedi vindexnek megfelelő oszlop particionálja.
+Korábban minden ablakfüggvény-lekérdezéshez egydarabos útválasztásra volt szükség, ami korlátozta az alkalmazhatóságukat a szilánkos táblákon. Ezzel a változtatással az olyan lekérdezések, amelyekben a <code>PARTITION BY</code> záradék egy egyedi vindexhez igazodik, lenyomhatók és végrehajthatók minden egyes shardon.
+Példákat és további részleteket a [dokumentáció] (https://vitess.io/docs/24.0/reference/compatibility/mysql-compatibility/#window-functions) tartalmaz.</p>
+<h4><a id="view-routing-rules"/>Útválasztási szabályok megtekintése</a></h4>
+<p>A Vitess mostantól támogatja a nézetek útválasztási szabályait, és ugyanúgy alkalmazható, mint a <code>vtctldclient ApplyRoutingRules</code> táblák. Ha egy nézetútválasztási szabály aktív, a VTGate átírja a forrásnézetre hivatkozó lekérdezéseket, hogy helyette a célnézet definícióját használja. Például, ha ez az útválasztási szabály:</p>
+<pre><code class="language-json">{
+  &quot;rules&quot;: [
+    {
+      &quot;from_table&quot;: &quot;source_ks.my_view&quot;,
+      &quot;to_tables&quot;: [&quot;target_ks.my_view&quot;]
+    }
+  ]
+}
+</code></pre>
+<p>És ez a nézet meghatározása:</p>
+<pre><code class="language-sql">CREATE VIEW target_ks.my_view AS SELECT id, name FROM user;
+</code></pre>
+<p>A <code>SELECT * FROM source_ks.my_view</code>-hez hasonló lekérdezések belsőleg átírásra kerülnek a következőre:</p>
+<pre><code class="language-sql">SELECT * FROM (SELECT id, name FROM target_ks.user) AS my_view;
+</code></pre>
+<p>A nézetútválasztási szabályok megkövetelik a sémakövetőtől a nézetek figyelését, ami azt jelenti, hogy a VTGate-et a <code>--enable-views</code> jelzővel kell elindítani, a VTTablet-et pedig a <code>--queryserver-enable-views</code> jelzővel. A célnézetnek a megadott kulcstérben kell lennie ahhoz, hogy az útválasztási szabály megfelelően működjön. További részletekért tekintse meg a [Schema Routing Rules dokumentációt] (https://vitess.io/docs/24.0/reference/features/schema-routing-rules/).</p>
+<h4><a id="tablet-targeting"/>Táblagép célzása USE utasításon keresztül</a></h4>
+<p>A VTGate mostantól támogatja a lekérdezéseket egy adott táblagéphez alias segítségével egy kiterjesztett <code>USE</code> utasítás szintaxis használatával:</p>
+<pre><code class="language-sql">USE keyspace:shard@tablet_type|tablet_alias;
+</code></pre>
+<p>Például egy adott replikatábla megcélzásához:</p>
+<pre><code class="language-sql">USE commerce:-80@replica|zone1-0000000100;
+</code></pre>
+<p>A beállítást követően a munkamenet összes további lekérdezése a megadott táblagépre irányítja, amíg a szabványos <code>USE keyspace</code> vagy <code>USE keyspace@tablet_type</code> utasítással nem törli. Ez hasznos a hibakereséshez, a táblagépenkénti figyeléshez, a gyorsítótár felmelegítéséhez és más olyan műveleti feladatokhoz, ahol egy adott táblagép célzására van szükség.
+Megjegyzés: A táblagép célzása során szilánkot kell megadni. A szilánkos célzáshoz hasonlóan ez is megkerüli a vindex-alapú útválasztást, ezért óvatosan használja.</p>
+<h4><a id="vtgate-binlog-dump"/>Binlog streaming támogatás</a></h4>
+<p>A VTGate mostantól két protokollon keresztül támogatja a GTID-alapú binlog adatfolyamot:</p>
+<ul>
+<li><strong>MySQL protokoll</strong>: A Clients a szabványos MySQL <code>COM_BINLOG_DUMP_GTID</code> replikációs protokoll parancs használatával csatlakozhat – nincs szükség speciális VStream-tudatos adapterekre vagy közvetlen MySQL hozzáférésre.</li>
+<li><strong>gRPC</strong>: Az új <code>BinlogDumpGTID</code> streaming RPC a <code>vtgateservice</code>-ben natív gRPC hozzáférést biztosít az egyéni clientekhez a MySQL protokollfüggőség nélkül.
+Megjegyzés: Csak a GTID-alapú streaming támogatott. A fájl/pozíció alapú adatfolyam nem érhető el sem a <code>COM_BINLOG_DUMP</code>-n, sem a <code>COM_BINLOG_DUMP_GTID</code>-n keresztül, és hibát ad vissza.
+Ez a funkció alapértelmezés szerint le van tiltva. Engedélyezze a <code>--enable-binlog-dump</code> segítségével.
+<strong>Új zászlók:</strong></li>
+<li><code>--enable-binlog-dump</code>: Engedélyezi a binlog dump támogatását. E jelző nélkül a binlog dump kérések hibát adnak vissza.</li>
+<li><code>--binlog-dump-authorized-users</code>: A binlog dump műveletek végrehajtására jogosult felhasználók vesszővel elválasztott listája, vagy <code>%</code> az összes felhasználó engedélyezéséhez.
+<strong>Követelmények:</strong>
+A binlog dump kapcsolat kezdeményezésekor a clientsnek meg kell adnia:</li>
+<li>Üres fájlnév</li>
+<li>4-es fájlpozíció (<code>filepos</code>).</li>
+<li>GTID pozíció
+A gRPC clients esetén közvetlenül a <code>BinlogDumpGTIDRequest</code>-ben adja meg a kulcsteret, a szilánkot és opcionálisan a táblatípust vagy a táblagép aliast.
+<strong>Korlátozások:</strong></li>
+<li>Minden adatfolyam egyetlen táblagépen működik – nincs adatgyűjtés a szilánkok között.</li>
+<li>Nincs automatikus feladatátvétel – ha a megcélzott táblagép elérhetetlenné válik, az adatfolyam meghiúsul, és a clientnek újra csatlakoznia kell egy másik táblagéphez.</li>
+<li>Nem kompatibilis a <code>MoveTables</code> vagy <code>Reshard</code> műveletekkel. Ilyen használati esetekre használja a VStream API-t.</li>
+</ul>
+<h4><a id="structured-logging"/>Strukturált naplózás</a></h4>
+<p>A Vitess alapértelmezés szerint strukturált JSON naplózást használ. A naplókimenet JSON formában kerül kiadásra az stderr-nek. A minimális naplószint konfigurálásához adja át a <code>--log-level</code> paramétert (a <code>debug</code>, <code>info</code>, <code>warn</code>, <code>error</code> egyike; alapértelmezett <code>info</code>). Az automatikus színérzékeléssel rendelkező, ember által olvasható formátumhoz adja meg a <code>--log-format=text</code> jelet. Az előző <code>glog</code> háttérrendszerhez való visszatéréshez adja át a <code>--log-structured=false</code>-t.
+A <code>glog</code> a 24-es verziótól elavult, és a 25-ös verzióban el lesz távolítva.</p>
+<h3><a id="breaking-changes"/>Megtörő változások</a></h3>
+<h4><a id="vttablet-external-decompressor-manifest"/>A külső kicsomagoló alapértelmezés szerint már nem olvasható a biztonsági mentési MANIFEST-ből</a></h4>
+<p>A biztonsági másolat <code>MANIFEST</code> fájljában tárolt külső kicsomagoló parancs alapértelmezés szerint már nem használatos a visszaállításkor. Korábban, amikor nem volt megadva a <code>--external-decompressor</code> jelző, a VTTablet visszavált a <code>MANIFEST</code>-ben megadott parancsra. Ez biztonsági kockázatot jelentett: a biztonsági mentési tárolóhoz írási hozzáféréssel rendelkező támadó módosíthatja a <code>MANIFEST</code>-t, hogy tetszőleges parancsokat hajtson végre a táblagépen.
+A 24-es verziótól kezdődően a <code>MANIFEST</code>-alapú kicsomagolót a rendszer figyelmen kívül hagyja, kivéve, ha kifejezetten engedélyezi az új <code>--external-decompressor-use-manifest</code> jelzőt. Ha erre a viselkedésre hagyatkozik, adja hozzá a jelzőt a VTTablet konfigurációjához, de ügyeljen a biztonsági vonatkozásokra.
+A részletekért lásd: <a href="https://github.com/vitessio/vitess/pull/19460">#19460</a>.</p>
+<h2><a id="minor-changes"/>Kisebb változtatások</a></h2>
+<h3><a id="minor-changes-vreplication"/>VRreplikáció</a></h3>
+<h4><a id="vreplication-shards-flag-start-stop"/><code>--shards</code> jelző a MoveTables/Reshard indításához és leállításához</a></h4>
+<p>A MoveTables és Reshard munkafolyamatokhoz tartozó <code>start</code> és <code>stop</code> parancsok mostantól támogatják a <code>--shards</code> jelzőt, lehetővé téve a felhasználók számára, hogy a munkafolyamatokat a szilánkok egy meghatározott részhalmazán indítsák el vagy állítsák le, nem pedig az összes szilánkon egyszerre.
+<strong>Példa a felhasználásra:</strong></p>
+<pre><code class="language-bash"># Start workflow on specific shards only
+vtctldclient MoveTables --target-keyspace customer --workflow commerce2customer start --shards=&quot;-80,80-&quot;
+
+# Stop workflow on specific shards only
+vtctldclient Reshard --target-keyspace customer --workflow cust2cust stop --shards=&quot;80-&quot;
+</code></pre>
+<h4><a id="vreplication-tablet-error-retry"/>Automatikus táblagép-újrapróbálkozás táblagép-specifikus hibák esetén</a></h4>
+<p>A VReplikációs munkafolyamatok mostantól automatikusan újrapróbálkoznak különböző táblagépekkel, ha táblagép-specifikus hibákat észlelnek. Korábban a cellapreferencia nélküli munkafolyamatok alapértelmezés szerint a helyi cellát használták, és a végtelenségig elakadhattak ugyanazzal a meghibásodott táblagéppel.
+Ha egy táblagép olyan hibákat észlel, mint a bináris napló törlése (MySQL 1236-os vagy 1789-es hiba) vagy a GTID-készlet eltérései, a VReplication hozzáadja a táblagépet egy figyelmen kívül hagyó listához, és az összes cellában más táblákkal próbálkozik. Miután az összes egyező táblagépet kipróbálta, a figyelmen kívül hagyó lista törlődik, és a munkafolyamat a semmiből újraindul.
+Ez különösen hasznos többcellás telepítéseknél, ahol a helyi cellában lévő táblagépen előfordulhat, hogy hiányoznak a szükséges bináris naplók, de a többi cellában lévő táblagépen továbbra is megtalálhatók.</p>
+<h3><a id="minor-changes-vtgate"/>VTGate</a></h3>
+<h4><a id="vtgate-removed-grpc-send-session-in-streaming"/><code>--grpc-send-session-in-streaming</code> jelző eltávolítva</a></h4>
+<p>A <code>--grpc-send-session-in-streaming</code> VTGate jelző eltávolítva. Ez a jelző a 22-es verzióban elavult a <a href="https://github.com/vitessio/vitess/pull/17907">#17907</a> porton keresztül, és az alapértelmezett érték a <code>true</code>.
+A <code>StreamExecute</code> és <code>StreamExecuteMulti</code> RPC-k streaming válaszában a munkamenet mostantól mindig az utolsó csomagként kerül elküldésre. Ez a viselkedés szükséges a streaming tranzakciók támogatásához, és nem tiltható le.
+<strong>Hatás</strong>: Távolítsa el a <code>--grpc-send-session-in-streaming</code> jelző használatát a VTGate indítási parancsfájljaiból vagy konfigurációjából.</p>
+<h4><a id="vtgate-new-default-legacy-replication-lag-algorithm"/>Új alapértelmezett <code>--legacy-replication-lag-algorithm</code> jelző</a></h4>
+<p>A <code>--legacy-replication-lag-algorithm</code> VTGate jelző alapértelmezés szerint <code>false</code>, így alapértelmezés szerint letiltja a replikációs késés kezelésének régi megközelítését.
+Ehelyett egy egyszerűbb algoritmust használnak, amely pusztán az alacsony késéseken, a nagy késéseken és a táblagépek minimális számán alapul, és amely sok termelési környezetben stabilabbnak bizonyult. A két megközelítés részletes magyarázata [ebben a kód megjegyzésében] (https://github.com/vitessio/vitess/blob/main/go/vt/discovery/replicationlag.go#L125-L149).
+A 25-ös verzióban ez a jelző elavulttá válik, és a következő kiadásban eltávolítjuk. Addig is az örökölt viselkedés a <code>--legacy-replication-lag-algorithm=true</code> beállításával használható. Ezt az elavulást a https://github.com/vitessio/vitess/issues/18914. követi nyomon</p>
+<h4><a id="vtgate-session-balancer-mode"/>Új &quot;munkamenet&quot; mód a <code>--vtgate-balancer-mode</code> jelzőhöz</a></h4>
+<p>A <code>--vtgate-balancer-mode</code> VTGate jelző most egy új &quot;munkamenet&quot; módot támogat a meglévő &quot;cella&quot;, &quot;prefer-cell&quot; és &quot;random&quot; módok mellett. A munkamenet mód minden munkamenetet következetesen ugyanarra a táblagépre irányít a munkamenet időtartama alatt.
+A munkamenet mód engedélyezéséhez állítsa be a zászlót a VTGate indításakor:</p>
+<pre><code>--vtgate-balancer-mode=session
+</code></pre>
+<h3><a id="minor-changes-query-serving"/>Lekérdezés kiszolgálása</a></h3>
+<h4><a id="query-serving-json-extract-dynamic-args"/>A JSON_EXTRACT mostantól támogatja a dinamikus útvonal argumentumokat</a></h4>
+<p>A <code>JSON_EXTRACT</code> függvény mostantól támogatja a dinamikus elérési út argumentumokat, például a kötési változókat vagy más függvényhívásokból származó eredményeket. Korábban a <code>JSON_EXTRACT</code> csak statikus karakterlánc-literálokkal dolgozott az elérési út argumentumokhoz.
+A NULL kezelés most megfelel a MySQL viselkedésének. A függvény NULL értéket ad vissza, ha a dokumentum vagy az elérési út argumentuma NULL.
+A statikus útvonal-argumentumok továbbra is optimalizálva vannak, még akkor is, ha dinamikus argumentumokkal keverednek, így a meglévő lekérdezések nem látnak teljesítményregressziót.</p>
+<h3><a id="minor-changes-vttablet"/>VTT-tábla</a></h3>
+<h4><a id="vttablet-init-tablet-type-lookup"/>Új kísérleti jelző <code>--init-tablet-type-lookup</code></a></h4>
+<p>Az új kísérleti jelző, a <code>--init-tablet-type-lookup</code> for VTTablet lehetővé teszi, hogy a táblagépek újraindításkor automatikusan visszaállítsák korábbi táblagéptípusukat a meglévő topológiarekord megkeresésével, ahelyett, hogy mindig a statikus <code>--init-tablet-type</code> értéket használnák.
+Ha engedélyezve van, a táblagép az álnevet használja, hogy újraindításkor kikeresse a táblagép típusát a meglévő topológiarekordból. Ez lehetővé teszi a táblagépek számára, hogy kézi újrakonfigurálás nélkül megtartsák megváltozott szerepköreiket (pl. RDONLY/DRAINED) az újraindítások során. Ha le van tiltva, vagy ha nem létezik topológiarekord, a rendszer a szabványos <code>--init-tablet-type</code> értéket használja helyette.
+<strong>Megjegyzés</strong>: A Vitess Operator által felügyelt telepítések általában nem tárolják az egyező táblagéprekordokat a topo-ban a podcserek között, így ez a funkció korlátozottabb hatással lesz ezekben a környezetekben.</p>
+<h4><a id="vttablet-querythrottler-metrics"/>QueryThrottler megfigyelhetőségi mérőszámai</a></h4>
+<p>A VTTablet most új mérőszámokat tesz közzé a QueryThrottler viselkedésének nyomon követésére.
+Négy új mérőszám került hozzáadásra:</p>
+<ul>
+<li><strong>QueryThrottlerRequests</strong>: A lekérdezésszabályozó által kiértékelt kérések teljes száma</li>
+<li><strong>QueryThrottlerThrottled</strong>: A letiltott kérések száma</li>
+<li><strong>QueryThrottlerTotalLatencyNs</strong>: Az egyes kérések teljes ideje a lekérdezés korlátozásához, beleértve a kiértékelést, a metrikaellenőrzéseket és egyéb többletköltségeket (nanoszekundumban)</li>
+<li><strong>QueryThrottlerEvaluateLatencyNs</strong>: A szabályozási döntés meghozatalához szükséges idő (nanoszekundumban)
+Minden mérőszám tartalmazza a <code>Strategy</code>, <code>Workload</code> és <code>Priority</code> címkéit. A <code>QueryThrottlerThrottled</code> metrika további címkékkel rendelkezik a <code>MetricName</code>, <code>MetricValue</code> és <code>DryRun</code> számára, hogy azonosítsa, melyik mérőszám váltotta ki a fojtást, és hogy szárazonfutás módban történt-e.
+Ezek a mutatók segítenek nyomon követni a szabályozási mintákat, azonosítani, mely munkaterhelések vannak korlátozva, mérni a teljesítményt, és ellenőrizni a viselkedést szárazonfutás módban a konfiguráció módosítása előtt.</li>
+</ul>
+<h4><a id="vttablet-querythrottler-config-watch"/>A QueryThrottler eseményvezérelt konfigurációs frissítései</a></h4>
+<p>A QueryThrottler konfigurációja mostantól a <code>SrvKeyspace</code> rekordban kerül továbbításra és tárolásra a topológiakiszolgálón belül, és szabványos topológiai eszközökkel kezelhető. Korábban a táblagépek konfigurációja 60 másodpercenként módosul. A táblagépek mostantól eseményvezérelt órákat (<code>WatchSrvKeyspace</code>) használnak, hogy azonnal megkapják a frissítéseket, amikor a lekérdezéskorlátozási konfiguráció megváltozik. A kulcstérben lévő összes táblagépen nagyjából ugyanabban az időben láthatók a konfigurációs változások, és a topológiaszerver-módosítások verziószámmal és auditálhatók.
+Ez a módosítás lecseréli a korábbi fájl alapú konfigurációs betöltőt a topológiában tárolt protobuf által meghatározott konfigurációs struktúrára. Az új konfiguráció mezőket tartalmaz a szabályozás engedélyezésére/letiltására, a szabályozási stratégia kiválasztására és a stratégia-specifikus szabályok konfigurálására.</p>
+<h4><a id="vttablet-conn-pool-waiter-cap"/>Tablet csatlakozási medence pincér sapkája</a></h4>
+<p>A VTTablet mostantól lehetővé teszi a felhasználók számára, hogy korlátozzák a kapcsolati készletből való csatlakozásra várakozó kérések számát.
+a lekérdezés, adatfolyam és tranzakciós kapcsolatkészlet. A határértékeket a következő jelzők állítják be:</p>
+<ul>
+<li><code>--queryserver-config-query-pool-waiter-cap</code></li>
+<li><code>--queryserver-config-stream-pool-waiter-cap</code></li>
+<li><code>--queryserver-config-txpool-waiter-cap</code>
+A fentiek mindegyikének alapértelmezett értéke <code>0</code>, ami azt jelenti, hogy nincs korlátozás, így megőrizve az előző verzió viselkedését.</li>
+</ul>
+<h3><a id="minor-changes-tracing"/>Nyomkövetés</a></h3>
+<h4><a id="tracing-opentelemetry"/>OpenTelemetry nyomkövetési támogatás</a></h4>
+<p>A Vitess mostantól támogatja a <a href="https://opentelemetry.io/">OpenTelemetry</a> nyomkövetési háttérprogramot. Használatához állítsa be a <code>--tracer opentelemetry</code> értéket bármely Vitess binárison. A nyomkövetések az OTLP/gRPC-n keresztül exportálhatók, amely a következő zászlókkal konfigurálható:</p>
+<ul>
+<li><code>--otel-endpoint</code>: OpenTelemetry kollektor végpont. Ha üres, akkor a <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> env var; ha ez is nincs beállítva, az OTel SDK alapértelmezett értéke <code>localhost:4317</code>.</li>
+<li><code>--otel-insecure</code> (alapértelmezett <code>false</code>): használjon nem biztonságos csatlakozást a kollektorhoz.</li>
+<li><code>--tracing-sampling-rate</code> (alapértelmezett <code>0.1</code>): mintavételi gyakoriság a nyomkövetésekhez (megosztva az összes nyomkövetési háttérprogramon).
+Bármely OTLP-kompatibilis háttérrendszer (Jaeger v1.35+, Grafana Tempo, Datadog Agent stb.) képes fogadni ezeket a nyomkövetéseket.</li>
+</ul>
+<h4><a id="tracing-opentracing-deprecation"/>Az OpenTracing-alapú nyomkövetési háttérrendszerek megszűnése</a></h4>
+<p>A következő nyomkövetési háttérprogramok a v24-től elavultak, és a 25-ös verzióban el lesznek távolítva:</p>
+<ul>
+<li><code>opentracing-jaeger</code> — A <a href="https://github.com/uber/jaeger-client-go">Jaeger client-go</a> könyvtárat használja, amely archiválva lett. A Jaeger projekt [a OpenTelemetry-re való átállást javasolja] (https://www.jaegertracing.io/docs/next-release/getting-started/#migrating-from-jaeger-clients-to-opentelemetry-sdk). A felhasználóknak át kell térniük a <code>--tracer opentelemetry</code>-re egy OTLP-kompatibilis Jaeger-végponttal (v1.35+).</li>
+<li><code>opentracing-datadog</code> — A <code>dd-trace-go</code> OpenTracing hidat használja. A felhasználóknak át kell térniük a <code>--tracer opentelemetry</code>-re a Datadog Agent OTLP feldolgozási végpontjával.
+A <code>--tracer opentracing-jaeger</code> és <code>--tracer opentracing-datadog</code> beállítások továbbra is működnek a 24-es verzióban, de indításkor naplózzák az elavulási figyelmeztetést. A következő Jaeger-specifikus jelzők szintén elavultak, és a 25-ös verzióban el lesznek távolítva:</li>
+<li><code>--jaeger-agent-host</code></li>
+<li><code>--tracing-sampling-type</code>
+<strong>Migráció</strong>: Cserélje ki a <code>--tracer opentracing-jaeger</code>-t <code>--tracer opentelemetry</code>-re és a <code>--jaeger-agent-host host:port</code>-t <code>--otel-endpoint host:4317</code>-re. Győződjön meg arról, hogy a Jaeger-telepítés elfogadja az OTLP-t (a Jaeger v1.35+ alapértelmezés szerint a 4317-es porton figyel).</li>
+</ul>
+<h3><a id="minor-changes-vtorc"/>VTORc</a></h3>
+<h4><a id="vtorc-cell-flag"/>Új <code>--cell</code> zászló</a></h4>
+<p>A VTORc mostantól támogatja a <code>--cell</code> jelzőt, amely meghatározza, hogy a VTORc folyamat melyik Vitess cellában fut. A jelző nem kötelező a v24-ben, de a v25+-ban kötelező lesz, hasonlóan a VTGate <code>--cell</code> jelzőjéhez.
+Ha rendelkezésre áll, a VTORc indításkor ellenőrzi, hogy a cella létezik-e a topológiaszolgáltatásban. A jelző nélkül a VTORc figyelmeztetést naplóz a v25+ jelzőkövetelményről.
+Ez lehetővé teszi a jövőbeli cellák közötti problémák érvényesítését, ahol a VTORc képes lesz egy másik cellát megkérni az észlelt problémák érvényesítésére, mielőtt helyreállítási műveleteket hajtana végre. A jelző jelenleg érvényes, de még nem használatos a VTORc helyreállítási logikájában.
+<strong>Megjegyzés</strong>: Ha a VTORc-t többcellás környezetben futtatja, kezdje el a <code>--cell</code> jelző használatát most, hogy felkészüljön a v25 követelményre.</p>
+<h4><a id="vtorc-ordered-recovery-semi-sync"/>Rendezett helyreállítási végrehajtás és félszinkronizált közzététel</a></h4>
+<p>A VTORc mostantól a szilánkonkénti helyreállításokat meghatározott sorrendben hajtja végre, nem pedig táblagépenként elszigetelten. A rendezési függőségekkel rendelkező problémák (például félszinkron konfiguráció) először sorosan, míg a független problémák párhuzamosan kerülnek végrehajtásra. Ez biztosítja, hogy a függő helyreállítások a megfelelő sorrendben történjenek egy szilánkon belül.
+A felhasználók számára elérhető fő fejlesztés a félig szinkronizált közzétételre vonatkozik: a VTORc mostantól biztosítja, hogy a replikákon engedélyezve legyen a félszinkronizálás az elsődleges frissítés előtt. Korábban a félszinkronizálás engedélyezése az elsődlegesen azelőtt, hogy elegendő replika elkészült volna, az írás leállhatott, miközben az elsődleges félszinkron nyugtázásra várt, hogy nincs replika készen a küldésre.
+A részletekért lásd: <a href="https://github.com/vitessio/vitess/pull/19427">#19427</a>.</p>
+<h4><a id="vtorc-deprecated-metric-removed"/>Elavult VTORc-mutató eltávolítva</a></h4>
+<p>A <code>DiscoverInstanceTimings</code> mérőszámot eltávolítottuk a VTORc-ból a 24-es verzióban. Ez a mérőszám a 23-as verzióban elavult.
+<strong>Áttelepítés</strong>: Használja helyette a <code>DiscoveryInstanceTimings</code>-t, amely ugyanazokat az időzítési információkat szolgáltatja a példafelderítési műveletekhez (háttér, példány, egyéb).
+<strong>Hatás</strong>: A <code>DiscoverInstanceTimings</code> használatával figyelő műszerfalakat vagy riasztórendszereket frissíteni kell a <code>DiscoveryInstanceTimings</code> használatához.</p>
+<h4><a id="vtorc-snapshot-topology-deprecation"/>A Pillanatkép-topológia funkció megszüntetése</a></h4>
+<p>A VTORc Snapshot Topology szolgáltatása, amelyet a <code>--snapshot-topology-interval</code> nullától eltérő értékre állításával engedélyez, a v24-től elavult, és a logikát a v25-ben tervezik eltávolítani.
+Az ezzel a funkcióval létrehozott pillanatképek olvasásához szükséges lehetőségek hiánya, valamint a VTORc háttérrendszerének memóriabeli jellege azt jelenti, hogy ez a logika korlátozottan használható. Ezt az elavulást részletesen elmagyarázza és nyomon követi a https://github.com/vitessio/vitess/issues/18691.
+<strong>Migráció</strong>: távolítsa el a VTORc jelzőt <code>--snapshot-topology-interval</code> a v25 előtt.
+<strong>Hatás</strong>: A VTORc többé nem tud pillanatképet készíteni a topológiáról a háttéradatbázisában.</p>
+<h4><a id="vtorc-replication-analysis-api-removed"/>Elavult <code>/api/replication-analysis</code> végpont eltávolítva</a></h4>
+<p>A <code>/api/replication-analysis</code> végpontot eltávolították a VTORc-ból a 24-es verzióban. Használja helyette a <code>/api/detection-analysis</code>-t, amely ugyanazt a funkciót biztosítja.
+<strong>Migráció</strong>: Frissítse a <code>/api/replication-analysis</code>-t hívó szkripteket, megfigyelőrendszereket vagy automatizálást, hogy helyette a <code>/api/detection-analysis</code>-t használja. A helyettesítő végpont ugyanazokat a lekérdezési paramétereket fogadja el (<code>keyspace</code>, <code>shard</code>), és ugyanazt a JSON válaszformátumot adja vissza.
+<strong>Hatás</strong>: A <code>/api/replication-analysis</code> felé küldött HTTP-kérések 404-es nem található hibát adnak vissza.</p>
+<h3><a id="minor-changes-metrics"/>Mutatók</a></h3>
+<h4><a id="metrics-extended-go-runtime"/>Kibővített Go Runtime metrikák a Prometheus-n keresztül</a></h4>
+<p>A Vitess most a Go futásidejű mérőszámainak teljes készletét mutatja be a Prometheus segítségével. Az alapértelmezett Prometheus <code>GoCollector</code> csak három <code>runtime/metrics</code>-t (<code>/gc/gogc:percent</code>, <code>/gc/gomemlimit:bytes</code>, <code>/sched/gomaxprocs:threads</code>) és a régi <code>go_memstats_*</code> készletet tesz közzé. A 24-es verziótól kezdve az összes Vitess-összetevő körülbelül 150 további metrikát tesz elérhetővé a Go <code>runtime/metrics</code> csomagjából.
+<strong>Az új mutatók a következőket tartalmazzák:</strong></p>
+<ul>
+<li>Heap allokációs hisztogramok</li>
+<li>GC ciklus számlálások és szünet hisztogramok</li>
+<li>Memóriaosztály bontások</li>
+<li>Gorutine állapot meghibásodások</li>
+<li>Ütemező késleltetési hisztogramja</li>
+<li>CPU-idő lebontása osztályok szerint (felhasználó, GC, scavenge, tétlen)
+A <code>compiler</code>, <code>GOARCH</code> és <code>GOOS</code> címkékkel egy új <code>go_info_ext</code> mérőműszer is hozzáadásra került, amely a szabványos <code>go_info</code> mérőszámon túlmenően kiterjesztett összeállítási környezeti információkat biztosít.
+<strong>Érintett összetevők</strong>: vtgate, vttablet, vtctld, vtorc, vtbackup, mysqlctld
+<strong>Nem szükséges konfigurálni</strong> — a metrikák automatikusan megjelennek a <code>/metrics</code> végponton a Prometheus háttérprogramot használó összes összetevő esetében.</li>
+</ul>
+<h3><a id="minor-changes-backup-restore"/>Biztonsági mentés és visszaállítás</a></h3>
+<h4><a id="mysql-clone-support"/>MySQL CLONE támogatás a replika kiépítéséhez</a></h4>
+<p>A VTTablet és a VTBackup mostantól támogatja a MySQL natív [CLONE beépülő modulja] (https://dev.mysql.com/doc/refman/en/clone-plugin.html) használatát az új replikák létrehozásához az adatoknak közvetlenül egy donor táblagépről a hálózaton keresztül történő másolásával. A fizikai szintű adatmásolás lényegesen gyorsabb, mint a logikai biztonsági mentés és visszaállítás, különösen nagy adatkészletek esetén. MySQL 8.0.17+ és InnoDB csak táblákat igényel.
+<strong>Új zászlók:</strong>
+| zászló | Leírás |
+|------|--------------|
+| <code>--mysql-clone-enabled</code> | Engedélyezze a MySQL CLONE beépülő modult, és hozza létre a klónozó felhasználót a MySQL inicializálása során. Kötelező minden olyan táblagéphez, amely részt vesz a CLONE műveletekben. |
+| <code>--clone-from-primary</code> | Adatok klónozása a szilánk elsődleges táblagépéről a biztonsági mentésből történő visszaállítás helyett. Kölcsönösen kizárja a <code>--clone-from-tablet</code>-t. |
+| <code>--clone-from-tablet</code> | Adott táblagép adatainak klónozása álnévvel (pl. <code>zone1-123</code>) ahelyett, hogy biztonsági másolatból visszaállítaná. Kölcsönösen kizárja a <code>--clone-from-primary</code>-t. |
+| <code>--restore-with-clone</code> | Használja a MySQL CLONE CLONE-t a visszaállítási fázishoz ahelyett, hogy biztonsági másolatból visszaállítaná. <code>--clone-from-primary</code> vagy <code>--clone-from-tablet</code> szükséges. |
+| <code>--clone-restart-wait-timeout</code> | Időtúllépés a MySQL újraindulására várva, miután a CLONE REMOTE befejeződött. Alapértelmezett: 5 perc. |
+<strong>Felhasználói klónozás:</strong>
+| zászló | Leírás |
+|------|--------------|
+| <code>--db-clone-user</code> | MySQL felhasználónév a CLONE műveletekhez (donor hitelesítés). |
+| <code>--db-clone-password</code> | Jelszó a CLONE felhasználóhoz. |
+| <code>--db-clone-use-ssl</code> | Használjon SSL-t, amikor a donorhoz csatlakozik a CLONE műveletekhez. |
+<strong>Példa a felhasználásra:</strong>
+Klón a szilánk elsődleges részéből:</p>
+<pre><code class="language-bash">vttablet \
+  --mysql-clone-enabled \
+  --restore-with-clone \
+  --clone-from-primary \
+  ...
+</code></pre>
+<p>Klónozás egy adott táblagépről:</p>
+<pre><code class="language-bash">vtbackup \
+  --mysql-clone-enabled \
+  --restore-with-clone \
+  --clone-from-tablet=zone1-0000000100 \
+  ...
+</code></pre>
+<p><strong>Megjegyzés:</strong> Minden CLONE műveletben részt vevő táblagépen (a donorok és a címzettek egyaránt) be kell állítani a <code>--mysql-clone-enabled</code> paramétert a MySQL inicializálása során, hogy biztosítsák a CLONE beépülő modul betöltését és a klónozó felhasználó létezését.</p>
+<h4><a id="restore-hook-backup-engine-env"/>Restore Hook fejlesztések</a></h4>
+<h2><strong>Kibővített horoglefedettség</strong>: A <code>vttablet_restore_done</code> horog most akkor tüzel, amikor a <code>vtctldclient RestoreFromBackup</code>-n keresztül a visszaállításokat elindítják. Korábban ez a hook csak a táblagép indításakor vagy klónozási műveletei során futott.
+<strong>Új környezeti változó</strong>: A horog most beállítja a <code>TM_RESTORE_DATA_BACKUP_ENGINE</code>-t, hogy jelezze, melyik tartalék motort használták. Az érték a biztonsági mentési jegyzék <code>BackupMethod</code> mezőjéből származik.
+A <code>TM_RESTORE_DATA_BACKUP_ENGINE</code> csak akkor van beállítva, ha a visszaállítás tényleges biztonsági másolatból olvassa be – klónalapú visszaállítások esetén, vagy ha nincs biztonsági mentés, nem. A Hook szkriptek használhatják ezt a motorspecifikus műveletek végrehajtására annak alapján, hogy a visszaállítás a <code>builtin</code>, <code>xtrabackup</code> vagy más motort használta-e.</h2>
+<h2>A teljes changelog ehhez a kiadáshoz [itt] (https://github.com/vitessio/vitess/blob/main/changelog/24.0/24.0.0/changelog.md) található.
+A kiadás 460 egyesített lehívási kérelmet tartalmaz.
+Köszönet minden közreműködőnknek: @ChaitanyaD48, @Devanshusharma2005, @MargaretMorehead, @anujagrawal380, @aparajon, @app/dependabot, @app/promptless, @app/vitess-bot, @arthurschreiber, @c-r-dev, @dasl,-bus, @dasl,-dsink,,, @demmer, @derekperkins, @ejortegau, @esignorelli, @farhann-saleem, @frouioui, @ghostframe, @harshit-gangal, @jdoupe, @khkim6040, @lizztheblizz, @maksimov, @mattlord, @maxenglander, @m, cham,1, @m,5 @nickvanw, @pourtorabehsan, @rjlaine, @rvrangel, @sbaker617, @shlomi-noach, @siddharth16396, @stefanb, @stutibiyani, @systay, @tanjinx, @tetsuro-ohyama, @timvaillancourt3horn, @t @varundeepsaini, @speedbot, @yushuqin</h2>
+<blockquote>
+<p><strong>Forrás</strong> [sebesség] (https://github.com/vitessio/vitess) · <code>v24.0.0</code> · 2026-04-30 · [Kiadás előtti kiadás] (https://github.com/vitessio/vitess/releases/tag/v24.0.0)
+<em>Szó szerint tükrözve az indexeléshez. Minden jog fenntartva.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/vitessio/vitess/releases/tag/v24.0.0" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/vitess/23.0.4"> <span class="k">← Következő</span> <span class="t">v23.0.4</span> </a> <a href="/releases/vitess/23.0.3"> <span class="k">Előző →</span> <span class="t">v23.0.3</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/vitessio/vitess/releases/tag/v24.0.0" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/vitessio/vitess" target="_blank" rel="noopener"> <span>vitessio/vitess</span> <span class="d">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class>Összegzés</a><a href="#" class="lv3">Tartalomjegyzék</a><a href="#" class>&lt;a id=&quot;major-changes&quot;/&gt;Főbb módosítások&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;new-support&quot;/&gt;Új támogatás&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;breaking-changes&quot;/&gt;Megtörő változások&lt;/a&gt;</a><a href="#" class>&lt;a id=&quot;minor-changes&quot;/&gt;Kisebb változtatások&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-vreplication&quot;/&gt;VRreplikáció&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-vtgate&quot;/&gt;VTGate&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-query-serving&quot;/&gt;Lekérdezés kiszolgálása&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-vttablet&quot;/&gt;VTT-tábla&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-tracing&quot;/&gt;Nyomkövetés&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-vtorc&quot;/&gt;VTORc&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-metrics&quot;/&gt;Mutatók&lt;/a&gt;</a><a href="#" class="lv3">&lt;a id=&quot;minor-changes-backup-restore&quot;/&gt;Biztonsági mentés és visszaállítás&lt;/a&gt;</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/vitess/24.0.5"> <span class="v">v24.0.5</span> <span class="d">26-10-13</span> </a> </li><li> <a href="/releases/vitess/23.0.8"> <span class="v">v23.0.8</span> <span class="d">26-10-13</span> </a> </li><li> <a href="/releases/vitess/24.0.4"> <span class="v">v24.0.4</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/vitess/23.0.7"> <span class="v">v23.0.7</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/vitess/24.0.3"> <span class="v">v24.0.3</span> <span class="d">26-09-03</span> </a> </li><li> <a href="/releases/vitess/23.0.6"> <span class="v">v23.0.6</span> <span class="d">26-09-03</span> </a> </li><li> <a href="/releases/vitess/24.0.2"> <span class="v">v24.0.2</span> <span class="d">26-06-24</span> </a> </li><li> <a href="/releases/vitess/23.0.5"> <span class="v">v23.0.5</span> <span class="d">26-06-24</span> </a> </li> </ul> <a href="/hu/releases/vitess" class="mono rail-all"> Az összes megtekintése 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

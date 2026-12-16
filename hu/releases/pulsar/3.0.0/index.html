@@ -1,0 +1,639 @@
+<!DOCTYPE html><html lang="hu" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>pulsar v3.0.0 Release review — STAGS NextStack</title><meta name="description" content="Upgrade the RocksDB version to 7.9.2 to keep sync with BookKeeper's RocksDB dependency in #20072 · Introduce consistent hash ring to distribute the load of"><meta name="keywords" content="nyílt forráskódú release note-k, kiadáskövető, changelog aggregátor, megszakító változások, elavuláskövető, Kafka-kiadások, Spring Boot-kiadások, Kubernetes-kiadások"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/hu/releases/pulsar/3.0.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/hu/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="pulsar v3.0.0 Release review — STAGS NextStack"><meta property="og:description" content="Upgrade the RocksDB version to 7.9.2 to keep sync with BookKeeper's RocksDB dependency in #20072 · Introduce consistent hash ring to distribute the load of"><meta property="og:url" content="https://www.stags.cn/hu/releases/pulsar/3.0.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="hu"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"hu","description":"A STAGS egyetlen angol nyelvű hírfolyamban indexeli az infrastrukturális és mesterséges intelligenciaprojektekből származó release note-ket – megszakítva a változásokat, az elavulásokat és az áttelepítéseket.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/hu/releases/pulsar/3.0.0/#article","headline":"pulsar v3.0.0 Release review","datePublished":"2023-05-03","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/pulsar"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.BIfbYf3i.css"></head> <body> <a class="skip" href="#main">Ugrás a tartalomhoz</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/hu/" class="brand" aria-label="STAGS NextStack — Nyílt forráskódú kiadási intelligencia"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/hu/releases">Kiadások</a><a href="/hu/projects">Projektek</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/hu/releases" class="navmenu-item">Kiadások</a><a href="/hu/projects" class="navmenu-item">Projektek</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Kiadások keresése"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Keresés</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Nyelv"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">HU</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Nyelv"> <p class="langmenu-head">Nyelv</p> <a class="langmenu-item" href="/releases/pulsar/3.0.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/pulsar/pulsar_v3.0.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/pulsar/3.0.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/pulsar/3.0.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/pulsar/3.0.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/pulsar/3.0.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/pulsar/3.0.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/pulsar/3.0.0/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/pulsar/3.0.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/pulsar/3.0.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/pulsar/3.0.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/pulsar/3.0.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/pulsar/3.0.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/pulsar/3.0.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/pulsar/3.0.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/pulsar/3.0.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/pulsar/3.0.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/pulsar/3.0.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/pulsar/3.0.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/pulsar/3.0.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/pulsar/3.0.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/pulsar/3.0.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/pulsar/3.0.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/pulsar/3.0.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/pulsar/3.0.0/" hreflang="hu" lang="hu" aria-current="true" data-on="true"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/pulsar/3.0.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/pulsar/3.0.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/pulsar/3.0.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/pulsar/3.0.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/pulsar/3.0.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/pulsar/3.0.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/pulsar/3.0.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/pulsar/3.0.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/pulsar/3.0.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/pulsar/3.0.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/hu/">Otthon</a> <span class="sep">/</span> <a href="/hu/releases">Kiadások</a> <span class="sep">/</span> <a href="/hu/releases/pulsar">pulsar</a> </nav> <h1 class="detail-title"> <span class="p">pulsar</span> v3.0.0 </h1> <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin"> A tartalom a kiadási jegyzetekből származik, szerkesztés nélkül. </span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/apache/pulsar" target="_blank" rel="noopener">apache/pulsar ↗</a>  <span class="sep" aria-hidden="true"></span> <span>4793 szavak · 22 min olvasni</span>  <span class="by-mode mode-mirror">Release record</span> </div> <div class="detail-meta"> <span class="chip chip--major">őrnagy</span> <span><span class="k">Közzétett</span>May 3, 2023</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/hu/releases/pulsar/3.0.0/">Link másolása</button> </div> </header> <div class="article-body"> <p class="mt-notice" role="note">Ez az oldal gépi fordítású. Az angol eredeti szöveg az irányadó.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Változtassa meg az architektúrát</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：pulsar v3.0.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">pulsar v3.0.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Operator- an</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Container</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No multi-arch </text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Multi-architec</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19432</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--amber)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Prometheu</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Prometheus met</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Prometheus met</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#17419</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--amber)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Java cons</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Setting a DLQ </text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">No default 30s</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19486</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TLS confi</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">TLS trust cert</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Correct TLS tr</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18097, #18712</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pulsar-pe</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Log4j2 co</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Broker coord</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Broker lo</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Existing broke</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">PIP-192 load b</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16691</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Cluster m</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No native clus</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Cluster migrat</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16551</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Bundle sp</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No flow- or QP</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Bundle splitti</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16782</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Shadow to</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No shadow-topi</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Shadow topic c</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#16153</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Pulsar Fu</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tiered st</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core authent</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Authentic</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Synchronous, c</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Asynchronous a</text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#12105</text>
+<rect x="337.7" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OpenID Co</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No OpenID Conn</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">OpenID Connect</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19771</text>
+<rect x="493.3" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Multi-top</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No consistent </text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Consistent has</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19502</text>
+<rect x="649.0" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Shadow re</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No shadow repl</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Shadow Replica</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#17371</text>
+<rect x="804.7" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Key_Share</text>
+<text x="818.7" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Pulsar Fu</text>
+<text x="974.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">State metada</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RocksDB d</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">RocksDB versio</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">RocksDB 7.9.2 </text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#20072</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Service u</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ServiceUnitSta</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">VersionId adde</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19546, #19620</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Lookup me</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Lookup data pa</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Lookup data pa</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#19999</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Shadow ma</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No ShadowManag</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">ShadowManagedL</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#18265</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">BookKeepe</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Managed-l</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Major upgrade with a new broker load balancer, cluster migration, async/OIDC auth, shadow topics, and RocksDB 7.9.2; validate metadata compatibility and consumer defaults before rolling out.</text>
+</svg></div> <figcaption>A STAGS Research készítette</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>pulsar v3.0.0</h1>
+<h3>Fontos megjegyzés</h3>
+<ul>
+<li>Frissítse a RocksDB verziót 7.9.2-re, hogy szinkronban tartsa a BookKeeper RocksDB-függőségét a <a href="https://github.com/apache/pulsar/pull/20072">#20072</a> alkalmazásban.</li>
+<li>A konzisztens hash gyűrű bevezetése a több témakörre vonatkozó előfizetési terhelés elosztására a következőben: <a href="https://github.com/apache/pulsar/pull/19502">#19502</a></li>
+<li>Távolítsa el az alapértelmezett 30 másodperces ackTimeout-ot, amikor DLQ-házirendet állít be a Java fogyasztóra a következő helyen: <a href="https://github.com/apache/pulsar/pull/19486">#19486</a></li>
+<li>Az eredeti Principal beállításához a <a href="https://github.com/apache/pulsar/pull/19455">#19455</a> dokumentumban az authRole proxyRole-ra van szüksége.</li>
+<li>A Elasticsearch mosogató tétlen cnx időtúllépésének frissítése 30 másodpercre <a href="https://github.com/apache/pulsar/pull/19377">#19377</a></li>
+<li>Helyezze át az ellenőrzött kivételt a builderbe, amikor newTransaction. itt: <a href="https://github.com/apache/pulsar/pull/19356">#19356</a></li>
+<li>TokenAuthenticationState: hitelesítsd a tokent csak egyszer a következőben: <a href="https://github.com/apache/pulsar/pull/19314">#19314</a></li>
+<li>OneStageAuth állapot: az authn áthelyezése a konstruktorból itt: <a href="https://github.com/apache/pulsar/pull/19295">#19295</a></li>
+<li>Frissítse az AuthenticationProvider programot a HTTP-hitelesítés egyszerűsítése érdekében <a href="https://github.com/apache/pulsar/pull/19197">#19197</a></li>
+<li>Távolítsa el az Elavult AuthorizationProvider metódusokat a 2.7 és a 2.9 helyeken a következőben: <a href="https://github.com/apache/pulsar/pull/19182">#19182</a></li>
+<li>Az AuthorizationService, AuthorizationProvider metódusok blokkolásának megszüntetése a következő helyen: <a href="https://github.com/apache/pulsar/pull/19180">#19180</a></li>
+<li>Nem létező állandó partíciók létrehozásának elutasítása. itt: <a href="https://github.com/apache/pulsar/pull/19086">#19086</a></li>
+<li>Hagyja el a CommandAck másolatának elkészítését, ha nincsenek közvetítő elfogók a <a href="https://github.com/apache/pulsar/pull/18997">#18997</a></li>
+<li>Használja a megfelelő fájl elérési utat a tls trust tanúsítványokhoz itt: <a href="https://github.com/apache/pulsar/pull/18712">#18712</a></li>
+<li>A Quorum és a Netty kiszolgálók tanúsítványfrissítésének engedélyezése a következő helyen: <a href="https://github.com/apache/pulsar/pull/18097">#18097</a></li>
+<li>Távolítsa el az időbélyegzőt a Prometheus mutatóiból a következőben: <a href="https://github.com/apache/pulsar/pull/17419">#17419</a></li>
+<li>5895 visszaállítása: a redeliveryCount javítása itt: <a href="https://github.com/apache/pulsar/pull/17060">#17060</a></li>
+<li>A gyártói/fogyasztói engedélyek kijavítása nem érhető el a v1/sémában itt: <a href="https://github.com/apache/pulsar/pull/16018">#16018</a></li>
+<li>Az alapértelmezett automatikus helyreállítási reppDnsResolverClass a ZkBookieRackAffinityMappinghez a <a href="https://github.com/apache/pulsar/pull/15640">#15640</a> fájlban</li>
+<li>Többíves Docker képek létrehozása és leküldése a <a href="https://github.com/apache/pulsar/pull/19432">#19432</a> fájlban</li>
+</ul>
+<h3>PIP-ek</h3>
+<ul>
+<li>Tranzakciópufferelt író PIP-160 metrikastatisztikái <a href="https://github.com/apache/pulsar/issues/15370">#15370</a></li>
+<li>PIP-167 Tegye konfigurálhatóvá, hogy előfizetési engedélyt kérjen <a href="https://github.com/apache/pulsar/pull/15576">#15576</a></li>
+<li>PIP-169 Támogatja az osztott csomagot áramlás vagy qps szerint <a href="https://github.com/apache/pulsar/pull/16782">#16782</a></li>
+<li>PIP-188: Fürttelepítési vagy kék-zöld fürttelepítési támogatás a Pulsarban <a href="https://github.com/apache/pulsar/pull/16551">#16551</a></li>
+<li>PIP-192: Új Pulsar Broker Load Balancer <a href="https://github.com/apache/pulsar/pull/16691">#16691</a></li>
+<li>PIP-214: Adjon hozzá közvetítői szintű mutatókat, és tegye közzé a prometheus <a href="https://github.com/apache/pulsar/pull/18056">#18056</a> számára</li>
+<li>PIP-218: Consumer batchReceive() egyetlen partíció minden fogadáson <a href="https://github.com/apache/pulsar/pull/18182">#18182</a></li>
+<li>PIP-229: Adjon hozzá egy közös interfészt a MessageIdData #18950(https://github.com/apache/pulsar/pull/18950) mezőinek lekéréséhez.</li>
+<li>PIP-250: Adja hozzá a proxyverziót a CommandConnect #19623-hoz (https://github.com/apache/pulsar/pull/19623)</li>
+<li>PIP-257: Nyílt azonosítójú csatlakozási támogatás hozzáadása a szerverkomponensekhez <a href="https://github.com/apache/pulsar/pull/19771">#19771</a></li>
+</ul>
+<h3>Bróker</h3>
+<ul>
+<li>[Broker] hiányos PIP-97: Aszinkron hitelesítés-szolgáltató <a href="https://github.com/apache/pulsar/pull/12105">#12105</a>
+<ul>
+<li>@michaeljmarshall implementálta a ServerCnx-hez <a href="https://github.com/apache/pulsar/pull/19409">#19409</a></li>
+<li>ProxyConnection megvalósítása @michaeljmarshall által itt: <a href="https://github.com/apache/pulsar/pull/19292">#19292</a></li>
+</ul>
+</li>
+<li>[Broker] hiányos PIP-180: Shadow Topic, egy alternatív módja a csak olvasható tématulajdonlás támogatásának. <a href="https://github.com/apache/pulsar/pull/16153">#16153</a>
+<ul>
+<li>@Jason918 ShadowManagedLedgerImpl hozzáadása a <a href="https://github.com/apache/pulsar/pull/18265">#18265</a></li>
+<li>Árnyék téma létrehozásának támogatása. írta: @Jason918 itt: <a href="https://github.com/apache/pulsar/pull/17711">#17711</a></li>
+<li>@Jason918 Árnyékreplikátor hozzáadása itt: <a href="https://github.com/apache/pulsar/pull/17371">#17371</a></li>
+</ul>
+</li>
+<li>[Broker] PIP-192: Új Pulsar Broker terheléselosztó <a href="https://github.com/apache/pulsar/pull/16691">#16691</a>
+<ul>
+<li>Javítsa ki a getLastMessageId azonosítót a tömörített hasznos adathoz (és adja hozzá a tömörítést és a maxBatchSize-t a terheléselosztási rendszer témaköréhez) @heesung-sn, <a href="https://github.com/apache/pulsar/pull/20087">#20087</a></li>
+</ul>
+</li>
+<li>A TransferSheder tökéletesítése a túlterhelési kiugró értékekhez nagy fürtök esetén a @heesung-sn által <a href="https://github.com/apache/pulsar/pull/20059">#20059</a>
+<ul>
+<li>Frissítse a keresési adatútvonalat, hogy támogassa a @Demogorgon314 általi telepítést és visszaállítást <a href="https://github.com/apache/pulsar/pull/19999">#19999</a></li>
+<li>Az átviteli célközvetítő szűrése @Demogorgon314 szerint itt: <a href="https://github.com/apache/pulsar/pull/19958">#19958</a></li>
+<li>A @heesung-sn frissítette a mérőszámokat és a tisztítási közvetítőválasztót, <a href="https://github.com/apache/pulsar/pull/19945">#19945</a></li>
+<li>A @Demogorgon314 API névtércsomag-adminisztrátor törlésének támogatása itt: <a href="https://github.com/apache/pulsar/pull/19851">#19851</a></li>
+<li>A @heesung-sn által továbbfejlesztett automatikus kitöltés logika <a href="https://github.com/apache/pulsar/pull/19813">#19813</a></li>
+<li>Támogassa a bróker elkülönítési irányelveit @Demogorgon314 által itt: <a href="https://github.com/apache/pulsar/pull/19592">#19592</a></li>
+<li>Nagy témaszámszűrő hozzáadása @Demogorgon314 által itt: <a href="https://github.com/apache/pulsar/pull/19613">#19613</a></li>
+<li>@heesung-sn hozzáadta a VersionId-t a ServiceUnitStateData-hoz <a href="https://github.com/apache/pulsar/pull/19620">#19620</a></li>
+<li>@heesung-sn hozzáadta a törölt és az Init állapotokat a ServiceUnitState-hoz <a href="https://github.com/apache/pulsar/pull/19546">#19546</a></li>
+<li>A @heesung-sn által hozzáadott bróker és a top-csomagok betöltése riporterek <a href="https://github.com/apache/pulsar/pull/19471">#19471</a></li>
+<li>A @heesung-sn hozzáadta a TransferShedder-t <a href="https://github.com/apache/pulsar/pull/18865">#18865</a></li>
+<li>@heesung-sn hozzáadta a ServiceUnitStateCompactionStrategy-t <a href="https://github.com/apache/pulsar/pull/19045">#19045</a></li>
+<li>TopicCompactionStrategy hozzáadva a StrategicTwoPhaseCompactor és a TableView számára. írta: @heesung-sn itt: <a href="https://github.com/apache/pulsar/pull/18195">#18195</a></li>
+<li>Betöltési adattár megvalósítása @Demogorgon314 által itt: <a href="https://github.com/apache/pulsar/pull/18777">#18777</a></li>
+<li>Az új terheléskezelő bróker-nyilvántartásának megvalósítása @Demogorgon314 által itt: <a href="https://github.com/apache/pulsar/pull/18810">#18810</a></li>
+<li>@heesung-sn hozzáadta a ServiceUnitStateChannelImpl-t a következőhöz: <a href="https://github.com/apache/pulsar/pull/18489">#18489</a></li>
+</ul>
+</li>
+<li>[Bróker] Pip-257: AuthenticationProviderOpenID hozzáadása @michaeljmarshalltól itt: <a href="https://github.com/apache/pulsar/pull/19849">#19849</a></li>
+<li>[Bróker] Tegye biztonságossá a <code>LeastResourceUsageWithWeight</code> szálat a @lifepuzzlefun segítségével <a href="https://github.com/apache/pulsar/pull/20159">#20159</a></li>
+<li>[Broker] A késleltetett csoportegyesítés letiltásának támogatása. írta: @mattisonchao itt: <a href="https://github.com/apache/pulsar/pull/20155">#20155</a></li>
+<li>[Bróker] Letöltési hitelesítési paraméterek megadása, ha @michaeljmarshall megadta a k8s futtatókörnyezetéhez <a href="https://github.com/apache/pulsar/pull/20144">#20144</a></li>
+<li>[Broker] AuthenticationProviderOpenID k8s hibanaplók @michaeljmarshall által itt: <a href="https://github.com/apache/pulsar/pull/20135">#20135</a></li>
+<li>[Broker] Az authenticateAsync for AuthenticationProviderList megvalósítása @michaeljmarshall által itt: <a href="https://github.com/apache/pulsar/pull/20132">#20132</a></li>
+<li>[Broker] A bróker újraindítási logikájának javítása a @wolfstudy segítségével <a href="https://github.com/apache/pulsar/pull/20113">#20113</a></li>
+<li>[Broker] Gondoskodjon arról, hogy a korábbi késleltetett indexet eltávolítsa a snapshotSegmentLastIndexTable-ból, és tegye aszinkron terhelést a @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/20086">#20086</a></li>
+<li>[Bróker] Javítás, hogy elkerülje az egyértelmű késleltetett üzenetet, amelyet @coderzc nem tud befejezni itt: <a href="https://github.com/apache/pulsar/pull/20075">#20075</a></li>
+<li>[Bróker] A hitelesítési adatok frissítése, ha @michaeljmarshall ProxyLookupRequests a következő helyen: <a href="https://github.com/apache/pulsar/pull/20067">#20067</a></li>
+<li>[Broker] A pelyhes tesztCreateTopicWithZombieReplicatorCursor javítása a @BewareMyPower által itt: <a href="https://github.com/apache/pulsar/pull/20037">#20037</a></li>
+<li>[Bróker] Megakadályozza a tartománykonfliktusokat a Key Shared ragadós fogyasztókkal, amikor a TCP/IP-kapcsolatok árvává válnak @lhotari által itt: <a href="https://github.com/apache/pulsar/pull/20026">#20026</a></li>
+<li>[Bróker] Vezető brókernapló javítása, @nicoloboschi, <a href="https://github.com/apache/pulsar/pull/19987">#19987</a></li>
+<li>[Bróker] A LedgerOffloaderFactory gyártmány be tudja tölteni a régi nart. írta: @horizonzy, <a href="https://github.com/apache/pulsar/pull/19913">#19913</a></li>
+<li>[Broker] Hagyja figyelmen kívül és távolítsa el a replikátor kurzort, ha a távoli fürt hiányzik a @BewareMyPower <a href="https://github.com/apache/pulsar/pull/19972">#19972</a> által</li>
+<li>[Broker] Javítsa ki a DeadLetterProducer létrehozásának visszahívását blokkoló client io szálat. írta: @lifepuzzlefun itt: <a href="https://github.com/apache/pulsar/pull/19930">#19930</a></li>
+<li>[Bróker] Több gyűjtőhely egyesítése egyszerre @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/19927">#19927</a></li>
+<li>[Broker] Javítsa ki a zookeeper-nek jelentett csomagstatisztikai adatok elvesztését, amikor az updateStats metódust @lordcheng10 végrehajtja a <a href="https://github.com/apache/pulsar/pull/19887">#19887</a> fájlban.</li>
+<li>[Broker] Késleltetett üzenet törlése leiratkozáskor és a művelet egyértelművé tétele aszinkronként @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/19901">#19901</a></li>
+<li>A [Broker] Fix nem tudja elküldeni az ErrorCommand parancsot, ha az üzenet nulla a @coderzc által a következőben: <a href="https://github.com/apache/pulsar/pull/19899">#19899</a></li>
+<li>[Broker] PIP-240: új nyilvános módszer unloadSubscription in PersistentTopic by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/19737">#19737</a></li>
+<li>[Broker] PIP-250: ProxyVersion hozzáadása a CommandConnect-hez @michaeljmarshall által itt: <a href="https://github.com/apache/pulsar/pull/19618">#19618</a></li>
+<li>[Broker] Tegye aszinkron gyűjtőkör-egyesítési műveletet @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/19873">#19873</a></li>
+<li>[Broker] A hibanaplózás letiltása, ha az üzenet lejárata sikertelen @massakam által itt: <a href="https://github.com/apache/pulsar/pull/19778">#19778</a></li>
+<li>[Broker] Engedélyezze a proxynak, hogy ugyanazt a szerepet adja át az authRole-nak és az eredeti szerepkörnek, amelyet @michaeljmarshall írt: <a href="https://github.com/apache/pulsar/pull/19557">#19557</a></li>
+<li>[Bróker] Tegye biztonságossá a hitelesítési frissítést, @michaeljmarshall itt: <a href="https://github.com/apache/pulsar/pull/19506">#19506</a></li>
+<li>[Broker] A RetentionPolicies konstruktor javítása @nodece által itt: <a href="https://github.com/apache/pulsar/pull/19777">#19777</a></li>
+<li>[Broker] Mutatók hozzáadása a csoportos késleltetett üzenetkövetőhöz @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/19716">#19716</a></li>
+<li>[Bróker] Témanév és kurzornév hozzáadása @coderzc által készített vödör-pillanatkép főkönyvi metaadataihoz <a href="https://github.com/apache/pulsar/pull/19802">#19802</a></li>
+<li>[Broker] Ne tisztítsa meg a BucketDelayedDeliveryTracker-t, amikor az összes fogyasztó megszakítja a kapcsolatot @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/19801">#19801</a></li>
+<li>[Broker] Az üres URL-lel rendelkező fürt létrehozásának javítása @nodece által itt: <a href="https://github.com/apache/pulsar/pull/19762">#19762</a></li>
+<li>[Broker] Javítsa ki a lehetséges kivételeket, amelyek miatt a házirend-szolgáltatás indítóprogramja meghiúsul. @Technoboy- in <a href="https://github.com/apache/pulsar/pull/19746">#19746</a></li>
+<li>[Broker] Eredeti principal korábbi ellenőrzése a ServerCnx-ben, @michaeljmarshall, <a href="https://github.com/apache/pulsar/pull/19270">#19270</a></li>
+<li>[Broker] Javítsa ki azt a hibát, amely miatt előfordulhat, hogy az msgRateExpired nem frissül örökké @massakam által itt: <a href="https://github.com/apache/pulsar/pull/19759">#19759</a></li>
+<li>[Broker] A javítási indexgenerátor nem lép vissza a sikertelen bejegyzések hozzáadása után. írta: @gaozhangmin itt: <a href="https://github.com/apache/pulsar/pull/19727">#19727</a></li>
+<li>[Broker] Pillanatkép szegmens levágása a maxIndexesPerBucketSnapshotSegment szerint, @coderzc <a href="https://github.com/apache/pulsar/pull/19706">#19706</a></li>
+<li>[Bróker] <code>allowAutoTopicCreationType</code> típusának módosítása TopicType-ra, @yuruguo által itt: <a href="https://github.com/apache/pulsar/pull/18814">#18814</a></li>
+<li>[Broker] Tárolja az eredeti hitelesítési adatokat @nodece által itt: <a href="https://github.com/apache/pulsar/pull/19519">#19519</a></li>
+<li>A [Broker] GetLastMessageId az utolsó üzenet rossz kötegelt indexét adja vissza, ha engedélyezve van az olvasás és a @poorbarcode által tömörített <a href="https://github.com/apache/pulsar/pull/18877">#18877</a></li>
+<li>[Broker] PIP-188 támogatja a kék-zöld fürt migrációt [part-1] @rdhabalia által itt: <a href="https://github.com/apache/pulsar/pull/17962">#17962</a></li>
+<li>[Broker] Karakterezett kivétel beágyazása a helyőrzőbe @massakam naplóüzenetében itt: <a href="https://github.com/apache/pulsar/pull/19633">#19633</a></li>
+<li>[Broker] A BucketDelayedDeliveryTracker egyesítési problémáinak javítása @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/19615">#19615</a></li>
+<li>[Broker] A Make BucketDelayedDeliveryTracker újrapróbálhatja a pillanatfelvételi műveletet, és javíthatja a naplókat a @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/19577">#19577</a></li>
+<li>[Broker] A tranzakciós puffer helyreállítása a readNext által blokkolt @poorbarcode által itt: <a href="https://github.com/apache/pulsar/pull/18833">#18833</a></li>
+<li>[Bróker] A georeplikációs adminisztrátor javítása @nodece által itt: <a href="https://github.com/apache/pulsar/pull/19548">#19548</a></li>
+<li>[Broker] A függőben lévő üzenetek számlálója a replikátorban helytelen, ha a jövőbeli séma @poorbarcode nem fejeződött be a következőben: <a href="https://github.com/apache/pulsar/pull/19242">#19242</a></li>
+<li>[Bróker] <code>pulsar_delayed_message_index_size_bytes</code> exportálása előfizetési szinten @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/19595">#19595</a></li>
+<li>[Bróker] Tárolja nem üres clientVerziókat, amelyekben van szóközök, @michaeljmarshall: <a href="https://github.com/apache/pulsar/pull/19616">#19616</a></li>
+<li>[Broker] Az authRole proxyRole megkövetelése @michaeljmarshall által eredeti Principal beállításához <a href="https://github.com/apache/pulsar/pull/19455">#19455</a></li>
+<li>[Broker] Veremnyomkövetés, amikor kivételt kap a ServerCnx-ben @wangjialing218 által itt: <a href="https://github.com/apache/pulsar/pull/19593">#19593</a></li>
+<li>[Broker] A PulsarWebResource szolgáltatásnév-feloldó gyorsítótárának lejárttá tétele a @poorbarcode általi elérést követően <a href="https://github.com/apache/pulsar/pull/19532">#19532</a></li>
+<li>[Broker] OneStageAuth állapot: az authn eltávolítása a konstruktorból @michaeljmarshall által <a href="https://github.com/apache/pulsar/pull/19295">#19295</a></li>
+<li>[Bróker] BYTES séma feltöltésének tiltása @labuladong API adminisztrátorral itt: <a href="https://github.com/apache/pulsar/pull/18995">#18995</a></li>
+<li>[Bróker] Teszt hozzáadása az auth ellenőrzéséhez @michaeljmarshall nem változtathatja meg a szerepkört itt: <a href="https://github.com/apache/pulsar/pull/19430">#19430</a></li>
+<li>[Bróker] A téma betöltése meghiúsult a @poorbarcode miatt elveszett főkönyv miatt itt: <a href="https://github.com/apache/pulsar/pull/19444">#19444</a></li>
+<li>[Broker] Az aszinkron hívási lánc befejezése, ha nem teljesül a resetCursor feltétele @lhotari által itt: <a href="https://github.com/apache/pulsar/pull/19541">#19541</a></li>
+<li>[Broker] A ServerCnx#originalAuthData illékonyvá tétele, @michaeljmarshall, <a href="https://github.com/apache/pulsar/pull/19507">#19507</a></li>
+<li>[Broker] Cleanup finalPosition null-check in asyncFindPosition, @AnonHxy, <a href="https://github.com/apache/pulsar/pull/19497">#19497</a></li>
+<li>[Broker] ServerCnx: lépjen a Sikertelen állapotba, ha a hitelesítés sikertelen @michaeljmarshall által itt: <a href="https://github.com/apache/pulsar/pull/19312">#19312</a></li>
+<li>[Broker] Refaktor frissítési téma partíciók végpontja. írta: @mattisonchao itt: <a href="https://github.com/apache/pulsar/pull/19166">#19166</a></li>
+<li>[Broker] A @315157973-as vágáskor soha nem szabadult fel a mutex javítása a [#17911]-ben (https://github.com/apache/pulsar/pull/17911)</li>
+<li>[Broker] PIP-214 Adjon hozzá közvetítői szintű mutatókat, és tegye közzé a prometheus-t @yyj8 által itt: <a href="https://github.com/apache/pulsar/pull/19047">#19047</a></li>
+<li>[Bróker] A rendszer témakörének törlésére vonatkozó irányelv javítása @liangyepianzhou által itt: <a href="https://github.com/apache/pulsar/pull/18823">#18823</a></li>
+<li>[Broker] A zookeeper csak olvasható konfiguráció támogatása. írta: @horizonzy itt: <a href="https://github.com/apache/pulsar/pull/19156">#19156</a></li>
+<li>[Broker] Módosítsa a checkForPingResponse várakozást a volatile-val (#12615)&quot; @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19439">#19439</a></li>
+<li>[Broker] Üzenetekre kell számítani, miután a szerver elindította a CloseProducert @michaeljmarshall által <a href="https://github.com/apache/pulsar/pull/19446">#19446</a></li>
+<li>[Broker] Tranzakciós puffer bezárása, miután a MessageDeduplication#checkStatus @tjiuming meghiúsult: <a href="https://github.com/apache/pulsar/pull/19157">#19157</a></li>
+<li>[Bróker] A téma örökre elkerített állapotban lehet, ha @nicoloboschi nem törli <a href="https://github.com/apache/pulsar/pull/19129">#19129</a></li>
+<li>[Broker] A BucketDelayedDeliveryTrackerFactory megvalósítása és a BucketDelayedDeliveryTracker betöltése - @coderzc part6-ja itt: <a href="https://github.com/apache/pulsar/pull/17756">#17756</a></li>
+<li>[Bróker] Javítsa ki a helytelen teljes méretet, ha ML elfogót használ a @poorbarcode segítségével <a href="https://github.com/apache/pulsar/pull/19404">#19404</a></li>
+<li>[Bróker] Valutahibák javítása a BucketDelayedDeliveryTracker#recoverBucketSnapshot-ban @lhotari, <a href="https://github.com/apache/pulsar/pull/19394">#19394</a></li>
+<li>[Broker] Aktívként hozzáadva a ManagedCursorImpl-hez @heesung-sn, <a href="https://github.com/apache/pulsar/pull/19341">#19341</a></li>
+<li>[Broker] Cserélje le a szinkronizálási metódust az internalSetBacklogQuota aszinkron hívási láncában @lhotarira a <a href="https://github.com/apache/pulsar/pull/19398">#19398</a> helyen</li>
+<li>[Broker] Cserélje le a szinkronizálási hívást az AdminResource#internalCreatePartitionedTopic aszinkron hívásláncában @lhotarira itt: <a href="https://github.com/apache/pulsar/pull/19399">#19399</a></li>
+<li>[Broker] Csökkentse a metaadattároló / ZK eseményszál és Netty szálak hívásait a PersistentTopic alkalmazásban, @lhotari, <a href="https://github.com/apache/pulsar/pull/19388">#19388</a></li>
+<li>[Broker] A Netty puffer felszabadítása a ServerCnx#handleLastMessageIdFromCompactedLedger blokkban, @lhotari, <a href="https://github.com/apache/pulsar/pull/19395">#19395</a></li>
+<li>[Broker] Cserélje le a szinkronizálási metódust a NamespacesBase-ben#internalDeleteNamespaceBundleAsync @lhotari-ra itt: <a href="https://github.com/apache/pulsar/pull/19391">#19391</a></li>
+<li>[Broker] Egyidejűségi hiba javítása a PersistentTopicsBase#internalGetReplicatedSubscriptionStatus alkalmazásban, @lhotari, <a href="https://github.com/apache/pulsar/pull/19389">#19389</a></li>
+<li>[Broker] Szinkron metódushívás eltávolítása az aszinkron hívásláncból a PersistentTopicsBase alkalmazásban @lhotari által itt: <a href="https://github.com/apache/pulsar/pull/19387">#19387</a></li>
+<li>[Broker] Az elfogókezelő kivétel frissítése @tuteng által itt: <a href="https://github.com/apache/pulsar/pull/18940">#18940</a></li>
+<li>[Broker] LowBoundarySheddingEnabled conf hozzáadása @crossoverJie által itt: <a href="https://github.com/apache/pulsar/pull/19351">#19351</a></li>
+<li>[Bróker] Javítsa ki a befejezetlen jövőt, amikor lekéri a @liangyepianzhou által törölt témakörre vonatkozó irányelveket itt: <a href="https://github.com/apache/pulsar/pull/18824">#18824</a></li>
+<li>[Broker] Egyszerűsítse ki a bejegyzést.Metaadat-kódot a filterEntriesForConsumer-ben @lifepuzzlefun, <a href="https://github.com/apache/pulsar/pull/18729">#18729</a></li>
+<li>[Broker] Catch kivétel a brokerInterceptor számára, @aloyszhang, <a href="https://github.com/apache/pulsar/pull/19147">#19147</a></li>
+<li>[Broker] Javítsa ki a RetentionPolicies típusok eltérését. írta: @Technoboy- itt: <a href="https://github.com/apache/pulsar/pull/18114">#18114</a></li>
+<li>[Bróker] A Consumer#equals hatékonyabbá tétele @Shawyeok által itt: <a href="https://github.com/apache/pulsar/pull/18662">#18662</a></li>
+<li>[Broker] TokenAuthenticationState: csak egyszer hitelesítse a tokent @michaeljmarshall által itt: <a href="https://github.com/apache/pulsar/pull/19314">#19314</a></li>
+<li>[Bróker] Javítsa ki a névtér törlését, ha @nicoloboschi még nem hozta létre a __change_events témát itt: <a href="https://github.com/apache/pulsar/pull/18804">#18804</a></li>
+<li>A [Broker] Fix nem tudja erőszakkal törölni a névteret @liangyepianzhou által itt: <a href="https://github.com/apache/pulsar/pull/18307">#18307</a></li>
+<li>[Bróker] Cserélje ki a PulsarService Mockito kémmegoldást a getterek felülbírálásához @lhotari tesztjeiben <a href="https://github.com/apache/pulsar/pull/19323">#19323</a></li>
+<li>[Bróker] Javítsa ki azt a hibát, amely miatt a vezető bróker információi 10 perc elteltével nem állnak rendelkezésre @lhotari által itt: <a href="https://github.com/apache/pulsar/pull/17401">#17401</a></li>
+<li>[Broker] Adja hozzá az UncaughtExceptionHandlert minden szálkészlethez @315157973 által itt: <a href="https://github.com/apache/pulsar/pull/18211">#18211</a></li>
+<li>[Broker] Cserélje ki a hitelesítést a @michaeljmarshall által hitelesített Async-re, <a href="https://github.com/apache/pulsar/pull/19313">#19313</a></li>
+<li>[Broker] A témakörök statisztikái msgBacklogot mutatnak, de valójában nincs lemaradás @poorbarcode által itt: <a href="https://github.com/apache/pulsar/pull/19275">#19275</a></li>
+<li>[Broker] Csak akkor hozzon létre kiterjesztett partíciókat, ha @AnonHxy frissíti a partíció számát a <a href="https://github.com/apache/pulsar/pull/17349">#17349</a> fájlban</li>
+<li>[Broker] Hagyja, hogy a TokenAuthState frissítse a hitelesítési adatforrást @michaeljmarshall által itt: <a href="https://github.com/apache/pulsar/pull/19282">#19282</a></li>
+<li>[Bróker] A témában törölt szegmensek lelkes törlése @dlg99 által itt: <a href="https://github.com/apache/pulsar/pull/17915">#17915</a></li>
+<li>[Bróker] Dokumentáció az AuthenticationState szerződéshez @michaeljmarshall által, <a href="https://github.com/apache/pulsar/pull/19283">#19283</a></li>
+<li>[Broker] Engedélyezze az io_uring használatát az epoll helyett @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/18385">#18385</a></li>
+<li>[Broker] A TopicName használata karakterlánc helyett a <code>getTopic</code> paramétereként. írta: @Technoboy- itt: <a href="https://github.com/apache/pulsar/pull/17416">#17416</a></li>
+<li>[Bróker] Hagyja ki az előfizetés replikációs pillanatképének létrehozását, ha nem tettek közzé üzenetet, miután a témát @lhotari aktiválta egy közvetítőn a következő helyen: <a href="https://github.com/apache/pulsar/pull/16618">#16618</a></li>
+<li>[Broker] Kerülje a csomaglerakási célközvetítőt inaktív közvetítőként. írta: @Nicklee007 itt: <a href="https://github.com/apache/pulsar/pull/19244">#19244</a></li>
+<li>[Broker] Frissítse az AuthenticationProvider-t a HTTP-hitelesítés egyszerűsítése érdekében @michaeljmarshall által itt: <a href="https://github.com/apache/pulsar/pull/19197">#19197</a></li>
+<li>[Broker] A GetReplicatedSubscriptionStatus helyi REST-hívás csökkentése @AnonHxy által itt: <a href="https://github.com/apache/pulsar/pull/16946">#16946</a></li>
+<li>[Broker] A tls-konfiguráció javítása a client replikációnál és a cli fürtnél a @nodece által a <a href="https://github.com/apache/pulsar/pull/17295">#17295</a> segítségével</li>
+<li>[Broker] Tartsa be a helyes markDeletePosition-t, hogy megakadályozza @michaeljmarshall üzenetvesztését a következő helyen: <a href="https://github.com/apache/pulsar/pull/18237">#18237</a></li>
+<li>[Broker] Késleltetett üzenetindex-csoport pillanatfelvételének megvalósítása (merge/delete) - part8, @coderzc itt: <a href="https://github.com/apache/pulsar/pull/19138">#19138</a></li>
+<li>[Broker] Az AuthorizationService, AuthorizationProvider metódusok letiltásának megszüntetése @michaeljmarshall által itt: <a href="https://github.com/apache/pulsar/pull/19180">#19180</a></li>
+<li>[Bróker] Engedélyezi a téma nevének felhasználói keresését <code>-partition-</code>-vel, de @mattisonchao metaadatai nélkül itt: <a href="https://github.com/apache/pulsar/pull/19171">#19171</a></li>
+<li>[Broker] Adja hozzá a ragadós hash-hez tartozó hivatkozási számot, hogy optimalizálja a @codelipenghui által végzett Key_Shared előfizetés teljesítményét <a href="https://github.com/apache/pulsar/pull/19167">#19167</a></li>
+<li>[Broker] Másolja a protoparancsmezőket a ServerCnx végső változóiba @michaeljmarshall, <a href="https://github.com/apache/pulsar/pull/18987">#18987</a></li>
+<li>[Broker] Paraméterellenőrzés hozzáadása a fürt létrehozásához/frissítéséhez. írta: @mattisonchao itt: <a href="https://github.com/apache/pulsar/pull/19151">#19151</a></li>
+<li>[Broker] A trimDeletedEntries metódusban engedje el az eltávolított bejegyzést @lordcheng10 által a következőben: <a href="https://github.com/apache/pulsar/pull/18305">#18305</a></li>
+<li>[Broker] A locallyAcquiredLock eltávolítása @leizhiyuan tulajdonjogának eltávolításakor <a href="https://github.com/apache/pulsar/pull/18197">#18197</a></li>
+<li>[Broker] A <code>forceDeleteTenantAllowed</code> dinamikus beállítása a @Technoboy- által: <a href="https://github.com/apache/pulsar/pull/18192">#18192</a></li>
+<li>[Broker] A ChannelVoidPromise használatával elkerülheti, hogy @nicoloboschi haszontalan ígéretobjektumokat hozzon létre <a href="https://github.com/apache/pulsar/pull/19141">#19141</a></li>
+<li>[Broker] Javítsa ki a ClusterDataImpl#clone-t, és adjon hozzá @michaeljmarshall tesztet a következőhöz: <a href="https://github.com/apache/pulsar/pull/19126">#19126</a></li>
+<li>[Bróker] Javítsa ki az érvénytelen „gauge” metrikatípust @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/18129">#18129</a></li>
+<li>[Broker] Javítsa ki a ttl lejárati blokkját a vissza nem állítható kivétel miatt, még akkor is, ha @aloyszhang autoSkipNonRecoverableData=true, <a href="https://github.com/apache/pulsar/pull/19132">#19132</a></li>
+<li>[Bróker] Frissítse @Pomelongan createSubscriptions naplónyomtatási tartalmát itt: <a href="https://github.com/apache/pulsar/pull/18024">#18024</a></li>
+<li>[Broker] Javítsa ki az erőforrások bezárásának sorrendjét az InMemoryDelayedDeliveryTrackerben @coderzc: <a href="https://github.com/apache/pulsar/pull/18000">#18000</a></li>
+<li>[Bróker] Javítsa ki a helytelen kötegfelosztási mutatót @Shawyeok: <a href="https://github.com/apache/pulsar/pull/17970">#17970</a></li>
+<li>[Broker] Sikertelen hitelesítési mérőszám-jelentés frissítése @tuteng által itt: <a href="https://github.com/apache/pulsar/pull/17787">#17787</a></li>
+<li>[Broker] ManagedLedger: váltás ELKERÜLT állapotba @eolivelli által BadVersionException esetén a következő helyen: <a href="https://github.com/apache/pulsar/pull/17736">#17736</a></li>
+<li>[Broker] Ne nyomtasson hibanaplót @codelipenghui 404-es stacktrace-jével itt: <a href="https://github.com/apache/pulsar/pull/19130">#19130</a></li>
+<li>[Broker] Fix executeWithRetry eredmény nulla a @coderzc által a következőben: <a href="https://github.com/apache/pulsar/pull/17694">#17694</a></li>
+<li>[Bróker] @coderzc által olvasott kurzorkihagyás javítása itt: <a href="https://github.com/apache/pulsar/pull/19124">#19124</a></li>
+<li>A [Broker] javítás nem vonhatja vissza az engedélyt, miután @TakaHiR07 frissítette a témapartíciót a következőben: <a href="https://github.com/apache/pulsar/pull/17393">#17393</a></li>
+<li>[Broker] Oshi könyvtár hozzáadása az operációs rendszer erőforrásainak vezérléséhez. írta: @mattisonchao itt: <a href="https://github.com/apache/pulsar/pull/18990">#18990</a></li>
+<li>[Bróker] Megvalósítás Szűrje ki az összes késleltetett üzenetet, és hagyja ki őket fogadóirodák üzeneteinek olvasásakor - part7, @coderzc itt: <a href="https://github.com/apache/pulsar/pull/19035">#19035</a></li>
+<li>[Broker] Javítsa ki a @HQebupt által az internalGetReplicatedSubscriptionStatus-nál hiányzó visszatérítést a következő helyen: <a href="https://github.com/apache/pulsar/pull/19054">#19054</a></li>
+<li>[Bróker] Dobja az AlreadyClosedException kivételt egy zárt metaadat-tárolónak @codelipenghui által a következőben: <a href="https://github.com/apache/pulsar/pull/19055">#19055</a></li>
+<li>[Bróker] A szálbiztonsági probléma javítása a api információs belső adminisztrátorban a @lhotari partícionált témaköreiben a következőben: <a href="https://github.com/apache/pulsar/pull/19021">#19021</a></li>
+<li>[Bróker] Csak akkor kap fogyasztói jövőt, ha az elfogó nem nulla, @michaeljmarshall <a href="https://github.com/apache/pulsar/pull/19022">#19022</a></li>
+<li>[Broker] Használja a validateTopicOperationAsync metódust minden esetben @lhotari által itt: <a href="https://github.com/apache/pulsar/pull/19016">#19016</a></li>
+<li>[Bróker] Javítsa ki a holtpontot a PendingAckHandleImpl-ben, @nicoloboschi: <a href="https://github.com/apache/pulsar/pull/18989">#18989</a></li>
+<li>[Broker] Javadoc hozzáadása a PulsarDecoder handle* metódusparaméter-életciklusához @lhotari által itt: <a href="https://github.com/apache/pulsar/pull/18998">#18998</a></li>
+<li>[Bróker] Közvetlen memóriaszivárgás javítása a RawReaderImpl-ben, @lhotari, <a href="https://github.com/apache/pulsar/pull/18928">#18928</a></li>
+<li>[Bróker] Tegye konfigurálhatóvá, hogy előfizetési engedélyt kérjen @michaeljmarshalltól itt: <a href="https://github.com/apache/pulsar/pull/15576">#15576</a></li>
+<li>[Broker] <code>fsyncEnable</code> konfiguráció hozzáadása a <code>RocksdbMetadataStore</code> számára @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/18801">#18801</a></li>
+<li>[Broker] Késleltetett üzenetgyűjtő-pillanatkép helyreállításának megvalósítása - part5, @coderzc itt: <a href="https://github.com/apache/pulsar/pull/18420">#18420</a></li>
+<li>[Broker] Távolítsa el a fel nem használt internalGetList metódust a PersistentTopicsBase-ből @codelipenghui által itt: <a href="https://github.com/apache/pulsar/pull/18775">#18775</a></li>
+<li>[Bróker] A @codelipenghui által létrehozott duplikált sémák javítása itt: <a href="https://github.com/apache/pulsar/pull/18701">#18701</a></li>
+<li>[Broker] Használja a helyes fájl elérési utat a tls trust tanúsítványokhoz @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/18712">#18712</a></li>
+<li>[Bróker] Az ütemezett feladat intervallumának 0-nál nagyobbnak kell lennie @yuruguo szerint itt: <a href="https://github.com/apache/pulsar/pull/18728">#18728</a></li>
+<li>[Broker] @labuladong árnyék-téma hibaüzenetének javítása itt: <a href="https://github.com/apache/pulsar/pull/18709">#18709</a></li>
+<li>[Broker] Az automatikus létrehozás + particionált téma kényszertörlése és aktív fogyasztó kombinációja a téma metaadatait inkonzisztensen hagyja. írta: @dlg99 itt: <a href="https://github.com/apache/pulsar/pull/18193">#18193</a></li>
+<li>[Bróker] A rendszertéma író/olvasó kapcsolatát @yuruguo nem veszi figyelembe a következőben: <a href="https://github.com/apache/pulsar/pull/18603">#18603</a></li>
+<li>[Bróker] Először döntse el, hogy a konfiguráció nulla-e, amikor önállóan indítja @yuruguo itt: <a href="https://github.com/apache/pulsar/pull/18681">#18681</a></li>
+<li>[Broker] Javítsa ki a szálbiztonsági problémát a currentLedgerEntries és a currentLedgerSize mezőkkel kapcsolatban @lhotari által: <a href="https://github.com/apache/pulsar/pull/17868">#17868</a></li>
+<li>[Broker] A nem található névtér javítása @labuladong kérésének időtúllépését okozza itt: <a href="https://github.com/apache/pulsar/pull/18512">#18512</a></li>
+<li>[Bróker] Kerülje el, hogy ugyanazt a véletlenszerűséget ossza meg több szálban @Shawyeok teljesítményproblémája miatt a következőben: <a href="https://github.com/apache/pulsar/pull/18660">#18660</a></li>
+<li>[Broker] A rendszertéma író/olvasó kapcsolat nem számít bele. írta: @Technoboy- itt: <a href="https://github.com/apache/pulsar/pull/18369">#18369</a></li>
+<li>[Broker] A BookkeeperBucketSnapshotStorage megvalósítása – @coderzc 3. része itt: <a href="https://github.com/apache/pulsar/pull/17677">#17677</a></li>
+<li>[Broker] Belső kurzortulajdonságok támogatása - @coderzc part4, <a href="https://github.com/apache/pulsar/pull/17712">#17712</a></li>
+<li>[Broker] Kerülje el a BitSetRecyclable objektumok szükségtelen létrehozását @lordcheng10 által itt: <a href="https://github.com/apache/pulsar/pull/17998">#17998</a></li>
+<li>[Bróker] Az aktív kurzorok által olvasott bejegyzések bróker-gyorsítótárból való kiürítésének javítása @lhotari által itt: <a href="https://github.com/apache/pulsar/pull/17273">#17273</a></li>
+<li>[Broker] Visszatérülés hozzáadása a PersistentMessageExpiryMonitor#findEntryFailed által @Pomelongan itt: <a href="https://github.com/apache/pulsar/pull/17816">#17816</a></li>
+<li>[Broker] Az ns létrehozásának javítása @nodece által itt: <a href="https://github.com/apache/pulsar/pull/17864">#17864</a></li>
+<li>[Broker] DnsResolverUtil.TTL értéke nullánál nagyobb kell legyen @Technoboy- in <a href="https://github.com/apache/pulsar/pull/18565">#18565</a> szerint</li>
+<li>[Broker] Tegye kompatibilissé a manageltLedgerOffloadedReadPriority-t a brókertulajdonnal @ethqunzhong, <a href="https://github.com/apache/pulsar/pull/17803">#17803</a></li>
+<li>[Bróker] Törölje a régi kódot @aloyszhangtól itt: <a href="https://github.com/apache/pulsar/pull/18330">#18330</a></li>
+<li>[Bróker] Távolítsa el a duplikált kódot, hogy javítsa a @nodece előfizetés törlését itt: <a href="https://github.com/apache/pulsar/pull/15347">#15347</a></li>
+<li>[Bróker] Javítsa ki azt a problémát, amely miatt a naplók csonkolódnak, amikor a Runtime.halt segítségével @lhotari leállítja a folyamatot a következőben: <a href="https://github.com/apache/pulsar/pull/17589">#17589</a></li>
+<li>[Bróker] A hiányzó @Test megjegyzés hozzáadása @michaeljmarshalltól itt: <a href="https://github.com/apache/pulsar/pull/18528">#18528</a></li>
+<li>[Bróker] A @zzccctv indokolatlan hitelesítési kivételre hivatkozása itt: <a href="https://github.com/apache/pulsar/pull/18502">#18502</a></li>
+<li>[Broker] A PersistentTopicBase.internalSkipAllMessagesForNonPartitionedTopicAsync haszontalan argumentumának eltávolítása @poorbarcode által itt: <a href="https://github.com/apache/pulsar/pull/18473">#18473</a></li>
+<li>[Bróker] <code>handle</code> használata <code>handleAsync</code> helyett, hogy elkerülje a @Technoboy- közös pool-szál használatát itt: <a href="https://github.com/apache/pulsar/pull/17403">#17403</a></li>
+<li>[Broker] Az OverloadShedderben ismételten szűrje a helyi kötegeket @lordcheng10 szerint itt: <a href="https://github.com/apache/pulsar/pull/18463">#18463</a></li>
+<li>[Broker] Javítsa ki az OutOfDirectMemoryError hibát önállóan a zk-vel @labuladongtól a <a href="https://github.com/apache/pulsar/pull/18337">#18337</a> helyen</li>
+<li>[Broker] ENABLE_IO_URING tulajdonság neve @coderzc által itt: <a href="https://github.com/apache/pulsar/pull/18402">#18402</a></li>
+<li>[Bróker] Olvasható fogyasztói statisztikák időpontjának biztosítása @rdhabalia által itt: <a href="https://github.com/apache/pulsar/pull/14251">#14251</a></li>
+<li>[Broker] A delete_when_subscriptions_caught_up javítása nem működik, miközben aktív fogyasztói vannak @codelipenghui által itt: <a href="https://github.com/apache/pulsar/pull/18283">#18283</a></li>
+<li>[Bróker] A <code>autoSubscriptionCreation</code> támogatása téma szinten @yuruguo által itt: <a href="https://github.com/apache/pulsar/pull/17720">#17720</a></li>
+<li>[Bróker] Kerülje el az objektum létrehozását a <code>RedeliveryTracker.getRedeliveryCount</code>-ben @lifepuzzlefun által itt: <a href="https://github.com/apache/pulsar/pull/18352">#18352</a></li>
+<li>[Broker] Távolítsa el az ack.getMessageIdsCount() == 1 ellenőrző jelet a @AnonHxy kumulatív megerősítéséhez itt: <a href="https://github.com/apache/pulsar/pull/18333">#18333</a></li>
+<li>[Bróker] Javítsa ki a @poorbarcode által megosztott streamelési diszpécser ismétlődő üzeneteit a következő helyen: <a href="https://github.com/apache/pulsar/pull/18289">#18289</a></li>
+<li>[Broker] A nem használt módszer eltávolítása: @lordcheng10 isSlowestReader itt: <a href="https://github.com/apache/pulsar/pull/18306">#18306</a></li>
+<li>[Broker] Szerezze meg a legalacsonyabb PositionImpl-t a @lifepuzzlefun által a NavigableSet-től itt: <a href="https://github.com/apache/pulsar/pull/18278">#18278</a></li>
+<li>[Broker] A duplikált sendSuccess és sendError eltávolítása a PulsarCommandSender alkalmazásból @lifepuzzlefun által a következő helyen: <a href="https://github.com/apache/pulsar/pull/18250">#18250</a></li>
+<li>[Broker] A LocalStore eltávolítása a NamespaceResources-ból @AnonHxy által itt: <a href="https://github.com/apache/pulsar/pull/18258">#18258</a></li>
+<li>[Broker] Cleanup NamespaceService, @AnonHxy, <a href="https://github.com/apache/pulsar/pull/18259">#18259</a></li>
+<li>[Broker] A CompactedTopicImpl.findStartPointLoop hatékonyabb működése a @poorbarcode segítségével itt: <a href="https://github.com/apache/pulsar/pull/17976">#17976</a></li>
+<li>[Broker] Ne szerializálja a mezőkötegStats-t @thetumbled in <a href="https://github.com/apache/pulsar/pull/18150">#18150</a></li>
+<li>[Broker] Késleltetett üzenetindex-gyűjtő-pillanatkép megvalósítása (létrehozás/betöltés) - @coderzc 2. része itt: <a href="https://github.com/apache/pulsar/pull/17611">#17611</a></li>
+<li>[Bróker] A pelyhes teszt javítása: PrometheusMetricsTest.testDuplicateMetricTypeDefinitions, @nicoloboschi itt: <a href="https://github.com/apache/pulsar/pull/18077">#18077</a></li>
+<li>[Broker] Kerülje el a futásidejű ellenőrzés hasFilterjét az EntryFilterSupportban @AnonHxy: <a href="https://github.com/apache/pulsar/pull/18066">#18066</a></li>
+<li>[Broker] Távolítsa el a @Pomelongan által a 7. AdminResource-ban már nem használt metódusokat <a href="https://github.com/apache/pulsar/pull/17969">#17969</a></li>
+<li>[Broker] Törölje a zk_write_latency és zk_read_latency fel nem használt mutatóit @liangyuanpeng in <a href="https://github.com/apache/pulsar/pull/17505">#17505</a></li>
+<li>[Broker] ServerCnx: Jelentkezzen be figyelmeztetési szinten, ha @michaeljmarshall nem találta a témát itt: <a href="https://github.com/apache/pulsar/pull/16225">#16225</a></li>
+<li>[Broker] Állítsa be a naplózási szintet <code>warn</code>-re, ha témaházirend-olvasó történik. AlreadyClosedException by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/17841">#17841</a></li>
+<li>[Broker] Adja hozzá a konfigurációt, hogy a szűrt bejegyzéseket a díjkorlátok felé számolja @michaeljmarshall itt: <a href="https://github.com/apache/pulsar/pull/17686">#17686</a></li>
+<li>[Bróker] Javítsa ki az előfizetés váratlan törlését, amelyet a kurzor legutóbbi aktív időpontja okoz, és a @dragonls nem frissítette időben a következőben: <a href="https://github.com/apache/pulsar/pull/17573">#17573</a></li>
+<li>[Broker] Távolítsa el a szükségtelen változókat a PersistentTopic alkalmazásból @poorbarcode segítségével itt: <a href="https://github.com/apache/pulsar/pull/17511">#17511</a></li>
+<li>[Broker] A kurzor tulajdonságainak támogatása egyetlen érték egyidejű módosítására. írta: @coderzc itt: <a href="https://github.com/apache/pulsar/pull/17164">#17164</a></li>
+<li>[Broker] Ne naplózza a stacktrace-t a @eolivelli által a <a href="https://github.com/apache/pulsar/pull/17432">#17432</a> „Failed to flush mark-delete position” esethez.</li>
+<li>[Broker] Új csoport alapú késleltetett üzenetkövető - Interfész&amp;config&amp;proto - @coderzc 1. rész itt: <a href="https://github.com/apache/pulsar/pull/17344">#17344</a></li>
+<li>[Broker] Refaktor reflexiós módszer a késleltetett és szervizmodulban a @HQebupt által itt: <a href="https://github.com/apache/pulsar/pull/17347">#17347</a></li>
+<li>[Broker] Távolítsa el a szükségtelen paramétereket (újrafelhasználás) és a kapcsolódó logikát @Pomelongan által itt: <a href="https://github.com/apache/pulsar/pull/17378">#17378</a></li>
+<li>[Bróker] Az NPE javítása a téma tulajdonságainak @Flowermin általi frissítésekor a <a href="https://github.com/apache/pulsar/pull/17352">#17352</a></li>
+<li>[Broker] Refaktor tükrözési módszer a terheléselosztási modulban, @HQebupt, <a href="https://github.com/apache/pulsar/pull/17313">#17313</a></li>
+<li>[Broker] A deletePersistence metódus aszinkronizálása a névterekben, @Pomelongan, <a href="https://github.com/apache/pulsar/pull/17206">#17206</a></li>
+<li>[Broker] PIP-169: Támogatja az osztott csomagot áramlás szerint vagy qps-t @lordcheng10 segítségével a <a href="https://github.com/apache/pulsar/pull/16557">#16557</a></li>
+<li>[Broker] Adja hozzá a Maven Modernizer beépülő modult a pulsar-brokerhez, és javítsa ki a szabálysértést a <code>test: broker/admin</code> fájlban @youzipi által itt: <a href="https://github.com/apache/pulsar/pull/16993">#16993</a></li>
+<li>[Bróker] A fel nem használt kód eltávolítása @lordcheng10 által itt: <a href="https://github.com/apache/pulsar/pull/17036">#17036</a></li>
+</ul>
+<h3>Pulsar IO és Pulsar funkciók</h3>
+<ul>
+<li>[Funkciók] Letöltési hitelesítési paraméterek megadása, ha @michaeljmarshall megadta a k8s futtatókörnyezetéhez <a href="https://github.com/apache/pulsar/pull/20144">#20144</a></li>
+<li>[Funkciók] A /version helyes verziójának visszaállítása @michaeljmarshall által itt: <a href="https://github.com/apache/pulsar/pull/20047">#20047</a></li>
+<li>[Functions] Az AuthorizationServer további használata a Function Worker API-ben, @michaeljmarshall, <a href="https://github.com/apache/pulsar/pull/19975">#19975</a></li>
+<li>[Funkciók] Letöltési link engedélyezése @vanhtuan0409 alapvető hitelesítésével itt: <a href="https://github.com/apache/pulsar/pull/19750">#19750</a></li>
+<li>[Funkciók] @michaeljmarshall k8s egyesítési futásidejű választási hibájának javítása a következőben: <a href="https://github.com/apache/pulsar/pull/19481">#19481</a></li>
+<li>[Funkciók] Támogatja a .nar fájlokat kifejezett könyvtárbejegyzések nélkül @lhotaritól a [#19304]-ben (https://github.com/apache/pulsar/pull/19304)</li>
+<li>[Funkciók] TLS-konfiguráció javítása az fn dolgozó és a közvetítő számára, ha @nicoloboschi letiltotta a hitelesítést a következő helyen: <a href="https://github.com/apache/pulsar/pull/19290">#19290</a></li>
+<li>[Funkciók] Támogatja a konfigurációs beállítások beolvasását a következő fájlból: Function Python Runner by @tpiperatgod in <a href="https://github.com/apache/pulsar/pull/18951">#18951</a></li>
+<li>[Funkciók] A feldolgozás támogatásaGarancia „EFFECTIVELY_ONCE” a python függvényben @tpiperatgod által, <a href="https://github.com/apache/pulsar/pull/18929">#18929</a></li>
+<li>[Funkciók] Elírási hiba @tisonkun metódusnevében itt: <a href="https://github.com/apache/pulsar/pull/18844">#18844</a></li>
+<li>[Funkciók] Az e2e titkosítás támogatása a python példányban, @jiangpengcheng, <a href="https://github.com/apache/pulsar/pull/18738">#18738</a></li>
+<li>[Funkciók] Támogatási séma a python példányban, @jiangpengcheng, <a href="https://github.com/apache/pulsar/pull/18432">#18432</a></li>
+<li>[Funkciók] Az SubscriptionPosition támogatása a python példányban, @jiangpengcheng, <a href="https://github.com/apache/pulsar/pull/18431">#18431</a></li>
+<li>[Funkciók] KCA-csatlakozók: a hiányzó futásidejű függőségek javítása @nicoloboschi által itt: <a href="https://github.com/apache/pulsar/pull/18370">#18370</a></li>
+<li>[Funkciók] A javítási funkció nem indult el, ha a <code>FunctionDetails</code>-ben a @freeznet nem biztosított <code>typeClassName</code>-t a következőben: <a href="https://github.com/apache/pulsar/pull/18111">#18111</a></li>
+<li>[Funkciók] Ne törölje a kezelt csomagot a @jiangpengcheng függvény törlésekor a következőben: <a href="https://github.com/apache/pulsar/pull/18030">#18030</a></li>
+<li>[Funkciók] Javítsa ki a k8s beépített mosogató transzformációját a @cbornet segítségével a [#18019]-ben (https://github.com/apache/pulsar/pull/18019)</li>
+<li>[Funkciók] JDBC Sink: adjon hozzá egy jelzőt a @nicoloboschi által nem deklarált mezők kizárásához a következőben: <a href="https://github.com/apache/pulsar/pull/18008">#18008</a></li>
+<li>[Funkciók] Javítsa ki a @cbornet beépített függvényeinek letöltését a következőben: <a href="https://github.com/apache/pulsar/pull/17877">#17877</a></li>
+<li>[Funkciók] A K8S letöltési függvény módszerének javítása @nicoloboschi által engedélyezett hitelesítéssel a <a href="https://github.com/apache/pulsar/pull/17597">#17597</a> helyen</li>
+<li>[Funkciók] Adja hozzá az admin CLI parancsot a @cbornet által elérhető beépített funkciók eléréséhez a <a href="https://github.com/apache/pulsar/pull/16822">#16822</a> alatt</li>
+<li>[Funkciók] A fel nem használt kód eltávolítása @cbornet segítségével a <a href="https://github.com/apache/pulsar/pull/16472">#16472</a> helyen</li>
+<li>[Connectors] Távolítsa el a @tisonkun által árnyékolt kafka-connect-avro-converter-shaded <a href="https://github.com/apache/pulsar/pull/19468">#19468</a></li>
+<li>[Csatlakozók] Tartsa meg az új bemeneti specifikációkat, amikor @aymkhalil frissíti a mosogató-konfigurációkat a következőben: <a href="https://github.com/apache/pulsar/pull/19082">#19082</a></li>
+<li>[Csatlakozók] Frissítse a Kafka clientet, csatlakoztassa a futásidőt a 2.8.2-hez és a Confluent verziót a 6.2.8-hez @lhotari in <a href="https://github.com/apache/pulsar/pull/19010">#19010</a></li>
+<li>[Csatlakozók] Csökkentse a pulsar-io-common modul függőségét @nicoloboschi által a <a href="https://github.com/apache/pulsar/pull/19000">#19000</a> alkalmazásban</li>
+<li>[Csatlakozók] Elasticsearch nyelő: Támogatja a konfigurációk betöltését a titkokból @alpreu által a következőben: <a href="https://github.com/apache/pulsar/pull/18986">#18986</a></li>
+<li>[Csatlakozók] KCA-csatlakozók: a hiányzó futásidejű függőségek javítása @nicoloboschi által itt: <a href="https://github.com/apache/pulsar/pull/18370">#18370</a></li>
+<li>[Csatlakozók] JDBC mosogatók: a JDBC Batch API megvalósítása, @nicoloboschi <a href="https://github.com/apache/pulsar/pull/18017">#18017</a></li>
+<li>[Csatlakozók] Adjon hozzá lehetőséget a Kafka-fejlécek Pulsar tulajdonságokba másolásához @aymkhalil által itt: <a href="https://github.com/apache/pulsar/pull/17829">#17829</a></li>
+<li>[Csatlakozók] A hadoop client frissítése 3.3.3 és 2.10.2-re @codelipenghui által itt: <a href="https://github.com/apache/pulsar/pull/17727">#17727</a></li>
+<li>[Csatlakozók] Támogatják az átalakítási funkciót a @cbornet LocalRunner segítségével a [#17445]-ben (https://github.com/apache/pulsar/pull/17445)</li>
+<li>[Csatlakozók] A @cbornet OutputRecordSinkRecord getValue és getSchema javítása itt: <a href="https://github.com/apache/pulsar/pull/17434">#17434</a></li>
+<li>[Csatlakozók] ElasticSearch Sink: adjon meg egy lehetőséget a kulcsmezők értékbe másolásához @nicoloboschi által a <a href="https://github.com/apache/pulsar/pull/17117">#17117</a></li>
+<li>[Csatlakozók] Támogatás hozzáadása a Sinksben lévő átalakítási függvényhez @cbornettől a <a href="https://github.com/apache/pulsar/pull/16740">#16740</a> helyen</li>
+<li>[Csatlakozók] KCA: Kafka logikai sémáinak kezelése @dlg99 által itt: <a href="https://github.com/apache/pulsar/pull/16485">#16485</a></li>
+<li>[Csatlakozók] Támogatás hozzáadása a teljes üzenetszinkronizáláshoz @shink által a <a href="https://github.com/apache/pulsar/pull/16003">#16003</a> helyen</li>
+</ul>
+<h3>Megfigyelhetőség</h3>
+<ul>
+<li>[Metrics] Javítsa ki a @heesung-sn particionált megjelenítői témakör statisztikai összesítési hibáját a következőben: <a href="https://github.com/apache/pulsar/pull/18807">#18807</a></li>
+<li>[Metrics] @aymkhalil pulsar_subscription_blocked_on_unacked_messages jelentési mutatójának javítása a következő helyen: <a href="https://github.com/apache/pulsar/pull/18621">#18621</a></li>
+<li>[Metrics] Előfizetésenkénti bájt- és üzenetösszegeket helyesen állított be @pgier: <a href="https://github.com/apache/pulsar/pull/18451">#18451</a></li>
+<li>[Metrics] Hibás mérőszám-szöveg jött létre, amikor a label_cluster értéket a @poorbarcode adta meg a következőben: <a href="https://github.com/apache/pulsar/pull/17704">#17704</a></li>
+<li>[Metrics] Időbélyeg eltávolítása @michaeljmarshall Prometheus mutatóiból itt: <a href="https://github.com/apache/pulsar/pull/17419">#17419</a></li>
+<li>[Metrics] Mutatók hozzáadása a BatchMetadataStore-hoz @tjiuming segítségével itt: <a href="https://github.com/apache/pulsar/pull/17072">#17072</a></li>
+<li>[Mutatók] Metaadattároló mérőszámok hozzáadása @tjiuming segítségével itt: <a href="https://github.com/apache/pulsar/pull/17041">#17041</a></li>
+<li>[Metrics] PIP-160 Metrics stats of Tranzaction puffered writer by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/16758">#16758</a></li>
+<li>[Metrics] Add limitStatsLogging konfigurációt, amikor engedélyezed a könyvelőtClientExposeStatsToPrometheus @TakaHiR07 által a <a href="https://github.com/apache/pulsar/pull/16734">#16734</a> helyen</li>
+<li>[Mutatók] Győződjön meg arról, hogy a prometheus mutatóit típus szerint csoportosítja (#8407, #13865) @marksilcox a következőben: <a href="https://github.com/apache/pulsar/pull/15558">#15558</a></li>
+<li>[Mutatók] Mutatók hozzáadása a tranzakcióhoz @tjiuming által itt: <a href="https://github.com/apache/pulsar/pull/15140">#15140</a></li>
+</ul>
+<h3>CLI</h3>
+<ul>
+<li>[Pulsar Admin] AuthenticationParameters használata a többi producerhez @michaeljmarshall, <a href="https://github.com/apache/pulsar/pull/20046">#20046</a></li>
+<li>[Pulsar Admin] Az AuthorizationServer további használata a Function Worker API-ben (@michaeljmarshall, <a href="https://github.com/apache/pulsar/pull/19975">#19975</a>)</li>
+<li>[Pulsar Admin] Javítsa ki a helytelen állapotreplikációt.connected a API particionált témakörben @poorbarcode által itt: <a href="https://github.com/apache/pulsar/pull/19942">#19942</a></li>
+<li>[Pulsar Admin] Bérlő törlésének javítása @nodece által itt: <a href="https://github.com/apache/pulsar/pull/19925">#19925</a></li>
+<li>[Pulsar Admin] A függőben lévő téma szűrése a névtér törlésekor @gaoran10 által itt: <a href="https://github.com/apache/pulsar/pull/19719">#19719</a></li>
+<li>[Pulsar Admin] A Create-subscription parancs javítása -- @yangl előfizetés leírása itt: <a href="https://github.com/apache/pulsar/pull/19591">#19591</a></li>
+<li>[Pulsar Admin] Engedélyezze a proxynak, hogy ugyanazt a szerepkört adja át az authRole-nak és az eredeti szerepkörnek @michaeljmarshall: <a href="https://github.com/apache/pulsar/pull/19557">#19557</a></li>
+<li>[Pulsar Admin] Az aszinkron metódusok összetételének javítása az admin client NamespacesImpl-jében (@lhotari): <a href="https://github.com/apache/pulsar/pull/19397">#19397</a></li>
+<li>[Pulsar Admin] Állítsa be a param --get-subscription-backlog-size of admin API topics stats alapértelmezett értékét @poorbarcode által <a href="https://github.com/apache/pulsar/pull/19302">#19302</a></li>
+<li>[Pulsar Admin] Javítsa ki a versenyhelyzetet a partíció számának frissítése közben @mattisonchao által: <a href="https://github.com/apache/pulsar/pull/19199">#19199</a></li>
+<li>[Pulsar Admin] A particionált témakör állapotértékelésének javítása @gaozhangmin által itt: <a href="https://github.com/apache/pulsar/pull/19015">#19015</a></li>
+<li>[Pulsar Admin] Az InternalGetMessageById nem engedélyezhető a @gaozhangmin által particionált témában itt: <a href="https://github.com/apache/pulsar/pull/19013">#19013</a></li>
+<li>[Pulsar Admin] Optimalizálja az internalCreatePartitionedTopic logikáját, készítette @Pomelongan itt: <a href="https://github.com/apache/pulsar/pull/18666">#18666</a></li>
+<li>[Pulsar Admin] Hitelesítés beállítása loadConf használatakor a clientben és admin client esetén @onobc által a <a href="https://github.com/apache/pulsar/pull/18358">#18358</a> alkalmazásban</li>
+<li>[Pulsar Admin] Adja hozzá a tehermentesítő manageLedgerOffloadThreshold RestAPI és CLI eszközöket @tjiuming segítségével: <a href="https://github.com/apache/pulsar/pull/18218">#18218</a></li>
+<li>[Pulsar Admin] A <code>force</code> paraméter átadása a <code>deleteNamespaceBundle</code> számára, amikor @coderzc névtereket töröl a következőben: <a href="https://github.com/apache/pulsar/pull/18153">#18153</a></li>
+<li>[Pulsar Admin] 4xx hibát ad vissza, ha a pulsar-worker-service le van tiltva, és megpróbálja elérni a @heesung-sn segítségével a következő helyen: <a href="https://github.com/apache/pulsar/pull/17901">#17901</a></li>
+<li>[Pulsar Admin] Parancs hozzáadása a tranzakciókoordinátorok listájához @nicoloboschi által itt: <a href="https://github.com/apache/pulsar/pull/17522">#17522</a></li>
+<li>[Pulsar Admin] Névtér CLI set-offload-policy thresholdBytes támogatja a negatív értéket és a 0-t @ethqunzhong a következőben: <a href="https://github.com/apache/pulsar/pull/17502">#17502</a></li>
+<li>[Pulsar Admin] A setPersistence metódus aszinkronizálása a névterekben, @Pomelongan, <a href="https://github.com/apache/pulsar/pull/17421">#17421</a></li>
+<li>[Pulsar Admin] A <code>getBundleRange</code> aszinkronizálása, @Technoboy- in <a href="https://github.com/apache/pulsar/pull/17402">#17402</a></li>
+<li>[Pulsar Admin] A <code>backlogQuota</code> végpont tökéletes aszinkronizálása. írta: @mattisonchao itt: <a href="https://github.com/apache/pulsar/pull/17383">#17383</a></li>
+<li>[Pulsar Admin] A <code>replicatorDispacherRate</code> végpont tökéletes aszinkronizálása. írta: @mattisonchao itt: <a href="https://github.com/apache/pulsar/pull/17377">#17377</a></li>
+<li>[Pulsar Admin] A PulsarAdminBuilderImpl felülírja az időtúllépési tulajdonságokat, amelyeket a @Technoboy- a konfigurációs térképen átadott <a href="https://github.com/apache/pulsar/pull/17375">#17375</a></li>
+<li>[Pulsar Admin] A splitBundle által a @gaozhangmin által dobott Npe javítása <a href="https://github.com/apache/pulsar/pull/17370">#17370</a></li>
+<li>[Pulsar Admin] Adjon hozzá parancsot a tématulajdonságok eltávolításához @yuruguo által itt: <a href="https://github.com/apache/pulsar/pull/17337">#17337</a></li>
+<li>[Pulsar Admin] Adja hozzá a api-t a téma tulajdonságainak frissítéséhez @AnonHxy által itt: <a href="https://github.com/apache/pulsar/pull/17238">#17238</a></li>
+<li>[Pulsar Admin] A deleteNamesapce api aszinkronizálása @gaozhangmin által itt: <a href="https://github.com/apache/pulsar/pull/17230">#17230</a></li>
+<li>[Pulsar Admin] A fel nem használt paraméterek eltávolítása a <a href="https://github.com/apache/pulsar/pull/17156">#17156</a> beállításPartitionedTopicPath-ben @AnonHxy által</li>
+<li>[Pulsar Admin] Csökkentse a kódduplikációt az adminisztrátorban client, @andrasbeni itt: <a href="https://github.com/apache/pulsar/pull/16377">#16377</a></li>
+<li>[Pulsar Admin] Pulsar Admin: kódduplikáció csökkentése – 4. rész, @eolivelli itt: <a href="https://github.com/apache/pulsar/pull/13086">#13086</a></li>
+<li>[Pulsar CLI] Javítás A Pulsar adminisztrációs eszköz figyelmen kívül hagyja a tls-trust-tanúsítvány elérési útját (@rdhabalia) itt: <a href="https://github.com/apache/pulsar/pull/19696">#19696</a></li>
+<li>[Pulsar CLI] Olvasási parancs hozzáadása a pulsar-client-toolshoz @massakamtól, <a href="https://github.com/apache/pulsar/pull/19298">#19298</a></li>
+<li>[Pulsar CLI] Pulsar cli: használja az 1-es visszatérési kódot @pgier általános hibájához a következőben: <a href="https://github.com/apache/pulsar/pull/18946">#18946</a></li>
+<li>[Pulsar CLI] A Pulsar-perf meghibásodik a jdk17-en, @nicoloboschi itt: <a href="https://github.com/apache/pulsar/pull/18806">#18806</a></li>
+<li>[Pulsar CLI] Javítsa ki a @labuladong olvasói időkorlát viselkedését a következőben: <a href="https://github.com/apache/pulsar/pull/17882">#17882</a></li>
+<li>[Pulsar CLI] Külön TLS-konfiguráció használata a tömörítőn @nodece által a <a href="https://github.com/apache/pulsar/pull/17426">#17426</a>-ben</li>
+<li>[Client Tool] Pulsar shell: győződjön meg arról, hogy az adminisztrátor client @nicoloboschi újrahasznosítja vagy ártalmatlanítja a következő helyen: <a href="https://github.com/apache/pulsar/pull/17619">#17619</a></li>
+<li>[Client Tool] Pulsar-perf termék hozzáadja az eventTime beállítását az @eolivelli üzeneteihez a <a href="https://github.com/apache/pulsar/pull/17189">#17189</a> alatt</li>
+<li>[Client Tool] Pulsar-perf fogyaszt, ne hibásodjon meg, ha 10 napnál régebbi adatokat olvas @eolivelli a <a href="https://github.com/apache/pulsar/pull/17160">#17160</a></li>
+</ul>
+<h3>Mások</h3>
+<ul>
+<li>[Proxy] A hitelesítési adatok frissítése, ha @michaeljmarshall ProxyLookupRequests kéri itt: <a href="https://github.com/apache/pulsar/pull/20067">#20067</a></li>
+<li>[Proxy] Csak akkor hozzon létre ConnectionPool-t, ha @michaeljmarshall szükségessé teszi itt: <a href="https://github.com/apache/pulsar/pull/20062">#20062</a></li>
+<li>[Proxy] A kapcsolat olvasási időtúllépésének javítása a Pulsar Proxyban, @lhotari, <a href="https://github.com/apache/pulsar/pull/20014">#20014</a></li>
+<li>A [Proxy] ProxyConnection nem hívhatja meg a super.exception-t @michaeljmarshall: <a href="https://github.com/apache/pulsar/pull/19990">#19990</a></li>
+<li>[Proxy] A szükségtelen végrehajtó visszahívás eltávolítása; használja @michaeljmarshall állítását itt: <a href="https://github.com/apache/pulsar/pull/19670">#19670</a></li>
+<li>[Proxy] PIP-250: Adja hozzá a proxyverziót a CommandConnecthez @michaeljmarshall, <a href="https://github.com/apache/pulsar/pull/19618">#19618</a></li>
+<li>[Proxy] ProxyWithAuthorizationTest eltávolította a SAN-t a teszttanúsítványokból @michaeljmarshall által itt: <a href="https://github.com/apache/pulsar/pull/19594">#19594</a></li>
+<li>[Proxy] Engedélyezi a proxynak, hogy ugyanazt a szerepkört adja át az authRole-nak és az eredeti szerepkörnek @michaeljmarshall: <a href="https://github.com/apache/pulsar/pull/19557">#19557</a></li>
+<li>[Proxy] Javítás helytelen client verzióval a pulsar proxyban, @RobertIndie, <a href="https://github.com/apache/pulsar/pull/19540">#19540</a></li>
+<li>[Proxy] JKS TLS-átvitel javítása @nodece segítségével itt: <a href="https://github.com/apache/pulsar/pull/19485">#19485</a></li>
+<li>[Proxy] Módosítsa a check ForPingResponse-t volatile-val (#12615)&quot; @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19439">#19439</a></li>
+<li>[Proxy] Csak egyszer lépjen a csatlakozási állapotba @michaeljmarshall: <a href="https://github.com/apache/pulsar/pull/19331">#19331</a></li>
+<li>[Proxy] PIP 97: @michaeljmarshall implementációja a ProxyConnection számára <a href="https://github.com/apache/pulsar/pull/19292">#19292</a></li>
+<li>[Proxy] Távolítsa el a fel nem használt AuthenticationDataSource változót @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19278">#19278</a></li>
+<li>[Proxy] A ChannelVoidPromise használatával elkerülheti, hogy @nicoloboschi haszontalan ígéretobjektumokat hozzon létre a [#19141]-ben (https://github.com/apache/pulsar/pull/19141)</li>
+<li>[Proxy] A DNS fordított keresésének megakadályozása, ha a fizikai cím @lhotari IP-címe a [#19028]-ban (https://github.com/apache/pulsar/pull/19028)</li>
+<li>[Proxy] A bejelentkezés leállásának javítása, amikor @coderzc leállítja a proxyt a következő helyen: <a href="https://github.com/apache/pulsar/pull/18622">#18622</a></li>
+<li>[Proxy] Javítsa ki a @nodece client hitelesítésének frissítését a következőben: <a href="https://github.com/apache/pulsar/pull/17831">#17831</a></li>
+<li>[Proxy] Frissítse a proxy keresési dobási kivételtípusát @tuteng által itt: <a href="https://github.com/apache/pulsar/pull/17600">#17600</a></li>
+<li>[Proxy] A gyártói adatok naplózása sikertelen, ha @zengguan proxyLogLevel &gt; 0 a következőben: <a href="https://github.com/apache/pulsar/pull/17175">#17175</a></li>
+<li>[Proxy] Támogatja a @mattisonchao IP-nkénti maximális csatlakozási számát a [#17167]-ben (https://github.com/apache/pulsar/pull/17167)</li>
+<li>[Proxy] Távolítsa el az üres else kódblokkot, amikor @aloyszhang inicializálja a setMetadataStoreUrl-t a következőben: <a href="https://github.com/apache/pulsar/pull/17122">#17122</a></li>
+<li>[Proxy] Helyes címet használjon a HAProxyMessage célállomáshoz @michaeljmarshall: <a href="https://github.com/apache/pulsar/pull/16045">#16045</a></li>
+<li>[Séma] Javítsa ki a @congbobo184 törölt séma parancsdokumentumát itt: <a href="https://github.com/apache/pulsar/pull/19411">#19411</a></li>
+<li>[Séma] Javítsa ki a séma érték-dokumentum problémáját @congbobo184 által itt: <a href="https://github.com/apache/pulsar/pull/17740">#17740</a></li>
+<li>[Séma] A gyártói/fogyasztói engedélyek kijavítása nem szerezhető be a v1/schema-hoz @yuruguo által itt: <a href="https://github.com/apache/pulsar/pull/16018">#16018</a></li>
+</ul>
+<h3>Könyvtári frissítések</h3>
+<ul>
+<li>Frissítse a BookKeeper függőséget 4.16.1-re @hangc0276 által a <a href="https://github.com/apache/pulsar/pull/20127">#20127</a> segítségével</li>
+<li>Frissítse a snakeyaml verziót 2.0-re @Technoboy-tól <a href="https://github.com/apache/pulsar/pull/20085">#20085</a></li>
+<li>Frissítse a RocksDB verziót 7.9.2-re, hogy szinkronban tartsa a BookKeeper RocksDB-függőségét @hangc0276 <a href="https://github.com/apache/pulsar/pull/20072">#20072</a></li>
+<li>Frissítse a Vertx-et, hogy megfeleljen a BK verziójának (egyébként a BK nem működik) @dlg99 segítségével <a href="https://github.com/apache/pulsar/pull/20070">#20070</a></li>
+<li>Frissítse a tavaszi függőséget 5.3.26-re, hogy kijavítsa az OWASP-függőség-ellenőrzést @lhotari által a [#20029]-ben (https://github.com/apache/pulsar/pull/20029)</li>
+<li>A lombok frissítése 1.8.26-re @merlimat által itt: <a href="https://github.com/apache/pulsar/pull/19426">#19426</a></li>
+<li>Frissítés zk 3.8.1-re @dlg99-től <a href="https://github.com/apache/pulsar/pull/19425">#19425</a></li>
+<li>A wildfly-elytron frissítése (a debezium által használt) a @dlg99 által készített CVE-2022-3143 javításához a <a href="https://github.com/apache/pulsar/pull/19333">#19333</a> fájlban</li>
+<li>A Netty frissítése 4.1.87.Final-re @lhotari által itt: <a href="https://github.com/apache/pulsar/pull/19417">#19417</a></li>
+<li>Frissítse a Spotbugokat JDK 17-kompatibilis verzióra @lhotari által itt: <a href="https://github.com/apache/pulsar/pull/19315">#19315</a></li>
+<li>Frissítse a kafka clientet 3.4.0-re a CVE-2023-25194 javításához @massakam, <a href="https://github.com/apache/pulsar/pull/19527">#19527</a></li>
+<li>Frissítse a dependency-check-maven beépülő modult az @lhotari által végzett hibás OWASP-ellenőrzés kijavításához <a href="https://github.com/apache/pulsar/pull/19170">#19170</a></li>
+<li>HBase frissítése 2.4.15-re @sekikn által itt: <a href="https://github.com/apache/pulsar/pull/19249">#19249</a></li>
+<li>Frissítse az ASF Maven szülő pom verzióját 29-re @lhotari in <a href="https://github.com/apache/pulsar/pull/19165">#19165</a></li>
+<li>A Woodstox frissítése 5.4.0-re @nicoloboschi által itt: <a href="https://github.com/apache/pulsar/pull/19041">#19041</a></li>
+<li>Frissítse a scala-könyvtárat, hogy megszabaduljon a CVE-2022-36944-től (@nicoloboschi): <a href="https://github.com/apache/pulsar/pull/18021">#18021</a></li>
+<li>Frissítse a jettisont 1.5.3-re @nicoloboschi által itt: <a href="https://github.com/apache/pulsar/pull/19038">#19038</a></li>
+<li>Frissítse a Debeziumot 1.9.7-re @dlg99 segítségével a <a href="https://github.com/apache/pulsar/pull/18465">#18465</a> alkalmazásban</li>
+<li>A Confluent verzió frissítése 6.2.8-re, @lhotari in <a href="https://github.com/apache/pulsar/pull/19010">#19010</a></li>
+<li>A JacksonXML frissítése 2.13.4-re @nicoloboschi által itt: <a href="https://github.com/apache/pulsar/pull/18020">#18020</a></li>
+<li>Frissítse a Commons-textet 1.10.0-re a kinesis-nyelőben @nicoloboschi által itt: <a href="https://github.com/apache/pulsar/pull/18093">#18093</a></li>
+<li>A reload4j frissítése a fájlrendszer offloaderben @nicoloboschi által itt: <a href="https://github.com/apache/pulsar/pull/17716">#17716</a></li>
+<li>Frissítse az OpenSSL-t a 1.1.1n verzióra @RobertIndie által itt: <a href="https://github.com/apache/pulsar/pull/17538">#17538</a></li>
+<li>Frissítés a @maxsxu legújabb docbot-műveletére itt: <a href="https://github.com/apache/pulsar/pull/17266">#17266</a></li>
+<li>Frissítse a hadoop client 3.3.3 és 2.10.2 verziókra @codelipenghui által itt: <a href="https://github.com/apache/pulsar/pull/17727">#17727</a></li>
+<li>Frissítse a PrestoSQL-t az első Trino-verzióra @tisonkun által itt: <a href="https://github.com/apache/pulsar/pull/16683">#16683</a></li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Forrás</strong> <a href="https://github.com/apache/pulsar">apache/pulsar</a> · <code>v3.0.0</code> · 2023-05-03 · [upstream kiadás] (https://github.com/apache/pulsar/releases/tag/v3.0.0)
+<em>Szó szerint tükrözve az indexeléshez. Minden jog az upstream projektet illeti.</em></p>
+</blockquote></section>  <p class="upstream-link"> <a href="https://github.com/apache/pulsar/releases/tag/v3.0.0" target="_blank" rel="noopener"> Lista módosítása · Eredeti a GitHub-n <span aria-hidden="true"> ↗</span> </a> </p> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/pulsar/2.11.2"> <span class="k">← Következő</span> <span class="t">v2.11.2</span> </a> <a href="/releases/pulsar/2.9.5"> <span class="k">Előző →</span> <span class="t">v2.9.5</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail"> <div class="rail-card"> <div class="rail-title">Forrás</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/pulsar/releases/tag/v3.0.0" target="_blank" rel="noopener"> <span>Eredeti a GitHub-n</span> <span class="d">↗</span> </a> </li> <li> <a href="https://github.com/apache/pulsar" target="_blank" rel="noopener"> <span>apache/pulsar</span> <span class="d">↗</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/pulsar/"> <span>Project deep dive →（中文）</span> <span class="d">↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold> <summary class="rail-title">Ezen az oldalon</summary> <nav> <a href="#" class="lv3">Fontos megjegyzés</a><a href="#" class="lv3">PIP-ek</a><a href="#" class="lv3">Bróker</a><a href="#" class="lv3">Pulsar IO és Pulsar funkciók</a><a href="#" class="lv3">Megfigyelhetőség</a><a href="#" class="lv3">CLI</a><a href="#" class="lv3">Mások</a><a href="#" class="lv3">Könyvtári frissítések</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Verzióelőzmények</summary> <ul class="rail-list"> <li> <a href="/releases/pulsar/5.0.1"> <span class="v">v5.0.1</span> <span class="d">26-10-26</span> </a> </li><li> <a href="/releases/pulsar/5.0.0"> <span class="v">v5.0.0</span> <span class="d">26-10-05</span> </a> </li><li> <a href="/releases/pulsar/4.2.5"> <span class="v">v4.2.5</span> <span class="d">26-10-05</span> </a> </li><li> <a href="/releases/pulsar/4.0.14"> <span class="v">v4.0.14</span> <span class="d">26-10-05</span> </a> </li><li> <a href="/releases/pulsar/5.0.0-m2"> <span class="v">v5.0.0-M2</span> <span class="d">26-09-16</span> </a> </li><li> <a href="/releases/pulsar/4.2.4"> <span class="v">v4.2.4</span> <span class="d">26-08-03</span> </a> </li><li> <a href="/releases/pulsar/4.0.13"> <span class="v">v4.0.13</span> <span class="d">26-08-03</span> </a> </li><li> <a href="/releases/pulsar/4.2.3"> <span class="v">v4.2.3</span> <span class="d">26-07-06</span> </a> </li> </ul> <a href="/hu/releases/pulsar" class="mono rail-all"> Az összes megtekintése 100 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/hu/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Nyílt forráskódú kiadási intelligencia, naponta publikálva.</p> </div> <div class="footer-col"> <h3>Pálya</h3> <ul> <li><a href="/hu/releases">Kiadások</a></li> <li><a href="/hu/projects">Projektek</a></li> <li><a href="/hu/releases.xml">RSS feed</a></li> </ul> </div> <div class="footer-col"> <h3>Archívum</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">kínai archívum</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Műszaki megjegyzések</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>Meta</h3> <ul> <li><a href="/privacy">Adatvédelmi szabályzat</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>A Release note-k az upstream projektjeikhez tartoznak.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Kiadások keresése"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Kiadások, projektek, verziók keresése…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>
